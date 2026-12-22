@@ -1,7 +1,5 @@
 package com.starkarmory.suit;
 
-import java.util.Locale;
-
 public enum ModelFamily {
     CAVE,
     PROTOTYPE,
@@ -12,9 +10,5 @@ public enum ModelFamily {
     MODERN,
     NANO,
     WAR_MACHINE,
-    MECH;
-
-    public String fileName() {
-        return this.name().toLowerCase(Locale.ROOT);
-    }
+    MECH
 }

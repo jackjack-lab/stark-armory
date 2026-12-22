@@ -13,7 +13,6 @@ import net.minecraft.client.model.HumanoidModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.starkarmory.entity.SuitShellEntity;
-import com.starkarmory.suit.SuitDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
@@ -117,11 +116,6 @@ public class SuitShellRenderer<T extends SuitShellEntity> extends GeoEntityRende
             // The glow layer draws the same bones again: resetting them there left it behind in the rest pose.
             SuitBones.showAll(model);
             this.poseSkeleton(shell, partialTick);
-        }
-
-        SuitDefinition suit = shell.suit();
-        if (suit != null) {
-            SuitBones.applyAttachments(model, suit);
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.starkarmory.client.flight;
 
+import com.starkarmory.suit.SuitPoints;
 import com.starkarmory.entity.SuitShellEntity;
 import net.minecraft.world.entity.LivingEntity;
 import com.starkarmory.config.ClientConfig;
@@ -84,14 +85,23 @@ public final class ThrusterEffects {
             Vec3 motion = player.position().subtract(previous);
             int steps = boost ? 3 : (motion.lengthSqr() > 0.25 ? 2 : 1);
 
-            for (int side = -1; side <= 1; side += 2) {
-                Vec3 foot = new Vec3(side * 0.12, 0.02, -0.05);
-                Vec3 footDir = new Vec3(0.0, -1.0, 0.0);
-                emit(level, player, tilt, foot, footDir, motion, steps, ModParticles.THRUSTER.get(), random);
+            SuitPoints points = SuitPoints.of(player);
+            Vec3 down = new Vec3(0.0, -1.0, 0.0);
+            for (Vec3 at : points.boots()) {
+                Vec3 foot = local(at);
+                emit(level, player, tilt, foot, down, motion, steps, ModParticles.THRUSTER.get(), random);
                 if (!reduced && random.nextInt(3) == 0) {
-                    emit(level, player, tilt, foot, footDir, motion, 1, ParticleTypes.SMALL_FLAME, random);
+                    emit(level, player, tilt, foot, down, motion, 1, ParticleTypes.SMALL_FLAME, random);
                 }
+            }
 
+            if (!reduced) {
+                for (Vec3 at : points.back()) {
+                    emit(level, player, tilt, local(at), new Vec3(0.0, -1.0, -0.25), motion, boost ? 2 : 1, ModParticles.THRUSTER.get(), random);
+                }
+            }
+
+            for (int side = -1; side <= 1; side += 2) {
                 if (!reduced) {
                     Vec3 hand = new Vec3(side * Mth.lerp(stretch, 0.62, 0.39), Mth.lerp(stretch, 0.69, 0.65), Mth.lerp(stretch, 0.0, -0.18));
                     Vec3 handDir = new Vec3(side * Mth.lerp(stretch, 0.35, 0.05), -1.0, Mth.lerp(stretch, 0.0, -0.2));
@@ -106,6 +116,11 @@ public final class ThrusterEffects {
                 level.addParticle(ParticleTypes.FIREWORK, trail.x, trail.y, trail.z, 0.0, 0.0, 0.0);
             }
         }
+    }
+
+    /** From model units to blocks, front = +z as the rest of this class wants it. */
+    private static Vec3 local(Vec3 model) {
+        return new Vec3(model.x * SuitPoints.UNIT, model.y * SuitPoints.UNIT, -model.z * SuitPoints.UNIT);
     }
 
     private static void emit(

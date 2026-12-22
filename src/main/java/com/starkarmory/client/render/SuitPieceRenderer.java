@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.starkarmory.entity.SuitPieceEntity;
 import com.starkarmory.recall.SuitPiece;
-import com.starkarmory.suit.SuitDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.util.Mth;
@@ -37,10 +36,6 @@ public class SuitPieceRenderer extends GeoEntityRenderer<SuitPieceEntity> {
     ) {
         super.preRender(poseStack, piece, model, buffers, buffer, isReRender, partialTick, light, overlay, red, green, blue, alpha);
         SuitBones.showOnly(model, piece.piece());
-        SuitDefinition suit = piece.suit();
-        if (suit != null) {
-            SuitBones.applyAttachments(model, suit);
-        }
     }
 
     protected void applyRotations(SuitPieceEntity piece, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTick) {

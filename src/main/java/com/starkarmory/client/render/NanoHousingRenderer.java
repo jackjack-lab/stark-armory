@@ -1,10 +1,10 @@
 package com.starkarmory.client.render;
 
+import java.util.function.Supplier;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.starkarmory.StarkArmory;
 import com.starkarmory.item.NanoHousingItem;
-import com.starkarmory.suit.ModelFamily;
 import com.starkarmory.suit.SuitDefinition;
 import java.util.HashMap;
 import java.util.Map;
@@ -22,13 +22,18 @@ public final class NanoHousingRenderer extends GeoArmorRenderer<NanoHousingItem>
 
     public NanoHousingRenderer() {
         super(new NanoHousingRenderer.Model());
+        ((NanoHousingRenderer.Model)this.model).worn = this::suitId;
         this.addRenderLayer(new AutoGlowingGeoLayer<>(this));
     }
 
     public ResourceLocation getTextureLocation(NanoHousingItem animatable) {
+        return texture(this.suitId());
+    }
+
+    private String suitId() {
         ItemStack stack = this.getCurrentStack();
         SuitDefinition suit = stack == null ? null : NanoHousingItem.suit(stack);
-        return texture(suit == null ? "mark_50" : suit.id());
+        return suit == null ? FALLBACK_SUIT : suit.id();
     }
 
     private static ResourceLocation texture(String suitId) {
@@ -55,11 +60,12 @@ public final class NanoHousingRenderer extends GeoArmorRenderer<NanoHousingItem>
     }
 
     private static final class Model extends GeoModel<NanoHousingItem> {
-        private static final ResourceLocation GEO = StarkArmory.id("geo/armor/" + ModelFamily.NANO.fileName() + ".geo.json");
+        private final Map<String, ResourceLocation> models = new HashMap<>();
+        private Supplier<String> worn = () -> FALLBACK_SUIT;
         private static final ResourceLocation ANIMATIONS = StarkArmory.id("animations/armor/suit.animation.json");
 
         public ResourceLocation getModelResource(NanoHousingItem animatable) {
-            return GEO;
+            return this.models.computeIfAbsent(this.worn.get(), id -> StarkArmory.id("geo/armor/" + id + ".geo.json"));
         }
 
         public ResourceLocation getTextureResource(NanoHousingItem animatable) {

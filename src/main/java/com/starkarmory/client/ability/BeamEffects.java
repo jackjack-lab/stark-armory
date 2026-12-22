@@ -1,5 +1,6 @@
 package com.starkarmory.client.ability;
 
+import com.starkarmory.suit.SuitPoints;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.starkarmory.ability.AbilityFx;
@@ -104,9 +105,10 @@ public final class BeamEffects {
     private static Vec3 origin(LivingEntity entity, AbilityFx type, float partialTick) {
         if (type == AbilityFx.UNIBEAM_BEAM) {
             float bodyYaw = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
-            return AbilityTargets.chestPos(entity.getPosition(partialTick), entity.getBbHeight(), bodyYaw);
+            return AbilityTargets.chestPos(SuitPoints.of(entity), entity.getPosition(partialTick), entity.getBbHeight(), bodyYaw);
         } else {
-            return AbilityTargets.handPos(entity.getEyePosition(partialTick), entity.getViewVector(partialTick), entity.getViewYRot(partialTick), true);
+            return AbilityTargets.handPos(
+                SuitPoints.of(entity), entity.getEyePosition(partialTick), entity.getViewVector(partialTick), entity.getViewYRot(partialTick), true);
         }
     }
 

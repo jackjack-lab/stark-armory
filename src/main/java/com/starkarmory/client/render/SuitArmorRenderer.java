@@ -61,7 +61,6 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
             SuitBones.hideMissing(model, stack, slot);
         }
 
-        SuitBones.applyAttachments(model, animatable.definition());
         this.cuts = null;
         Entity entity = this.getCurrentEntity();
         if (stack != null && slot != null && entity != null && NanoFormation.applies(animatable.definition())) {

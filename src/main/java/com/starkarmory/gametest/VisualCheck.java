@@ -135,7 +135,36 @@ public final class VisualCheck {
         });
     }
 
+    /** Every suit asked for, front, back and in flight pose: STARK_GALLERY="mark_3 mark_24". */
+    private static void gallery(String[] suits) {
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.serverLevel().setDayTime(6000L);
+            p.serverLevel().getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, p.getServer());
+        });
+        int t = 20;
+        for (String id : suits) {
+            server(t, p -> {
+                strip(p);
+                TestSuits.wear(p, TestSuits.suit(id), SuitPiece.BODY.toArray(new SuitPiece[0]));
+            });
+            view(t, CameraType.THIRD_PERSON_FRONT, 8.0F);
+            shoot(t + 7, id + "_front");
+            view(t + 8, CameraType.THIRD_PERSON_BACK, 8.0F);
+            shoot(t + 10, id + "_back");
+            view(t + 11, CameraType.FIRST_PERSON, 0.0F);
+            shoot(t + 13, id + "_hand");
+            t += 14;
+        }
+    }
+
     private static void script() {
+        String wanted = System.getenv("STARK_GALLERY");
+        if (wanted != null && !wanted.isBlank()) {
+            gallery(wanted.trim().split("[ ,]+"));
+            return;
+        }
+
         server(1, p -> {
             p.getInventory().clearContent();
             ServerLevel level = p.serverLevel();

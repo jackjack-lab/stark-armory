@@ -1,0 +1,569 @@
+{
+"mark_3": {
+"family": "classic",
+"palette": [
+"#a8161b",
+"#d9a931",
+"#3a3a40",
+"#bff4ff"
+]
+},
+"mark_5": {
+"family": "legion_light",
+"palette": [
+"#b9c0c8",
+"#9e1b1b",
+"#34363c",
+"#bff4ff"
+]
+},
+"mark_7": {
+"family": "modern",
+"palette": [
+"#b3141b",
+"#d9a931",
+"#3a3a40",
+"#c8f6ff"
+]
+},
+"mark_42": {
+"family": "modern",
+"palette": [
+"#d4a12e",
+"#9e1b1b",
+"#4a4a50",
+"#c8f6ff"
+]
+},
+"mark_44": {
+"family": "mech",
+"palette": [
+"#9e1b1b",
+"#d4a12e",
+"#3a3a40",
+"#c8f6ff"
+]
+},
+"mark_50": {
+"family": "nano",
+"palette": [
+"#8e0e14",
+"#c9962a",
+"#2b2b30",
+"#a8f0ff"
+]
+},
+"mark_1": {
+"family": "cave",
+"palette": [
+"#6a6a6e",
+"#4a4a4e",
+"#2c2c30",
+"#ffb347"
+]
+},
+"mark_2": {
+"family": "prototype",
+"palette": [
+"#c9cdd2",
+"#9da3aa",
+"#5a5e66",
+"#bff4ff"
+]
+},
+"mark_4": {
+"family": "classic",
+"palette": [
+"#a51a1f",
+"#ddb040",
+"#3a3a40",
+"#c8f6ff"
+]
+},
+"mark_6": {
+"family": "classic",
+"palette": [
+"#ae1720",
+"#d9ac38",
+"#34343a",
+"#d8fbff"
+]
+},
+"mark_43": {
+"family": "modern",
+"palette": [
+"#b5121b",
+"#d9a931",
+"#404046",
+"#c8f6ff"
+]
+},
+"mark_45": {
+"family": "modern",
+"palette": [
+"#a8131a",
+"#d8b03e",
+"#3c3c44",
+"#c8f6ff"
+]
+},
+"mark_46": {
+"family": "modern",
+"palette": [
+"#9c1219",
+"#c9a030",
+"#2e2e34",
+"#c8f6ff"
+]
+},
+"mark_47": {
+"family": "modern",
+"palette": [
+"#b0141c",
+"#e0b84a",
+"#34343a",
+"#c8f6ff"
+]
+},
+"mark_48": {
+"family": "mech",
+"palette": [
+"#7e1418",
+"#b9bec6",
+"#2e2f34",
+"#bfefff"
+]
+},
+"mark_49": {
+"family": "modern",
+"palette": [
+"#2e5fa8",
+"#c0c6ce",
+"#3a3f48",
+"#bfe9ff"
+]
+},
+"mark_85": {
+"family": "nano",
+"palette": [
+"#9a1218",
+"#d8aa36",
+"#2b2b30",
+"#a8f0ff"
+]
+},
+"war_machine_mk1": {
+"family": "war_machine",
+"palette": [
+"#5a5e63",
+"#3b3e42",
+"#25272a",
+"#bff4ff"
+]
+},
+"iron_patriot": {
+"family": "war_machine",
+"palette": [
+"#1f3b7a",
+"#b31b1b",
+"#d8dce0",
+"#bff4ff"
+]
+},
+"war_machine_mk2": {
+"family": "war_machine",
+"palette": [
+"#4a4e54",
+"#2e3135",
+"#1c1e21",
+"#ffd27f"
+]
+},
+"iron_monger": {
+"family": "mech",
+"palette": [
+"#6b6f75",
+"#45484d",
+"#2a2c30",
+"#9fe8ff"
+]
+},
+"mark_8": {
+"family": "legion_standard",
+"palette": [
+"#8c1c22",
+"#c8a040",
+"#3a3a40",
+"#bff4ff"
+]
+},
+"mark_9": {
+"family": "legion_heavy",
+"palette": [
+"#7e1a1f",
+"#9aa0a8",
+"#33343a",
+"#bff4ff"
+]
+},
+"mark_10": {
+"family": "legion_standard",
+"palette": [
+"#9a2228",
+"#b8b0a0",
+"#3a3a40",
+"#c8f6ff"
+]
+},
+"mark_11": {
+"family": "legion_light",
+"palette": [
+"#5e6b78",
+"#a8222a",
+"#2e3238",
+"#bff4ff"
+]
+},
+"mark_12": {
+"family": "legion_light",
+"palette": [
+"#b8bec6",
+"#2e5a8e",
+"#3a3f48",
+"#bff4ff"
+]
+},
+"mark_13": {
+"family": "legion_standard",
+"palette": [
+"#6e1418",
+"#2a2a30",
+"#1e1e22",
+"#ff6a4a"
+]
+},
+"mark_14": {
+"family": "legion_heavy",
+"palette": [
+"#a82a20",
+"#6e7076",
+"#2c2d32",
+"#bff4ff"
+]
+},
+"mark_15": {
+"family": "legion_light",
+"palette": [
+"#5c6770",
+"#3e474f",
+"#2a2f35",
+"#9fe8ff"
+]
+},
+"mark_16": {
+"family": "legion_light",
+"palette": [
+"#1e1e22",
+"#2e2e34",
+"#121214",
+"#7fd8ff"
+]
+},
+"mark_17": {
+"family": "legion_heavy",
+"palette": [
+"#a01e2a",
+"#c0c4ca",
+"#3a3a40",
+"#ffe8ee"
+]
+},
+"mark_18": {
+"family": "legion_standard",
+"palette": [
+"#2c6e9e",
+"#c9ced4",
+"#2c2f36",
+"#bff4ff"
+]
+},
+"mark_19": {
+"family": "legion_standard",
+"palette": [
+"#d7dde4",
+"#7fa6c9",
+"#3a4048",
+"#cff6ff"
+]
+},
+"mark_20": {
+"family": "legion_light",
+"palette": [
+"#8e2a2a",
+"#bfa54a",
+"#34343a",
+"#bff4ff"
+]
+},
+"mark_21": {
+"family": "legion_standard",
+"palette": [
+"#d4af37",
+"#b8912a",
+"#7a5e1a",
+"#fff3b0"
+]
+},
+"mark_22": {
+"family": "legion_light",
+"palette": [
+"#c0392b",
+"#e8b33a",
+"#34343a",
+"#ffd27f"
+]
+},
+"mark_23": {
+"family": "legion_heavy",
+"palette": [
+"#7a1f1f",
+"#3a3a3e",
+"#222225",
+"#ff8c3a"
+]
+},
+"mark_24": {
+"family": "legion_heavy",
+"palette": [
+"#8a2020",
+"#55575c",
+"#2a2b2f",
+"#bff4ff"
+]
+},
+"mark_25": {
+"family": "legion_heavy",
+"palette": [
+"#b0b4ba",
+"#8e1b1b",
+"#34353a",
+"#bff4ff"
+]
+},
+"mark_26": {
+"family": "legion_standard",
+"palette": [
+"#3e7a4e",
+"#c8ccd2",
+"#2c3330",
+"#c8ffd8"
+]
+},
+"mark_27": {
+"family": "legion_light",
+"palette": [
+"#6a3fa0",
+"#d0d4da",
+"#2e2a36",
+"#e8c8ff"
+]
+},
+"mark_28": {
+"family": "legion_standard",
+"palette": [
+"#8f3030",
+"#4d7a4d",
+"#2e322e",
+"#c8ffd0"
+]
+},
+"mark_29": {
+"family": "legion_light",
+"palette": [
+"#b8862e",
+"#6e7076",
+"#34343a",
+"#bff4ff"
+]
+},
+"mark_30": {
+"family": "legion_standard",
+"palette": [
+"#2b4c7e",
+"#9fa8b3",
+"#262a32",
+"#bff4ff"
+]
+},
+"mark_31": {
+"family": "legion_light",
+"palette": [
+"#9a9ea4",
+"#b33a2a",
+"#34363c",
+"#bff4ff"
+]
+},
+"mark_32": {
+"family": "legion_standard",
+"palette": [
+"#a02b48",
+"#d6c08a",
+"#34282e",
+"#ffd8e4"
+]
+},
+"mark_33": {
+"family": "legion_heavy",
+"palette": [
+"#bfc3c8",
+"#a31e24",
+"#3a3b40",
+"#bff4ff"
+]
+},
+"mark_34": {
+"family": "legion_standard",
+"palette": [
+"#8e1b1b",
+"#2f3b4a",
+"#24262a",
+"#bff4ff"
+]
+},
+"mark_35": {
+"family": "legion_standard",
+"palette": [
+"#c2261f",
+"#3a3a40",
+"#222226",
+"#ffd0c8"
+]
+},
+"mark_36": {
+"family": "legion_heavy",
+"palette": [
+"#3a4a5e",
+"#c9a64a",
+"#262c34",
+"#bff4ff"
+]
+},
+"mark_37": {
+"family": "legion_heavy",
+"palette": [
+"#2e4e6e",
+"#d0a040",
+"#22303e",
+"#9ff0ff"
+]
+},
+"mark_38": {
+"family": "mech",
+"palette": [
+"#c9a227",
+"#3a3a40",
+"#26262a",
+"#bff4ff"
+]
+},
+"mark_39": {
+"family": "legion_standard",
+"palette": [
+"#d8dce2",
+"#2a5fa0",
+"#3a3f48",
+"#cff6ff"
+]
+},
+"mark_40": {
+"family": "legion_light",
+"palette": [
+"#2a6bb0",
+"#d0d4da",
+"#283040",
+"#bff4ff"
+]
+},
+"mark_41": {
+"family": "legion_light",
+"palette": [
+"#5a5d62",
+"#9e1b1b",
+"#2a2b2f",
+"#bff4ff"
+]
+},
+"extremis": {
+"family": "nano",
+"palette": [
+"#b3141b",
+"#e0b040",
+"#24242a",
+"#ffd9a0"
+]
+},
+"bleeding_edge": {
+"family": "nano",
+"palette": [
+"#b0141a",
+"#e0b53a",
+"#1e1e22",
+"#f4fbff"
+]
+},
+"model_prime": {
+"family": "modern",
+"palette": [
+"#b01e24",
+"#c9a232",
+"#2a2a30",
+"#9fe8ff"
+]
+},
+"space_armor": {
+"family": "legion_heavy",
+"palette": [
+"#d8dce2",
+"#b3141b",
+"#3a3f48",
+"#bff4ff"
+]
+},
+"stealth_armor": {
+"family": "legion_light",
+"palette": [
+"#2a2d33",
+"#3c4048",
+"#15171a",
+"#5fa8ff"
+]
+},
+"thorbuster": {
+"family": "legion_heavy",
+"palette": [
+"#7b8088",
+"#b3141b",
+"#2e3036",
+"#d8f0ff"
+]
+},
+"superior_iron_man": {
+"family": "modern",
+"palette": [
+"#e8eaee",
+"#c0c4ca",
+"#3a3f48",
+"#9fe8ff"
+]
+},
+"ironheart": {
+"family": "classic",
+"palette": [
+"#8e1418",
+"#c08a2e",
+"#2a2a30",
+"#bff4ff"
+]
+}
+}

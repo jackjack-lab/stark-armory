@@ -23,7 +23,6 @@ import org.jetbrains.annotations.Nullable;
 public final class NanoFront {
     public static final int FORM_STEPS = 24;
     public static final int MELT_STEPS = 16;
-    private static final ResourceLocation SUIT_MAP = StarkArmory.id("textures/nano/suit_front.png");
     private static final ResourceLocation WEAPON_MAP = StarkArmory.id("textures/nano/weapons_front.png");
     private static final int SLOTS = 32;
     private static final float EDGE = 0.018F;
@@ -42,7 +41,8 @@ public final class NanoFront {
     }
 
     public static ResourceLocation suit(ResourceLocation base, int step, boolean melt, boolean glow, int glowRgb) {
-        return cut(base, SUIT_MAP, step, melt, glow, glowRgb);
+        ResourceLocation map = base.withPath(path -> path.replace("textures/armor/", "textures/nano/").replace(".png", "_front.png"));
+        return cut(base, map, step, melt, glow, glowRgb);
     }
 
     public static ResourceLocation weapon(ResourceLocation base, int step, boolean melt) {

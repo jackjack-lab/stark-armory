@@ -96,17 +96,18 @@ def paint(px, size, scale, cube, order):
                 px[i:i + 4] = bytes((1 + round(clamp(form) * 253), 1 + round(clamp(back) * 253), round(shade * 255), 255))
 
 
-def suit():
-    geo = json.loads((ROOT / "geo/armor/nano.geo.json").read_text())["minecraft:geometry"][0]
-    scale, w, h = 4, 512, 512
-    px = bytearray(w * h * 4)
-    for bone in geo["bones"]:
-        for cube in bone.get("cubes", []):
-            def order(p, shade, border, name=bone["name"]):
-                t = travel(name, p)
-                return t + (shade - 0.5) * 0.05, melt(p, t) + (shade - 0.5) * 0.04
-            paint(px, (w, h), scale, cube, order)
-    write_png(ROOT / "textures/nano/suit_front.png", w, h, px)
+def suit(kit):
+    """Arrival map of one nanotech suit, on the texture layout of its own model."""
+    n = kit.size
+    px = bytearray(n * n * 4)
+    for (i, j), (box, face, a, b) in kit.where.items():
+        p = box.out(box.point(face, a, b))
+        shade, border = cell(p)
+        t = travel(box.bone, p)
+        form, back = t + (shade - 0.5) * 0.05, melt(p, t) + (shade - 0.5) * 0.04
+        shade *= 0.45 if border < 0.12 else 1.0
+        px[(j * n + i) * 4:(j * n + i) * 4 + 4] = bytes((1 + round(clamp(form) * 253), 1 + round(clamp(back) * 253), round(shade * 255), 255))
+    write_png(ROOT / f"textures/nano/{kit.id}_front.png", n, n, px)
 
 
 def weapons():
@@ -138,6 +139,6 @@ def weapons():
     write_png(ROOT / "textures/nano/weapons_front.png", w, h, px)
 
 
-suit()
-weapons()
-print("nano masks written")
+if __name__ == "__main__":
+    weapons()
+    print("weapon mask written, the suits write theirs with render_preview.py")

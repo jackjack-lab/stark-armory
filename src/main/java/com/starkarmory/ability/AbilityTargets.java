@@ -1,5 +1,6 @@
 package com.starkarmory.ability;
 
+import com.starkarmory.suit.SuitPoints;
 import com.starkarmory.config.CommonConfig;
 import java.util.ArrayList;
 import java.util.List;
@@ -86,20 +87,26 @@ public final class AbilityTargets {
         return new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
     }
 
-    public static Vec3 handPos(Vec3 eye, Vec3 look, float yaw, boolean left) {
-        return eye.add(look.scale(0.6)).add(right(yaw).scale(left ? -0.32 : 0.32)).add(0.0, -0.3, 0.0);
+    /** Palm of the raised arm: the further down the model's hand is, the further ahead it reaches. */
+    public static Vec3 handPos(SuitPoints points, Vec3 eye, Vec3 look, float yaw, boolean left) {
+        double reach = (22.0 - points.hand().y) * SuitPoints.UNIT;
+        double side = points.hand().x * SuitPoints.UNIT;
+        return eye.add(look.scale(reach)).add(right(yaw).scale(left ? -side : side)).add(0.0, -0.3 - points.hand().z * SuitPoints.UNIT, 0.0);
     }
 
     public static Vec3 handPos(LivingEntity entity, boolean left) {
-        return handPos(entity.getEyePosition(), entity.getLookAngle(), entity.getYRot(), left);
+        return handPos(SuitPoints.of(entity), entity.getEyePosition(), entity.getLookAngle(), entity.getYRot(), left);
     }
 
-    public static Vec3 chestPos(Vec3 feet, float height, float bodyYaw) {
-        return feet.add(0.0, height * 0.66, 0.0).add(forward(bodyYaw).scale(0.3));
+    public static Vec3 chestPos(SuitPoints points, Vec3 feet, float height, float bodyYaw) {
+        Vec3 core = points.core();
+        return feet.add(0.0, core.y * SuitPoints.UNIT * height / 1.8, 0.0)
+            .add(forward(bodyYaw).scale(0.02 - core.z * SuitPoints.UNIT))
+            .add(right(bodyYaw).scale(-core.x * SuitPoints.UNIT));
     }
 
     public static Vec3 chestPos(LivingEntity entity) {
-        return chestPos(entity.position(), entity.getBbHeight(), entity.yBodyRot);
+        return chestPos(SuitPoints.of(entity), entity.position(), entity.getBbHeight(), entity.yBodyRot);
     }
 
     public static Vec3 beamEnd(Level level, Entity shooter, Vec3 start, Vec3 dir, double range) {

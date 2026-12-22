@@ -15,7 +15,7 @@ public final class SuitArmorModel extends GeoModel<SuitArmorItem> {
 
     public ResourceLocation getModelResource(SuitArmorItem item) {
         SuitDefinition def = item.definition();
-        return this.models.computeIfAbsent(def.id(), id -> StarkArmory.id("geo/armor/" + def.family().fileName() + ".geo.json"));
+        return this.models.computeIfAbsent(def.id(), id -> StarkArmory.id("geo/armor/" + id + ".geo.json"));
     }
 
     public ResourceLocation getTextureResource(SuitArmorItem item) {

@@ -3,8 +3,6 @@ package com.starkarmory.client.render;
 import org.jetbrains.annotations.Nullable;
 import com.starkarmory.recall.SuitAssembly;
 import com.starkarmory.recall.SuitPiece;
-import com.starkarmory.suit.ModelAttachment;
-import com.starkarmory.suit.SuitDefinition;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -176,16 +174,6 @@ public final class SuitBones {
         });
         bone(model, "right_arm", b -> b.setHidden(true));
         bone(model, "left_arm", b -> b.setHidden(true));
-    }
-
-    public static void applyAttachments(BakedGeoModel model, SuitDefinition suit) {
-        Set<ModelAttachment> enabled = suit.attachments();
-
-        for (ModelAttachment attachment : ModelAttachment.values()) {
-            if (!enabled.contains(attachment)) {
-                bone(model, attachment.boneName(), b -> b.setHidden(true));
-            }
-        }
     }
 
     private static void showTree(GeoBone bone) {

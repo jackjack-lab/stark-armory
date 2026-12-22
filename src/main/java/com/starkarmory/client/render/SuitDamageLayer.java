@@ -1,5 +1,7 @@
 package com.starkarmory.client.render;
 
+import java.util.HashMap;
+import java.util.Map;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.starkarmory.StarkArmory;
@@ -13,13 +15,17 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 public final class SuitDamageLayer extends GeoRenderLayer<SuitArmorItem> {
-    private static final ResourceLocation CRACKS = StarkArmory.id("textures/armor/damage_1.png");
-    private static final ResourceLocation HEAVY_CRACKS = StarkArmory.id("textures/armor/damage_2.png");
+    private static final Map<String, ResourceLocation> CRACKS = new HashMap<>();
     private final SuitArmorRenderer armorRenderer;
 
     public SuitDamageLayer(SuitArmorRenderer renderer) {
         super(renderer);
         this.armorRenderer = renderer;
+    }
+
+    /** Drawn on the plates of that very suit: every model has its own texture layout. */
+    private static ResourceLocation cracks(String suit, int level) {
+        return CRACKS.computeIfAbsent(suit + "_damage_" + level, name -> StarkArmory.id("textures/armor/" + name + ".png"));
     }
 
     public void render(
@@ -37,7 +43,7 @@ public final class SuitDamageLayer extends GeoRenderLayer<SuitArmorItem> {
         if (stack != null && !stack.isEmpty()) {
             float ratio = SuitIntegrity.ratio(stack);
             if (!(ratio >= 0.5F)) {
-                RenderType cracks = RenderType.armorCutoutNoCull(ratio < 0.2F ? HEAVY_CRACKS : CRACKS);
+                RenderType cracks = RenderType.armorCutoutNoCull(cracks(animatable.definition().id(), ratio < 0.2F ? 2 : 1));
                 this.armorRenderer.drawingCracks = true;
                 this.getRenderer()
                     .reRender(

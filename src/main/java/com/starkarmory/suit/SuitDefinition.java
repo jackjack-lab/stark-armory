@@ -18,7 +18,6 @@ public final class SuitDefinition {
     private final HudStyle hudStyle;
     private final List<ResourceLocation> abilities;
     private final ResourceLocation signature;
-    private final Set<ModelAttachment> attachments;
     private final boolean modular;
     private final boolean legion;
     private final boolean mech;
@@ -42,7 +41,6 @@ public final class SuitDefinition {
         this.hudStyle = b.hudStyle;
         this.abilities = List.copyOf(b.abilities);
         this.signature = b.signature;
-        this.attachments = Set.copyOf(b.attachments);
         this.modular = b.modular;
         this.legion = b.legion;
         this.mech = b.mech;
@@ -100,10 +98,6 @@ public final class SuitDefinition {
 
     public ResourceLocation signature() {
         return this.signature;
-    }
-
-    public Set<ModelAttachment> attachments() {
-        return this.attachments;
     }
 
     public boolean modular() {
@@ -180,7 +174,6 @@ public final class SuitDefinition {
         private HudStyle hudStyle = HudStyle.JARVIS;
         private final List<ResourceLocation> abilities = new ArrayList<>();
         private ResourceLocation signature;
-        private final Set<ModelAttachment> attachments = EnumSet.noneOf(ModelAttachment.class);
         private boolean modular;
         private boolean legion;
         private boolean mech;
@@ -234,11 +227,6 @@ public final class SuitDefinition {
 
         public SuitDefinition.Builder signature(String abilityId) {
             this.signature = StarkArmory.id(abilityId);
-            return this;
-        }
-
-        public SuitDefinition.Builder attach(ModelAttachment... parts) {
-            this.attachments.addAll(List.of(parts));
             return this;
         }
 

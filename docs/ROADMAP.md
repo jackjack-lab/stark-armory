@@ -11,3 +11,11 @@
 ## Abilità firma Mk1-Mk50
 - [ ] Lista in docs/ABILITIES.md e confronto con le abilità presenti
 - [ ] Implementazione a gruppi
+
+## Rifacimento modelli e texture (un design per ogni armatura)
+Regole: `art/specs/<id>.md` prima del modello, poi `tools/suits/<id>.py`, poi `python tools/render_preview.py <id>` e si guarda l'anteprima.
+Il **casco** e' quello originale della tuta (`S.helmet(calotta, maschera)`, sorgenti in `art/original/`): cambia solo colore. Tutto il resto e' unico, con richiami alle armature di Iron Man (reattore ad arco al centro del petto, pettorali, addome a piastre, palmi repulsori).
+Texture: 4 pixel per unita', la densita' del casco originale; file 256x256 (mech 512x512), prima erano tutti 512x512.
+Le tute non ancora rifatte usano una copia del vecchio modello col proprio id.
+
+- [x] Piloti: Mk3 Falco, Mk24 Menhir, Mk40 Freccia

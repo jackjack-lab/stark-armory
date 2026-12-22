@@ -1,5 +1,6 @@
 package com.starkarmory.client.ability;
 
+import com.starkarmory.suit.SuitPoints;
 import com.starkarmory.entity.SuitShellEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -52,7 +53,7 @@ public final class AimEffects {
                 SuitDefinition suit = entity instanceof SuitShellEntity shell ? shell.suit() : SuitAccess.active(entity);
                 int rgb = suit == null ? 0x9FE8FF : suit.palette().glow();
                 Vec3 hand = AbilityTargets.handPos(
-                    entity.getEyePosition(partialTick), entity.getViewVector(partialTick), entity.getViewYRot(partialTick), left
+                    SuitPoints.of(entity), entity.getEyePosition(partialTick), entity.getViewVector(partialTick), entity.getViewYRot(partialTick), left
                 );
                 float flicker = 1.0F + 0.08F * Mth.sin((entity.tickCount + partialTick) * 1.9F);
                 float size = (0.05F + 0.13F * charge) * flicker;

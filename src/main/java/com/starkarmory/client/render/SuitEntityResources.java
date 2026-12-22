@@ -17,7 +17,7 @@ final class SuitEntityResources {
 
     static ResourceLocation model(@Nullable SuitDefinition suit) {
         SuitDefinition def = suit != null ? suit : ModSuits.MARK_42;
-        return MODELS.computeIfAbsent(def.id(), id -> StarkArmory.id("geo/armor/" + def.family().fileName() + ".geo.json"));
+        return MODELS.computeIfAbsent(def.id(), id -> StarkArmory.id("geo/armor/" + id + ".geo.json"));
     }
 
     static ResourceLocation texture(@Nullable SuitDefinition suit) {
