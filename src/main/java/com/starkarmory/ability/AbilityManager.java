@@ -48,7 +48,11 @@ public final class AbilityManager {
                     if (pressed) {
                         press(player, suit, data.abilities(), ability, targets);
                     } else if (data.abilities().charging() == ability) {
-                        finishCharge(player, suit, data.abilities());
+                        if (ability.aimed()) {
+                            cancelCharge(player, data.abilities());
+                        } else {
+                            finishCharge(player, suit, data.abilities());
+                        }
                     }
                 });
             }
@@ -82,9 +86,40 @@ public final class AbilityManager {
 
                     state.startCharging(ability, now);
                     ability.startCharging(player);
-                    ModNetwork.sendToTrackingAndSelf(player, new ActionPosePacket(player.getId(), ability.pose(), 0, true));
+                    ModNetwork.sendToTrackingAndSelf(
+                        player, new ActionPosePacket(player.getId(), ability.pose(player), ability.aimed() ? ActionPose.HELD : 0, true)
+                    );
             }
         }
+    }
+
+    /** A click with the hand in aim: fires with the charge gathered so far, then the charge starts over. */
+    public static boolean fireAimed(ServerPlayer player) {
+        SuitDefinition suit = SuitAccess.active(player);
+        StarkPlayerData data = StarkPlayerData.get(player).orElse(null);
+        if (suit == null || data == null || !player.isAlive() || player.isSpectator()) {
+            return false;
+        }
+
+        AbilityState state = data.abilities();
+        Ability ability = state.charging();
+        long now = player.level().getGameTime();
+        if (ability == null || !ability.aimed() || state.onCooldown(ability, now) || !SuitAccess.allows(player, ability)) {
+            return false;
+        }
+
+        float charge = Mth.clamp((float)(now - state.chargeStart()) / ability.maxChargeTicks(), 0.0F, 1.0F);
+        if (!fire(player, suit, SuitAccess.reactor(player), state, ability, charge, AbilityContext.NO_TARGETS)) {
+            return false;
+        }
+
+        state.startCharging(ability, now);
+        return true;
+    }
+
+    private static void cancelCharge(ServerPlayer player, AbilityState state) {
+        state.stopCharging();
+        ModNetwork.sendToTrackingAndSelf(player, new ActionPosePacket(player.getId(), ActionPose.NONE, 0, false));
     }
 
     private static void finishCharge(ServerPlayer player, SuitDefinition suit, AbilityState state) {
@@ -150,7 +185,7 @@ public final class AbilityManager {
         if (suit != null && player.isAlive()) {
             long now = player.level().getGameTime();
             Ability charging = state.charging();
-            if (charging != null && now - state.chargeStart() > charging.maxChargeTicks() + 200) {
+            if (charging != null && !charging.aimed() && now - state.chargeStart() > charging.maxChargeTicks() + 200) {
                 finishCharge(player, suit, state);
             }
 

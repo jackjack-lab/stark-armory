@@ -3,7 +3,7 @@
 ## Aggiornamento gameplay
 - [x] 4. Arrivo separato e armatura parziale
 - [x] 3. Richiamo a pezzi in movimento
-- [ ] 1. Repulsori: mira, carica, sparo
+- [x] 1. Repulsori: mira, carica, sparo
 - [ ] 6. Slam in picchiata
 - [ ] 2. House Party: le armature imitano il giocatore
 - [ ] 5. Nanotecnologia: animazioni e suoni

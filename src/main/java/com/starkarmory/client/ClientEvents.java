@@ -3,6 +3,7 @@ package com.starkarmory.client;
 import com.starkarmory.client.ability.AbilityCooldowns;
 import com.starkarmory.client.ability.AbilityFxClient;
 import com.starkarmory.client.ability.ActionPoses;
+import com.starkarmory.client.ability.AimEffects;
 import com.starkarmory.client.ability.BeamEffects;
 import com.starkarmory.client.ability.ClientAbilities;
 import com.starkarmory.client.ability.SuitSenses;
@@ -50,7 +51,9 @@ public final class ClientEvents {
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent event) {
-        if (event.phase == Phase.END) {
+        if (event.phase == Phase.START) {
+            ClientAbilities.takeClicks(Minecraft.getInstance());
+        } else {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level != null && mc.player != null) {
                 SuitKeys.tick(mc);
@@ -103,6 +106,7 @@ public final class ClientEvents {
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         TargetTracker.captureMatrices(event);
         BeamEffects.render(event);
+        AimEffects.render(event);
     }
 
     @SubscribeEvent
@@ -131,6 +135,7 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onInteractionKey(InteractionKeyMappingTriggered event) {
         RemoteView.blockClicks(event);
+        ClientAbilities.blockVanillaClicks(event);
     }
 
     @SubscribeEvent

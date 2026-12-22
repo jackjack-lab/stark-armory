@@ -54,6 +54,10 @@ public final class CommonConfig {
     public static final DoubleValue PIECE_DOCK_RADIUS;
     public static final IntValue PIECE_TIMEOUT;
 
+    public static final IntValue REPULSOR_CHARGE_TICKS;
+    public static final DoubleValue REPULSOR_MIN_POWER;
+    public static final IntValue REPULSOR_SHOT_DELAY;
+
     private CommonConfig() {
     }
 
@@ -81,6 +85,11 @@ public final class CommonConfig {
         ABILITY_DAMAGE_MULTIPLIER = b.comment("Multiplier on the damage of every suit weapon").defineInRange("damageMultiplier", 1.0, 0.0, 10.0);
         ABILITY_COOLDOWN_MULTIPLIER = b.comment("Multiplier on every ability cooldown (0 = no cooldowns)").defineInRange("cooldownMultiplier", 1.0, 0.0, 10.0);
         EXPLOSIONS_BREAK_BLOCKS = b.comment("Whether missile and charged repulsor explosions break blocks").define("explosionsBreakBlocks", false);
+        b.pop();
+        b.push("repulsor");
+        REPULSOR_CHARGE_TICKS = b.comment("Ticks an aiming hand needs to reach full power").defineInRange("chargeTicks", 24, 1, 400);
+        REPULSOR_MIN_POWER = b.comment("Power of a shot fired without charging").defineInRange("minPower", 0.3, 0.0, 1.0);
+        REPULSOR_SHOT_DELAY = b.comment("Shortest pause in ticks between two shots").defineInRange("shotDelay", 5, 0, 200);
         b.pop();
         b.push("workshop");
         RESEARCH_TIME_MULTIPLIER = b.comment("Multiplier on the time every research takes at the Stark Workbench")

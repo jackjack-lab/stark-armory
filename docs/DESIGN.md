@@ -26,5 +26,12 @@
 - Entro circa 3 blocchi il pezzo segue il corpo e si chiude in 4-6 tick.
 - Bloccato da un ostacolo per 10 tick lo attraversa; dopo 160 tick si aggancia comunque.
 
+## Repulsori (`Ability.aimed`)
+- Tenere R = mira e carica; clic = sparo (`RepulsorFirePacket`); rilasciare R = annulla senza costi.
+- La carica la misura il server dall'inizio della mira: il client manda solo "ho cliccato".
+- Potenza dal 30% al 100% in 24 tick (`repulsor` in config). Dopo lo sparo la carica riparte e il braccio resta teso.
+- Con la mano in mira i clic non arrivano a Minecraft (`ClientAbilities.takeClicks` e `blockVanillaClicks`).
+- Se è montato solo il braccio sinistro si usa quello.
+
 ## Verifiche
 - `sh tools/check_gametest.sh`: GameTest. `sh tools/check_server.sh`: avvio del server fino a "Done".

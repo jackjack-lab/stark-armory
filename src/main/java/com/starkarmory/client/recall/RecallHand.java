@@ -23,6 +23,26 @@ public final class RecallHand {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player != null) {
+            if (ActionPoses.aiming(player)) {
+                event.setCanceled(true);
+                if (event.getHand() == InteractionHand.MAIN_HAND) {
+                    boolean right = !ActionPoses.leftHand(player);
+                    float side = right ? 1.0F : -1.0F;
+                    float recoil = ActionPoses.recoil(player, event.getPartialTick());
+                    float shake = 0.004F * ActionPoses.charge(player, event.getPartialTick());
+                    float time = player.tickCount + event.getPartialTick();
+                    PoseStack pose = event.getPoseStack();
+                    pose.pushPose();
+                    pose.translate(Mth.sin(time * 2.7F) * shake, Mth.cos(time * 3.1F) * shake + 0.04F * recoil, 0.16F * recoil);
+                    pose.mulPose(Axis.XP.rotationDegrees(8.0F + 9.0F * recoil));
+                    armTransform(pose, side);
+                    renderArm(pose, event.getMultiBufferSource(), event.getPackedLight(), player, right);
+                    pose.popPose();
+                }
+
+                return;
+            }
+
             float[] aim = ActionPoses.recallAim(player, player.getYRot());
             if (aim != null) {
                 event.setCanceled(true);

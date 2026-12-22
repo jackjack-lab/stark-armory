@@ -12,6 +12,8 @@ import com.starkarmory.client.screen.AbilityWheelScreen;
 import com.starkarmory.network.AbilityInputPacket;
 import com.starkarmory.network.ModNetwork;
 import com.starkarmory.registry.ModSounds;
+import com.starkarmory.energy.SuitEnergy;
+import com.starkarmory.network.RepulsorFirePacket;
 import com.starkarmory.suit.SuitAccess;
 import com.starkarmory.suit.SuitDefinition;
 import java.util.EnumMap;
@@ -27,6 +29,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraftforge.client.event.InputEvent.InteractionKeyMappingTriggered;
 import org.jetbrains.annotations.Nullable;
 
 public final class ClientAbilities {
@@ -53,6 +56,11 @@ public final class ClientAbilities {
             slot(mc, suit, AbilitySlot.UNIBEAM, SuitKeys.UNIBEAM);
             slot(mc, suit, AbilitySlot.MISSILES, SuitKeys.MISSILES);
             wheel(mc, suit);
+            if (aiming() && (suit == null || !SuitAccess.allows(player, charging))) {
+                PRESSED.remove(charging.slot());
+                charging = null;
+            }
+
             if (charging != null) {
                 chargeTicks++;
             }
@@ -73,8 +81,20 @@ public final class ClientAbilities {
 
         boolean down = key.isDown();
         if ((clicked || down) && !HANDLED.contains(slot)) {
-            HANDLED.add(slot);
-            press(mc, suit, slot);
+            Ability ability = suit == null ? null : ModAbilities.forSlot(suit, slot);
+            boolean aimed = ability != null && ability.aimed();
+            if (!aimed) {
+                HANDLED.add(slot);
+                press(mc, suit, slot);
+            } else if (down && AbilityCooldowns.ticksLeft(ability) <= 0 && SuitAccess.allows(mc.player, ability)) {
+                // Between two shots the key simply waits, so holding it never goes to waste.
+                HANDLED.add(slot);
+                if (mc.player.getAbilities().instabuild || SuitEnergy.get(SuitAccess.reactor(mc.player)) >= ability.energyCost(0.0F)) {
+                    press(mc, suit, slot);
+                } else {
+                    deny(mc);
+                }
+            }
         }
 
         if (!down) {
@@ -83,6 +103,37 @@ public final class ClientAbilities {
             if (pressed != null) {
                 release(pressed);
             }
+        }
+    }
+
+    /** Before vanilla reads the mouse: with a hand in aim every click is a shot. */
+    public static void takeClicks(Minecraft mc) {
+        if (mc.player != null && aiming()) {
+            boolean clicked = false;
+
+            while (mc.options.keyAttack.consumeClick()) {
+                clicked = true;
+            }
+
+            while (mc.options.keyUse.consumeClick()) {
+                clicked = true;
+            }
+
+            if (clicked && AbilityCooldowns.ticksLeft(charging) <= 0) {
+                ModNetwork.sendToServer(new RepulsorFirePacket());
+                chargeTicks = 0;
+            }
+        }
+    }
+
+    public static boolean aiming() {
+        return charging != null && charging.aimed();
+    }
+
+    public static void blockVanillaClicks(InteractionKeyMappingTriggered event) {
+        if (aiming()) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
         }
     }
 

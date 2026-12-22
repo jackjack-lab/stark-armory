@@ -38,7 +38,12 @@ public abstract class Ability {
         return this.input;
     }
 
-    public final int maxChargeTicks() {
+    /** Aimed abilities charge while their key is held, fire on a click and are called off by letting go. */
+    public boolean aimed() {
+        return false;
+    }
+
+    public int maxChargeTicks() {
         return this.maxChargeTicks;
     }
 
@@ -47,6 +52,11 @@ public abstract class Ability {
     }
 
     public final ActionPose pose() {
+        return this.pose;
+    }
+
+    /** The pose for this wearer: it may depend on which arms are armored. */
+    public ActionPose pose(ServerPlayer player) {
         return this.pose;
     }
 

@@ -4,12 +4,14 @@ import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.ability.AbilityTargets;
 import com.starkarmory.ability.AbilityToggles;
 import com.starkarmory.ability.ActionPose;
+import com.starkarmory.ability.ModAbilities;
 import com.starkarmory.ability.impl.NanoShieldAbility;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.registry.ModParticles;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -27,14 +29,87 @@ public final class ActionPoses {
     private static final float RECALL_MAX_YAW = 100.0F;
     private static final Map<Integer, ActionPoses.Entry> POSES = new HashMap<>();
 
+    private static final Map<Integer, ActionPoses.Lowering> LOWERING = new HashMap<>();
+    private static final float RAISE_TICKS = 4.0F;
+    private static final float RECOIL_TICKS = 6.0F;
+
     private ActionPoses() {
     }
 
+    public static boolean aiming(LivingEntity entity) {
+        ActionPoses.Entry entry = POSES.get(entity.getId());
+        return entry != null && entry.aiming();
+    }
+
+    public static boolean anyAiming() {
+        return POSES.values().stream().anyMatch(ActionPoses.Entry::aiming);
+    }
+
+    public static void forEachAiming(ClientLevel level, BiConsumer<LivingEntity, Boolean> action) {
+        POSES.forEach((id, entry) -> {
+            if (entry.aiming() && level.getEntity(id) instanceof LivingEntity living) {
+                action.accept(living, entry.pose == ActionPose.REPULSOR_LEFT);
+            }
+        });
+    }
+
+    public static boolean leftHand(LivingEntity entity) {
+        ActionPoses.Entry entry = POSES.get(entity.getId());
+        return entry != null && entry.pose == ActionPose.REPULSOR_LEFT;
+    }
+
+    /** How charged the aiming hand is, 0 to 1. */
+    public static float charge(LivingEntity entity, float partialTick) {
+        ActionPoses.Entry entry = POSES.get(entity.getId());
+        return entry == null || !entry.aiming()
+            ? 0.0F
+            : Mth.clamp((gameTime() - entry.start + partialTick) / ModAbilities.REPULSOR.get().maxChargeTicks(), 0.0F, 1.0F);
+    }
+
+    /** Kick of the last shot, 1 right after it and 0 when the arm has settled. */
+    public static float recoil(LivingEntity entity, float partialTick) {
+        ActionPoses.Entry entry = POSES.get(entity.getId());
+        if (entry == null || !entry.shot) {
+            return 0.0F;
+        }
+
+        float left = 1.0F - Mth.clamp((gameTime() - entry.start + partialTick) / RECOIL_TICKS, 0.0F, 1.0F);
+        return left * left;
+    }
+
+    private static void aimPose(HumanoidModel<?> model, LivingEntity entity, ActionPoses.Entry entry, float partialTick) {
+        float raise = Mth.clamp((gameTime() - entry.raised + partialTick) / RAISE_TICKS, 0.0F, 1.0F);
+        reach(model, entry.pose, raise * raise * (3.0F - 2.0F * raise), recoil(entity, partialTick));
+    }
+
+    /** Moves the arm from whatever it was doing to the line of sight. */
+    private static void reach(HumanoidModel<?> model, ActionPose pose, float amount, float recoil) {
+        boolean left = pose == ActionPose.REPULSOR_LEFT;
+        ModelPart arm = left ? model.leftArm : model.rightArm;
+        arm.xRot = Mth.lerp(amount, arm.xRot, model.head.xRot - (float)(Math.PI / 2) - 0.45F * recoil);
+        arm.yRot = Mth.lerp(amount, arm.yRot, model.head.yRot + (left ? 0.1F : -0.1F));
+        arm.zRot = Mth.lerp(amount, arm.zRot, 0.0F);
+    }
+
     public static void set(int entityId, ActionPose pose, int ticks, boolean charging, float aimYaw, float aimPitch) {
+        ActionPoses.Entry before = POSES.get(entityId);
+        long now = gameTime();
         if (pose == ActionPose.NONE) {
+            if (before != null && before.aiming()) {
+                LOWERING.put(entityId, new ActionPoses.Lowering(before.pose, now));
+            }
+
             POSES.remove(entityId);
         } else {
-            POSES.put(entityId, new ActionPoses.Entry(pose, gameTime() + (ticks <= 0 ? 600 : ticks), charging, aimYaw, aimPitch));
+            boolean shot = before != null && before.aiming() && ticks == ActionPose.HELD && before.pose == pose;
+            ActionPoses.Entry entry = new ActionPoses.Entry(
+                pose, now + (ticks <= 0 ? 600 : ticks), charging, aimYaw, aimPitch, ticks == ActionPose.HELD, now, shot ? before.raised : now, shot
+            );
+            POSES.put(entityId, entry);
+            LOWERING.remove(entityId);
+            if (entry.aiming() && !shot && Minecraft.getInstance().level.getEntity(entityId) instanceof LivingEntity living) {
+                AimEffects.startSound(living);
+            }
         }
     }
 
@@ -51,6 +126,7 @@ public final class ActionPoses {
 
     public static void tick(ClientLevel level) {
         long now = level.getGameTime();
+        LOWERING.values().removeIf(lowering -> now - lowering.start > 10L);
         Iterator<Map.Entry<Integer, ActionPoses.Entry>> it = POSES.entrySet().iterator();
 
         while (it.hasNext()) {
@@ -58,13 +134,16 @@ public final class ActionPoses {
             if (!(e.getValue().end > now && level.getEntity(e.getKey()) instanceof LivingEntity entity)) {
                 it.remove();
             } else if (e.getValue().charging) {
-                gather(level, entity, e.getValue().pose);
+                if (!e.getValue().aiming() || level.random.nextFloat() < 0.25F + 0.75F * charge(entity, 0.0F)) {
+                    gather(level, entity, e.getValue().pose);
+                }
             }
         }
     }
 
     public static void clear() {
         POSES.clear();
+        LOWERING.clear();
     }
 
     public static void apply(HumanoidModel<?> model, LivingEntity entity, float ageInTicks) {
@@ -72,8 +151,18 @@ public final class ActionPoses {
             ActionPoses.Entry entry = POSES.get(entity.getId());
             if (entry != null && entry.pose == ActionPose.RECALL) {
                 recall(model, entity);
+            } else if (entry != null && entry.aiming()) {
+                aimPose(model, entity, entry, Mth.frac(ageInTicks));
             } else if (entry != null) {
                 pose(model, entry.pose);
+            } else {
+                ActionPoses.Lowering lowering = LOWERING.get(entity.getId());
+                if (lowering != null) {
+                    float left = 1.0F - (gameTime() - lowering.start + Mth.frac(ageInTicks)) / RAISE_TICKS;
+                    if (left > 0.0F) {
+                        reach(model, lowering.pose, left, 0.0F);
+                    }
+                }
             }
 
             if (shieldUp(entity)) {
@@ -159,6 +248,12 @@ public final class ActionPoses {
         return mc.level == null ? 0L : mc.level.getGameTime();
     }
 
-    private record Entry(ActionPose pose, long end, boolean charging, float aimYaw, float aimPitch) {
+    private record Entry(ActionPose pose, long end, boolean charging, float aimYaw, float aimPitch, boolean held, long start, long raised, boolean shot) {
+        boolean aiming() {
+            return this.held && this.charging;
+        }
+    }
+
+    private record Lowering(ActionPose pose, long start) {
     }
 }
