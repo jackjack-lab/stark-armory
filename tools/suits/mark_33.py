@@ -44,7 +44,7 @@ b("chest", (-2.6, 23.8, -2.3), (5.2, .8, 4.8), ["s"])
 # --- back: long folded wing cases
 b("chest", (-.8, 13, 2.3), (1.6, 10.4, 1.3), ["s"])
 b("chest", (.7, 9.4, 3.1), (2.4, 13.8, .7), ["p", on("back", saw(3.1, 1.1, .5))], rot=(-13, 0, 5), pivot=(1.4, 23, 3.2), pair=True)
-b("chest", (1, 7.6, 2.7), (1.6, 3, .5), ["s"], rot=(-15, 0, 5), pivot=(1.4, 23, 3.2), pair=True)
+b("chest", (1, 7.6, 2.7), (1.6, 3, .5), ["s"], rot=(-20, 0, 5), pivot=(1.4, 23, 3.2), pair=True)
 b("boosters", (1.4, 15, 2.2), (1.7, 2.2, 1), ["d", on("down", "g")], pair="same")
 # --- arms: a spiked shoulder and a scythe folded along the forearm
 b("arm", (3.9, 13.6, -2), (4, 10.6, 4), ["d"])

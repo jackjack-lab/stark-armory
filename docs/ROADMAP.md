@@ -28,3 +28,8 @@ Le tute non ancora rifatte usano una copia del vecchio modello col proprio id.
 - [x] Gruppo 5: Mk22, Mk23, Mk25, Mk26, Mk27
 - [x] Gruppo 6: Mk28 - Mk32
 - [x] Gruppo 7: Mk33 - Mk38
+- [x] Gruppo 8: Mk39, Mk41 - Mk44
+- [x] Gruppo 9: Mk45 - Mk50
+- [x] Gruppo 10: Mk85, War Machine Mk I e II, Iron Patriot, Iron Monger
+- [x] Gruppo 11: Extremis, Bleeding Edge, Model Prime, Space Armor, Stealth Armor
+- [x] Gruppo 12: Thorbuster, Superior Iron Man, Ironheart

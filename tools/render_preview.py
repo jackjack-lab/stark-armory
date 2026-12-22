@@ -3,7 +3,7 @@
 Per suit art/preview/<id>.png: front, side, back, three quarters; in colour, in grey, as a black silhouette.
 Also writes the 16x16 item icons and art/preview/_sheet_N.png with many suits side by side.
 """
-import importlib, math, sys, time
+import importlib, math, os, sys, time
 from concurrent.futures import ProcessPoolExecutor
 from suitkit import ASSETS, PIECE, ROOT, rotation, share, write_png
 
@@ -103,12 +103,12 @@ def work(id):
     issues = suit.problems()
     suit.export()
     # Colour large, grey and silhouette at half size, all from one pass.
-    s = 9 if suit.mech else 12
+    s = 10  # the same for everyone, or the silhouettes could not be compared
     w, h = 300, 440
     px = bytearray(bytes(BACK + (255,)) * (w * 4 * h * 2))
     small = {}
     for n, (view, (yaw, pitch)) in enumerate(VIEWS.items()):
-        rows = raster(suit, yaw, pitch, s, w, h, (0, 16.5, 0))
+        rows = raster(suit, yaw, pitch, s, w, h, (0, 18.5, 0))
         half = [r[::2] for r in rows[::2]]
         paste(px, w * 4, n * w, 0, rows)
         paste(px, w * 4, n * w // 2, h, half, grey)
@@ -145,7 +145,7 @@ def everyone():
 
 if __name__ == "__main__":
     ids = everyone() if sys.argv[1:] == ["all"] else sys.argv[1:]
-    with ProcessPoolExecutor(1 if len(ids) < 2 else 4) as pool:
+    with ProcessPoolExecutor(1 if len(ids) < 2 else max(2, min(6, (os.cpu_count() or 4) - 2))) as pool:
         done = list(pool.map(work, ids))
     share([d[4] for d in done])
     if len(ids) > 1:

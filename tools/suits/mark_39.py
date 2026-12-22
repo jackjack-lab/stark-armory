@@ -48,7 +48,7 @@ b("chest", (3.1, 33.8, 4.6), (.6, 1.4, .6), ["s"], pair=True)
 for y in (15.4, 21.4):
     b("chest", (-1.6, y, 3.6), (3.2, 1, 1.4), ["s"])
 b("boosters", (1.7, 11.4, 3), (3.4, 2.4, 3.6), ["s", on("down", "g")], pair="same")
-b("chest", (5.2, 13.8, 4.5), (1.8, 4, .6), ["r"], pair=True)
+b("chest", (4.9, 13.4, 6), (1.2, 3.6, .6), ["r"], pair=True)
 b("chest", (3.1, 13.4, 6.8), (.6, 4, 1.8), ["r"], pair=True)
 # --- arms: plain cylinders, one checked cap
 b("arm", (3.9, 13.6, -2.2), (4.2, 10.6, 4.4), ["d"])
