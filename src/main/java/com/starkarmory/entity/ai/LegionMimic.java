@@ -305,7 +305,8 @@ final class LegionMimic {
 
         double cap = Math.max(0.26, lead * 1.2 + 0.12);
         Vec3 want = new Vec3(offset.x, 0.0, offset.z).scale(0.22).add(leader.velocity().multiply(1.0, 0.0, 1.0));
-        if (flat < 0.5 && lead < 0.04) {
+        // In a cramped room two places may touch: whoever is being pushed is close enough.
+        if ((flat < 0.5 || flat < 3.0 && this.push.lengthSqr() > 0.01 && Spacing.taken(this.shell, spot)) && lead < 0.04) {
             want = Vec3.ZERO;
         }
 
@@ -342,15 +343,20 @@ final class LegionMimic {
         double radius = CommonConfig.LEGION_SPACING.get() * (1.4 + ring);
         Vec3 out = AbilityTargets.forward((float)angle);
 
-        for (double share : new double[]{1.0, 0.7, 0.45}) {
+        Vec3 crowded = null;
+        for (double share : new double[]{1.0, 0.7, 0.45, 1.3}) {
             Vec3 at = owner.position().add(out.scale(radius * share));
             BlockHitResult hit = level.clip(new ClipContext(at.add(0.0, 2.5, 0.0), at.subtract(0.0, 6.0, 0.0), Block.COLLIDER, Fluid.NONE, this.shell));
             if (hit.getType() != Type.MISS && !hit.isInside()) {
-                return hit.getLocation();
+                if (!Spacing.taken(this.shell, hit.getLocation())) {
+                    return hit.getLocation();
+                }
+
+                crowded = crowded == null ? hit.getLocation() : crowded;
             }
         }
 
-        return null;
+        return crowded;
     }
 
     private Vec3 separation(ServerLevel level, ServerPlayer owner) {

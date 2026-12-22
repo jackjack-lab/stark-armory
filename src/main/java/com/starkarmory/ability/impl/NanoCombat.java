@@ -1,5 +1,8 @@
 package com.starkarmory.ability.impl;
 
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.damagesource.CombatRules;
+import com.starkarmory.ability.AbilityTuning;
 import com.starkarmory.ability.AbilityTargets;
 import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.ability.Ability;
@@ -78,7 +81,21 @@ public final class NanoCombat {
                         bonus *= CommonConfig.PVP_MULTIPLIER.get().floatValue();
                     }
 
-                    event.setAmount(event.getAmount() + bonus);
+                    LivingEntity struck = event.getEntity();
+                    if (AbilityTuning.has(suit, blades, "damage")) {
+                        // The blade replaces the fist; a held weapon keeps its own damage on top. Weak swings stay weak.
+                        float swing = player.getMainHandItem().isEmpty() ? Math.min(1.5F, event.getAmount()) : 1.0F;
+                        float held = player.getMainHandItem().isEmpty() ? 0.0F : event.getAmount();
+                        float blow = AbilityTuning.value(suit, blades, "damage", 0.0F) * CommonConfig.ABILITY_DAMAGE_MULTIPLIER.get().floatValue() * swing;
+                        if (struck instanceof Player) {
+                            blow *= CommonConfig.PVP_MULTIPLIER.get().floatValue();
+                        }
+
+                        event.setAmount(pierce(struck, held + blow, AbilityTuning.value(suit, blades, "pierce", 0.0F)));
+                    } else {
+                        event.setAmount(event.getAmount() + bonus);
+                    }
+
                     if (!player.getAbilities().instabuild) {
                         SuitEnergy.extract(chest, 40, false);
                     }
@@ -89,10 +106,41 @@ public final class NanoCombat {
                     }
 
                     player.level()
-                        .playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.8F, 1.4F);
+                        .playSound(null, victim.getX(), victim.getY(), victim.getZ(), blades.nanites() ? SoundEvents.PLAYER_ATTACK_SWEEP : ModSounds.CLAW_SLASH.get(), SoundSource.PLAYERS, 0.8F, 1.4F);
                 }
             }
         }
+    }
+
+    /** The damage that, against the full armor, does as much as this one against only a part of it. */
+    private static float pierce(LivingEntity target, float amount, float ignored) {
+        if (ignored <= 0.0F || target.getArmorValue() <= 0) {
+            return amount;
+        }
+
+        float toughness = (float)target.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
+        float wanted = CombatRules.getDamageAfterAbsorb(amount, target.getArmorValue() * (1.0F - ignored), toughness);
+        float low = amount;
+        float high = amount * 5.0F;
+        for (int i = 0; i < 20; i++) {
+            float middle = (low + high) / 2.0F;
+            if (CombatRules.getDamageAfterAbsorb(middle, target.getArmorValue(), toughness) < wanted) {
+                low = middle;
+            } else {
+                high = middle;
+            }
+        }
+
+        return high;
+    }
+
+    /** Whether the arms carry blades that replace the bare punch. */
+    public static boolean bladesOut(ServerPlayer player) {
+        SuitDefinition suit = SuitCapabilities.fullSuit(player);
+        return suit != null
+            && AbilityToggles.active(player.getItemBySlot(EquipmentSlot.CHEST))
+                .stream()
+                .anyMatch(a -> a instanceof NanoBladesAbility && AbilityTuning.has(suit, a, "damage"));
     }
 
     private static boolean inFront(Player player, Vec3 from) {

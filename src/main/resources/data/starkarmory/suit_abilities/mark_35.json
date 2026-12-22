@@ -1,0 +1,7 @@
+{
+  "grapple_claws": {
+    "range": 14,
+    "energy": 1500,
+    "cooldown": 5
+  }
+}

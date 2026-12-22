@@ -61,6 +61,8 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
     private UUID wearerId;
     private final IntSet struck = new IntOpenHashSet();
     private int hits;
+    private boolean harmless;
+    private boolean exact;
     private boolean blocked;
     private int lerpSteps;
     private double lerpX;
@@ -233,6 +235,18 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
         return this;
     }
 
+    /** Touches nobody on its way. */
+    public SuitPieceEntity harmless() {
+        this.harmless = true;
+        return this;
+    }
+
+    /** Hits for its damage as written, however fast it is. */
+    public SuitPieceEntity exact() {
+        this.exact = true;
+        return this;
+    }
+
     public SuitPieceEntity ghost(int ticks) {
         this.noclipTicks = ticks;
         return this;
@@ -362,7 +376,7 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
 
     private void strike(Vec3 velocity) {
         double speed = velocity.length();
-        if (!(speed < 0.25)) {
+        if (!(speed < 0.25) && !this.harmless) {
             Entity owner = this.ownerId == null ? null : ((ServerLevel)this.level()).getEntity(this.ownerId);
 
             for (LivingEntity victim : this.level()
@@ -377,7 +391,7 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
                 )) {
                 this.struck.add(victim.getId());
                 this.hits++;
-                float damage = this.impactDamage * (float)(0.6 + speed);
+                float damage = this.exact ? this.impactDamage : this.impactDamage * (float)(0.6 + speed);
                 AbilityTargets.hurt(victim, ModDamageTypes.source(this.level(), ModDamageTypes.SUIT_PIECE, this, owner), damage);
                 victim.knockback(0.5 + speed * 0.6, -velocity.x, -velocity.z);
                 this.level().playSound(null, this.getX(), this.getY(), this.getZ(), ModSounds.METAL_CLANK.get(), SoundSource.NEUTRAL, 0.9F, 0.8F);

@@ -1,0 +1,6 @@
+{
+  "passive": {
+    "wake_damage": 8,
+    "walk_speed": 60
+  }
+}

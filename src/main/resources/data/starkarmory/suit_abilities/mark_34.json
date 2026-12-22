@@ -1,0 +1,12 @@
+{
+  "southpaw_punch": {
+    "damage": 22,
+    "energy": 3000,
+    "cooldown": 8
+  },
+  "hold_grip": {
+    "duration": 2,
+    "energy": 2000,
+    "cooldown": 8
+  }
+}

@@ -38,7 +38,7 @@ public final class SentryOrders {
                             shell.follow();
                             break;
                         case GUARD:
-                            shell.guard(player.position().add(ring(count)));
+                            shell.guard(player.position().add(ring(count + 1)));
                             break;
                         case RETURN:
                             if (record.home() == null) {
@@ -60,12 +60,9 @@ public final class SentryOrders {
         }
     }
 
+    /** Around the player, never on the spot where the player stands: the first index is 1. */
     private static Vec3 ring(int index) {
-        if (index == 0) {
-            return Vec3.ZERO;
-        }
-
-        double angle = index * 2.4;
+double angle = index * 2.4;
         double radius = 2.0 + index * 0.4;
         return new Vec3(Math.cos(angle) * radius, 0.0, Math.sin(angle) * radius);
     }

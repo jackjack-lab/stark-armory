@@ -1,0 +1,12 @@
+{
+  "energy_blades": {
+    "damage": 12,
+    "pierce": 0.3,
+    "energy": 500
+  },
+  "energy_shield": {
+    "duration": 4,
+    "recharge": 10,
+    "energy": 1000
+  }
+}

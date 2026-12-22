@@ -1,5 +1,6 @@
 package com.starkarmory.suit;
 
+import com.starkarmory.ability.impl.NanoCombat;
 import com.starkarmory.ability.AbilityTuning;
 import com.starkarmory.ability.AbilityTargets;
 import com.starkarmory.ability.AbilityToggles;
@@ -87,6 +88,9 @@ public final class SuitPowers {
     public static final String DIVE_SPEED = "starkarmory.dive_speed";
     public static final String EVADE_UNTIL = "starkarmory.evade_until";
     public static final String ICED_UNTIL = "starkarmory.iced_until";
+    public static final String SPLIT_UNTIL = "starkarmory.split_until";
+    private static final String CUSHION = "starkarmory.cushion";
+    private static final String CUSHION_UNTIL = "starkarmory.cushion_until";
     public static final String FROST = "starkarmory.frost";
     public static final String HEAT = "starkarmory.heat";
     public static final int MAX_HEAT = 200;
@@ -348,15 +352,19 @@ public final class SuitPowers {
     private static void sonicWake(ServerPlayer player, SuitDefinition suit, long now) {
         if (player.getAbilities().flying) {
             StarkPlayerData.get(player).ifPresent(data -> {
-                if (!(data.motion().speed() < 2.2)) {
+                if (!(data.motion().speed() < Math.min(WAKE_SPEED, 0.9 * 0.75 * suit.stats().flightSpeed()))) {
                     if (now - LAST_WAKE.getOrDefault(player.getUUID(), 0L) >= 30L) {
                         LAST_WAKE.put(player.getUUID(), now);
                         ServerLevel level = player.serverLevel();
                         Vec3 at = player.position().add(0.0, 1.0, 0.0);
                         level.sendParticles(ParticleTypes.SONIC_BOOM, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
                         level.sendParticles(ParticleTypes.CLOUD, at.x, at.y, at.z, 30, 1.4, 0.7, 1.4, 0.06);
-                        level.playSound(null, at.x, at.y, at.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1.6F, 1.6F);
-                        Shockwave.blast(level, player, player, at, 4.0, 6.0F * damageScale(suit), 1.2F);
+                        level.playSound(null, at.x, at.y, at.z, ModSounds.SONIC_WAVE.get(), SoundSource.PLAYERS, 1.6F, 1.3F);
+                        Shockwave.blast(
+                            level, player, player, at, 4.0,
+                            AbilityTuning.passive(suit, "wake_damage", 6.0F * suit.stats().damageMultiplier()) * CommonConfig.ABILITY_DAMAGE_MULTIPLIER.get().floatValue(),
+                            1.2F, true
+                        );
                     }
                 }
             });
@@ -490,6 +498,13 @@ public final class SuitPowers {
 
     public static void onAttack(LivingAttackEvent event) {
         DamageSource source = event.getSource();
+        if (event.getEntity() instanceof ServerPlayer split
+            && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+            && split.getPersistentData().getLong(SPLIT_UNTIL) > split.level().getGameTime()) {
+            event.setCanceled(true);
+            return;
+        }
+
         if (event.getEntity() instanceof ServerPlayer player
             && source.is(DamageTypeTags.IS_PROJECTILE)
             && player.getPersistentData().getLong("starkarmory.evade_until") > player.level().getGameTime()) {
@@ -512,7 +527,7 @@ public final class SuitPowers {
         long now = victim.level().getGameTime();
         float amount = event.getAmount();
         if (source.getEntity() instanceof ServerPlayer attacker && attacker != victim) {
-            if (source.is(DamageTypes.PLAYER_ATTACK) && source.getDirectEntity() == attacker && attacker.getMainHandItem().isEmpty() && !AbilityTargets.striking()) {
+            if (source.is(DamageTypes.PLAYER_ATTACK) && source.getDirectEntity() == attacker && attacker.getMainHandItem().isEmpty() && !AbilityTargets.striking() && !NanoCombat.bladesOut(attacker)) {
                 amount += SuitCapabilities.of(attacker).punchBonus();
             }
 
@@ -567,6 +582,7 @@ public final class SuitPowers {
 
     private static float taken(ServerPlayer player, SuitDefinition suit, DamageSource source, float amount, long now) {
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        amount = cushioned(player, amount, now);
         Vec3 from = source.getSourcePosition();
         if (suit.has(SuitTrait.FRONT_PLATED) && from != null && !source.is(DamageTypeTags.BYPASSES_ARMOR)) {
             double facing = facing(player, from);
@@ -598,6 +614,27 @@ public final class SuitPowers {
         }
 
         return amount;
+    }
+
+    /** Swallows this much damage within the next ten seconds. */
+    public static void cushion(ServerPlayer player, float amount) {
+        player.getPersistentData().putFloat(CUSHION, amount);
+        player.getPersistentData().putLong(CUSHION_UNTIL, player.level().getGameTime() + 200L);
+        hud(player, Component.translatable("hud.starkarmory.cushion", Math.round(amount)), false);
+    }
+
+    private static float cushioned(ServerPlayer player, float amount, long now) {
+        CompoundTag data = player.getPersistentData();
+        float left = data.getLong(CUSHION_UNTIL) > now ? data.getFloat(CUSHION) : 0.0F;
+        if (left <= 0.0F || amount <= 0.0F) {
+            return amount;
+        }
+
+        float taken = Math.min(left, amount);
+        data.putFloat(CUSHION, left - taken);
+        player.serverLevel().sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY(0.6), player.getZ(), 16, 0.5, 0.6, 0.5, 0.1);
+        hud(player, Component.translatable("hud.starkarmory.cushion", Math.round(left - taken)), false);
+        return amount - taken;
     }
 
     private static void reflect(ServerPlayer player, DamageSource source, float amount) {

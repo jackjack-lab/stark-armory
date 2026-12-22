@@ -1,0 +1,8 @@
+{
+  "ground_slam": {
+    "damage": 18,
+    "radius": 5,
+    "energy": 2500,
+    "cooldown": 6
+  }
+}

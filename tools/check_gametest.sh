@@ -2,6 +2,7 @@
 # Esegue tutti i GameTest e mostra solo l'esito.
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p run-gametest build
+rm -rf run-gametest/world run-gametest/gameteststructures-world
 echo "eula=true" > run-gametest/eula.txt
 timeout 170 ./gradlew runGameTestServer --console=plain > build/check_gametest.log 2>&1
 RC=$?

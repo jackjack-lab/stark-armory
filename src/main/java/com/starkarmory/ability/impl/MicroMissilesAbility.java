@@ -75,7 +75,7 @@ public final class MicroMissilesAbility extends Ability {
             ctx.level().addFreshEntity(missile);
         }
 
-        playSound(player, ModSounds.MISSILE_LAUNCH.get(), 1.0F, 1.0F);
+        playSound(player, this.count <= 2 ? ModSounds.TORPEDO.get() : ModSounds.MISSILE_LAUNCH.get(), 1.0F, 1.0F);
         return true;
     }
 

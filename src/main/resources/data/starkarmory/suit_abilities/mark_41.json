@@ -1,0 +1,7 @@
+{
+  "evade_split": {
+    "duration": 3,
+    "energy": 5000,
+    "cooldown": 25
+  }
+}

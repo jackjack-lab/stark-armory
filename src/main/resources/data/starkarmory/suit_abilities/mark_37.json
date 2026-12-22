@@ -1,0 +1,13 @@
+{
+  "torpedoes": {
+    "damage": 12,
+    "count": 2,
+    "energy": 3000,
+    "cooldown": 8
+  },
+  "sonar": {
+    "duration": 10,
+    "energy": 1500,
+    "cooldown": 12
+  }
+}

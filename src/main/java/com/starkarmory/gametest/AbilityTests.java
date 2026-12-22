@@ -1,5 +1,12 @@
 package com.starkarmory.gametest;
 
+import com.starkarmory.entity.MechEntity;
+import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.damagesource.CombatRules;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import com.starkarmory.registry.ModEffects;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import com.starkarmory.ability.AbilityToggles;
 import com.starkarmory.ability.AbilityManager;
 import net.minecraft.resources.ResourceLocation;
@@ -38,7 +45,7 @@ public final class AbilityTests {
     static void run(GameTestHelper helper, ServerPlayer player, IntConsumer step) {
         int[] age = {0};
         helper.onEachTick(() -> {
-            if (!player.isRemoved()) {
+            if (!player.isRemoved() && (player.getY() > 300.0 || player.getY() < 0.0 || TestSuits.areaTicking(helper, player.position()))) {
                 TestSuits.tick(player);
                 step.accept(++age[0]);
             }
@@ -307,6 +314,282 @@ public final class AbilityTests {
                 double before = player.getVisibilityPercent(null);
                 TestSuits.use(player, "chameleon");
                 TestSuits.near(0.4 * before, player.getVisibilityPercent(null), "visibility");
+                done(helper, player);
+            }
+        });
+    }
+
+    static Husk husk(ServerPlayer player, double ahead) {
+        Husk husk = EntityType.HUSK.create(player.level());
+        husk.setNoGravity(true);
+        husk.setSilent(true);
+        husk.setPos(player.getX(), player.getY(), player.getZ() + ahead);
+        husk.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500.0);
+        husk.setHealth(500.0F);
+        husk.getAttribute(Attributes.ARMOR).setBaseValue(0.0);
+        player.level().addFreshEntity(husk);
+        return husk;
+    }
+
+    /** A blade replaces the bare fist and does what it says; the energy one ignores 30% of the armor. */
+    static void blade(GameTestHelper helper, String suit, String ability, double height, double armor, float damage, float ignored) {
+        ServerPlayer player = TestSuits.duelist(helper, suit, height);
+        LivingEntity target = TestSuits.target(player, 2.5, 0.0);
+        target.getAttribute(Attributes.ARMOR).setBaseValue(armor);
+        run(helper, player, age -> {
+            if (age == 5) {
+                TestSuits.use(player, ability);
+                target.hurt(player.damageSources().playerAttack(player), 1.0F);
+                float expected = CombatRules.getDamageAfterAbsorb(damage, (float)armor * (1.0F - ignored), 0.0F);
+                check(Math.abs(TestSuits.lost(target) - expected) < 0.1F, suit + " blade: expected " + expected + ", got " + TestSuits.lost(target));
+                done(helper, player, target);
+            }
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void mark30Blade(GameTestHelper helper) {
+        blade(helper, "mark_30", "hidden_blades", 995, 0.0, 9.0F, 0.0F);
+    }
+
+    @GameTest(template = "empty")
+    public static void mark33Blades(GameTestHelper helper) {
+        blade(helper, "mark_33", "energy_blades", 1030, 16.0, 12.0F, 0.3F);
+    }
+
+    /** Four seconds up, then ten to recharge. */
+    @GameTest(template = "empty", timeoutTicks = 160)
+    public static void mark33Shield(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_33", 1065);
+        run(helper, player, age -> {
+            if (age == 5) {
+                TestSuits.use(player, "energy_shield");
+            } else if (age == 70) {
+                check(on(player, "energy_shield"), "the shield fell too early");
+            } else if (age == 95) {
+                check(!on(player, "energy_shield"), "the shield is still up");
+                TestSuits.use(player, "energy_shield");
+                check(!on(player, "energy_shield"), "the shield came back without recharging");
+                done(helper, player);
+            }
+        });
+    }
+
+    /** Three dashes in a row, a fourth only after the recharge. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void mark31ThreeDashes(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_31", 1100);
+        int[] dashes = new int[1];
+        run(helper, player, age -> {
+            if (age >= 5 && age % 10 == 5) {
+                player.setDeltaMovement(Vec3.ZERO);
+                TestSuits.use(player, "dash");
+            } else if (age % 10 == 7 && player.getDeltaMovement().length() > 1.0) {
+                dashes[0]++;
+            }
+
+            if (age == 78) {
+                check(dashes[0] == 3, "dashes in 4 seconds: " + dashes[0]);
+            } else if (age == 100) {
+                check(dashes[0] == 4, "dashes after one recharge: " + dashes[0]);
+                done(helper, player);
+            }
+        });
+    }
+
+    /** The wave throws a mob outwards and swallows the first fifteen points of damage. */
+    @GameTest(template = "empty")
+    public static void mark32Wave(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_32", 1135);
+        LivingEntity target = TestSuits.target(player, 3.0, 0.0);
+        run(helper, player, age -> {
+            if (age == 5) {
+                TestSuits.use(player, "repulse_wave");
+                check(target.getDeltaMovement().z > 0.5, "not pushed: " + target.getDeltaMovement());
+                net.minecraftforge.event.entity.living.LivingHurtEvent hurt = new net.minecraftforge.event.entity.living.LivingHurtEvent(
+                    player, player.damageSources().generic(), 20.0F
+                );
+                SuitPowers.onHurt(hurt);
+                TestSuits.near(5.0, hurt.getAmount(), "damage past the cushion");
+                done(helper, player, target);
+            }
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 160)
+    public static void mark34Left(GameTestHelper helper) {
+        charged(helper, "mark_34", "southpaw_punch", 1170, 3, 32, 22, 0.1F);
+    }
+
+    /** Held for two seconds in front of the suit, free again afterwards. */
+    @GameTest(template = "empty", timeoutTicks = 160)
+    public static void mark34Grip(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_34", 1205);
+        LivingEntity target = husk(player, 2.5);
+        run(helper, player, age -> {
+            if (age == 5) {
+                TestSuits.use(player, "hold_grip");
+            } else if (age == 40) {
+                check(target.hasEffect(ModEffects.STUNNED.get()) && target.distanceTo(player) < 2.0F, "not held: " + target.distanceTo(player));
+            } else if (age == 60) {
+                check(!target.hasEffect(ModEffects.STUNNED.get()), "still held");
+                done(helper, player, target);
+            }
+        });
+    }
+
+    /** The claws bring a creature closer, or the suit to a wall. */
+    @GameTest(template = "empty", timeoutTicks = 1500)
+    public static void mark35Claws(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_35", 1240);
+        player.setPos(TestSuits.remote(helper, 7));
+        LivingEntity target = TestSuits.target(player, 10.0, 0.0);
+        run(helper, player, age -> {
+            if (age == 5) {
+                TestSuits.use(player, "grapple_claws");
+                check(target.getDeltaMovement().z < -1.0, "not pulled: " + target.getDeltaMovement());
+                target.discard();
+                helper.getLevel().setBlockAndUpdate(BlockPos.containing(player.getEyePosition()).south(9), Blocks.STONE.defaultBlockState());
+            } else if (age == 70) {
+                check(player.getDeltaMovement().z < 0.1, "moving already");
+            } else if (age == 107) {
+                TestSuits.use(player, "grapple_claws");
+                check(player.getDeltaMovement().z > 1.0, "the wall does not pull: " + player.getDeltaMovement());
+                helper.getLevel().removeBlock(BlockPos.containing(player.getEyePosition()).south(9), false);
+                done(helper, player);
+            }
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void mark36Stun(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_36", 1275);
+        LivingEntity target = husk(player, 6.0);
+        run(helper, player, age -> {
+            if (age == 5) {
+                TestSuits.use(player, "sonic_cannon");
+            } else if (age == 60) {
+                check(target.hasEffect(ModEffects.STUNNED.get()), "not stunned");
+            } else if (age == 75) {
+                check(!target.hasEffect(ModEffects.STUNNED.get()) && target.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "after the stun it should only be slow");
+                done(helper, player, target);
+            }
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void mark37Torpedoes(GameTestHelper helper) {
+        strike(helper, "mark_37", "torpedoes", 1310, 14, 80, 24, 0.1F);
+    }
+
+    /** Nothing hurts the wearer for three seconds, and the pieces are back on afterwards. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void mark41Split(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_41", 1345);
+        run(helper, player, age -> {
+            if (age == 5) {
+                TestSuits.use(player, "evade_split");
+            } else if (age == 50) {
+                net.minecraftforge.event.entity.living.LivingAttackEvent hit = new net.minecraftforge.event.entity.living.LivingAttackEvent(
+                    player, player.damageSources().generic(), 10.0F
+                );
+                SuitPowers.onAttack(hit);
+                check(hit.isCanceled(), "hurt while split");
+            } else if (age == 130) {
+                int launched = player.getItemBySlot(EquipmentSlot.CHEST).getOrCreateTagElement("Assembly").getInt("Launched");
+                check(launched == 0, "arms not back: " + launched);
+                done(helper, player);
+            }
+        });
+    }
+
+    /** A pilot sitting in a mech that hangs in the air on a small platform. */
+    static MechEntity mech(GameTestHelper helper, ServerPlayer pilot, String suit) {
+        BlockPos under = pilot.blockPosition().below();
+        for (BlockPos pos : BlockPos.betweenClosed(under.offset(-3, 0, -3), under.offset(3, 0, 8))) {
+            helper.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        }
+
+        MechEntity mech = MechEntity.create(helper.getLevel(), TestSuits.suit(suit), TestSuits.items(TestSuits.suit(suit)), pilot.position(), 0.0F, null, pilot.getUUID());
+        helper.getLevel().addFreshEntity(mech);
+        mech.enter(pilot);
+        check(mech.pilot() == pilot, "nobody at the controls");
+        return mech;
+    }
+
+    static void clear(GameTestHelper helper, BlockPos feet) {
+        for (BlockPos pos : BlockPos.betweenClosed(feet.offset(-8, -3, -8), feet.offset(8, 8, 24))) {
+            helper.getLevel().removeBlock(pos, false);
+        }
+    }
+
+    static ServerPlayer pilot(GameTestHelper helper, int place) {
+        ServerPlayer player = TestSuits.rider(helper);
+        player.setPos(TestSuits.remote(helper, place));
+        player.setYRot(0.0F);
+        player.setYHeadRot(0.0F);
+        player.setXRot(0.0F);
+        return player;
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 1500)
+    public static void mark38Slam(GameTestHelper helper) {
+        ServerPlayer player = pilot(helper, 5);
+        BlockPos feet = player.blockPosition();
+        MechEntity mech = mech(helper, player, "mark_38");
+        LivingEntity target = TestSuits.target(player, 4.0, 0.0);
+        run(helper, player, age -> {
+            if (age == 10) {
+                // Nobody drives here: the client would tell that it stands.
+                mech.setOnGround(true);
+                TestSuits.use(player, "ground_slam");
+                TestSuits.near(18.0, TestSuits.lost(target), "slam");
+                clear(helper, feet);
+                mech.discard();
+                done(helper, player, target);
+            }
+        });
+    }
+
+    /** Tears a block out of a wall and throws it at somebody. */
+    @GameTest(template = "empty", timeoutTicks = 1500)
+    public static void mark38ThrowsBlocks(GameTestHelper helper) {
+        ServerPlayer player = pilot(helper, 6);
+        BlockPos feet = player.blockPosition();
+        MechEntity mech = mech(helper, player, "mark_38");
+        BlockPos stone = BlockPos.containing(player.getEyePosition()).south(4);
+        helper.getLevel().setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+        LivingEntity[] target = new LivingEntity[1];
+        run(helper, player, age -> {
+            if (age == 10) {
+                TestSuits.use(player, "mech_grab");
+                check(mech.held() instanceof FallingBlockEntity && helper.getLevel().isEmptyBlock(stone), "no block in the hands");
+            } else if (age == 40) {
+                check(mech.held() instanceof FallingBlockEntity, "the block slipped away");
+                target[0] = TestSuits.target(player, 7.0, 0.0);
+                TestSuits.use(player, "mech_grab");
+            } else if (age == 70) {
+                check(TestSuits.lost(target[0]) > 10.0F, "the block did not hit: " + TestSuits.lost(target[0]));
+                clear(helper, feet);
+                mech.discard();
+                done(helper, player, target[0]);
+            }
+        });
+    }
+
+    /** The first fall into the void is caught, the next one within five minutes is not. */
+    @GameTest(template = "empty")
+    public static void mark39VoidRescue(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_39", 1450);
+        run(helper, player, age -> {
+            if (age == 5) {
+                player.setPos(player.getX(), -90.0, player.getZ());
+            } else if (age == 6) {
+                // Fake players ignore teleports: the parachute tells.
+                check(player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING), "not rescued");
+                player.removeAllEffects();
+            } else if (age == 9) {
+                check(!player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING), "rescued twice in a row");
                 done(helper, player);
             }
         });

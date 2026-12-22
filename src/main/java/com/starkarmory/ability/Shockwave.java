@@ -25,6 +25,13 @@ public final class Shockwave {
     }
 
     public static void blast(ServerLevel level, Entity source, @Nullable Player attacker, Vec3 center, double radius, float damage, float strength) {
+        blast(level, source, attacker, center, radius, damage, strength, false);
+    }
+
+    /** With even damage everybody within the radius takes the same. */
+    public static void blast(
+        ServerLevel level, Entity source, @Nullable Player attacker, Vec3 center, double radius, float damage, float strength, boolean even
+    ) {
         AABB area = new AABB(center, center).inflate(radius, 2.0, radius);
         DamageSource cause = attacker != null
             ? level.damageSources().playerAttack(attacker)
@@ -35,7 +42,7 @@ public final class Shockwave {
             if (!(distance > radius)) {
                 float falloff = (float)(1.0 - distance / radius);
                 if (damage > 0.0F && (target instanceof Enemy || target instanceof Player)) {
-                    float amount = damage * falloff;
+                    float amount = even ? damage : damage * falloff;
                     if (target instanceof Player) {
                         amount *= CommonConfig.PVP_MULTIPLIER.get().floatValue();
                     }

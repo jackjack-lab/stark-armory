@@ -125,6 +125,14 @@ public class MicroMissileEntity extends Projectile implements StarkProjectile {
         Vec3 back = new Vec3(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
         if (!(back.lengthSqr() < 1.0E-6)) {
             Vec3 tail = this.position().subtract(back.normalize().scale(0.25));
+            if (this.isInWater()) {
+                for (int i = 0; i < 3; i++) {
+                    this.level().addParticle(ParticleTypes.BUBBLE, tail.x, tail.y + 0.1, tail.z, 0.0, 0.02, 0.0);
+                }
+
+                return;
+            }
+
             this.level().addParticle(ParticleTypes.SMALL_FLAME, tail.x, tail.y + 0.1, tail.z, 0.0, 0.0, 0.0);
             this.level().addParticle(ParticleTypes.SMOKE, tail.x, tail.y + 0.1, tail.z, 0.0, 0.01, 0.0);
         }

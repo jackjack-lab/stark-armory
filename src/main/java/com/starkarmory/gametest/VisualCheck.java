@@ -263,5 +263,34 @@ public final class VisualCheck {
         at(520, () -> MC.options.keyUp.setDown(false));
         view(521, CameraType.THIRD_PERSON_FRONT, 5.0F);
         shoot(550, "6_legion_hovers");
+        // 7. A called suit: open in front, then shutting around the pilot.
+        server(552, p -> {
+            p.serverLevel().getEntitiesOfClass(SuitShellEntity.class, p.getBoundingBox().inflate(120.0)).forEach(SuitShellEntity::discard);
+            strip(p);
+            p.teleportTo(p.getX(), p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ()), p.getZ());
+        });
+        at(556, () -> {
+            MC.player.getAbilities().flying = false;
+            MC.player.setYRot(0.0F);
+        });
+        view(557, CameraType.FIRST_PERSON, 8.0F);
+        String[] called = {"mark_7", "mark_3", "mark_17"};
+        server(565, p -> {
+            for (int i = 0; i < called.length; i++) {
+                Vec3 at = p.position().add(i == 0 ? 0.0 : i * 4.0 - 6.0, 0.0, 3.2);
+                SuitDefinition suit = TestSuits.suit(called[i]);
+                SuitShellEntity shell = SuitShellEntity.create(p.serverLevel(), suit, TestSuits.items(suit), at, 0.0F, null, p.getUUID());
+                p.serverLevel().addFreshEntity(shell);
+            }
+        });
+        shoot(580, "7_called_shut");
+        server(582, p -> p.serverLevel().getEntitiesOfClass(SuitShellEntity.class, p.getBoundingBox().inflate(12.0)).forEach(s -> s.openFor(p)));
+        shoot(594, "7_called_opening");
+        shoot(606, "7_called_open");
+        view(607, CameraType.THIRD_PERSON_BACK, 5.0F);
+        server(610, p -> p.teleportTo(p.getX(), p.getY(), p.getZ() + 3.2));
+        shoot(614, "7_called_closing");
+        shoot(618, "7_called_closing_2");
+        shoot(640, "7_called_on");
     }
 }

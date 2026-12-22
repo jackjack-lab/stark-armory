@@ -202,7 +202,7 @@ public final class LegionTests {
 
                 check(zombie.getHealth() < 500.0F, "nobody hit the target");
                 for (SuitShellEntity suit : squad.suits) {
-                    check(suit.getHealth() == suit.getMaxHealth(), "a suit was hit by its own side");
+                    check(suit.getHealth() == suit.getMaxHealth(), "a suit was hit by its own side: " + suit.getHealth() + " of " + suit.getMaxHealth() + " " + suit.getLastDamageSource());
                 }
 
                 zombie.discard();

@@ -1,5 +1,8 @@
 package com.starkarmory.client.render;
 
+import software.bernie.geckolib.cache.object.GeoQuad;
+import org.joml.Vector3f;
+import org.joml.Matrix4f;
 import com.starkarmory.client.flight.FlightPoseRenderer;
 import com.starkarmory.entity.MechEntity;
 import com.starkarmory.entity.ShellMode;
@@ -22,6 +25,8 @@ import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 public class SuitShellRenderer<T extends SuitShellEntity> extends GeoEntityRenderer<T> {
     private final HumanoidModel<T> skeleton;
     private boolean posed;
+    private float opened;
+    private boolean opens;
 
     public SuitShellRenderer(Context context) {
         super(context, new SuitShellModel<>());
@@ -91,6 +96,24 @@ public class SuitShellRenderer<T extends SuitShellEntity> extends GeoEntityRende
         );
     }
 
+    @Override
+    public void renderCubesOfBone(
+        PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int light, int overlay, float red, float green, float blue, float alpha
+    ) {
+        this.opens = this.opened > 0.0F && NanoBack.opens(bone);
+        super.renderCubesOfBone(poseStack, bone, buffer, light, overlay, red, green, blue, alpha);
+    }
+
+    @Override
+    public void createVerticesOfQuad(
+        GeoQuad quad, Matrix4f pose, Vector3f normal, VertexConsumer buffer, int light, int overlay, float red, float green, float blue, float alpha
+    ) {
+        float size = this.animatable instanceof MechEntity ? 2.0F : 1.0F;
+        if (!this.opens || !NanoBack.draw(quad, pose, normal, buffer, light, overlay, red, green, blue, alpha, this.opened, size)) {
+            super.createVerticesOfQuad(quad, pose, normal, buffer, light, overlay, red, green, blue, alpha);
+        }
+    }
+
     private static void match(ModelPart part, GeoBone bone, float x, float y) {
         RenderUtils.matchModelPartRot(part, bone);
         bone.updatePosition(part.x + x, y - part.y, part.z);
@@ -116,6 +139,7 @@ public class SuitShellRenderer<T extends SuitShellEntity> extends GeoEntityRende
             // The glow layer draws the same bones again: resetting them there left it behind in the rest pose.
             SuitBones.showAll(model);
             this.poseSkeleton(shell, partialTick);
+            this.opened = shell.opened(partialTick);
         }
     }
 }

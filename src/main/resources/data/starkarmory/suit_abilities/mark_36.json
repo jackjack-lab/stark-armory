@@ -1,0 +1,8 @@
+{
+  "sonic_cannon": {
+    "stun": 3,
+    "slow": 6,
+    "energy": 4000,
+    "cooldown": 18
+  }
+}

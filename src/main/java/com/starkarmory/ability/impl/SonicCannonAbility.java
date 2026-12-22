@@ -1,5 +1,8 @@
 package com.starkarmory.ability.impl;
 
+import net.minecraftforge.common.Tags.EntityTypes;
+import com.starkarmory.registry.ModSounds;
+import com.starkarmory.registry.ModEffects;
 import com.starkarmory.ability.Ability;
 import com.starkarmory.ability.AbilityContext;
 import com.starkarmory.ability.AbilitySlot;
@@ -17,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class SonicCannonAbility extends Ability {
     private static final double RANGE = 14.0;
-    private static final double CONE = 0.9;
+    private static final double CONE = 0.85;
 
     public SonicCannonAbility() {
         super(Ability.Properties.of(AbilitySlot.SECONDARY, InputType.TAP).energy(4000).cooldown(140).pose(ActionPose.CANNON));
@@ -29,26 +32,28 @@ public final class SonicCannonAbility extends Ability {
         Vec3 eye = player.getEyePosition();
         Vec3 dir = player.getLookAngle();
 
-        for (double d = 1.5; d <= 14.0; d += 1.5) {
+        for (double d = 1.5; d <= RANGE; d += 1.5) {
             Vec3 p = eye.add(dir.scale(d));
             ctx.level().sendParticles(ParticleTypes.SONIC_BOOM, p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
         }
 
-        for (LivingEntity target : ctx.level()
-            .getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(14.0), e -> AbilityTargets.canHarm(player, e) && player.hasLineOfSight(e))) {
-            Vec3 to = target.getBoundingBox().getCenter().subtract(eye);
-            if (!(to.length() > 14.0) && !(to.normalize().dot(dir) < 0.9)) {
-                AbilityTargets.hurt(target, ctx.level().damageSources().sonicBoom(player), 3.0F * ctx.damageScale());
-                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 3));
-                target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 1));
-                if (target instanceof Player) {
-                    target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0));
-                }
+        int stun = ctx.ticks(this, "stun", 0);
+        int slow = ctx.ticks(this, "slow", 100);
+        for (LivingEntity target : AbilityTargets.inCone(player, eye, dir, RANGE, CONE)) {
+            AbilityTargets.hurt(target, ctx.level().damageSources().sonicBoom(player), 3.0F * ctx.damageScale());
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, slow, 3));
+            target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, slow, 1));
+            if (stun > 0 && !target.getType().is(EntityTypes.BOSSES)) {
+                target.addEffect(new MobEffectInstance(ModEffects.STUNNED.get(), stun, 0), player);
+            }
+
+            if (target instanceof Player) {
+                target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0));
             }
         }
 
         showPose(player, ActionPose.CANNON, 10, false);
-        playSound(player, SoundEvents.WARDEN_SONIC_BOOM, 1.2F, 1.3F);
+        playSound(player, ModSounds.SONIC_WAVE.get(), 1.4F, 1.0F);
         return true;
     }
 }

@@ -1,0 +1,9 @@
+{
+  "passive": {
+    "walk_speed": 15
+  },
+  "hidden_blades": {
+    "damage": 9,
+    "energy": 500
+  }
+}

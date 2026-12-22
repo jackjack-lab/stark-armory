@@ -60,7 +60,7 @@ public final class NanoBladesAbility extends Ability {
             if (nanites) {
                 NanoBladesAbility.playSound(ctx.player(), ModSounds.NANO_WEAPON.get(), 1.0F, on ? 1.0F : 0.75F);
             } else {
-                NanoBladesAbility.playSound(ctx.player(), ModSounds.REPULSOR_CHARGE.get(), 0.9F, on ? 1.6F : 0.9F);
+                NanoBladesAbility.playSound(ctx.player(), ModSounds.ENERGY_BLADE.get(), 0.9F, on ? 1.0F : 0.7F);
             }
 
             NanoBladesAbility.hudMessage(

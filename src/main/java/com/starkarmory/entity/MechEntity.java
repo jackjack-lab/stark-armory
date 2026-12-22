@@ -1,5 +1,7 @@
 package com.starkarmory.entity;
 
+import com.starkarmory.ability.AbilityTargets;
+import net.minecraft.world.entity.item.FallingBlockEntity;
 import com.starkarmory.ability.AbilityToggles;
 import com.starkarmory.ability.ModAbilities;
 import com.starkarmory.ability.Shockwave;
@@ -189,6 +191,11 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
         }
     }
 
+    @Override
+    protected void stepIn(LivingEntity target) {
+        this.enter(target);
+    }
+
     @Nullable
     @Override
     public LivingEntity getControllingPassenger() {
@@ -324,7 +331,7 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
         return id < 0 ? null : this.level().getEntity(id);
     }
 
-    public void grab(LivingEntity target) {
+    public void grab(Entity target) {
         target.stopRiding();
         target.ejectPassengers();
         this.entityData.set(HELD, target.getId());
@@ -341,6 +348,7 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
         Entity held = this.held();
         this.release();
         if (held != null) {
+            held.setNoGravity(false);
             held.setDeltaMovement(direction.normalize().scale(2.2).add(0.0, 0.45, 0.0));
             held.hurtMarked = true;
             held.hasImpulse = true;
@@ -370,9 +378,33 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
             held.setPos(spot.x, spot.y, spot.z);
             held.setDeltaMovement(Vec3.ZERO);
             held.fallDistance = 0.0F;
+            if (held instanceof FallingBlockEntity block) {
+                block.setNoGravity(true);
+                block.time = 1;
+            }
         } else {
+            held.setNoGravity(false);
             this.release();
         }
+    }
+
+    /** A flying block hits the first creature in its way. */
+    private boolean crushed(MechEntity.Thrown t) {
+        Player pilot = this.level().getPlayerByUUID(t.pilot());
+        Entity block = t.entity();
+        for (LivingEntity victim : this.level().getEntitiesOfClass(
+            LivingEntity.class,
+            block.getBoundingBox().expandTowards(block.getDeltaMovement()).inflate(0.3),
+            e -> e != this && e != pilot && AbilityTargets.canHarm(pilot != null ? pilot : this, e)
+        )) {
+            AbilityTargets.hurt(victim, pilot != null ? this.damageSources().playerAttack(pilot) : this.damageSources().mobAttack(this), t.damage());
+            block.setDeltaMovement(block.getDeltaMovement().scale(0.15));
+            block.hurtMarked = true;
+            this.level().playSound(null, block.getX(), block.getY(), block.getZ(), ModSounds.HEAVY_PUNCH.get(), SoundSource.NEUTRAL, 1.2F, 0.7F);
+            return true;
+        }
+
+        return false;
     }
 
     private void tickThrown() {
@@ -382,6 +414,11 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
             MechEntity.Thrown t = it.next();
             int age = ++t.ticks()[0];
             Entity entity = t.entity();
+            if (entity instanceof FallingBlockEntity && this.crushed(t)) {
+                it.remove();
+                continue;
+            }
+
             if (!entity.isAlive() || age > 80) {
                 it.remove();
             } else if (age > 3 && (entity.onGround() || entity.horizontalCollision || entity.verticalCollision)) {

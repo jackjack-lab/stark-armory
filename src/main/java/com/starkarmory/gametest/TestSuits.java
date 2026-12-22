@@ -42,9 +42,32 @@ final class TestSuits {
         return player;
     }
 
+    /** Forge's fake players refuse to ride anything; this one only borrows their silent connection. */
+    static ServerPlayer rider(GameTestHelper helper) {
+        UUID id = UUID.randomUUID();
+        GameProfile profile = new GameProfile(id, "r" + id.toString().substring(0, 8));
+        ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), profile);
+        player.connection = new FakePlayer(helper.getLevel(), profile).connection;
+        player.setPos(helper.absoluteVec(Vec3.ZERO));
+        helper.getLevel().addNewPlayer(player);
+        return player;
+    }
+
+    /** A place of its own, far from the other tests and low enough for blocks to exist. */
+    static Vec3 remote(GameTestHelper helper, int index) {
+        Vec3 at = helper.absoluteVec(new Vec3(2.5, 0.0, 2.5));
+        Vec3 origin = new Vec3(at.x, 120.0, at.z + 400.0 + index * 200.0);
+        keepLoaded(helper, origin);
+        return origin;
+    }
+
     static void keepLoaded(GameTestHelper helper, Vec3 center) {
         ChunkPos middle = new ChunkPos(BlockPos.containing(center));
-        ChunkPos.rangeClosed(middle, 4).forEach(pos -> helper.getLevel().setChunkForced(pos.x, pos.z, true));
+        ChunkPos.rangeClosed(middle, 4).forEach(pos -> {
+            // The saved world remembers forced chunks but the test server does not load them: only a fresh order counts.
+            helper.getLevel().setChunkForced(pos.x, pos.z, false);
+            helper.getLevel().setChunkForced(pos.x, pos.z, true);
+        });
     }
 
     static boolean areaTicking(GameTestHelper helper, Vec3 center) {

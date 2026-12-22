@@ -1,5 +1,6 @@
 package com.starkarmory.suit;
 
+import net.minecraft.nbt.CompoundTag;
 import com.starkarmory.ability.AbilityManager;
 import com.starkarmory.energy.SuitEnergy;
 import com.starkarmory.ability.AbilityTuning;
@@ -66,6 +67,7 @@ public final class SuitTraits {
         GameEvent.STEP, GameEvent.HIT_GROUND, GameEvent.SWIM, GameEvent.SPLASH, GameEvent.FLAP, GameEvent.ELYTRA_GLIDE, GameEvent.RESONATE_1
     );
     private static final double MAGNET_RANGE = 7.0;
+    private static final String NEXT_RESCUE = "starkarmory.next_void_rescue";
     private static final double FIELD_RANGE = 8.0;
     private static final Map<UUID, BlockPos> SAFE_GROUND = new HashMap<>();
 
@@ -119,7 +121,7 @@ public final class SuitTraits {
                 }
 
                 if (age % 4 == 0 && has(player, SuitTrait.ITEM_MAGNET)) {
-                    magnet(player);
+                    magnet(player, AbilityTuning.passive(suit, "magnet", (float)MAGNET_RANGE));
                 }
 
                 if (age % 40 == 0 && AbilityToggles.isOn(chest, ModAbilities.REGEN_FIELD.get())) {
@@ -127,7 +129,7 @@ public final class SuitTraits {
                 }
 
                 if (CommonConfig.VOID_RESCUE_ENABLED.get() && has(player, SuitTrait.VOID_RESCUE)) {
-                    voidRescue(player);
+                    voidRescue(player, Math.round(AbilityTuning.passive(suit, "void_rescue", 0.0F) * 20.0F));
                 }
             }
         }
@@ -170,10 +172,10 @@ public final class SuitTraits {
         }
     }
 
-    private static void magnet(ServerPlayer player) {
+    private static void magnet(ServerPlayer player, double range) {
         Vec3 center = player.position().add(0.0, 0.6, 0.0);
 
-        for (ItemEntity item : player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(7.0), itemx -> !itemx.hasPickUpDelay())) {
+        for (ItemEntity item : player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(range), itemx -> !itemx.hasPickUpDelay())) {
             Vec3 pull = center.subtract(item.position());
             if (!(pull.lengthSqr() < 1.0)) {
                 item.setDeltaMovement(pull.normalize().scale(0.35));
@@ -193,11 +195,21 @@ public final class SuitTraits {
             );
     }
 
-    private static void voidRescue(ServerPlayer player) {
+    private static void voidRescue(ServerPlayer player, int recharge) {
         ServerLevel level = player.serverLevel();
         if (player.onGround() && !player.isPassenger()) {
             SAFE_GROUND.put(player.getUUID(), player.blockPosition());
         } else if (!(player.getY() > level.getMinBuildHeight() - 8)) {
+            CompoundTag data = player.getPersistentData();
+            long now = level.getServer().overworld().getGameTime();
+            if (data.getLong(NEXT_RESCUE) > now) {
+                return;
+            }
+
+            if (recharge > 0) {
+                data.putLong(NEXT_RESCUE, now + recharge);
+            }
+
             BlockPos safe = SAFE_GROUND.get(player.getUUID());
             if (safe == null || !level.isLoaded(safe)) {
                 safe = level.dimension() == Level.END ? ServerLevel.END_SPAWN_POINT : level.getSharedSpawnPos();
@@ -225,6 +237,11 @@ public final class SuitTraits {
     @SubscribeEvent
     public static void onAttack(LivingAttackEvent event) {
         LivingEntity entity = event.getEntity();
+        if (event.getSource().getDirectEntity() instanceof LivingEntity attacker && attacker.hasEffect(ModEffects.STUNNED.get())) {
+            event.setCanceled(true);
+            return;
+        }
+
         if (event.getSource().is(DamageTypeTags.IS_FIRE) && has(entity, SuitTrait.FIRE_IMMUNE)
             || event.getSource().is(DamageTypes.LIGHTNING_BOLT) && has(entity, SuitTrait.LIGHTNING_PROOF)) {
             event.setCanceled(true);
@@ -254,7 +271,8 @@ public final class SuitTraits {
         Player player = event.getEntity();
         float speed = event.getNewSpeed();
         if (has(player, SuitTrait.FAST_DIGGING)) {
-            speed *= 1.8F;
+            SuitDefinition suit = SuitCapabilities.fullSuit(player);
+            speed *= suit == null ? 1.8F : 1.0F + AbilityTuning.passive(suit, "dig_speed", 80.0F) / 100.0F;
         }
 
         if (has(player, SuitTrait.SWIM_SPEED) && player.isEyeInFluid(FluidTags.WATER)) {

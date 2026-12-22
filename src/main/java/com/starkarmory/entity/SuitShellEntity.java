@@ -1,5 +1,6 @@
 package com.starkarmory.entity;
 
+import com.starkarmory.entity.ai.Spacing;
 import java.util.Set;
 import java.util.Objects;
 import java.util.HashSet;
@@ -87,6 +88,9 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     private static final RawAnimation OPEN = RawAnimation.begin().thenPlayAndHold("suit_open");
     private static final RawAnimation CLOSE = RawAnimation.begin().thenPlayAndHold("suit_close");
     private static final int OPEN_TIMEOUT = 1200;
+    private static final int TURNING_TICKS = 6;
+    private static final int OPENING_TICKS = 18;
+    private static final int CLOSING_TICKS = 9;
     private static final int FLIGHT_TIMEOUT = 900;
     private static final int STUCK_TICKS = 60;
     private static final double LANDING_DISTANCE = 2.5;
@@ -114,6 +118,12 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     private int cleanSlateDelay;
     private int formationSlot;
     private int motionTick = -1;
+    @Nullable
+    private Vec3 landing;
+    private float openYaw;
+    private float opened;
+    private float openedBefore;
+    private int openTicks;
 
     public SuitShellEntity(EntityType<? extends SuitShellEntity> type, Level level) {
         super(type, level);
@@ -193,6 +203,11 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         this.motionTick = this.tickCount;
     }
 
+    /** Client: how far the back has opened, from 0 to 1. */
+    public float opened(float partialTick) {
+        return Mth.lerp(partialTick, this.openedBefore, this.opened);
+    }
+
     public int formationSlot() {
         return this.formationSlot;
     }
@@ -241,6 +256,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     public void flyTo(LivingEntity target, boolean catchMode, int ghostTicks) {
         this.targetId = target.getUUID();
         this.noclipTicks = ghostTicks;
+        this.landing = null;
         this.setMode(catchMode ? ShellMode.CATCH : ShellMode.DRONE);
     }
 
@@ -327,7 +343,12 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!this.level().isClientSide) {
+        if (this.level().isClientSide) {
+            this.openedBefore = this.opened;
+            this.openTicks = this.mode() == ShellMode.OPEN ? this.openTicks + 1 : 0;
+            float step = this.openTicks > TURNING_TICKS ? 1.0F / (OPENING_TICKS - TURNING_TICKS) : (this.openTicks > 0 ? 0.0F : -1.0F / CLOSING_TICKS);
+            this.opened = Mth.clamp(this.opened + step, 0.0F, 1.0F);
+        } else {
             this.modeTicks++;
             if (this.tickCount % 10 == 0) {
                 ItemStack chest = this.items.get(SuitRack.index(EquipmentSlot.CHEST));
@@ -348,8 +369,13 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
 
             if (this.mode() == ShellMode.OPEN) {
                 LivingEntity target = this.target();
-                if (target != null) {
-                    this.getLookControl().setLookAt(target, 30.0F, 30.0F);
+                float yaw = Mth.approachDegrees(this.getYRot(), this.openYaw, 30.0F);
+                this.setYRot(yaw);
+                this.yBodyRot = this.yHeadRot = yaw;
+                this.setXRot(0.0F);
+                if (target != null && this.modeTicks >= OPENING_TICKS && this.steppedInto(target)) {
+                    this.stepIn(target);
+                    return;
                 }
 
                 if (this.modeTicks > 1200) {
@@ -357,6 +383,14 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
                 }
             }
 
+            if (this.mode() == ShellMode.CLOSING) {
+                this.shutAround();
+                if (this.isRemoved()) {
+                    return;
+                }
+            }
+
+            Spacing.apart(this);
             if (this.motionTick < this.tickCount - 1) {
                 this.setMotion(this.ownMotion());
                 this.motionTick = -1;
@@ -367,7 +401,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     /** Outside the Legion nobody is there to copy: the suit's own speed tells. */
     private SuitMotionState ownMotion() {
         ShellMode mode = this.mode();
-        if (mode == ShellMode.STANDING || mode == ShellMode.OPEN) {
+        if (mode == ShellMode.STANDING || mode == ShellMode.OPEN || mode == ShellMode.CLOSING) {
             return SuitMotionState.IDLE;
         }
 
@@ -442,7 +476,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
                 double eta = Math.min(12.0, body.distanceTo(center) / 2.8);
                 goal = body.add(target.getDeltaMovement().scale(eta));
             } else {
-                goal = this.landingCenter(target);
+                goal = this.landingSpot(target, center);
             }
 
             double distance = center.distanceTo(goal);
@@ -560,11 +594,69 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         }
     }
 
+    /** Close by, the place is settled: looking around no longer drags the suit from side to side. */
+    private Vec3 landingSpot(LivingEntity target, Vec3 center) {
+        if (this.landing == null || this.landing.distanceTo(center) > 8.0 || this.landing.distanceTo(target.position()) > 5.0) {
+            this.landing = this.landingCenter(target);
+        }
+
+        return this.landing;
+    }
+
+    /** The pilot walked into the open suit. */
+    private boolean steppedInto(LivingEntity target) {
+        double reach = (this.getBbWidth() + target.getBbWidth()) / 2.0 + 0.15;
+        return !target.isSpectator()
+            && !target.isPassenger()
+            && Math.abs(target.getY() - this.getY()) < 1.2
+            && Mth.length(target.getX() - this.getX(), target.getZ() - this.getZ()) < reach;
+    }
+
+    /** Somebody already in a suit changes suits; everybody else is closed in. */
+    protected void stepIn(LivingEntity target) {
+        if (target instanceof ServerPlayer player && SuitCapabilities.fullSuit(player) != null) {
+            RecallService.suitJump(player, this);
+            if (!this.isRemoved()) {
+                this.modeTicks = 0;
+            }
+        } else {
+            this.targetId = target.getUUID();
+            this.setMode(ShellMode.CLOSING);
+            this.shutAround();
+            this.level().playSound(null, this.getX(), this.getEyeY(), this.getZ(), ModSounds.NANO_DRESS.get(), SoundSource.NEUTRAL, 0.8F, 1.3F);
+        }
+    }
+
+    /** Stays around the pilot, facing the same way, until the last plate is shut. */
+    private void shutAround() {
+        LivingEntity target = this.target();
+        if (target == null || target.distanceToSqr(this) > 16.0) {
+            this.stand();
+            return;
+        }
+
+        this.setPos(target.position());
+        this.setDeltaMovement(Vec3.ZERO);
+        this.setYRot(target.getYRot());
+        this.yBodyRot = this.yHeadRot = target.getYRot();
+        if (this.modeTicks >= CLOSING_TICKS) {
+            this.enter(target);
+        }
+    }
+
     private Vec3 landingCenter(LivingEntity target) {
         Vec3 look = target.getLookAngle();
         Vec3 flat = new Vec3(look.x, 0.0, look.z);
         flat = flat.lengthSqr() < 0.001 ? new Vec3(0.0, 0.0, 1.0) : flat.normalize();
         Vec3 spot = target.position().add(flat.scale(2.5));
+        for (float turn : new float[]{0.0F, 40.0F, -40.0F, 80.0F, -80.0F, 180.0F}) {
+            Vec3 other = target.position().add(flat.yRot(turn * Mth.DEG_TO_RAD).scale(2.5));
+            if (!Spacing.taken(this, other)) {
+                spot = other;
+                break;
+            }
+        }
+
         BlockPos column = BlockPos.containing(spot);
         double ground = target.getY();
         if (this.level().isLoaded(column)) {
@@ -587,19 +679,17 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
 
     public void openFor(LivingEntity target) {
         this.targetId = target.getUUID();
-        float yaw = (float)(Mth.atan2(-(target.getX() - this.getX()), target.getZ() - this.getZ()) * 180.0F / (float)Math.PI);
-        this.setYRot(yaw);
-        this.yBodyRot = yaw;
-        this.yHeadRot = yaw;
+        // Its back to the pilot: that is the side that opens.
+        this.openYaw = (float)(Mth.atan2(target.getX() - this.getX(), -(target.getZ() - this.getZ())) * 180.0F / (float)Math.PI);
         this.setMode(ShellMode.OPEN);
-        this.level().playSound(null, this.getX(), this.getEyeY(), this.getZ(), ModSounds.FACEPLATE_OPEN.get(), SoundSource.NEUTRAL, 0.9F, 0.9F);
+        this.level().playSound(null, this.getX(), this.getEyeY(), this.getZ(), ModSounds.NANO_UNDRESS.get(), SoundSource.NEUTRAL, 0.8F, 1.1F);
         if (target instanceof ServerPlayer player) {
             RecallFx.hud(player, Component.translatable("hud.starkarmory.suit_open"), false);
         }
     }
 
     private void closeUp() {
-        this.level().playSound(null, this.getX(), this.getEyeY(), this.getZ(), ModSounds.FACEPLATE_CLOSE.get(), SoundSource.NEUTRAL, 0.8F, 1.0F);
+        this.level().playSound(null, this.getX(), this.getEyeY(), this.getZ(), ModSounds.NANO_FORM.get(), SoundSource.NEUTRAL, 0.8F, 1.0F);
         this.stand();
     }
 
@@ -806,7 +896,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         tag.putString("Suit", this.entityData.get(SUIT));
         ShellMode saved = this.mode() == ShellMode.REMOTE
             ? ShellMode.SENTRY
-            : (this.mode().flying() && this.mode() != ShellMode.RETURNING ? ShellMode.STANDING : this.mode());
+            : (this.mode() == ShellMode.CLOSING || this.mode().flying() && this.mode() != ShellMode.RETURNING ? ShellMode.STANDING : this.mode());
         tag.putByte("Mode", (byte)saved.ordinal());
         tag.putInt("Slot", this.formationSlot);
         if (this.guard != null) {
@@ -839,6 +929,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
 
         this.entityData.set(SUIT, tag.getString("Suit"));
         this.entityData.set(MODE, tag.getByte("Mode"));
+        this.openYaw = this.getYRot();
         this.setNoGravity(this.mode().flying());
         this.guard = tag.contains("GuardX") ? new Vec3(tag.getDouble("GuardX"), tag.getDouble("GuardY"), tag.getDouble("GuardZ")) : null;
         this.formationSlot = tag.getInt("Slot");
@@ -853,6 +944,8 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
             ShellMode mode = this.mode();
             if (mode == ShellMode.OPEN) {
                 return state.setAndContinue(OPEN);
+            } else if (mode == ShellMode.CLOSING) {
+                return state.setAndContinue(CLOSE);
             } else {
                 return !state.isCurrentAnimation(OPEN) && !state.isCurrentAnimation(CLOSE) ? PlayState.STOP : state.setAndContinue(CLOSE);
             }

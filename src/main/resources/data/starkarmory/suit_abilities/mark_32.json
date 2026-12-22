@@ -1,0 +1,8 @@
+{
+  "repulse_wave": {
+    "radius": 10,
+    "absorb": 15,
+    "energy": 5000,
+    "cooldown": 16
+  }
+}

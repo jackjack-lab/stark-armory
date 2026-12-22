@@ -9,7 +9,9 @@ public enum ShellMode {
     SENTRY,
     LEGION,
     REMOTE,
-    CLEAN_SLATE;
+    CLEAN_SLATE,
+    /** The pilot is inside, the plates are shutting. */
+    CLOSING;
 
     private static final ShellMode[] VALUES = values();
 

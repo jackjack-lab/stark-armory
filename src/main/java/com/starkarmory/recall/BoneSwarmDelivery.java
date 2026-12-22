@@ -24,6 +24,7 @@ public final class BoneSwarmDelivery extends Delivery {
     };
     private final UUID ownerId;
     private final List<BoneSwarmDelivery.Flight> flights;
+    private int orbitTicks;
 
     private BoneSwarmDelivery(ServerLevel level, ServerPlayer owner, List<BoneSwarmDelivery.Flight> flights) {
         super(level, null);
@@ -68,6 +69,43 @@ public final class BoneSwarmDelivery extends Delivery {
         return true;
     }
 
+    /** Arms, legs and boots circle around the wearer for a while and come back on. */
+    public static boolean scatter(ServerPlayer owner, SuitDefinition suit, int ticks) {
+        ServerLevel level = owner.serverLevel();
+        List<BoneSwarmDelivery.Flight> flights = new ArrayList<>();
+        for (SuitPiece piece : ORDER) {
+            ItemStack[] stacks = stacksOf(owner, piece);
+            if (stacks != null) {
+                for (ItemStack stack : stacks) {
+                    SuitAssembly.setLaunched(stack, piece, true);
+                }
+
+                Vec3 from = piece.anchor(owner);
+                Vec3 out = from.subtract(owner.position()).multiply(1.0, 0.0, 1.0);
+                SuitPieceEntity entity = SuitPieceEntity.create(level, suit, piece, from, out.normalize().scale(0.5), owner.getYRot())
+                    .tune(0.9, 0.3, 0.0F)
+                    .people(owner.getUUID(), owner.getUUID())
+                    .harmless();
+                level.addFreshEntity(entity);
+                flights.add(new BoneSwarmDelivery.Flight(piece, stacks, entity, -1));
+            }
+        }
+
+        if (flights.isEmpty()) {
+            return false;
+        }
+
+        BoneSwarmDelivery delivery = new BoneSwarmDelivery(level, owner, flights);
+        delivery.orbitTicks = Math.max(1, ticks - 8);
+        DeliveryManager.start(delivery);
+        return true;
+    }
+
+    private static Vec3 orbit(ServerPlayer owner, int index, int count, int age) {
+        double angle = Math.PI * 2.0 * index / count + age * 0.22;
+        return owner.position().add(Math.cos(angle) * 1.7, 0.4 + 1.3 * index / count, Math.sin(angle) * 1.7);
+    }
+
     @Nullable
     private static ItemStack[] stacksOf(ServerPlayer owner, SuitPiece piece) {
         EquipmentSlot[] slots = piece.slots();
@@ -95,6 +133,11 @@ public final class BoneSwarmDelivery extends Delivery {
                 if (!flight.done) {
                     if (this.wornStill(owner, flight) && !flight.entity.isRemoved()) {
                         all = false;
+                        if (this.age <= this.orbitTicks) {
+                            flight.entity.plan(orbit(owner, this.flights.indexOf(flight), this.flights.size(), this.age), owner.getYRot(), false);
+                            continue;
+                        }
+
                         if (!flight.returning) {
                             Entity target = this.level.getEntity(flight.targetId);
                             if (target != null && target.isAlive() && flight.entity.hits() <= 0 && !flight.entity.blocked() && this.age <= 40) {

@@ -1,5 +1,6 @@
 package com.starkarmory.ability.impl;
 
+import net.minecraft.network.chat.Component;
 import com.starkarmory.ability.Ability;
 import com.starkarmory.ability.AbilityContext;
 import com.starkarmory.ability.AbilitySlot;
@@ -26,7 +27,7 @@ public final class GrappleClawsAbility extends Ability {
     public boolean activate(AbilityContext ctx) {
         ServerPlayer player = ctx.player();
         Vec3 eye = player.getEyePosition();
-        Vec3 end = AbilityTargets.beamEnd(ctx.level(), player, eye, player.getLookAngle(), 20.0);
+        Vec3 end = AbilityTargets.beamEnd(ctx.level(), player, eye, player.getLookAngle(), ctx.value(this, "range", (float)RANGE));
         Entity caught = AbilityTargets.alongBeam(ctx.level(), player, eye, end, 0.6)
             .stream()
             .min(Comparator.comparingDouble(e -> e.distanceToSqr(player)))
@@ -51,8 +52,20 @@ public final class GrappleClawsAbility extends Ability {
         }
 
         showPose(player, ActionPose.REPULSOR_LEFT, 10, false);
-        playSound(player, ModSounds.METAL_CLANK.get(), 1.0F, 1.5F);
+        playSound(player, ModSounds.GRAPPLE.get(), 1.0F, 1.0F);
         if (caught == null) {
+            // Nothing alive on the line: with the claws in a wall the suit pulls itself there.
+            Vec3 way = end.subtract(player.getEyePosition());
+            boolean wall = way.length() < ctx.value(this, "range", (float)RANGE) - 0.05;
+            if (wall && way.length() > 1.5) {
+                player.setDeltaMovement(way.normalize().scale(Math.min(2.6, 0.5 + way.length() * 0.17)).add(0.0, 0.25, 0.0));
+                player.hurtMarked = true;
+                player.fallDistance = 0.0F;
+                player.getPersistentData().putLong(MobilityAbility.SAFE_LANDING, player.level().getGameTime() + 80L);
+            } else if (!wall) {
+                hudMessage(player, Component.translatable("hud.starkarmory.nothing_to_grab"), false);
+            }
+
             return true;
         }
 

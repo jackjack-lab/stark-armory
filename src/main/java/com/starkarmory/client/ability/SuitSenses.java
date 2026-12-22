@@ -1,5 +1,7 @@
 package com.starkarmory.client.ability;
 
+import com.starkarmory.ability.SonarEffect;
+import com.starkarmory.registry.ModEffects;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.tags.BlockTags;
 import com.starkarmory.client.hud.HudState;
@@ -38,6 +40,14 @@ public final class SuitSenses {
             && entity.distanceToSqr(player) < 576.0
             && HudState.visorActive(Minecraft.getInstance())
             && player.hasLineOfSight(entity)) {
+            return true;
+        }
+
+        if (player != null
+            && entity != player
+            && entity instanceof LivingEntity
+            && player.hasEffect(ModEffects.SONAR.get())
+            && entity.distanceToSqr(player) < SonarEffect.RANGE * SonarEffect.RANGE) {
             return true;
         }
 

@@ -1,5 +1,8 @@
 package com.starkarmory.ability;
 
+import com.starkarmory.ability.impl.EvadeSplitAbility;
+import com.starkarmory.ability.impl.HoldGripAbility;
+import com.starkarmory.ability.impl.SonarAbility;
 import com.starkarmory.ability.impl.RapidPunchAbility;
 import com.starkarmory.ability.impl.DashStrikeAbility;
 import com.starkarmory.ability.impl.BoostRunAbility;
@@ -212,6 +215,11 @@ public final class ModAbilities {
     );
     public static final RegistryObject<Ability> RAPID_PUNCHES = ABILITIES.register("rapid_punches", RapidPunchAbility::new);
     public static final RegistryObject<Ability> WIDE_DIG = ABILITIES.register("wide_dig", () -> new SuitToggleAbility(500, 1));
+
+    public static final RegistryObject<Ability> SONAR = ABILITIES.register("sonar", SonarAbility::new);
+    public static final RegistryObject<Ability> TORPEDOES = ABILITIES.register("torpedoes", () -> new MicroMissilesAbility(2, true, 3000, 160));
+    public static final RegistryObject<Ability> HOLD_GRIP = ABILITIES.register("hold_grip", HoldGripAbility::new);
+    public static final RegistryObject<Ability> EVADE_SPLIT = ABILITIES.register("evade_split", EvadeSplitAbility::new);
 
     private ModAbilities() {
     }
