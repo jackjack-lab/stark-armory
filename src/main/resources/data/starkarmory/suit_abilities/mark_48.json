@@ -1,0 +1,13 @@
+{
+  "micro_missiles": {
+    "count": 8,
+    "damage": 6,
+    "energy": 5000,
+    "cooldown": 12
+  },
+  "arm_rocket": {
+    "damage": 25,
+    "energy": 8000,
+    "cooldown": 30
+  }
+}

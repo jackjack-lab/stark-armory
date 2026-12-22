@@ -1,0 +1,20 @@
+{
+  "passive": {
+    "arm_health": 40
+  },
+  "rapid_punches": {
+    "damage": 8,
+    "hits": 6,
+    "energy": 3000,
+    "cooldown": 8
+  },
+  "containment_cage": {
+    "seconds": 5,
+    "energy": 4000,
+    "cooldown": 20
+  },
+  "spare_arm": {
+    "energy": 15000,
+    "cooldown": 30
+  }
+}

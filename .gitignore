@@ -6,3 +6,4 @@ recovery/
 .idea/
 *.iml
 run-visual/
+__pycache__/

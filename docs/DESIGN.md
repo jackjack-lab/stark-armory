@@ -64,6 +64,21 @@
 - Lama, scudo e cannone (`NanoWeaponLayer`) crescono dalla mano con lo stesso effetto.
 - `tools/gen_sounds.py` sintetizza i suoni a strati, 3 varianti ciascuno, picco 0,8.
 
+## Tute chiamate (`entity/SuitShellEntity`, `client/render/NanoBack`)
+
+- La tuta atterra dando la schiena al giocatore, resta ferma e si apre solo dietro; entrandoci si chiude e si indossa.
+- `entity/ai/Spacing` tiene separate le tute della Legione, a terra e in volo.
+
+## Pilotaggio senza limiti (Mk47, `protocol/RemotePilot`)
+
+- `ChunkMapMixin` e `TrackedEntityMixin` mandano al pilota il mondo attorno alla tuta; `LevelRendererMixin` lo disegna lì.
+- `RemoteView.holdBody` tiene fermo il corpo finché il suo terreno non è caricato, altrimenti cadrebbe nel vuoto.
+
+## Mech e naniti
+
+- Mk44: ogni braccio ha una sua resistenza (`arm_health`); rotto o lanciato non si usa e non si disegna.
+- Mk50 (`suit/NaniteReserve`): le forme attive prendono in prestito i naniti, martello, cannone e riparazioni li consumano.
+
 ## Verifiche
 - `sh tools/check_visual.sh`: apre il gioco muto, recita le scene di `gametest/VisualCheck` e salva le schermate in `run-visual/screenshots`.
 - `sh tools/check_gametest.sh`: GameTest. `sh tools/check_server.sh`: avvio del server fino a "Done".

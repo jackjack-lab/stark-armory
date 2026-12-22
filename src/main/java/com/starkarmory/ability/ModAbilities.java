@@ -1,5 +1,11 @@
 package com.starkarmory.ability;
 
+import com.starkarmory.ability.impl.NanoHammerAbility;
+import com.starkarmory.ability.impl.DroneCannonAbility;
+import com.starkarmory.ability.impl.SpareArmAbility;
+import com.starkarmory.ability.impl.ArmRocketAbility;
+import com.starkarmory.ability.impl.TwinPulseAbility;
+import com.starkarmory.ability.impl.PieceThrowAbility;
 import com.starkarmory.ability.impl.EvadeSplitAbility;
 import com.starkarmory.ability.impl.HoldGripAbility;
 import com.starkarmory.ability.impl.SonarAbility;
@@ -220,6 +226,15 @@ public final class ModAbilities {
     public static final RegistryObject<Ability> TORPEDOES = ABILITIES.register("torpedoes", () -> new MicroMissilesAbility(2, true, 3000, 160));
     public static final RegistryObject<Ability> HOLD_GRIP = ABILITIES.register("hold_grip", HoldGripAbility::new);
     public static final RegistryObject<Ability> EVADE_SPLIT = ABILITIES.register("evade_split", EvadeSplitAbility::new);
+
+    public static final RegistryObject<Ability> PIECE_THROW = ABILITIES.register("piece_throw", PieceThrowAbility::new);
+    public static final RegistryObject<Ability> TWIN_PULSE = ABILITIES.register("twin_pulse", TwinPulseAbility::new);
+    public static final RegistryObject<Ability> ARM_ROCKET = ABILITIES.register("arm_rocket", ArmRocketAbility::new);
+    public static final RegistryObject<Ability> SPARE_ARM = ABILITIES.register("spare_arm", SpareArmAbility::new);
+    public static final RegistryObject<Ability> MECH_FLIGHT = ABILITIES.register("mech_flight", () -> new SuitToggleAbility(1000, 20));
+    public static final RegistryObject<Ability> DRONE_CANNON = ABILITIES.register("drone_cannon", DroneCannonAbility::new);
+    public static final RegistryObject<Ability> NANO_HAMMER = ABILITIES.register("nano_hammer", NanoHammerAbility::new);
+    public static final RegistryObject<Ability> NANO_THRUSTER = ABILITIES.register("nano_thruster", () -> new SuitToggleAbility(1000, 10));
 
     private ModAbilities() {
     }

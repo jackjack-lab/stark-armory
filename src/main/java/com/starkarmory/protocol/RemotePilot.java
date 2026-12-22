@@ -1,5 +1,9 @@
 package com.starkarmory.protocol;
 
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.server.level.TicketType;
+import com.starkarmory.ability.AbilityTuning;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.ArmoryState;
@@ -30,8 +34,12 @@ import org.jetbrains.annotations.Nullable;
 public final class RemotePilot {
     private static final int FIRE_COOLDOWN = 8;
     private static final int SILENCE_LIMIT = 100;
+    private static final int WAIT_TICKS = 200;
     private static final Map<UUID, RemotePilot.Link> BY_PLAYER = new HashMap<>();
     private static final Map<UUID, RemotePilot.Link> BY_SHELL = new HashMap<>();
+
+    /** Calls to a suit whose chunk still has to load: player, suit and the last tick worth waiting for. */
+    private static final Map<UUID, RemotePilot.Pending> WAITING = new HashMap<>();
 
     private RemotePilot() {
     }
@@ -56,24 +64,43 @@ public final class RemotePilot {
                     ) instanceof SuitShellEntity shell
                     && shell.isAlive()
                     && !shell.isVehicle()
-                    && !(shell.distanceTo(player) > range(level))) {
+                    && !(shell.distanceTo(player) > range(level, suit))) {
                     ShellMode mode = shell.mode();
                     if (mode != ShellMode.STANDING && mode != ShellMode.OPEN && !mode.fights()) {
                         RecallFx.say(player, "message.starkarmory.remote_out_of_reach");
                     } else {
                         RemotePilot.Link link = new RemotePilot.Link(player.getUUID(), shell.getUUID(), shell.getYRot());
+                        link.eyes = unlimited(suit) ? shell : null;
                         BY_PLAYER.put(link.player, link);
                         BY_SHELL.put(link.shell, link);
                         shell.setMode(ShellMode.REMOTE);
                         shell.setNoGravity(true);
+                        level.getChunkSource().move(player);
                         ModNetwork.sendToPlayer(player, new RemoteViewPacket(shell.getId()));
                         RecallFx.hud(player, Component.translatable("hud.starkarmory.remote_on", Component.translatable(suit.translationKey())), false);
                     }
+                } else if (unlimited(suit) && record.state() == ArmoryState.SHELL && record.dimension().equals(level.dimension())
+                    && !level.isPositionEntityTicking(record.pos())) {
+                    // Far away: its place has to be loaded before anybody can look through its eyes.
+                    ChunkPos chunk = new ChunkPos(record.pos());
+                    level.getChunkSource().addRegionTicket(TicketType.PORTAL, chunk, 3, record.pos());
+                    WAITING.putIfAbsent(player.getUUID(), new RemotePilot.Pending(recordId, level.getGameTime() + WAIT_TICKS));
+                    RecallFx.hud(player, Component.translatable("hud.starkarmory.remote_linking"), false);
                 } else {
                     RecallFx.say(player, "message.starkarmory.remote_out_of_reach");
                 }
             }
         }
+    }
+
+    private static boolean unlimited(SuitDefinition suit) {
+        return AbilityTuning.passive(suit, "remote_unlimited", 0.0F) > 0.0F;
+    }
+
+    /** Whose surroundings the player has to see: the piloted suit's, as long as it is in the same world. */
+    public static Entity eyes(ServerPlayer player) {
+        RemotePilot.Link link = BY_PLAYER.get(player.getUUID());
+        return link != null && link.eyes != null && !link.eyes.isRemoved() && link.eyes.level() == player.level() ? link.eyes : player;
     }
 
     public static void stop(ServerPlayer player, boolean tell) {
@@ -87,6 +114,7 @@ public final class RemotePilot {
                 }
             }
 
+            player.serverLevel().getChunkSource().move(player);
             ModNetwork.sendToPlayer(player, new RemoteViewPacket(-1));
             if (tell) {
                 RecallFx.hud(player, Component.translatable("hud.starkarmory.remote_off"), false);
@@ -95,6 +123,7 @@ public final class RemotePilot {
     }
 
     public static void forget(UUID player) {
+        WAITING.remove(player);
         RemotePilot.Link link = BY_PLAYER.remove(player);
         if (link != null) {
             BY_SHELL.remove(link.shell);
@@ -103,6 +132,7 @@ public final class RemotePilot {
 
     public static void clear() {
         BY_PLAYER.clear();
+        WAITING.clear();
         BY_SHELL.clear();
     }
 
@@ -134,13 +164,29 @@ public final class RemotePilot {
     }
 
     public static void check(ServerPlayer player) {
+        RemotePilot.Pending pending = WAITING.get(player.getUUID());
+        if (pending != null) {
+            ArmoryRecord record = ArmorySavedData.get(player.server).get(pending.record);
+            boolean there = record != null && record.holder() != null && player.serverLevel().getEntity(record.holder()) != null;
+            if (there || player.level().getGameTime() > pending.until) {
+                WAITING.remove(player.getUUID());
+                if (there) {
+                    start(player, pending.record);
+                } else {
+                    RecallFx.say(player, "message.starkarmory.remote_out_of_reach");
+                }
+            }
+        }
+
         RemotePilot.Link link = BY_PLAYER.get(player.getUUID());
         if (link != null) {
             if (!(player.isAlive() && player.serverLevel().getEntity(link.shell) instanceof SuitShellEntity shell)
                 || !shell.isAlive()
                 || shell.mode() != ShellMode.REMOTE
-                || shell.distanceTo(player) > range(player.serverLevel())) {
+                || shell.distanceTo(player) > range(player.serverLevel(), shell.suit())) {
                 stop(player, true);
+            } else if (link.eyes != null) {
+                player.serverLevel().getChunkSource().move(player);
             }
         }
     }
@@ -201,7 +247,11 @@ public final class RemotePilot {
         }
     }
 
-    private static double range(ServerLevel level) {
+    private static double range(ServerLevel level, @Nullable SuitDefinition suit) {
+        if (suit != null && unlimited(suit)) {
+            return Double.MAX_VALUE;
+        }
+
         int view = level.getServer().getPlayerList().getViewDistance();
         return Math.min(CommonConfig.REMOTE_PILOT_RANGE.get(), Math.max(16, (view - 1) * 16));
     }
@@ -212,7 +262,12 @@ public final class RemotePilot {
         return link == null ? null : link.shell;
     }
 
+    private record Pending(UUID record, long until) {
+    }
+
     private static final class Link {
+        @Nullable
+        SuitShellEntity eyes;
         final UUID player;
         final UUID shell;
         float forward;

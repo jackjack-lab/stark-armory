@@ -1,5 +1,18 @@
 package com.starkarmory.gametest;
 
+import com.starkarmory.recall.SuitAssembly;
+import com.starkarmory.recall.SuitPiece;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.core.SectionPos;
+import com.starkarmory.suit.SuitIntegrity;
+import com.starkarmory.suit.NaniteReserve;
+import com.starkarmory.protocol.RemotePilot;
+import com.starkarmory.flight.FlightModifiers;
+import com.starkarmory.entity.SuitShellEntity;
+import com.starkarmory.armory.ArmorySavedData;
+import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.entity.MechEntity;
 import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.entity.EntityType;
@@ -591,6 +604,280 @@ public final class AbilityTests {
             } else if (age == 9) {
                 check(!player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING), "rescued twice in a row");
                 done(helper, player);
+            }
+        });
+    }
+
+    /** What is left of a hit once the suits have had their say. */
+    static float hurt(LivingEntity victim, DamageSource source, float amount) {
+        LivingHurtEvent event = new LivingHurtEvent(victim, source, amount);
+        MinecraftForge.EVENT_BUS.post(event);
+        return event.isCanceled() ? 0.0F : event.getAmount();
+    }
+
+    static int launched(ServerPlayer player) {
+        int launched = 0;
+        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            for (SuitPiece piece : SuitPiece.BODY) {
+                launched += piece.covers(slot) && SuitAssembly.isLaunched(player.getItemBySlot(slot), piece) ? 1 : 0;
+            }
+        }
+
+        return launched;
+    }
+
+    /** Two pieces in a row, 8 each, and everything back on the body. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void mark42ThrowsPieces(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_42", 1480);
+        LivingEntity target = TestSuits.target(player, 7.0, 0.0);
+        check(SuitIntegrity.max(player.getItemBySlot(EquipmentSlot.CHEST)) == 800, "integrity");
+        run(helper, player, age -> {
+            if (age == 5 || age == 60) {
+                TestSuits.use(player, "piece_throw");
+                check(launched(player) > 0, "nothing left the body");
+            } else if (age == 40) {
+                TestSuits.near(8.0, TestSuits.lost(target), "first piece");
+            } else if (age == 130) {
+                TestSuits.near(16.0, TestSuits.lost(target), "second piece");
+                check(launched(player) == 0, "pieces not back: " + launched(player));
+                done(helper, player, target);
+            }
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void mark47TwinPulse(GameTestHelper helper) {
+        strike(helper, "mark_47", "twin_pulse", 1500, 8.0, 25, 20.0F, 0.01F);
+    }
+
+    @GameTest(template = "empty")
+    public static void mark49DroneCannon(GameTestHelper helper) {
+        strike(helper, "mark_49", "drone_cannon", 1520, 10.0, 50, 24.0F, 0.01F);
+    }
+
+    /** Eight missiles of six; the mech has to be driven to fire them. */
+    @GameTest(template = "empty", timeoutTicks = 1500)
+    public static void mark48MissilesAndArm(GameTestHelper helper) {
+        ServerPlayer player = pilot(helper, 8);
+        BlockPos feet = player.blockPosition();
+        MechEntity mech = mech(helper, player, "mark_48");
+        LivingEntity target = TestSuits.target(player, 9.0, 0.0);
+        run(helper, player, age -> {
+            if (age == 10) {
+                TestSuits.use(player, "arm_rocket");
+                check(mech.armGone(0) && !mech.armGone(1), "the arm is still there");
+            } else if (age == 90) {
+                TestSuits.near(25.0, TestSuits.lost(target), "arm");
+                check(!mech.armGone(0), "the arm is not back");
+                TestSuits.use(player, "micro_missiles", target.getId());
+            } else if (age == 200) {
+                TestSuits.near(73.0, TestSuits.lost(target), "arm and missiles");
+                clear(helper, feet);
+                mech.discard();
+                done(helper, player, target);
+            }
+        });
+    }
+
+    /** 200 points of health; an arm breaks on the side that is hit, cannot be used, and is replaced. Then up in the air. */
+    @GameTest(template = "empty", timeoutTicks = 1500)
+    public static void mark44ArmsAndFlight(GameTestHelper helper) {
+        ServerPlayer player = pilot(helper, 9);
+        BlockPos feet = player.blockPosition();
+        MechEntity mech = mech(helper, player, "mark_44");
+        LivingEntity[] foe = new LivingEntity[1];
+        run(helper, player, age -> {
+            if (age == 10) {
+                TestSuits.near(200.0, mech.getMaxHealth(), "health");
+                foe[0] = TestSuits.target(player, 0.0, -3.0);
+            } else if (age >= 20 && age < 90 && !mech.armGone(0)) {
+                mech.invulnerableTime = 0;
+                mech.hurt(player.damageSources().mobAttack(foe[0]), 12.0F);
+            } else if (age == 90) {
+                check(mech.armGone(0) && !mech.armGone(1), "right arm: " + mech.armGone(0) + ", left arm: " + mech.armGone(1) + ", health " + mech.getHealth());
+                check(mech.freeArm(true) == 1, "the other arm should do");
+                TestSuits.use(player, "spare_arm");
+            } else if (age == 130) {
+                check(!mech.armGone(0), "no new arm");
+                TestSuits.use(player, "mech_flight");
+            } else if (age == 150) {
+                check(mech.flying() && mech.isNoGravity(), "not flying");
+                TestSuits.use(player, "mech_flight");
+            } else if (age == 155) {
+                check(!mech.flying() && !mech.isNoGravity(), "still flying");
+                clear(helper, feet);
+                mech.discard();
+                done(helper, player, foe[0]);
+            }
+        });
+    }
+
+    /** The bars stand for five seconds. */
+    @GameTest(template = "empty", timeoutTicks = 1500)
+    public static void mark44Cage(GameTestHelper helper) {
+        ServerPlayer player = pilot(helper, 10);
+        BlockPos feet = player.blockPosition();
+        MechEntity mech = mech(helper, player, "mark_44");
+        LivingEntity target = husk(player, 6.0);
+        run(helper, player, age -> {
+            if (age == 10) {
+                TestSuits.use(player, "containment_cage", target.getId());
+            } else if (age == 105) {
+                check(bars(helper, target) > 8, "no cage: " + bars(helper, target));
+            } else if (age == 125) {
+                check(bars(helper, target) == 0, "the cage is still there");
+                clear(helper, feet);
+                mech.discard();
+                done(helper, player, target);
+            }
+        });
+    }
+
+    static long bars(GameTestHelper helper, LivingEntity target) {
+        return BlockPos.betweenClosedStream(target.getBoundingBox().inflate(3.0))
+            .filter(pos -> helper.getLevel().getBlockState(pos).getBlock() instanceof com.starkarmory.block.ContainmentBarsBlock)
+            .count();
+    }
+
+    @GameTest(template = "empty")
+    public static void mark45MarkedTakeMore(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_45", 1540);
+        LivingEntity near = husk(player, 30.0);
+        LivingEntity far = husk(player, 45.0);
+        run(helper, player, age -> {
+            if (age == 5) {
+                DamageSource source = player.damageSources().indirectMagic(player, player);
+                float plain = hurt(near, source, 10.0F);
+                TestSuits.use(player, "threat_scan");
+                check(Math.abs(hurt(near, source, 10.0F) / plain - 1.15F) < 0.001F, "marked: " + hurt(near, source, 10.0F) + " instead of " + plain);
+                TestSuits.near(plain, hurt(far, source, 10.0F), "too far to be marked");
+                done(helper, player, near, far);
+            }
+        });
+    }
+
+    /** Nothing is parried before the fifth hit, then about 40% for eight seconds. */
+    @GameTest(template = "empty", timeoutTicks = 260)
+    public static void mark46Parries(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_46", 1560);
+        LivingEntity foe = husk(player, 2.0);
+        DamageSource source = player.damageSources().mobAttack(foe);
+        run(helper, player, age -> {
+            if (age == 5) {
+                TestSuits.use(player, "combat_analysis");
+                for (int i = 0; i < 4; i++) {
+                    check(hurt(player, source, 10.0F) > 0.0F, "parried hit " + i);
+                }
+
+                hurt(player, source, 10.0F);
+                int parried = 0;
+                for (int i = 0; i < 1000; i++) {
+                    for (ItemStack piece : player.getArmorSlots()) {
+                        SuitIntegrity.set(piece, SuitIntegrity.max(piece));
+                    }
+
+                    parried += hurt(player, source, 10.0F) == 0.0F ? 1 : 0;
+                }
+
+                check(parried > 330 && parried < 470, "parried " + parried + " of 1000");
+            } else if (age == 175) {
+                check(hurt(player, source, 10.0F) > 0.0F, "still reading the enemy");
+                done(helper, player, foe);
+            }
+        });
+    }
+
+    /** Far beyond the loaded world: its place loads, and the chunks around the suit are the ones the pilot gets. */
+    @GameTest(template = "empty", timeoutTicks = 1500)
+    public static void mark47PilotedFromFar(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.rider(helper);
+        player.setPos(TestSuits.remote(helper, 11));
+        SuitDefinition suit = TestSuits.suit("mark_47");
+        ArmorySavedData armory = ArmorySavedData.get(player.server);
+        java.util.UUID id = java.util.UUID.randomUUID();
+        ArmoryRecord record = armory.create(id, player.getUUID(), suit);
+        net.minecraft.core.NonNullList<ItemStack> items = TestSuits.items(suit);
+        net.minecraft.world.phys.Vec3 there = player.position().add(2000.0, 0.0, 0.0);
+        SuitShellEntity shell = SuitShellEntity.forSuit(helper.getLevel(), suit, items, there, 0.0F, id, player.getUUID());
+        shell.setNoGravity(true);
+        helper.getLevel().getChunk(BlockPos.containing(there));
+        helper.getLevel().addFreshEntity(shell);
+        record.setShell(shell.getUUID(), helper.getLevel().dimension(), shell.blockPosition(), items);
+        SectionPos home = SectionPos.of(player);
+        boolean[] linked = new boolean[1];
+        run(helper, player, age -> {
+            if (age == 5) {
+                RemotePilot.start(player, id);
+            }
+
+            if (age >= 5 && !linked[0]) {
+                RemotePilot.check(player);
+                if (RemotePilot.isPiloting(player)) {
+                    linked[0] = true;
+                    check(player.getLastSectionPos().chunk().equals(new net.minecraft.world.level.ChunkPos(shell.blockPosition())), "the world around the suit is not sent");
+                    RemotePilot.stop(player, false);
+                    check(player.getLastSectionPos().chunk().equals(home.chunk()), "the world around the body is not back");
+                    shell.discard();
+                    done(helper, player);
+                }
+
+                check(age < 230, "never linked");
+            }
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void mark49Heals(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_49", 1580);
+        player.setHealth(5.0F);
+        run(helper, player, age -> {
+            if (age == 5) {
+                TestSuits.use(player, "regen_field");
+            } else if (age == 90) {
+                float healed = player.getHealth() - 5.0F;
+                check(Math.abs(healed - 4.0F) < 0.01F, "healed " + healed + " in four seconds");
+                done(helper, player);
+            }
+        });
+    }
+
+    /** 100 nanites: shapes borrow them, blows and repairs use them up, peace brings them back. */
+    @GameTest(template = "empty", timeoutTicks = 1500)
+    public static void mark50Nanites(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_50", 1600);
+        LivingEntity target = TestSuits.target(player, 2.5, 0.0);
+        SuitDefinition suit = TestSuits.suit("mark_50");
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        float[] speed = new float[1];
+        run(helper, player, age -> {
+            if (age == 5) {
+                TestSuits.near(100, NaniteReserve.free(suit, chest), "full");
+                speed[0] = FlightModifiers.speed(player);
+                TestSuits.use(player, "nano_blades");
+                TestSuits.near(90, NaniteReserve.free(suit, chest), "blades");
+                TestSuits.use(player, "nano_shield");
+                TestSuits.near(75, NaniteReserve.free(suit, chest), "shield");
+                TestSuits.use(player, "nano_thruster");
+                TestSuits.near(50, NaniteReserve.free(suit, chest), "thruster");
+                TestSuits.near(1.5, FlightModifiers.speed(player) / speed[0], "speed");
+                TestSuits.use(player, "nano_hammer");
+                TestSuits.near(35, NaniteReserve.free(suit, chest), "hammer");
+            } else if (age == 25) {
+                TestSuits.near(18.0, TestSuits.lost(target), "hammer");
+                TestSuits.use(player, "nano_blades");
+                TestSuits.use(player, "nano_shield");
+                TestSuits.use(player, "nano_thruster");
+                check(NaniteReserve.free(suit, chest) >= 85, "not given back: " + NaniteReserve.free(suit, chest));
+                NaniteReserve.use(suit, chest, NaniteReserve.free(suit, chest) - 5);
+                TestSuits.use(player, "nano_blades");
+                check(!on(player, "nano_blades"), "blades out of nothing");
+            } else if (age == 240) {
+                check(NaniteReserve.free(suit, chest) > 10, "nothing grew back: " + NaniteReserve.free(suit, chest));
+                SuitIntegrity.set(chest, SuitIntegrity.max(chest) - 100);
+            } else if (age == 300) {
+                check(SuitIntegrity.get(chest) > SuitIntegrity.max(chest) - 100, "not repaired");
+                done(helper, player, target);
             }
         });
     }

@@ -14,6 +14,12 @@ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 
 public final class ContainmentBarsBlock extends IronBarsBlock {
     public static final int LIFETIME = 200;
+    /** How long the bars being placed right now will stand; the cage sets it on the server thread. */
+    private static int lifetime = LIFETIME;
+
+    public static void setLifetime(int ticks) {
+        lifetime = ticks;
+    }
 
     public ContainmentBarsBlock(Properties properties) {
         super(properties);
@@ -23,7 +29,7 @@ public final class ContainmentBarsBlock extends IronBarsBlock {
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moving) {
         super.onPlace(state, level, pos, old, moving);
         if (!old.is(this) && !level.isClientSide) {
-            level.scheduleTick(pos, this, 200);
+            level.scheduleTick(pos, this, lifetime);
         }
     }
 

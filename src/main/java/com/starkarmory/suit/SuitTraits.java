@@ -125,7 +125,7 @@ public final class SuitTraits {
                 }
 
                 if (age % 40 == 0 && AbilityToggles.isOn(chest, ModAbilities.REGEN_FIELD.get())) {
-                    regenField(player);
+                    regenField(player, AbilityTuning.value(suit, ModAbilities.REGEN_FIELD.get(), "heal", 0.0F));
                 }
 
                 if (CommonConfig.VOID_RESCUE_ENABLED.get() && has(player, SuitTrait.VOID_RESCUE)) {
@@ -183,10 +183,14 @@ public final class SuitTraits {
         }
     }
 
-    private static void regenField(ServerPlayer player) {
+    private static void regenField(ServerPlayer player, float heal) {
         for (LivingEntity ally : player.level()
             .getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(8.0), e -> e instanceof Player || Allegiance.allies(player, e))) {
-            ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 0, true, true));
+            if (heal > 0.0F) {
+                ally.heal(heal);
+            } else {
+                ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 0, true, true));
+            }
         }
 
         player.serverLevel()

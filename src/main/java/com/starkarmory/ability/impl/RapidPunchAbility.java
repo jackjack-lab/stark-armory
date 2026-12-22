@@ -41,6 +41,12 @@ public final class RapidPunchAbility extends Ability {
         LivingEntity body = MechAttacks.body(player);
         boolean right = tick / INTERVAL % 2 == 0;
         if (body instanceof MechEntity mech) {
+            int arm = mech.freeArm(right);
+            if (arm < 0) {
+                return;
+            }
+
+            right = arm == 0;
             mech.triggerAnim("arms", right ? "punch_right" : "punch_left");
         } else {
             showPose(player, right ? ActionPose.REPULSOR_RIGHT : ActionPose.REPULSOR_LEFT, 4, false);

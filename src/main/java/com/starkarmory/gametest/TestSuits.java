@@ -75,9 +75,8 @@ final class TestSuits {
         return ChunkPos.rangeClosed(middle, 3).allMatch(pos -> helper.getLevel().isPositionEntityTicking(pos.getWorldPosition()));
     }
 
-    /** Fake players do not tick by themselves. */
+    /** Fake players do not tick by themselves; the level only counts their age. */
     static void tick(ServerPlayer player) {
-        player.tickCount++;
         MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, player));
     }
 

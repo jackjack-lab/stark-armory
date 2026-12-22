@@ -1,0 +1,7 @@
+{
+  "piece_throw": {
+    "damage": 8,
+    "energy": 800,
+    "cooldown": 0.6
+  }
+}

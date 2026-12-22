@@ -1,5 +1,6 @@
 package com.starkarmory.client.ability;
 
+import com.starkarmory.suit.SuitPowers;
 import com.starkarmory.ability.SonarEffect;
 import com.starkarmory.registry.ModEffects;
 import net.minecraft.client.renderer.BiomeColors;
@@ -52,7 +53,7 @@ public final class SuitSenses {
         }
 
         return player != null && entity instanceof Enemy && entity instanceof LivingEntity living && living.isAlive()
-            ? entity.distanceToSqr(player) < 1600.0
+            ? entity.distanceToSqr(player) < SuitPowers.MARK_RANGE * SuitPowers.MARK_RANGE
                 && SuitCapabilities.fullSuit(player) != null
                 && AbilityToggles.isOn(player.getItemBySlot(EquipmentSlot.CHEST), ModAbilities.THREAT_SCAN.get())
             : false;

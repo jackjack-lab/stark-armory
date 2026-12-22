@@ -62,6 +62,9 @@ public final class MechGrabAbility extends Ability {
         if (mech == null) {
             hudMessage(player, Component.translatable("hud.starkarmory.mech_only"), true);
             return false;
+        } else if (mech.freeArm(true) < 0) {
+            hudMessage(player, Component.translatable("hud.starkarmory.no_arms"), true);
+            return false;
         } else if (mech.isHolding()) {
             mech.throwHeld(player.getLookAngle(), 6.0F * ctx.damageScale(), player);
             return true;

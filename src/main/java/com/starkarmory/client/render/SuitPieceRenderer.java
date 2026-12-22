@@ -1,5 +1,6 @@
 package com.starkarmory.client.render;
 
+import com.starkarmory.entity.MechEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -45,6 +46,10 @@ public class SuitPieceRenderer extends GeoEntityRenderer<SuitPieceEntity> {
         poseStack.translate(0.0F, piece.getBbHeight() / 2.0F, 0.0F);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
         poseStack.mulPose(Axis.XP.rotationDegrees(-lean));
+        if (piece.suit() != null && piece.suit().mech()) {
+            poseStack.scale(MechEntity.SCALE, MechEntity.SCALE, MechEntity.SCALE);
+        }
+
         poseStack.translate(part.modelX() / 16.0, -part.modelY() / 16.0, 0.0);
     }
 

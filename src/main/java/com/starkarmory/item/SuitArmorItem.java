@@ -234,7 +234,7 @@ public class SuitArmorItem extends ArmorItem implements GeoItem {
     @Override
     public void registerControllers(ControllerRegistrar controllers) {
         if (this.type == Type.HELMET) {
-            boolean nano = this.definition.family() == ModelFamily.NANO;
+            boolean nano = this.definition.family() == ModelFamily.NANO || this.definition.has(SuitTrait.RETRACTABLE_HELMET);
             RawAnimation open = nano ? NANO_HELMET_OPEN : FACEPLATE_OPEN;
             RawAnimation close = nano ? NANO_HELMET_CLOSE : FACEPLATE_CLOSE;
             RawAnimation heldOpen = nano ? NANO_HELMET_HELD_OPEN : FACEPLATE_HELD_OPEN;

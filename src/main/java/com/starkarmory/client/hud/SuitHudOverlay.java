@@ -1,5 +1,8 @@
 package com.starkarmory.client.hud;
 
+import net.minecraft.world.entity.EquipmentSlot;
+import com.starkarmory.suit.SuitCapabilities;
+import com.starkarmory.suit.NaniteReserve;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.starkarmory.client.flight.FlightVisuals;
 import com.starkarmory.config.ClientConfig;
@@ -130,5 +133,12 @@ public final class SuitHudOverlay {
         int y = h - 64;
         graphics.drawString(font, Component.translatable("hud.starkarmory.integrity"), 10, y - 11, HudWidgets.argb(color, 192), true);
         HudWidgets.silhouette(graphics, 12, y, player);
+        SuitDefinition suit = SuitCapabilities.fullSuit(player);
+        int most = suit == null ? 0 : NaniteReserve.max(suit);
+        if (most > 0) {
+            int free = NaniteReserve.free(suit, player.getItemBySlot(EquipmentSlot.CHEST));
+            Component nanites = Component.translatable("hud.starkarmory.nanites", free, most);
+            graphics.drawString(font, nanites, 34, y + 10, HudWidgets.argb(HudWidgets.levelColor((float)free / most, color), 255), true);
+        }
     }
 }

@@ -320,9 +320,12 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
                 }
 
                 this.noPhysics = ghost;
-                Vec3 velocity = PieceSteering.step(
-                    this.level(), this, center, this.getDeltaMovement(), this.goal, this.maxSpeed, this.maxForce, !ghost, this.getId()
-                );
+                // A thrown piece goes straight where it was aimed; the others weave their way.
+                Vec3 velocity = this.exact && !this.harmless
+                    ? this.goal.subtract(center).normalize().scale(Math.min(this.maxSpeed, distance))
+                    : PieceSteering.step(
+                        this.level(), this, center, this.getDeltaMovement(), this.goal, this.maxSpeed, this.maxForce, !ghost, this.getId()
+                    );
                 this.setDeltaMovement(velocity);
                 this.move(MoverType.SELF, velocity);
                 if (!ghost && (this.horizontalCollision || this.verticalCollision)) {

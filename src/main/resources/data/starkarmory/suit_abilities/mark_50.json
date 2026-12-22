@@ -1,0 +1,28 @@
+{
+  "passive": {
+    "nanites": 100
+  },
+  "nano_blades": {
+    "nanites": 10,
+    "energy": 500
+  },
+  "nano_shield": {
+    "nanites": 15,
+    "energy": 500
+  },
+  "nano_hammer": {
+    "nanites": 15,
+    "damage": 18,
+    "energy": 3000,
+    "cooldown": 5
+  },
+  "nano_cannon": {
+    "nanites": 20,
+    "energy": 12000,
+    "cooldown": 12
+  },
+  "nano_thruster": {
+    "nanites": 25,
+    "energy": 1000
+  }
+}

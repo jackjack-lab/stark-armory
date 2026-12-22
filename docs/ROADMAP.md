@@ -9,7 +9,9 @@
 - [x] 5. Nanotecnologia: animazioni e suoni
 
 ## Abilità firma Mk1-Mk50
-- [ ] Lista in docs/ABILITIES.md e confronto con le abilità presenti
+- [x] Lista in docs/ABILITIES.md: tutte le Mk1-Mk50 fatte, nessuna tuta senza abilità (test everyListedSuitHasAbilities)
+- [x] House Party senza sovrapposizioni, tuta chiamata che si apre solo dalla schiena e si indossa entrandoci
+- [ ] Da provare a mano: multiplayer con due giocatori, volume dei suoni, shader Oculus
 - [ ] Implementazione a gruppi
 
 ## Rifacimento modelli e texture (un design per ogni armatura)

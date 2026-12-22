@@ -1,5 +1,6 @@
 package com.starkarmory.suit;
 
+import net.minecraft.world.entity.EquipmentSlot;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.registry.ModItems;
@@ -11,12 +12,19 @@ import org.joml.Vector3f;
 
 public final class NanoRepair {
     private static final int INTERVAL = 40;
+    private static final int REPAIR_NANITES = 2;
+    private static final int INTEGRITY_PER_NANITE = 15;
     private static final DustParticleOptions NANITE_DUST = new DustParticleOptions(new Vector3f(0.85F, 0.15F, 0.1F), 0.8F);
 
     private NanoRepair() {
     }
 
     public static void tick(ServerPlayer player) {
+        SuitDefinition active = SuitCapabilities.fullSuit(player);
+        if (active != null) {
+            NaniteReserve.tick(player, active);
+        }
+
         if (player.tickCount % 40 == 0) {
             SuitDefinition suit = SuitCapabilities.fullSuit(player);
             if (suit != null && suit.nanotech()) {
@@ -33,7 +41,13 @@ public final class NanoRepair {
                     }
                 }
 
-                if (!worst.isEmpty() && takeNanite(player)) {
+                ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+                int own = worst.isEmpty() ? 0 : Math.min(REPAIR_NANITES, NaniteReserve.free(suit, chest));
+                if (own > 0) {
+                    NaniteReserve.use(suit, chest, own);
+                    SuitIntegrity.set(worst, Math.min(SuitIntegrity.max(worst), SuitIntegrity.get(worst) + own * INTEGRITY_PER_NANITE));
+                    player.serverLevel().sendParticles(NANITE_DUST, player.getX(), player.getY() + 1.0, player.getZ(), 6, 0.3, 0.5, 0.3, 0.0);
+                } else if (!worst.isEmpty() && takeNanite(player)) {
                     int repaired = Math.min(SuitIntegrity.max(worst), SuitIntegrity.get(worst) + CommonConfig.NANITE_REPAIR_PER_ITEM.get());
                     SuitIntegrity.set(worst, repaired);
                     player.serverLevel().sendParticles(NANITE_DUST, player.getX(), player.getY() + 1.0, player.getZ(), 10, 0.3, 0.5, 0.3, 0.0);

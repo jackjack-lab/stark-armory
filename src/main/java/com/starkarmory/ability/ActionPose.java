@@ -7,7 +7,11 @@ public enum ActionPose {
     UNIBEAM,
     LASER,
     CANNON,
-    RECALL;
+    RECALL,
+    /** Both hands forward. */
+    TWIN,
+    /** The arm is left to the swing, the hand holds the nanite hammer. */
+    HAMMER;
 
     /** Poses of a hand held in aim until told otherwise. */
     public static final int HELD = 72000;

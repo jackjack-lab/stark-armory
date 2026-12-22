@@ -1,0 +1,11 @@
+{
+  "drone_cannon": {
+    "damage": 24,
+    "energy": 9000,
+    "cooldown": 20
+  },
+  "regen_field": {
+    "heal": 2,
+    "energy": 2000
+  }
+}

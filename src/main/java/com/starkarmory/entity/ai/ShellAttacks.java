@@ -1,5 +1,6 @@
 package com.starkarmory.entity.ai;
 
+import com.starkarmory.ability.AbilityTuning;
 import com.starkarmory.ability.AbilityTargets;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.config.CommonConfig;
@@ -60,6 +61,10 @@ public final class ShellAttacks {
     private static float damage(SuitShellEntity shell, float base) {
         SuitDefinition suit = shell.suit();
         float suitScale = suit == null ? 1.0F : SuitStatsManager.get(suit).damageMultiplier();
+        if (suit != null) {
+            suitScale *= 1.0F + AbilityTuning.passive(suit, "sentry_damage", 0.0F) / 100.0F;
+        }
+
         return base * suitScale * CommonConfig.ABILITY_DAMAGE_MULTIPLIER.get().floatValue();
     }
 

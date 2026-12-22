@@ -31,6 +31,12 @@ public class MechRenderer extends SuitShellRenderer<MechEntity> {
         float alpha
     ) {
         super.preRender(poseStack, mech, model, buffers, buffer, isReRender, partialTick, light, overlay, red, green, blue, alpha);
+        for (int arm = 0; arm < 2; arm++) {
+            if (mech.armGone(arm)) {
+                model.getBone(arm == 0 ? "right_arm" : "left_arm").ifPresent(bone -> bone.setHidden(true));
+            }
+        }
+
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mech.hasPassenger(mc.player) && mc.options.getCameraType().isFirstPerson()) {
             model.getBone("helmet").ifPresent(bone -> bone.setHidden(true));

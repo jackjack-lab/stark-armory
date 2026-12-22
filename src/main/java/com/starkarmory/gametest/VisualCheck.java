@@ -292,5 +292,88 @@ public final class VisualCheck {
         shoot(614, "7_called_closing");
         shoot(618, "7_called_closing_2");
         shoot(640, "7_called_on");
+        // 8. The last ten: hammer and nanites, helmet, drones, both hands, a mech without an arm, a suit piloted from afar.
+        put(645, "mark_50");
+        view(646, CameraType.THIRD_PERSON_FRONT, 5.0F);
+        ability(655, "nano_hammer", true);
+        shoot(660, "8_hammer");
+        shoot(664, "8_hammer_swing");
+        view(668, CameraType.FIRST_PERSON, 5.0F);
+        shoot(672, "8_nanites_hud");
+        put(676, "mark_46");
+        view(677, CameraType.THIRD_PERSON_FRONT, 5.0F);
+        server(684, p -> com.starkarmory.suit.SuitActions.handle(p, com.starkarmory.network.KeyAction.FACEPLATE));
+        shoot(690, "8_helmet_moving");
+        shoot(702, "8_helmet_open");
+        put(705, "mark_49");
+        view(706, CameraType.THIRD_PERSON_BACK, 5.0F);
+        ability(712, "drone_cannon", true);
+        shoot(726, "8_drones");
+        shoot(738, "8_drones_joined");
+        put(750, "mark_47");
+        view(751, CameraType.THIRD_PERSON_FRONT, 5.0F);
+        ability(757, "twin_pulse", true);
+        shoot(764, "8_twin_pulse");
+        server(775, p -> {
+            strip(p);
+            com.starkarmory.entity.MechEntity mech = com.starkarmory.entity.MechEntity.create(
+                p.serverLevel(), TestSuits.suit("mark_48"), TestSuits.items(TestSuits.suit("mark_48")), p.position(), 0.0F, null, p.getUUID()
+            );
+            p.serverLevel().addFreshEntity(mech);
+            mech.enter(p);
+        });
+        view(776, CameraType.THIRD_PERSON_BACK, 5.0F);
+        ability(790, "arm_rocket", true);
+        shoot(794, "8_arm_leaves");
+        shoot(804, "8_arm_away");
+        ability(850, "mech_flight", true);
+        at(852, () -> {
+            MC.player.setXRot(-35.0F);
+            MC.options.keyUp.setDown(true);
+        });
+        shoot(880, "8_mech_flies");
+        at(881, () -> MC.options.keyUp.setDown(false));
+        shoot(900, "8_mech_hovers");
+        server(905, p -> {
+            strip(p);
+            p.teleportTo(p.getX(), p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ()), p.getZ());
+        });
+        at(906, () -> MC.player.setXRot(10.0F));
+        // A tower tells the far place from this one: 1200 blocks away, well out of the loaded world.
+        server(915, p -> {
+            SuitDefinition suit = TestSuits.suit("mark_47");
+            Vec3 far = p.position().add(1200.0, 3.0, 0.0);
+            net.minecraft.core.BlockPos base = net.minecraft.core.BlockPos.containing(far).south(10);
+            p.serverLevel().getChunk(base);
+            for (int i = -3; i < 8; i++) {
+                p.serverLevel().setBlockAndUpdate(base.above(i), net.minecraft.world.level.block.Blocks.GOLD_BLOCK.defaultBlockState());
+            }
+
+            UUID id = UUID.randomUUID();
+            NonNullList<ItemStack> items = TestSuits.items(suit);
+            SuitShellEntity shell = SuitShellEntity.create(p.serverLevel(), suit, items, far, 0.0F, id, p.getUUID());
+            p.serverLevel().getChunk(net.minecraft.core.BlockPos.containing(far));
+            p.serverLevel().addFreshEntity(shell);
+            com.starkarmory.armory.ArmorySavedData.get(p.server).create(id, p.getUUID(), suit)
+                .setShell(shell.getUUID(), p.serverLevel().dimension(), shell.blockPosition(), items);
+            com.starkarmory.protocol.RemotePilot.start(p, id);
+        });
+        shoot(990, "8_remote_far");
+        at(991, () -> MC.options.keyUp.setDown(true));
+        shoot(1010, "8_remote_moves");
+        at(1011, () -> MC.options.keyUp.setDown(false));
+        server(1012, p -> com.starkarmory.StarkArmory.LOGGER.info("REMOTE piloting={} body={} eyes={}",
+            com.starkarmory.protocol.RemotePilot.isPiloting(p), p.position(), com.starkarmory.protocol.RemotePilot.eyes(p).position()));
+        server(1014, p -> com.starkarmory.protocol.RemotePilot.stop(p, true));
+        shoot(1050, "8_remote_back");
+        server(1099, p -> com.starkarmory.StarkArmory.LOGGER.info("REMOTE back at {}", p.position()));
+        shoot(1100, "8_remote_home");
+    }
+
+    private static void put(int tick, String id) {
+        server(tick, p -> {
+            strip(p);
+            TestSuits.wear(p, TestSuits.suit(id), SuitPiece.BODY.toArray(new SuitPiece[0]));
+        });
     }
 }

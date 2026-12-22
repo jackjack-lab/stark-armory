@@ -1,5 +1,6 @@
 package com.starkarmory.ability.impl;
 
+import com.starkarmory.block.ContainmentBarsBlock;
 import com.starkarmory.ability.Ability;
 import com.starkarmory.ability.AbilityContext;
 import com.starkarmory.ability.AbilitySlot;
@@ -182,7 +183,7 @@ public final class TargetedStrikeAbility extends Ability {
                     for (int x = minX; x <= maxX; x++) {
                         for (int z = minZ; z <= maxZ; z++) {
                             boolean wall = x == minX || x == maxX || z == minZ || z == maxZ;
-                            if ((wall || y == roof) && place(player, level, new BlockPos(x, y, z))) {
+                            if ((wall || y == roof) && place(player, level, new BlockPos(x, y, z), ctx.ticks(this, "seconds", ContainmentBarsBlock.LIFETIME))) {
                                 placed.add(new BlockPos(x, y, z));
                             }
                         }
@@ -220,7 +221,7 @@ public final class TargetedStrikeAbility extends Ability {
         }
     }
 
-    private static boolean place(ServerPlayer player, ServerLevel level, BlockPos pos) {
+    private static boolean place(ServerPlayer player, ServerLevel level, BlockPos pos, int lifetime) {
         BlockState current = level.getBlockState(pos);
         if (current.canBeReplaced() && level.mayInteract(player, pos)) {
             BlockState bars = ModBlocks.CONTAINMENT_BARS
@@ -228,7 +229,9 @@ public final class TargetedStrikeAbility extends Ability {
                 .defaultBlockState()
                 .setValue(IronBarsBlock.WATERLOGGED, level.getFluidState(pos).is(Fluids.WATER));
             BlockSnapshot snapshot = BlockSnapshot.create(level.dimension(), level, pos);
+            ContainmentBarsBlock.setLifetime(lifetime);
             level.setBlock(pos, bars, 3);
+            ContainmentBarsBlock.setLifetime(ContainmentBarsBlock.LIFETIME);
             if (ForgeEventFactory.onBlockPlace(player, snapshot, Direction.UP)) {
                 snapshot.restore(true, false);
                 return false;

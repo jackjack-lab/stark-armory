@@ -40,6 +40,7 @@ public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
     private static final int BLADE = 0;
     private static final int SHIELD = 1;
     private static final int CANNON = 2;
+    private static final int HAMMER = 3;
     private static final float RETRACT_TICKS = 5.0F;
     private static final float FORGET_AFTER = 40.0F;
     private static final Map<Integer, Track> TRACKS = new HashMap<>();
@@ -49,7 +50,7 @@ public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
     public NanoWeaponLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, EntityModelSet models) {
         super(parent);
         ModelPart root = models.bakeLayer(LAYER);
-        parts = new ModelPart[]{root.getChild("blade"), root.getChild("shield"), root.getChild("cannon")};
+        parts = new ModelPart[]{root.getChild("blade"), root.getChild("shield"), root.getChild("cannon"), root.getChild("hammer")};
     }
 
     public static LayerDefinition createLayer() {
@@ -66,6 +67,11 @@ public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
                 .addBox(-3.0F, 16.0F, -2.0F, 4.0F, 3.0F, 4.0F),
             PartPose.ZERO
         );
+        root.addOrReplaceChild("hammer", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5F, 9.0F, -1.5F, 1.0F, 13.0F, 3.0F), PartPose.ZERO)
+            .addOrReplaceChild(
+                "head", CubeListBuilder.create().texOffs(0, 17).addBox(-3.0F, -4.5F, -3.0F, 6.0F, 9.0F, 6.0F),
+                PartPose.offsetAndRotation(-1.0F, 22.0F, 0.0F, Mth.HALF_PI, 0.0F, 0.0F)
+            );
         return LayerDefinition.create(mesh, 64, 32);
     }
 
@@ -86,6 +92,7 @@ public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
             draw(poseStack, buffers, track, BLADE, this.getParentModel().rightArm);
             draw(poseStack, buffers, track, SHIELD, this.getParentModel().leftArm);
             draw(poseStack, buffers, track, CANNON, this.getParentModel().rightArm);
+            draw(poseStack, buffers, track, HAMMER, this.getParentModel().rightArm);
         }
     }
 
@@ -96,6 +103,7 @@ public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         if (track != null && right) {
             draw(poseStack, buffers, track, BLADE, body.rightArm);
             draw(poseStack, buffers, track, CANNON, body.rightArm);
+            draw(poseStack, buffers, track, HAMMER, body.rightArm);
         } else if (track != null) {
             draw(poseStack, buffers, track, SHIELD, body.leftArm);
         }
@@ -115,11 +123,12 @@ public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         boolean[] wanted = {
             toggled && AbilityToggles.anyActive(chest, NanoBladesAbility.class),
             toggled && AbilityToggles.anyActive(chest, NanoShieldAbility.class),
-            ready && ActionPoses.pose(player) == ActionPose.CANNON
+            ready && ActionPoses.pose(player) == ActionPose.CANNON,
+            ready && ActionPoses.pose(player) == ActionPose.HAMMER
         };
         Track track = TRACKS.get(player.getId());
         if (track == null || now - track.seen > FORGET_AFTER) {
-            if (!wanted[BLADE] && !wanted[SHIELD] && !wanted[CANNON]) {
+            if (!wanted[BLADE] && !wanted[SHIELD] && !wanted[CANNON] && !wanted[HAMMER]) {
                 return null;
             }
 
@@ -164,8 +173,8 @@ public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
     }
 
     private static final class Track {
-        final boolean[] out = new boolean[3];
-        final float[] since = {-1000.0F, -1000.0F, -1000.0F};
+        final boolean[] out = new boolean[4];
+        final float[] since = {-1000.0F, -1000.0F, -1000.0F, -1000.0F};
         float seen;
     }
 }

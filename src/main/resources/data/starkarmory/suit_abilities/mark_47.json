@@ -1,0 +1,10 @@
+{
+  "passive": {
+    "remote_unlimited": 1
+  },
+  "twin_pulse": {
+    "damage": 20,
+    "energy": 5000,
+    "cooldown": 14
+  }
+}

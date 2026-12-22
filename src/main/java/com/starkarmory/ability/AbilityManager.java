@@ -1,5 +1,6 @@
 package com.starkarmory.ability;
 
+import com.starkarmory.suit.NaniteReserve;
 import com.starkarmory.ability.impl.FlaresAbility;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.data.StarkPlayerData;
@@ -142,10 +143,17 @@ public final class AbilityManager {
             return false;
         }
 
+        int nanites = NaniteReserve.cost(suit, ability);
+        if (!enoughNanites(player, suit, chest, nanites)) {
+            return false;
+        }
+
         AbilityContext ctx = new AbilityContext(player, suit, chest, state, charge, targets);
         if (!ability.activate(ctx)) {
             return false;
         }
+
+        NaniteReserve.use(suit, chest, nanites);
 
         StarkPlayerData.get(player).ifPresent(data -> data.suitMotion().fired(ability.slot(), charge, player.level().getGameTime()));
         spend(player, chest, cost);
@@ -164,6 +172,10 @@ public final class AbilityManager {
             int cost = cost(suit, ability, 1.0F);
             if (!hasEnergy(player, chest, cost)) {
                 noEnergy(player, ability);
+                return;
+            }
+
+            if (!enoughNanites(player, suit, chest, NaniteReserve.cost(suit, ability))) {
                 return;
             }
 
@@ -303,6 +315,16 @@ public final class AbilityManager {
             state.setCooldown(ability, player.level().getGameTime() + ticks);
             ModNetwork.sendToPlayer(player, new AbilityCooldownPacket(ability.id(), ticks));
         }
+    }
+
+    private static boolean enoughNanites(ServerPlayer player, SuitDefinition suit, ItemStack chest, int cost) {
+        int free = cost == 0 ? 0 : NaniteReserve.free(suit, chest);
+        if (cost > free) {
+            ModNetwork.sendToPlayer(player, new HudMessagePacket(Component.translatable("hud.starkarmory.no_nanites", cost, free), true));
+            return false;
+        }
+
+        return true;
     }
 
     private static void noEnergy(ServerPlayer player, Ability ability) {

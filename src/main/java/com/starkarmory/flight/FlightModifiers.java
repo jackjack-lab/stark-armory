@@ -25,6 +25,7 @@ public final class FlightModifiers {
     private static final float CRUISE_COST = 0.3F;
     private static final float BOOST_RUN_SPEED = 1.8F;
     private static final float OVERDRIVE_SPEED = 1.3F;
+    private static final float NANO_THRUSTER_SPEED = 1.5F;
 
     private FlightModifiers() {
     }
@@ -49,6 +50,10 @@ public final class FlightModifiers {
 
         if (player.hasEffect(ModEffects.OVERDRIVE.get())) {
             factor *= 1.3F;
+        }
+
+        if (AbilityToggles.isOn(player.getItemBySlot(EquipmentSlot.CHEST), ModAbilities.NANO_THRUSTER.get())) {
+            factor *= NANO_THRUSTER_SPEED;
         }
 
         if (player.hasEffect(ModEffects.BOOST_RUN.get())) {

@@ -1,5 +1,6 @@
 package com.starkarmory.ability.impl;
 
+import net.minecraft.network.chat.Component;
 import com.starkarmory.ability.Ability;
 import com.starkarmory.ability.AbilityContext;
 import com.starkarmory.ability.AbilitySlot;
@@ -25,7 +26,17 @@ public final class MechPunchAbility extends Ability {
         ServerPlayer player = ctx.player();
         LivingEntity body = MechAttacks.body(player);
         boolean mech = body instanceof MechEntity;
-        boolean right = !mech || ((MechEntity)body).nextFist();
+        boolean right = true;
+        if (body instanceof MechEntity machine) {
+            int arm = machine.freeArm(machine.nextFist());
+            if (arm < 0) {
+                hudMessage(player, Component.translatable("hud.starkarmory.no_arms"), true);
+                return false;
+            }
+
+            right = arm == 0;
+        }
+
         if (body instanceof MechEntity heavy) {
             heavy.triggerAnim("arms", right ? "punch_right" : "punch_left");
         } else {

@@ -16,6 +16,6 @@ guiScale:2
 joinedFirstServer:true
 O
 LOG=build/check_visual.log
-timeout 170 ./gradlew runVisualCheck --console=plain > "$LOG" 2>&1
+timeout 240 ./gradlew runVisualCheck --console=plain > "$LOG" 2>&1
 grep -nE 'ERROR|Exception|FAILED|Crash' "$LOG" | grep -vE 'Narrator|realms|Realms|yggdrasil' | head -20
 ls run-visual/screenshots 2>/dev/null | wc -l

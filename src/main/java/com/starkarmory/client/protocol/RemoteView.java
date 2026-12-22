@@ -1,5 +1,6 @@
 package com.starkarmory.client.protocol;
 
+import net.minecraft.world.phys.Vec3;
 import com.starkarmory.entity.SuitShellEntity;
 import com.starkarmory.network.ModNetwork;
 import com.starkarmory.network.RemoteControlPacket;
@@ -18,11 +19,19 @@ import net.minecraftforge.client.gui.overlay.ForgeGui;
 import org.jetbrains.annotations.Nullable;
 
 public final class RemoteView {
-    private static final int LOST_AFTER = 40;
+    private static final int LOST_AFTER = 200;
     private static int shellId = -1;
     private static int missing;
+    @Nullable
+    private static Vec3 body;
 
     private RemoteView() {
+    }
+
+    /** Where the player looks from: the piloted suit, or the player. */
+    public static Entity eyes(LocalPlayer player) {
+        SuitShellEntity shell = shell(Minecraft.getInstance());
+        return shell == null ? player : shell;
     }
 
     public static boolean active() {
@@ -47,13 +56,39 @@ public final class RemoteView {
         }
     }
 
+    /** The body stays where it was left while the ground under it is not loaded: it would fall out of the world. */
+    private static void holdBody(Minecraft mc) {
+        if (mc.player == null || mc.level == null) {
+            body = null;
+            return;
+        }
+
+        Vec3 at = mc.player.position();
+        if (body == null || body.distanceToSqr(at) > 4.0) {
+            body = active() ? at : null;
+        }
+
+        if (body == null) {
+            return;
+        }
+
+        if (mc.level.getChunkSource().hasChunk(Mth.floor(body.x) >> 4, Mth.floor(body.z) >> 4)) {
+            body = active() ? at : null;
+        } else {
+            mc.player.setPos(body);
+            mc.player.setDeltaMovement(Vec3.ZERO);
+            mc.player.fallDistance = 0.0F;
+        }
+    }
+
     public static void tick(Minecraft mc) {
+        holdBody(mc);
         if (active() && mc.player != null) {
             Entity known = mc.level == null ? null : mc.level.getEntity(shellId);
             if (known == null || known.isAlive() && !known.isRemoved()) {
                 SuitShellEntity shell = shell(mc);
                 if (shell == null) {
-                    if (++missing > 40) {
+                    if (++missing > LOST_AFTER) {
                         view(-1);
                     }
                 } else {
@@ -68,21 +103,16 @@ public final class RemoteView {
         }
     }
 
+    private static void send(Minecraft mc, float forward, float strafe, boolean up, boolean down) {
+        boolean fire = mc.options.keyAttack.isDown() && mc.screen == null;
+        ModNetwork.sendToServer(new RemoteControlPacket(forward, strafe, up, down, fire, mc.player.getYRot(), mc.player.getXRot()));
+    }
+
     public static void steer(MovementInputUpdateEvent event) {
         if (active() && event.getEntity() instanceof LocalPlayer player) {
             Input var4 = event.getInput();
             Minecraft mc = Minecraft.getInstance();
-            ModNetwork.sendToServer(
-                new RemoteControlPacket(
-                    var4.forwardImpulse,
-                    var4.leftImpulse,
-                    var4.jumping,
-                    var4.shiftKeyDown,
-                    mc.options.keyAttack.isDown() && mc.screen == null,
-                    player.getYRot(),
-                    player.getXRot()
-                )
-            );
+            send(mc, var4.forwardImpulse, var4.leftImpulse, var4.jumping, var4.shiftKeyDown);
             var4.forwardImpulse = 0.0F;
             var4.leftImpulse = 0.0F;
             var4.up = var4.down = var4.left = var4.right = false;

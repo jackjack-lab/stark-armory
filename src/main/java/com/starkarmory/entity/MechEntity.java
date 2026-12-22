@@ -1,5 +1,8 @@
 package com.starkarmory.entity;
 
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.nbt.CompoundTag;
+import com.starkarmory.ability.AbilityTuning;
 import com.starkarmory.ability.AbilityTargets;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import com.starkarmory.ability.AbilityToggles;
@@ -57,6 +60,11 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
     private static final EntityDataAccessor<Float> CHARGE = SynchedEntityData.defineId(MechEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> HELD = SynchedEntityData.defineId(MechEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> LOCKED = SynchedEntityData.defineId(MechEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Byte> ARMS = SynchedEntityData.defineId(MechEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(MechEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final int BROKEN = 1;
+    private static final int LAUNCHED = 4;
+    private static final double FLIGHT_SPEED = 0.6;
     public static final float SCALE = 1.5F;
     private static final double PILOT_HEIGHT = 1.1;
     private static final int LEAP_COST = 1200;
@@ -64,6 +72,7 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
     private static final RawAnimation HOLD = RawAnimation.begin().thenLoop("hold");
     private final List<MechEntity.Thrown> thrown = new ArrayList<>();
+    private final float[] armDamage = new float[2];
     private float pendingLeap;
     private boolean rightFist;
 
@@ -103,6 +112,8 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
         this.entityData.define(CHARGE, 0.0F);
         this.entityData.define(HELD, -1);
         this.entityData.define(LOCKED, false);
+        this.entityData.define(ARMS, (byte)0);
+        this.entityData.define(FLYING, false);
     }
 
     public ItemStack reactor() {
@@ -280,7 +291,7 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
 
     @Override
     public boolean canJump() {
-        return this.isVehicle() && this.entityData.get(CHARGE) > 0.02F && !this.locked();
+        return this.isVehicle() && this.entityData.get(CHARGE) > 0.02F && !this.locked() && !this.flying();
     }
 
     @Override
@@ -314,6 +325,135 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
         }
 
         return false;
+    }
+
+    /** Arm 0 is the right one. A broken or launched arm neither hits nor holds. */
+    public boolean armGone(int arm) {
+        return (this.entityData.get(ARMS) & (BROKEN | LAUNCHED) << arm) != 0;
+    }
+
+    /** An arm that can be used, or -1. */
+    public int freeArm(boolean right) {
+        int wanted = right ? 0 : 1;
+        return !this.armGone(wanted) ? wanted : (!this.armGone(1 - wanted) ? 1 - wanted : -1);
+    }
+
+    public int brokenArm() {
+        byte arms = this.entityData.get(ARMS);
+        return (arms & BROKEN) != 0 ? 0 : ((arms & BROKEN << 1) != 0 ? 1 : -1);
+    }
+
+    private void mark(int bit, boolean on) {
+        byte arms = this.entityData.get(ARMS);
+        this.entityData.set(ARMS, (byte)(on ? arms | bit : arms & ~bit));
+    }
+
+    public void setArmLaunched(boolean right, boolean launched) {
+        this.mark(LAUNCHED << (right ? 0 : 1), launched);
+    }
+
+    public void replaceArm(int arm) {
+        this.armDamage[arm] = 0.0F;
+        this.mark(BROKEN << arm, false);
+    }
+
+    public Vec3 shoulder(boolean right) {
+        Vec3 side = AbilityTargets.right(this.yBodyRot).scale(right ? 1.0 : -1.0);
+        return this.position().add(side).add(0.0, 2.0, 0.0);
+    }
+
+    /** What hits the machine from one side wears out the arm on that side. */
+    private void damageArm(DamageSource source, float amount) {
+        float most = this.suit() == null ? 0.0F : AbilityTuning.passive(this.suit(), "arm_health", 0.0F);
+        if (most <= 0.0F || amount <= 0.0F) {
+            return;
+        }
+
+        Vec3 from = source.getSourcePosition();
+        double side = from == null ? 0.0 : from.subtract(this.position()).normalize().dot(AbilityTargets.right(this.yBodyRot));
+        int arm = Math.abs(side) > 0.2 ? (side > 0.0 ? 0 : 1) : (this.armDamage[0] <= this.armDamage[1] ? 0 : 1);
+        if ((this.entityData.get(ARMS) & BROKEN << arm) != 0) {
+            return;
+        }
+
+        this.armDamage[arm] += amount;
+        if (this.armDamage[arm] >= most) {
+            this.mark(BROKEN << arm, true);
+            if (this.freeArm(true) < 0) {
+                this.dropHeld();
+            }
+
+            Vec3 at = this.shoulder(arm == 0);
+            if (this.level() instanceof ServerLevel server) {
+                server.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 2, 0.2, 0.2, 0.2, 0.0);
+                server.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 20, 0.3, 0.3, 0.3, 0.03);
+                server.playSound(null, at.x, at.y, at.z, ModSounds.SUIT_CRASH.get(), SoundSource.NEUTRAL, 1.4F, 0.8F);
+            }
+
+            if (this.pilot() instanceof ServerPlayer player) {
+                RecallFx.hud(player, Component.translatable(arm == 0 ? "hud.starkarmory.right_arm_lost" : "hud.starkarmory.left_arm_lost"), true);
+            }
+        }
+    }
+
+    @Override
+    protected void actuallyHurt(DamageSource source, float amount) {
+        float before = this.getHealth();
+        super.actuallyHurt(source, amount);
+        this.damageArm(source, before - this.getHealth());
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putByte("BrokenArms", (byte)(this.entityData.get(ARMS) & (BROKEN | BROKEN << 1)));
+        tag.putFloat("RightArmDamage", this.armDamage[0]);
+        tag.putFloat("LeftArmDamage", this.armDamage[1]);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.entityData.set(ARMS, tag.getByte("BrokenArms"));
+        this.armDamage[0] = tag.getFloat("RightArmDamage");
+        this.armDamage[1] = tag.getFloat("LeftArmDamage");
+    }
+
+    public boolean flying() {
+        return this.entityData.get(FLYING);
+    }
+
+    /** With the thrusters on the machine goes where the pilot looks and hangs in the air otherwise. */
+    @Override
+    public void travel(Vec3 input) {
+        Player pilot = this.pilot();
+        if (!this.flying() || pilot == null) {
+            super.travel(input);
+        } else if (this.isControlledByLocalInstance()) {
+            double speed = this.locked() || this.suit() == null ? 0.0 : FLIGHT_SPEED * this.suit().stats().flightSpeed();
+            Vec3 wanted = pilot.getLookAngle()
+                .scale(Mth.clamp(pilot.zza, -0.5F, 1.0F) * speed)
+                .subtract(AbilityTargets.right(pilot.getYRot()).scale(Mth.clamp(pilot.xxa, -1.0F, 1.0F) * speed * 0.6));
+            this.setDeltaMovement(this.getDeltaMovement().lerp(wanted, 0.12));
+            this.move(MoverType.SELF, this.getDeltaMovement());
+        }
+    }
+
+    private void setFlying(boolean flying) {
+        if (flying != this.flying()) {
+            this.entityData.set(FLYING, flying);
+            this.setNoGravity(flying);
+            this.fallDistance = 0.0F;
+        }
+    }
+
+    private void dropHeld() {
+        Entity held = this.held();
+        if (held != null) {
+            held.setNoGravity(false);
+        }
+
+        this.release();
     }
 
     public boolean nextFist() {
@@ -443,7 +583,7 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
         if (!this.isRemoved()) {
             this.tickHeld();
             if (this.level().isClientSide) {
-                if (!this.onGround() && this.getDeltaMovement().y > 0.15) {
+                if (this.flying() || !this.onGround() && this.getDeltaMovement().y > 0.15) {
                     this.thrusters();
                 }
             } else {
@@ -452,6 +592,7 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
                     this.refreshCharge();
                 }
 
+                this.setFlying(this.isVehicle() && AbilityToggles.isOn(this.reactor(), ModAbilities.MECH_FLIGHT.get()));
                 this.entityData.set(LOCKED, AbilityToggles.isOn(this.reactor(), ModAbilities.HYDRAULIC_LOCK.get()));
             }
         }

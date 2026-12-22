@@ -187,6 +187,12 @@ public final class ActionPoses {
             case LASER:
                 aim(model.leftArm, model.head, 0.1F);
                 break;
+            case TWIN:
+                aim(model.rightArm, model.head, -0.25F);
+                aim(model.leftArm, model.head, 0.25F);
+                break;
+            case HAMMER:
+                break;
             case CANNON:
                 aim(model.rightArm, model.head, -0.1F);
                 model.leftArm.xRot = model.head.xRot - 1.2F;

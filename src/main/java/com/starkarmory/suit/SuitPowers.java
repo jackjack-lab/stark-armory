@@ -1,5 +1,6 @@
 package com.starkarmory.suit;
 
+import com.starkarmory.ability.Ability;
 import com.starkarmory.ability.impl.NanoCombat;
 import com.starkarmory.ability.AbilityTuning;
 import com.starkarmory.ability.AbilityTargets;
@@ -88,6 +89,8 @@ public final class SuitPowers {
     public static final String DIVE_SPEED = "starkarmory.dive_speed";
     public static final String EVADE_UNTIL = "starkarmory.evade_until";
     public static final String ICED_UNTIL = "starkarmory.iced_until";
+    /** How far the threat scan marks enemies. */
+    public static final double MARK_RANGE = 40.0;
     public static final String SPLIT_UNTIL = "starkarmory.split_until";
     private static final String CUSHION = "starkarmory.cushion";
     private static final String CUSHION_UNTIL = "starkarmory.cushion_until";
@@ -110,9 +113,7 @@ public final class SuitPowers {
     private static final double CLAMP_RANGE = 2.5;
     private static final double CHAMELEON_VISIBILITY = 0.4;
     private static final int CHAMELEON_DELAY = 20;
-    private static final int ANALYSIS_HITS = 3;
     private static final int ANALYSIS_WINDOW = 400;
-    private static final int ANALYSIS_TICKS = 300;
     private static final int HAZARD_RANGE = 14;
     private static final int HAZARD_REPEAT = 60;
     private static final double FRONT = 0.34;
@@ -570,11 +571,9 @@ public final class SuitPowers {
             attacker.serverLevel().sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getY(0.6), victim.getZ(), 10, 0.3, 0.3, 0.3, 0.2);
         }
 
-        if (AbilityToggles.isOn(reactor, ModAbilities.COMBAT_ANALYSIS.get())) {
-            SuitPowers.Analysis known = ANALYSES.getOrDefault(attacker.getUUID(), Map.of()).get(victim.getUUID());
-            if (known != null && known.until > now) {
-                scale *= 1.4F;
-            }
+        Ability scan = ModAbilities.THREAT_SCAN.get();
+        if (victim instanceof Enemy && AbilityToggles.isOn(reactor, scan) && victim.distanceToSqr(attacker) < MARK_RANGE * MARK_RANGE) {
+            scale *= 1.0F + AbilityTuning.value(suit, scan, "damage_bonus", 0.0F) / 100.0F;
         }
 
         return amount * scale;
@@ -607,9 +606,14 @@ public final class SuitPowers {
         }
 
         if (AbilityToggles.isOn(chest, ModAbilities.COMBAT_ANALYSIS.get()) && source.getEntity() instanceof LivingEntity attacker && attacker != player) {
-            SuitPowers.Analysis analysis = learn(player, attacker, now);
-            if (analysis.until > now) {
-                amount *= 0.6F;
+            SuitPowers.Analysis analysis = learn(player, suit, attacker, now);
+            float chance = AbilityTuning.value(suit, ModAbilities.COMBAT_ANALYSIS.get(), "parry", 40.0F) / 100.0F;
+            if (analysis.until > now && amount > 0.0F && !source.is(DamageTypeTags.BYPASSES_ARMOR) && player.getRandom().nextFloat() < chance) {
+                amount = 0.0F;
+                Vec3 at = player.getEyePosition().add(attacker.getEyePosition().subtract(player.getEyePosition()).normalize().scale(0.8));
+                player.serverLevel().sendParticles(ParticleTypes.CRIT, at.x, at.y - 0.3, at.z, 14, 0.2, 0.2, 0.2, 0.3);
+                player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.METAL_CLANK.get(), SoundSource.PLAYERS, 1.1F, 1.5F);
+                hud(player, Component.translatable("hud.starkarmory.parried"), false);
             }
         }
 
@@ -650,7 +654,9 @@ public final class SuitPowers {
         }
     }
 
-    private static SuitPowers.Analysis learn(ServerPlayer player, LivingEntity attacker, long now) {
+    private static SuitPowers.Analysis learn(ServerPlayer player, SuitDefinition suit, LivingEntity attacker, long now) {
+        Ability ability = ModAbilities.COMBAT_ANALYSIS.get();
+        int time = Math.round(AbilityTuning.value(suit, ability, "seconds", 8.0F) * 20.0F);
         Map<UUID, SuitPowers.Analysis> known = ANALYSES.computeIfAbsent(player.getUUID(), k -> new HashMap<>());
         if (known.size() > 32) {
             known.values().removeIf(a -> a.until < now && now - a.first > 400L);
@@ -666,11 +672,11 @@ public final class SuitPowers {
             analysis.hits = 0;
         }
 
-        if (++analysis.hits >= 3) {
+        if (++analysis.hits >= AbilityTuning.value(suit, ability, "hits", 5.0F)) {
             analysis.hits = 0;
-            analysis.until = now + 300L;
-            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 300, 0, false, true));
-            attacker.addEffect(new MobEffectInstance(MobEffects.GLOWING, 300, 0, false, false));
+            analysis.until = now + time;
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, time, 0, false, true));
+            attacker.addEffect(new MobEffectInstance(MobEffects.GLOWING, time, 0, false, false));
             hud(player, Component.translatable("hud.starkarmory.combat_analysis", attacker.getDisplayName()), false);
             player.playNotifySound(ModSounds.HUD_BEEP.get(), SoundSource.PLAYERS, 0.9F, 1.6F);
         }
