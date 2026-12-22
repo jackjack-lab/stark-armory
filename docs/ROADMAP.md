@@ -19,3 +19,12 @@ Texture: 4 pixel per unita', la densita' del casco originale; file 256x256 (mech
 Le tute non ancora rifatte usano una copia del vecchio modello col proprio id.
 
 - [x] Piloti: Mk3 Falco, Mk24 Menhir, Mk40 Freccia
+- [x] Gruppo 1: Mk1, Mk2, Mk4, Mk5, Mk6
+- [x] Gruppo 2: Mk7 - Mk11
+- [x] Gruppo 3: Mk12 - Mk16
+- Caschi: su richiesta la meta destra e specchiata a sinistra (`mirrored` in `tools/suitkit.py`), fianchi uguali, niente riflesso chiaro nell'angolo
+- [x] Gruppo 4: Mk17 - Mk21
+- Alla fine: foto unica con tutte le tute, numero e soprannome (richiesta dell'utente)
+- [x] Gruppo 5: Mk22, Mk23, Mk25, Mk26, Mk27
+- [x] Gruppo 6: Mk28 - Mk32
+- [x] Gruppo 7: Mk33 - Mk38

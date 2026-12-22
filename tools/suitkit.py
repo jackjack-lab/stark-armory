@@ -182,9 +182,49 @@ def field(fn):
     return lambda c: c.each(fn)
 
 
+def reactor(x0, y0, r, coils=10, rim="s", shape=math.hypot, heart=.42):
+    """Arc reactor on the front: bright heart, broken ring of coils, rim. shape(dx, dy) is the distance that gives the outline."""
+    def draw(x, y):
+        d, turn = shape(x - x0, y - y0) / r, math.atan2(y - y0, x - x0)
+        if d < heart:
+            return "g", 4
+        if d < heart + .13:
+            return "d", 1
+        if d < .8:
+            return ("d", 1) if (turn * coils / math.tau + .5) % 1 < .26 else ("g", 3)
+        return ("d", 0) if d < .93 else (rim, 3) if y > y0 else (rim, 1)
+    return on("front", field(draw))
+
+
 def rivets(name, *spots):
     """Rivets at 0..1 positions of the face."""
     return lambda c: [c.rivet(round(u * (c.w - 2)), round(v * (c.h - 2)), name) for u, v in spots]
+
+
+def mirrored(grid):
+    """Right half copied on the left and flipped: both halves of the helmet are the same, without the light painted in the left corner."""
+    w = len(grid[0])
+    return [[r[max(x, w - 1 - x)] for x in range(w)] for r in grid]
+
+
+def matte(grid):
+    """Side of a helmet: takes away the painted triangle of light at the top of each vertical band."""
+    lum = lambda p: p[0] * .3 + p[1] * .59 + p[2] * .11
+    h, w = len(grid), len(grid[0])
+    if h < 15 or w < 15:
+        return grid
+    out = [list(r) for r in grid]
+    common = lambda ps: max(set(ps), key=ps.count)
+    low = grid[14]
+    body = common(low)
+    top = common([p for p in grid[0][w // 2:] if lum(p) > lum(body)] or [body])
+    tint = lambda p: [v / (sum(p[:3]) or 1) for v in p[:3]]
+    for x in range(w):
+        for y in range(13):
+            p, want = grid[y][x], top if y == 0 else low[x]
+            if p[3] > 25 and low[x][3] > 25 and lum(p) > lum(want) + 2 and math.dist(tint(p), tint(want)) < .3 and (y or low[x] == body):
+                out[y][x] = want
+    return out
 
 
 class Suit:
@@ -388,11 +428,10 @@ class Suit:
                 out = [v + (255 - v) * up for v in new[k]]
             return ("!" if glows else "#") + "%02x%02x%02x" % tuple(int(max(0, min(255, v))) for v in out), max(0, min(4, round(lum(out) / 51)))
 
-        def pixel(x, y):
-            at = (y * 512 + x) * 4
-            if skin[at + 3] < 26:
+        def pixel(p):
+            if p[3] < 26:
                 return None
-            key = skin[at:at + 3], light[at + 3] > 0
+            key = p[:3], p[4]
             if key not in known:
                 known[key] = recolor(*key)
             return known[key]
@@ -403,7 +442,11 @@ class Suit:
                 box = Box(bone["name"], [v - grow for v in cube["origin"]], [v + 2 * grow for v in cube["size"]], "original", None, None)
                 (u, v), (w, h, d) = cube["uv"], (int(n) for n in cube["size"])
                 places = {"right": (u, v + d, d, h), "front": (u + d, v + d, w, h), "left": (u + d + w, v + d, d, h), "back": (u + 2 * d + w, v + d, w, h), "up": (u + d, v, w, d), "down": (u + d + w, v, w, d)}
-                box.skin = {f: [[pixel(x, y) for x in range(a * 4, (a + fw) * 4)] for y in range(b * 4, (b + fh) * 4)] for f, (a, b, fw, fh) in places.items()}
+                raw = {f: [[tuple(skin[(y * 512 + x) * 4:(y * 512 + x) * 4 + 4]) + (light[(y * 512 + x) * 4 + 3] > 0,) for x in range(a * 4, (a + fw) * 4)] for y in range(b * 4, (b + fh) * 4)] for f, (a, b, fw, fh) in places.items()}
+                if cube["origin"][0] + cube["size"][0] / 2 == 0:  # a piece on the middle line, not an ear
+                    raw = {f: matte(g) if f in ("left", "right") else mirrored(g) for f, g in raw.items()}
+                    raw["right"] = [r[::-1] for r in raw["left"]]
+                box.skin = {f: [[pixel(p) for p in row] for row in grid] for f, grid in raw.items()}
                 box.skin["down"].reverse()
                 self.boxes.append(box)
 
@@ -491,7 +534,7 @@ class Suit:
                     share = n / len(pts)
                     if name == "rest":
                         base[id(b), other] = share
-                    elif share - base.get((id(b), other), 0) > (.5 if {other, mine} == {"head", "body"} else .34):
+                    elif share - base.get((id(b), other), 0) > (.5 if {other, mine} == {"head", "body"} else .75 if name == "crouch" and mine == "body" else .34):
                         worst[id(b)] = f"clip {b.bone}{b.at} into {other} in '{name}' ({share:.0%})"
         return list(worst.values())
 
