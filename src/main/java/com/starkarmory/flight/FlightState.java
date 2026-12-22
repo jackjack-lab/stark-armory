@@ -6,7 +6,9 @@ public enum FlightState {
     FLY,
     BOOST,
     ICED,
-    LANDING;
+    LANDING,
+    /** About to hit the ground head down: the body turns for the impact. */
+    SLAM;
 
     private static final FlightState[] VALUES = values();
 
@@ -15,6 +17,6 @@ public enum FlightState {
     }
 
     public boolean thrusting() {
-        return this == HOVER || this == FLY || this == BOOST || this == ICED;
+        return this == HOVER || this == FLY || this == BOOST || this == ICED || this == SLAM;
     }
 }

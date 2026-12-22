@@ -58,7 +58,7 @@ public final class FlightVisuals {
                 entry.pose = entry.pose + ((entry.state.thrusting() ? 1.0F : 0.0F) - entry.pose) * 0.25F;
                 boolean stretched = entry.state == FlightState.FLY || entry.state == FlightState.BOOST;
                 entry.stretch = entry.stretch + ((stretched ? 1.0F : 0.0F) - entry.stretch) * 0.25F;
-                entry.landing = entry.landing + ((entry.state == FlightState.LANDING ? 1.0F : 0.0F) - entry.landing) * 0.35F;
+                entry.landing = entry.landing + (landingTarget(entry.state) - entry.landing) * 0.35F;
                 if (entry.settled()) {
                     it.remove();
                 }
@@ -70,6 +70,14 @@ public final class FlightVisuals {
 
     public static void clear() {
         ENTRIES.clear();
+    }
+
+    private static float landingTarget(FlightState state) {
+        return switch (state) {
+            case LANDING -> 1.0F;
+            case SLAM -> 0.8F;
+            default -> 0.0F;
+        };
     }
 
     private static float targetTilt(Player player, FlightState state) {
@@ -84,7 +92,7 @@ public final class FlightVisuals {
             }
             case HOVER -> (float)(Mth.clamp(forwardSpeed(player) / 0.9, -0.3, 1.0) * 20.0);
             case ICED -> Mth.sin(player.tickCount * 0.4F) * 12.0F;
-            case LANDING -> 22.0F;
+            case LANDING, SLAM -> 22.0F;
             case NONE -> 0.0F;
         };
     }

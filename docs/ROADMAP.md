@@ -4,7 +4,7 @@
 - [x] 4. Arrivo separato e armatura parziale
 - [x] 3. Richiamo a pezzi in movimento
 - [x] 1. Repulsori: mira, carica, sparo
-- [ ] 6. Slam in picchiata
+- [x] 6. Slam in picchiata (manca l'imitazione delle armature, arriva con il punto 2)
 - [ ] 2. House Party: le armature imitano il giocatore
 - [ ] 5. Nanotecnologia: animazioni e suoni
 

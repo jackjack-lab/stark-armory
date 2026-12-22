@@ -28,7 +28,7 @@ public final class ThrusterSound extends AbstractTickableSoundInstance {
         } else {
             float target = switch (FlightVisuals.state(this.player)) {
                 case HOVER -> 0.45F;
-                case FLY -> 0.7F;
+                case FLY, SLAM -> 0.7F;
                 case BOOST -> 1.0F;
                 case ICED -> 0.3F;
                 case NONE, LANDING -> 0.0F;

@@ -57,6 +57,16 @@ public final class CommonConfig {
     public static final IntValue REPULSOR_CHARGE_TICKS;
     public static final DoubleValue REPULSOR_MIN_POWER;
     public static final IntValue REPULSOR_SHOT_DELAY;
+    public static final DoubleValue SLAM_PITCH;
+    public static final DoubleValue SLAM_MIN_SPEED;
+    public static final DoubleValue SLAM_FULL_SPEED;
+    public static final IntValue SLAM_POSE_TICKS;
+    public static final DoubleValue SLAM_MIN_DAMAGE;
+    public static final DoubleValue SLAM_MAX_DAMAGE;
+    public static final DoubleValue SLAM_MIN_RADIUS;
+    public static final DoubleValue SLAM_MAX_RADIUS;
+    public static final DoubleValue SLAM_MAX_KNOCKBACK;
+    public static final BooleanValue SLAM_BREAKS_BLOCKS;
 
     private CommonConfig() {
     }
@@ -90,6 +100,18 @@ public final class CommonConfig {
         REPULSOR_CHARGE_TICKS = b.comment("Ticks an aiming hand needs to reach full power").defineInRange("chargeTicks", 24, 1, 400);
         REPULSOR_MIN_POWER = b.comment("Power of a shot fired without charging").defineInRange("minPower", 0.3, 0.0, 1.0);
         REPULSOR_SHOT_DELAY = b.comment("Shortest pause in ticks between two shots").defineInRange("shotDelay", 5, 0, 200);
+        b.pop();
+        b.push("diveSlam");
+        SLAM_PITCH = b.comment("How far down, in degrees, the pilot must look for a dive to end in a slam").defineInRange("pitch", 50.0, 0.0, 90.0);
+        SLAM_MIN_SPEED = b.comment("Downward speed in blocks per tick from which a dive ends in a slam").defineInRange("minSpeed", 0.45, 0.05, 10.0);
+        SLAM_FULL_SPEED = b.comment("Speed in blocks per tick at which the slam reaches its cap").defineInRange("fullSpeed", 2.0, 0.1, 10.0);
+        SLAM_POSE_TICKS = b.comment("How many ticks before the impact the landing pose starts").defineInRange("poseTicks", 5, 0, 20);
+        SLAM_MIN_DAMAGE = b.comment("Damage at the center of the slowest slam").defineInRange("minDamage", 6.0, 0.0, 1000.0);
+        SLAM_MAX_DAMAGE = b.comment("Damage at the center of a slam at full speed").defineInRange("maxDamage", 24.0, 0.0, 1000.0);
+        SLAM_MIN_RADIUS = b.comment("Radius of the slowest slam").defineInRange("minRadius", 3.0, 0.5, 32.0);
+        SLAM_MAX_RADIUS = b.comment("Radius of a slam at full speed").defineInRange("maxRadius", 7.0, 0.5, 32.0);
+        SLAM_MAX_KNOCKBACK = b.comment("Knockback strength of a slam at full speed").defineInRange("maxKnockback", 2.4, 0.0, 10.0);
+        SLAM_BREAKS_BLOCKS = b.comment("Whether a slam breaks the soft blocks under the pilot").define("breaksBlocks", false);
         b.pop();
         b.push("workshop");
         RESEARCH_TIME_MULTIPLIER = b.comment("Multiplier on the time every research takes at the Stark Workbench")

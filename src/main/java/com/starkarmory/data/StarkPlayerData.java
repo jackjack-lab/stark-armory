@@ -31,6 +31,8 @@ public final class StarkPlayerData {
     private boolean flightStateSent;
     private FlightState lastFlightState = FlightState.NONE;
     private int landingTicks;
+    private int diveTicks;
+    private boolean slamPose;
     private int flightGrace;
     private boolean hadFlightPieces;
     private int energyWarningBand;
@@ -141,6 +143,20 @@ public final class StarkPlayerData {
 
     public void setHadFlightPieces(boolean v) {
         this.hadFlightPieces = v;
+    }
+
+    /** Above zero while an impact would be a slam. */
+    public int diveTicks() {
+        return this.diveTicks;
+    }
+
+    public boolean slamPose() {
+        return this.slamPose;
+    }
+
+    public void setDive(int ticks, boolean pose) {
+        this.diveTicks = Math.max(0, ticks);
+        this.slamPose = pose && this.diveTicks > 0;
     }
 
     public int landingTicks() {

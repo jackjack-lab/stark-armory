@@ -17,9 +17,10 @@ public final class MotionTracker {
     private double dirX;
     private double dirZ;
     private double descent;
+    private Vec3 airVelocity = Vec3.ZERO;
     private boolean wasSuitFlying;
 
-    public void update(Vec3 position) {
+    public void update(Vec3 position, boolean onGround) {
         double dx = 0.0;
         double dy = 0.0;
         double dz = 0.0;
@@ -32,6 +33,11 @@ public final class MotionTracker {
                 dy = 0.0;
                 dx = 0.0;
             }
+        }
+
+        // The tick of the impact covers only part of the way, and ticks without packets none: neither may count.
+        if (!onGround && dx * dx + dy * dy + dz * dz > 1.0E-6) {
+            this.airVelocity = new Vec3(dx, dy, dz);
         }
 
         this.initialized = true;
@@ -80,6 +86,11 @@ public final class MotionTracker {
 
     public double descent() {
         return this.descent;
+    }
+
+    /** Blocks per tick of the last full tick in the air. */
+    public Vec3 airVelocity() {
+        return this.airVelocity;
     }
 
     public boolean wasSuitFlying() {

@@ -45,7 +45,7 @@ public final class FlightServer {
         updatePermission(player, data, canFly);
         boolean suitFlying = canFly && player.getAbilities().flying;
         MotionTracker motion = data.motion();
-        motion.update(player.position());
+        motion.update(player.position(), player.onGround());
         if (caps.unstableHover() && !player.onGround() && motion.verticalSpeed() < -0.1 && caps.energy(player) > 0) {
             player.resetFallDistance();
             int due = data.addEnergyDrain(suit.stats().hoverCost(), player.tickCount % ENERGY_SETTLE_TICKS == 0);
@@ -54,12 +54,13 @@ public final class FlightServer {
 
         if (suitFlying && suit != null) {
             drainEnergy(player, data, caps, motion);
-            checkCrash(player, motion);
+            if (data.diveTicks() <= 0) {
+                checkCrash(player, motion);
+            }
         }
 
-        if (motion.wasSuitFlying() && !player.getAbilities().flying && player.onGround() && motion.descent() < -0.7) {
-            SuperheroLanding.trigger(player, data, -motion.descent());
-        }
+        DiveSlam.tick(player, data, caps, suitFlying);
+        suitFlying = suitFlying && player.getAbilities().flying;
 
         motion.setSuitFlying(suitFlying);
         broadcastState(player, data, caps, suitFlying && suit != null, motion);
@@ -130,9 +131,16 @@ public final class FlightServer {
     private static void broadcastState(ServerPlayer player, StarkPlayerData data, SuitCapabilities caps, boolean suitFlying, MotionTracker motion) {
         FlightState previous = data.lastFlightState();
         FlightState state;
+        if (suitFlying && data.landingTicks() > 0 && data.landingTicks() < DiveSlam.POSE_TICKS) {
+            // Taking off again right after a landing: the thrusters win over the pose.
+            data.setLandingTicks(0);
+        }
+
         if (data.landingTicks() > 0) {
             data.setLandingTicks(data.landingTicks() - 1);
             state = FlightState.LANDING;
+        } else if (data.slamPose()) {
+            state = FlightState.SLAM;
         } else if (!suitFlying) {
             state = FlightState.NONE;
         } else if (player.getY() > FlightModifiers.maxAltitude(player, caps.suit().stats())) {

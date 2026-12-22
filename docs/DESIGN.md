@@ -33,5 +33,13 @@
 - Con la mano in mira i clic non arrivano a Minecraft (`ClientAbilities.takeClicks` e `blockVanillaClicks`).
 - Se è montato solo il braccio sinistro si usa quello.
 
+## Slam in picchiata (`flight/DiveSlam`)
+- Scatta con tuta completa, in volo, sguardo oltre 50° in basso e discesa sopra la soglia (`diveSlam` in config).
+- Conta la velocità dell'ultimo tick intero in aria (`MotionTracker.airVelocity`): quello dell'impatto è tronco.
+- Un raggio lungo la velocità avvia la posa 5 tick prima. Se il pilota risale, tutto si annulla.
+- Lo stato resta valido 3 tick: il client può spegnere il volo un attimo prima che il server veda il suolo.
+- Danno, raggio e spinta crescono con la velocità fino a un tetto. I blocchi restano intatti se `breaksBlocks` è falso.
+- Lo slam da caduta libera resta in `SuperheroLanding`; `landingTicks` impedisce la doppia attivazione.
+
 ## Verifiche
 - `sh tools/check_gametest.sh`: GameTest. `sh tools/check_server.sh`: avvio del server fino a "Done".
