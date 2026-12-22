@@ -33,3 +33,12 @@ Le tute non ancora rifatte usano una copia del vecchio modello col proprio id.
 - [x] Gruppo 10: Mk85, War Machine Mk I e II, Iron Patriot, Iron Monger
 - [x] Gruppo 11: Extremis, Bleeding Edge, Model Prime, Space Armor, Stealth Armor
 - [x] Gruppo 12: Thorbuster, Superior Iron Man, Ironheart
+
+### Seconda versione: fedele agli originali (22/12/2026)
+La prima versione usava motivi inventati ed e' nel tag git `modelli-prima-versione`. I soprannomi sono rimasti quelli della specifica.
+- [x] Tutte le 63 tute ridisegnate partendo da film, fumetti e concept art
+- [x] Un solo casco per tutte, quello con la V sulla fronte e alla stessa misura (lista `NOT_V` in `tools/suitkit.py`): tolte la maschera a fessura e quella con la griglia
+- [x] Niente piedi che sporgono: `render_preview.py` segnala "foot sticks out"
+- [x] Confronto, build, GameTest, server, prova nel client con Legione da 16
+- [x] Poster `art/preview/_tutte_le_tute.png` (`tools/poster.py`, poi `tools/poster_labels.ps1`)
+- Contatti accettati: inguine e coscia destra in corsa (35-37%), canne da spalla e braccio destro nello slam (circa 39%)
