@@ -2,7 +2,7 @@
 
 ## 0.2 (22/12/2026)
 
-- Corretto il crash all'avvio con Embeddium.
+- Aggiunta la compatibilità con Embeddium.
 - Aggiunto l'avviso sui marchi nella descrizione della mod.
 
 ## 0.1
