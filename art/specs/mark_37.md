@@ -1,8 +1,7 @@
-# Mk37 Palombaro
-- **Sagoma:** uno scafandro: collare bullonato, eliche, suole di piombo.
-- **Elementi unici:** 1. oblo' ai lati del casco; 2. tre zavorre sul ventre; 3. due eliche dorsali.
-- **Visore:** casco Iron Man originale della tuta, solo ricolorato: calotta verde rame, maschera ottone a fessura, che fa da terzo oblo'; gli altri due sono aggiunte.
-- **Nucleo:** oblo' grande a sei bobine.
-- **Motivo:** bulloni in cerchio attorno a ogni parte tonda.
-- **Palette:** verderame `#3f8f7a`, ottone `#c29a45`, giunti `#1d3530`, luce `#c9fff0`.
-- **Diversa da:** Mk28 Alambicco (ampolle), Mk1 Fornace (saldature), Mk20 Viandante (serbatoi).
+# Mark XXXVII "Palombaro"
+- **Riferimento:** Iron Man 3, "Hammerhead", profondità marine
+- **Sagoma:** tonda e spessa
+- **Elementi propri:** anelli stagni alle giunture, serbatoi di zavorra, elica, lampade
+- **Casco:** quello originale della mod, solo ricolorato.
+- **Reattore:** tondo con anello ottone
+- **Colori:** verde mare, sabbia (`#3b7461`, `#c0a574`, `#234a40`, `#16241f`, `#f0fff6`)

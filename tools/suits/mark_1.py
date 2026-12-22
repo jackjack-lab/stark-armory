@@ -3,7 +3,7 @@ from suitkit import Suit, field, on, plates, reactor, rivets
 
 S = Suit("mark_1", 'Mark I "Fornace"', 'Mark I "Furnace"', dict(p="#85888b", s="#5d5f63", r="#7b5b45", b="#b9923c", d="#232426", g="#eef6ff"), metal=("p", "s", "b", "d"))
 b = S.box
-S.helmet("p", "s")
+S.helmet("s", "p")
 
 
 def scrap(c):
@@ -62,9 +62,8 @@ b("leg", (4.3, 5.4, -.6), (.8, 5.4, 1.2), ["p", rivets("s", (0, 0), (0, 1))])
 b("leg", (.4, 5.7, -3.1), (3.6, 2, 1.4), ["p", scrap, rivets("s", (0, .5), (1, .5))])
 b("leg", (1.2, 6.1, -3.6), (2, 1.2, .8), ["b"])
 b("boot", (.05, -.2, -2.6), (4.2, 5.6, 5.2), ["s", scrap])
-b("boot", (.1, .8, -3.7), (4.6, 4.4, 1), ["p", scrap, four], rot=(7, 0, 0), pivot=(2, 5, -3))
 b("boot", (4.2, .8, -2.8), (.9, 4.4, 5.4), ["p", scrap, on("left", four)], rot=(0, 0, 7), pivot=(4.2, 5, 0))
 b("boot", (.4, 1, 2.4), (3.4, 4.2, .9), ["p", four])
-b("boot", (.1, -.4, -4.8), (4.2, 1.8, 2.4), ["p", scrap, rivets("s", (0, 0), (1, 0))])
-b("boot", (.3, -.6, -3.8), (3.8, .4, 6.4), ["d"])
+b("boot", (.1, -.4, -3), (4.2, 1.8, 2.4), ["p", scrap, rivets("s", (0, 0), (1, 0))])
+b("boot", (.3, -.6, -2.8), (3.8, .4, 5.4), ["d"])
 S.points.update(hand=(9.5, 10.4, 1), core=(0, 20.8, -5.1), thrust=[("chest", (2.4, 12.8, 3.9))])

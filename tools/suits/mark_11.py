@@ -3,7 +3,7 @@ from suitkit import Suit, field, on, plates, reactor, rivets
 
 S = Suit("mark_11", 'Mark XI "Testuggine"', 'Mark XI "Tortoise"', dict(p="#8c1c1b", s="#b99a63", l="#a9acb0", k="#33302f", d="#1f1d1f", g="#f0fbff"), metal=("s", "l", "k", "d"))
 b = S.box
-S.helmet("p", "k", dark="s")  # slit visor: the plate takes the pale gold of the film mask
+S.helmet("p", "s")
 b("chest", (-4.2, 11.8, -2.4), (8.4, 12.2, 4.8), ["d"])
 b("chest", (-4.8, 18.5, -3), (9.6, 5.3, 6), ["p", plates("front", ("k", 2, [(2.2, 23.8), (3.6, 23.8), (3, 22.9)])), plates("left right", ("/", [(-3, 20.4), (3, 20.4)]))])
 b("chest", (.02, 18.2, -4.1), (4.2, 4.6, 1.5), ["p", plates("front", ("/", [(2, 22.8), (2.6, 20.2), (2, 18.2)]), ("/", [(2.6, 21), (4.2, 21.6)]), ("k", 2, [(3, 18.2), (4.2, 18.2), (4.2, 19)]))], rot=(0, -10, 0), pivot=(0, 20, -4.1), pair=True)
@@ -44,7 +44,6 @@ b("boot", (.05, .9, -2.5), (4.1, 4.5, 5), ["k", plates("front", ("p", 2, [(1.4, 
 b("boot", (1.4, 1.4, -2.9), (1.5, 3.8, .8), ["s", plates("front", ("k", 2, [(0, 3.8), (.8, 3.8), (.8, 3.1), (0, 3.1)]), mid=2.15)])
 b("boot", (4, 1.8, -.6), (.8, 3, 2.2), ["l"], rot=(0, 0, 5), pivot=(4, 4.8, 0))
 b("boot", (.7, 1.6, 2.2), (2.8, 3.4, .8), ["k"])
-b("boot", (0, -.3, -3.4), (4.2, 1.4, 6), ["p"])
-b("boot", (.4, -.3, -4.7), (3.4, 1.1, 1.6), ["l"])
+b("boot", (0, -.3, -2.8), (4.2, 1.4, 5.4), ["p"])
 b("boot", (.9, -.7, -1.3), (2.4, .5, 2.6), ["d", on("down", "g")])
 S.points.update(hand=(6.2, 11, 0), core=(0, 20.3, -4.8), thrust=[("boot", (2.1, -.7, 0)), ("chest", (2.3, 12.6, 3.3))])

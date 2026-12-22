@@ -1,8 +1,7 @@
-# Mk34 Granchio
-- **Sagoma:** braccio sinistro gigante, braccio destro quasi nudo.
-- **Elementi unici:** 1. chela sinistra; 2. guscio del petto piu' pesante a sinistra; 3. sei zampe piegate sulla schiena.
-- **Visore:** casco Iron Man originale della tuta, solo ricolorato: calotta terracotta, maschera sabbia con griglia.
-- **Nucleo:** reattore a dieci bobine.
-- **Motivo:** punteggiatura fitta in alto e rada in basso.
-- **Palette:** terracotta `#c05a36`, sabbia `#d9c08c`, giunti `#3a2018`, luce `#ffe08a`.
-- **Diversa da:** Mk14 Corallo (pori, asimmetria leggera), Mk30 Vela (uno spallaccio), Mk11 Testuggine (guscio simmetrico).
+# Mark XXXIV "Granchio"
+- **Riferimento:** Iron Man 3, "Southpaw", soccorso
+- **Sagoma:** spallacci alti a telaio
+- **Elementi propri:** costole a vista, artiglio ripiegabile sulla mano sinistra, verricello
+- **Casco:** quello originale della mod, solo ricolorato.
+- **Reattore:** tondo piccolo
+- **Colori:** nero, argento (`#39343a`, `#c3c1bd`, `#7a2322`, `#66616a`, `#1a181b`, `#f6faff`)

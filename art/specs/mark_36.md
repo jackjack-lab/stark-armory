@@ -1,8 +1,7 @@
-# Mk36 Organo
-- **Sagoma:** canne di altezze diverse sulle spalle, sul petto e dietro la schiena.
-- **Elementi unici:** 1. sette canne dorsali; 2. cinque canne per spalla; 3. tastiera sotto il reattore.
-- **Visore:** casco Iron Man originale della tuta, solo ricolorato: calotta nera lucida, maschera avorio con griglia.
-- **Nucleo:** reattore a quattordici bobine fra le canne.
-- **Motivo:** righe verticali di lunghezza irregolare.
-- **Palette:** nero `#23222a`, avorio `#ece3cf`, ottone `#c79a3e`, luce `#ffe3a0`.
-- **Diversa da:** Mk18 Cappotto (gessato), Mk26 Diapason (onde), Mk39 Razzo (booster).
+# Mark XXXVI "Organo"
+- **Riferimento:** Iron Man 3, "Peacemaker", ordine pubblico
+- **Sagoma:** telaio della Red Snapper
+- **Elementi propri:** tre trombe sonore per spalla, canne d organo sulla schiena
+- **Casco:** quello originale della mod, solo ricolorato.
+- **Reattore:** rettangolare, alto
+- **Colori:** ambra, nero viola, argento (`#d08a33`, `#cfd0cc`, `#383440`, `#1b1a1f`, `#eef8ff`)

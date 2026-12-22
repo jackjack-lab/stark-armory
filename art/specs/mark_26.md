@@ -1,8 +1,7 @@
-# Mk26 Diapason
-- **Sagoma:** avambracci che finiscono in due rebbi e un diapason dietro la testa.
-- **Elementi unici:** 1. due rebbi per braccio oltre la mano; 2. diapason dorsale; 3. canne armoniche sul ventre.
-- **Visore:** casco Iron Man originale della tuta, solo ricolorato: calotta grigio scuro, maschera grigia con griglia, occhi acidi.
-- **Nucleo:** reattore diviso in due semicerchi.
-- **Motivo:** onde che si smorzano dal centro.
-- **Palette:** grigio `#383c40`, verde acido `#9ed12a`, acciaio `#7f878c`, luce `#e4ff6a`.
-- **Diversa da:** Mk35 Polpo (tenaglie), Mk36 Organo (canne), Mk33 Mantide (lame).
+# Mark XXVI "Diapason"
+- **Riferimento:** Iron Man 3, "Gamma", cantiere migliorata
+- **Sagoma:** avambracci a maglio
+- **Elementi propri:** ventre a fisarmonica, bombole orizzontali, teste ad anelli
+- **Casco:** quello originale della mod, solo ricolorato.
+- **Reattore:** fessura verticale bianca
+- **Colori:** smeraldo, nero, argento (`#3c7a45`, `#a9aeac`, `#34383a`, `#245230`, `#17191a`, `#f4fff2`)

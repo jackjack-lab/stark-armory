@@ -1,8 +1,7 @@
-# Mk27 Camaleonte
-- **Sagoma:** cresta lungo la schiena, occhi a torretta, coda arricciata.
-- **Elementi unici:** 1. cresta dorsale in sette scaglie; 2. occhi sporgenti ai lati; 3. coda a ricciolo.
-- **Visore:** casco Iron Man originale della tuta, solo ricolorato: calotta grigio salvia, maschera pietra chiara; occhi laterali e cresta sono aggiunte.
-- **Nucleo:** reattore a undici bobine sottili.
-- **Motivo:** mosaico di tessere irregolari, con zone vuote.
-- **Palette:** neutri `#9a9c8c`, `#6f7568`, `#c9c6b2`, giunti `#34372f`, luce `#e8ffcf`: in gioco prende i colori del bioma.
-- **Diversa da:** Mk19 Lince (macchie), Tangram (tasselli geometrici), Mk10 Libellula (occhi composti).
+# Mark XXVII "Camaleonte"
+- **Riferimento:** Iron Man 3, "Disco", camaleonte
+- **Sagoma:** corpo della Mk12
+- **Elementi propri:** toppe nette in due colori, piastrelle del pigmento sulla schiena
+- **Casco:** quello originale della mod, solo ricolorato.
+- **Reattore:** tondo
+- **Colori:** blu viola, arancio (`#3a3f9c`, `#d9774a`, `#8f94d6`, `#1d1c30`, `#f4f8ff`)

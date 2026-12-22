@@ -28,6 +28,10 @@ BODY = {"head": ((-4, 24, -4), (4, 32, 4)), "body": ((-4, 12, -2), (4, 24, 2)), 
         "right_leg": ((-3.9, 0, -2), (.1, 12, 2)), "left_leg": ((-.1, 0, -2), (3.9, 12, 2))}
 
 
+NOT_V = {"mark_1", "mark_9", "mark_11", "mark_13", "mark_14", "mark_15", "mark_16", "mark_17", "mark_23", "mark_24", "mark_25", "mark_26", "mark_28", "mark_29", "mark_33",
+         "mark_34", "mark_35", "mark_36", "mark_37", "mark_38", "mark_41", "mark_44", "mark_48", "iron_monger", "iron_patriot", "space_armor", "stealth_armor", "thorbuster", "war_machine_mk2"}
+
+
 def write_png(path, w, h, px):
     raw = b"".join(b"\0" + bytes(px[y * w * 4:(y + 1) * w * 4]) for y in range(h))
     chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
@@ -442,10 +446,12 @@ class Suit:
 
     # ---------------------------------------------------------------- helmet
     def helmet(self, shell="p", face="s", dark="d", eye="g"):
-        """The suit's original Iron Man helmet, pixel by pixel: only the colours change."""
-        old = json.loads((ORIGINAL / "suits.json").read_text())[self.id]
+        """The original Iron Man helmet with the V on the forehead, pixel by pixel: only the colours change.
+        Suits that came with a slit, a grille or an oversized helmet wear the one of the Mark III."""
+        source = "mark_3" if self.id in NOT_V else self.id
+        old = json.loads((ORIGINAL / "suits.json").read_text())[source]
         read = lambda name: subprocess.run(["ffmpeg", "-v", "error", "-i", str(ORIGINAL / f"{name}.png"), "-f", "rawvideo", "-pix_fmt", "rgba", "-"], capture_output=True, check=True).stdout
-        skin, light = read(self.id), read(self.id + "_glowmask")
+        skin, light = read(source), read(source + "_glowmask")
         was = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in old["palette"]]
         new = [self.ramps[k][2] if k != eye else self.ramps[k][3] for k in (shell, face, dark, eye)]
         lum = lambda c: c[0] * .3 + c[1] * .59 + c[2] * .11
@@ -496,6 +502,8 @@ class Suit:
         for b in self.boxes:
             if min(b.size) <= 0:
                 out.append(f"empty cube {b.bone} {b.at}")
+            if b.bone == "left_boot" and b.at[1] < 1 and b.at[2] < (-4.6 if self.mech else -3.1):
+                out.append(f"foot sticks out {b.at}")
         out += [f"coplanar {b.bone}{b.at} / {o.bone}{o.at} {f}" for b, f, o, _ in self.coplanar(lambda b: b.uv)]
         return out + self.clipping()
 
