@@ -1,91 +1,51 @@
-import math
+"""Stealth Armor: facets like a night bomber's, blue-black and matt, a few threads of cold light, no exposed nozzle."""
+from suitkit import Suit, field, on, plates, reactor
 
-from suitkit import Suit, field, on, reactor
-
-S = Suit("stealth_armor", 'Stealth Armor "Cenere"', 'Stealth Armor "Ash"', dict(p="#6d706c", s="#2b3f36", d="#1c211f", g="#9fd6b4"))
-
-
-def weave(c):
-    """Coarse cloth: over and under, barely visible."""
-    for j in range(c.ph):
-        for i in range(c.pw):
-            if (i + j) % 4 == 0 and (i // 2 + j // 2) % 2:
-                ink, tone = c.px[j][i][0], c.px[j][i][1]
-                c.px[j][i] = (ink, max(0, tone - 1))
-
-
-def frayed(under="s", deep=1.1, seed=1):
-    """Lower edge worn to threads: strands of different length over the darker layer."""
-    def draw(c):
-        if c.face in ("up", "down"):
-            return
-        n = max(1, int(deep * 4))
-        for i in range(c.pw):
-            v = (i * 7 + seed * 13 + (i // 3) * 5) % 11 / 11
-            for j in range(max(0, c.ph - int(n * (.25 + v))), c.ph):
-                c.px[j][i] = (under, 2 if i % 3 else 1)
-    return draw
-
-
-def seam(x0, y0, x1, y1):
-    """Hand stitching."""
-    n = math.hypot(x1 - x0, y1 - y0)
-
-    def draw(a, b):
-        t = ((a - x0) * (x1 - x0) + (b - y0) * (y1 - y0)) / n
-        d = abs((a - x0) * (y1 - y0) - (b - y0) * (x1 - x0)) / n
-        return ("d", 1) if 0 <= t <= n and d < .13 and (t * 1.6) % 1 < .6 else None
-    return field(draw)
-
-
+S = Suit("stealth_armor", 'Stealth Armor "Cenere"', 'Stealth Armor "Ash"', dict(p="#23272f", s="#363c47", c="#59b8dc", d="#101217", g="#c4f0ff"))
 b = S.box
-S.helmet("s", "p", "d")
-# hood: open in front, it leaves the whole mask in sight
-b("helmet", (-5.3, 32.9, -4.4), (10.6, .8, 9.8), ["p", weave])
-b("helmet", (5.1, 25.4, -3.6), (.8, 7.8, 9), ["p", weave, frayed()], pair=True)
-b("helmet", (-5.3, 25, 5), (10.6, 8.4, .9), ["p", weave, frayed(seed=3)])
-b("helmet", (-5.6, 32.4, -5.5), (11.2, 1.5, 1.4), ["s", weave])
-b("helmet", (-2, 30.6, 5.4), (4, 2.8, 2.2), ["p", weave], rot=(-24, 0, 0))
-b("helmet", (-1, 30, 7.2), (2, 1.8, 1.8), ["s", weave], rot=(-36, 0, 0))
-# --- chest: soft slats, wrapped like bandages
-b("chest", (-4, 11.6, -2.2), (8, 12.6, 4.4), ["d"])
-b("chest", (-4.5, 18, -2.7), (9, 6, 5.3), ["p", weave, frayed(seed=5)])
-b("chest", (-4.7, 21.6, -3.3), (9.4, 2.4, 6.5), ["p", weave, frayed(deep=1.4, seed=2)])
-b("chest", (-4, 18.2, -3.4), (3.6, 3.4, .9), ["s", weave])
-b("chest", (.4, 18.2, -3.4), (3.6, 3.4, .9), ["s", weave, on("front", seam(.8, 18.6, 3.6, 21.4))])
-b("reactor", (-1.2, 19.4, -3.9), (2.4, 1.2, .8), ["d", on("front", field(lambda x, y: ("g", 2) if abs(y - 20) < .22 and abs(x) < .9 else None))])
-for n, (y, r) in enumerate(((16.2, 5), (14.6, -4), (13, 3))):
-    b("chest", (-3.9 + n * .2, y, -2.9), (7.8 - n * .4, 1.7, 5.6), ["p" if n % 2 == 0 else "s", weave, frayed("d", .5, n)], rot=(0, 0, r))
-b("chest", (-4.4, 11.2, -2.6), (8.8, 1.4, 5.2), ["s", weave])
-b("leg", (2, 8.6, -3.1), (1.4, 3.2, .7), ["p", weave, frayed(seed=7)], rot=(0, 0, 6))
-# --- back: short torn cloak in three layers, quiver of smoke tubes
-b("chest", (-4.4, 17.4, 3), (8.8, 6, .7), ["p", weave, frayed(deep=1.8, seed=4)], rot=(-5, 0, 0), pivot=(0, 23.4, 3))
-b("chest", (-3.9, 13.4, 2.9), (7.8, 6, .6), ["s", weave, frayed("d", 1.8, 6)], rot=(-5, 0, 0), pivot=(0, 23.4, 3))
-b("chest", (-3.2, 10.2, 2.7), (6.4, 5, .5), ["p", weave, frayed("d", 2.4, 8)], rot=(-7, 0, 0), pivot=(0, 23.4, 3))
-for x in (-2.6, -1.2, .2):
-    b("chest", (x, 17.6, 4), (1.1, 6.4, 1.1), ["d", on("back up", field(lambda a, y: ("p", 2) if y > 22.6 else None))], rot=(0, 0, -24), pivot=(0, 20, 4.4))
-b("chest", (-3, 19.4, 3.8), (6, 1.2, 1.7), ["s", weave], rot=(0, 0, -24), pivot=(0, 20, 4.4))
-b("boosters", (1.3, 14.8, 2.1), (1.5, 1.8, .8), ["d", on("down", field(lambda x, z: ("g", 1)))], pair="same")
-# --- arms
-b("arm", (3.9, 13.6, -2), (4, 10.6, 4), ["d"])
-b("arm", (4, 21.4, -2.6), (4.4, 2.8, 5.2), ["p", weave, frayed(deep=1.2, seed=9)])
-b("arm", (4, 19.6, -2.4), (4.2, 2.6, 4.8), ["s", weave, frayed("d", 1, 10)])
-b("arm", (4, 18.2, -2.2), (4, 1.7, 4.4), ["p", weave])
-for n, y in enumerate((16.6, 15.2, 13.8)):
-    b("arm", (3.95, y, -2.4 + n * .05), (4.2 - n * .1, 1.3, 4.8 - n * .1), ["p" if n != 1 else "s", weave], rot=(0, 0, (4, -3, 3)[n]))
-b("arm", (5, 15.6, 2.2), (1.4, 1.6, 1.1), ["s", weave])
-b("arm", (5.6, 13, 2.8), (.7, 3.4, .5), ["p", weave, frayed(seed=11)], rot=(12, 0, 0))
-b("hand", (3.8, 11.4, -2.1), (4, 2.5, 4.2), ["s", weave, on("front left back", field(lambda a, y: ("d", 2) if y < 12.2 else None))])
-b("hand", (5, 11.1, -1), (1.9, .6, 2), ["d", on("down", "g")])
-# --- legs: wrapped shins, padded soles
+S.helmet("p", "s")
+thread = lambda *pts: ("c", 3, [*pts, *[(x + .03, y - .3) for x, y in reversed(pts)]])
+b("chest", (-3.9, 11.8, -2.2), (7.8, 12.2, 4.4), ["d"])
+b("chest", (-4.4, 19, -2.7), (8.8, 4.6, 5.4), ["p", plates("back", ("s", 2, [(0, 23.6), (4.4, 23.6), (0, 20)]))])
+b("chest", (.02, 19.8, -3.9), (4, 3, 1.4), ["s", plates("front", ("p", 2, [(0, 22.8), (4, 22.8), (4, 21.4), (1.4, 20.6)]))], rot=(10, -16, 0), pivot=(0, 19.8, -3.4), pair=True)
+b("chest", (.02, 17.4, -3.8), (3.8, 2.6, 1.3), ["p", plates("front", thread((1.4, 19.6), (2.4, 18.4), (3.8, 18.8)))], rot=(-10, -14, 0), pivot=(0, 20, -3.4), pair=True)
+b("reactor", (-1.1, 18.9, -4.45), (2.2, 2.2, .7), ["d", reactor(0, 20, 1.05, 1, "s", heart=.55)])
+b("chest", (2, 22.8, -2.8), (2.4, 1, 4.4), ["s"], rot=(0, 0, -20), pair=True)
+b("chest", (.02, 14.8, -3.2), (2.6, 2.6, .9), ["s", plates("front", ("p", 2, [(0, 17.4), (2.6, 17.4), (0, 15.4)]))], rot=(0, -10, 0), pivot=(0, 16, -3.2), pair=True)
+b("chest", (.02, 12.7, -3.1), (2.2, 2.2, .9), ["p", plates("front", thread((0, 13.6), (1, 14.2), (2.2, 14)))], rot=(0, -10, 0), pivot=(0, 14, -3.1), pair=True)
+b("chest", (2.4, 13, -2.4), (1.5, 5, 4.8), ["p", plates("left right", ("s", 2, [(-2.4, 18), (2.4, 18), (-2.4, 14)]), thread((-2.4, 14), (0, 15.9), (2.4, 17.9)))], pair=True)
+b("chest", (-4, 11.3, -2.5), (8, 1.7, 5), ["s", plates("front", ("p", 2, [(0, 13), (3, 13), (1, 11.3), (0, 11.3)]))])
+b("chest", (-.9, 10.8, -2.8), (1.8, 1.4, .9), ["p"])
+# back: a flat kite, vents hidden under it
+b("chest", (.02, 18, 2.4), (3.6, 5, .8), ["p", plates("back", ("s", 2, [(0, 18), (3.6, 23), (3.6, 18)]), thread((0, 18.6), (1.8, 20.9), (3.6, 23)))], rot=(0, 12, 0), pivot=(0, 20, 2.4), pair=True)
+b("chest", (.02, 13.4, 2.2), (3, 4.6, .8), ["s", plates("back", ("p", 2, [(0, 18), (3, 18), (0, 14.4)]))], rot=(0, 10, 0), pivot=(0, 16, 2.2), pair=True)
+b("chest", (2.6, 19.4, 2.8), (3, .7, 2.4), ["p"], rot=(0, 0, 24), pivot=(2.6, 19.4, 4), pair=True)
+b("boosters", (.6, 17, 3), (2, .9, .9), ["d", on("down", "g")], pair="same")
+# arms: wedge shoulders
+b("arm", (4.1, 13.6, -2), (3.7, 10.4, 4), ["d"])
+b("arm", (4, 21.2, -2.6), (4, 2.4, 5.2), ["p"])
+b("arm", (4.4, 22.4, -2.4), (4.8, 1.2, 4.8), ["s", plates("up", ("p", 2, [(4.4, -2.4), (9.2, -2.4), (4.4, 2.4)]), mid=None)], rot=(0, 0, -16), pivot=(4.4, 23.4, 0))
+b("arm", (5, 19.6, -2.3), (3.6, 1.8, 4.6), ["p", plates("left", thread((-2.3, 20.4), (0, 21.1), (2.3, 20.4)))], rot=(0, 0, -8))
+b("arm", (4.2, 17, -2.1), (3.6, 2.8, 4.2), ["s", plates("left", ("p", 2, [(-2.1, 19.8), (2.1, 19.8), (-2.1, 17)]))])
+b("arm", (4, 13.4, -2.3), (4, 3.6, 4.6), ["p", plates("front", ("s", 2, [(4, 17), (8, 17), (4, 14)]), thread((4, 14), (6, 15.5), (8, 17)), mid=None), plates("left", ("s", 2, [(2.3, 17), (2.3, 13.4), (-2.3, 13.4)]))])
+b("arm", (7.7, 13.6, -1.8), (.8, 3.2, 3.2), ["s"], rot=(0, 0, 8))
+b("arm", (4.6, 14, 2), (2.6, 2.8, .8), ["p"])
+b("hand", (4.1, 11.5, -1.9), (3.9, 2, 3.8), ["p", on("front back", field(lambda x, y: -2 if (x - 4.1) % .97 < .2 and y < 12.8 else None))])
+b("hand", (4.6, 12.2, -2.3), (2.9, .9, .9), ["s"])
+b("hand", (5.1, 11.1, -.9), (1.8, .5, 1.8), ["d", on("down", "g")])
+# legs
 b("leg", (.02, 4.6, -2), (3.9, 7.6, 4), ["d"])
-b("leg", (.1, 8.4, -2.5), (4, 3.5, 5), ["p", weave, frayed(deep=1.2, seed=12)])
-b("leg", (.1, 6.6, -2.3), (3.9, 2.6, 4.6), ["s", weave, frayed("d", .9, 13)])
-b("leg", (4, 7.6, -1.4), (.9, 2.8, 2.6), ["p", weave])
-for n, y in enumerate((4, 2.6, 1.2)):
-    b("boot", (.08, y, -2.3 + n * .06), (4 - n * .08, 1.35, 4.6 - n * .1), ["p" if n % 2 == 0 else "s", weave], rot=(0, 0, (3, -3, 2)[n]))
-b("boot", (.05, .2, -2.5), (4.2, 1.4, 5), ["s", weave])
-b("boot", (.05, -.6, -2.8), (4.3, 1, 5.8), ["d"])
-b("boot", (.3, -.55, -4.7), (3.7, 1.7, 2.4), ["p", weave])
-b("boot", (1, -.75, -1.4), (2.2, .4, 2.8), ["d", on("down", field(lambda x, z: ("g", 1)))])
-S.points.update(hand=(6, 11.1, 0), core=(0, 20, -4), thrust=[("boot", (2.1, -.75, 0)), ("chest", (2, 14.8, 2.5))])
+b("leg", (.1, 7.2, -2.4), (3.9, 4.8, 4.8), ["p", plates("front", ("s", 2, [(4, 12), (4, 7.2), (.1, 7.2)]), thread((.1, 7.4), (2, 9.7), (4, 12)), mid=None), plates("left", ("s", 2, [(-2.4, 12), (2.4, 12), (2.4, 8.4)]))])
+b("leg", (.4, 9.2, -2.8), (2, 2.6, .7), ["p"], rot=(0, -8, 0))
+b("leg", (3.6, 8.4, -1.6), (.9, 3, 3.2), ["s"], rot=(0, 0, -7))
+b("leg", (.6, 5.4, -2.7), (3, 2, 1), ["s", plates("front", ("p", 2, [(0, 7.4), (1.5, 7.4), (0, 5.8)]), mid=2.1)])
+b("leg", (.4, 5, 1.4), (3.2, 2.2, .7), ["p"])
+b("boot", (.05, .8, -2.3), (4, 4.6, 4.6), ["p", plates("front", ("s", 2, [(0, 5.4), (0, .8), (1.6, .8)]), mid=2.05), plates("left", ("s", 2, [(-2.3, 5.4), (2.3, 5.4), (-2.3, 1.6)]), thread((-2.3, 1.7), (0, 3.5), (2.3, 5.3)))])
+b("boot", (1.3, 1.8, -2.7), (1.5, 3.4, .7), ["s", plates("front", ("p", 2, [(0, 5.2), (.8, 5.2), (0, 2.4)]), mid=2.05)])
+b("boot", (3.6, 1, -.8), (.9, 3.6, 3), ["p"], rot=(0, 0, 9), pivot=(3.7, 4.6, 0))
+b("boot", (.8, 1.4, 1.9), (2.5, 3.6, .8), ["s"])
+b("boot", (0, -.3, -2.55), (4.1, 1.3, 5), ["s"])
+b("boot", (.9, -.7, -1.3), (2.3, .5, 2.4), ["d", on("down", "g")])
+for y in (13.6, 15.2):
+    b("chest", (3.7, y, -.6), (.6, 1, 2), ["s"], pair=True)
+S.points.update(hand=(6, 11.1, 0), core=(0, 20, -4.5), thrust=[("boot", (2.1, -.7, 0)), ("chest", (1.6, 17, 3.5))])

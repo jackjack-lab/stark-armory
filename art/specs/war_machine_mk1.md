@@ -1,8 +1,7 @@
-# War Machine Mk I Corazziere
-- **Sagoma:** torretta su una spalla sola e nastri di munizioni.
-- **Elementi unici:** 1. torretta a tre canne; 2. nastri su petto, spalla e braccia; 3. tamburo sulla schiena.
-- **Visore:** casco Iron Man originale della tuta, solo ricolorato: calotta verde militare, maschera grigia.
-- **Nucleo:** reattore quadrato a otto bobine.
-- **Motivo:** sigle a stencil scheggiate.
-- **Palette:** verde `#5f6a3c`, grigio `#868a8e`, bianco sporco `#d9d6c0`, giunti `#25282a`, luce `#ff9a4a`.
-- **Diversa da:** Obice (cannone, mimetica), Mk13 Tamburo (caricatori), Mk25 Maglio (pistoni).
+# War Machine Mk I "Corazziere"
+- **Riferimento:** Iron Man 2
+- **Sagoma:** lastre imbullonate
+- **Elementi propri:** mitragliatrice a canne multiple con nastro, scatola missili, doppie canne al polso, tamburo munizioni
+- **Casco:** quello originale della mod, solo ricolorato.
+- **Reattore:** tondo piccolo
+- **Colori:** grigi, ottone (`#50545a`, `#8d9298`, `#2f3237`, `#b99146`, `#8a2a26`, `#191b1e`, `#ffd9d0`)

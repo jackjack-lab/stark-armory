@@ -1,8 +1,7 @@
-# War Machine Mk II Obice
-- **Sagoma:** cannone su binario dietro la spalla destra, gambe con contrafforti.
-- **Elementi unici:** 1. obice sul binario; 2. piedi stabilizzatori; 3. piastre inclinate sul petto.
-- **Visore:** casco Iron Man originale della tuta, solo ricolorato: calotta sabbia, maschera marrone con griglia.
-- **Nucleo:** reattore a tre bobine.
-- **Motivo:** mimetica spezzata a schegge.
-- **Palette:** sabbia `#c8ab74`, marrone `#7a5636`, nero `#26241f`, luce `#ff7a3a`.
-- **Diversa da:** Corazziere (torretta, stencil), Mk20 Viandante (sabbia), Mk44 Fortezza (contrafforti).
+# War Machine Mk II "Obice"
+- **Riferimento:** Avengers: Age of Ultron / Civil War
+- **Sagoma:** più aderente
+- **Elementi propri:** cannone ripiegabile su binario, prese d aria sul petto, filetti argento
+- **Casco:** quello originale della mod, solo ricolorato.
+- **Reattore:** quadrato
+- **Colori:** nero canna di fucile, argento (`#33363c`, `#777c84`, `#b9bdc2`, `#9c2620`, `#141518`, `#f3f9ff`)

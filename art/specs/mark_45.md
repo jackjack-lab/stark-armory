@@ -1,8 +1,7 @@
-# Mk45 Astrolabio
-- **Sagoma:** anelli graduati e antenne attorno al casco.
-- **Elementi unici:** 1. anello orizzontale attorno alla testa; 2. sfera armillare sulla schiena; 3. sestante sugli avambracci.
-- **Visore:** casco Iron Man originale della tuta, solo ricolorato: calotta lilla, maschera grafite; anelli e antenne sono aggiunte.
-- **Nucleo:** reattore a dodici bobine in un rombo menta.
-- **Motivo:** coordinate: archi e raggi sottili.
-- **Palette:** lilla `#a48cc8`, grafite `#3a3942`, menta `#7fe0c0`, luce `#c6ffe9`.
-- **Diversa da:** Mk4 Meridiana (tacche), Eclissi (disco), Mk32 Gong (cerchi pieni).
+# Mark XLV "Esagono"
+- **Riferimento:** Avengers: Age of Ultron, finale
+- **Sagoma:** la più liscia
+- **Elementi propri:** cornice esagonale con guance a punta, piastrelle esagonali sulla schiena, inserti oro cromato sui fianchi
+- **Casco:** quello originale della mod, solo ricolorato.
+- **Reattore:** tondo in esagono
+- **Colori:** rosso vivo, oro, canna di fucile (`#a9181d`, `#d3a452`, `#7d8086`, `#5c1013`, `#1f1a1d`, `#eefaff`)

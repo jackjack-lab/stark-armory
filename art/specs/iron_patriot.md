@@ -1,8 +1,7 @@
-# Iron Patriot Araldo
-- **Sagoma:** elmo con pennacchio, scudi sulle spalle, stendardo.
-- **Elementi unici:** 1. pennacchio; 2. stendardo a coda di rondine; 3. petto a forma di scudo.
-- **Visore:** casco Iron Man originale della tuta, solo ricolorato: calotta porpora, maschera argento; cresta e pennacchio sono aggiunte.
-- **Nucleo:** reattore a cinque bobine al centro dello scudo.
-- **Motivo:** campi araldici: inquartato, palo, losanghe, scaglione.
-- **Palette:** porpora `#7a1f4e`, argento `#c3c8d0`, bianco `#f5f1ea`, luce `#fff0c8`.
-- **Diversa da:** Mk46 Duellante (scudetto), Mk43 Magnete (due meta'), Tangram (tasselli).
+# Iron Patriot "Araldo"
+- **Riferimento:** Iron Man 3
+- **Sagoma:** War Machine con torretta
+- **Elementi propri:** stella argento sul petto, strisce verticali in vita, stelle sulle spalle
+- **Casco:** quello originale della mod, solo ricolorato.
+- **Reattore:** tondo dentro la stella
+- **Colori:** blu, rosso, argento (`#27407c`, `#a22a2c`, `#c5c9cf`, `#1b1d25`, `#f4fbff`)

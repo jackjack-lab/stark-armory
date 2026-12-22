@@ -1,8 +1,7 @@
-# Extremis Filigrana
-- **Sagoma:** piastre sottili staccate dalla tuta d'oro.
-- **Elementi unici:** 1. aria e luce tra le piastre; 2. foglie dorsali; 3. alette sottili a spalle e caviglie.
-- **Visore:** casco Iron Man originale della tuta, solo ricolorato: calotta e maschera avorio, bordo ambra.
-- **Nucleo:** reattore a venti bobine finissime.
-- **Motivo:** capillari luminosi con riccioli d'oro.
-- **Palette:** avorio `#efe6d2`, ambra `#c98a2e`, giunti `#33291f`, luce `#ffb63d`.
-- **Diversa da:** Mk2 Brina, Marmo (venature), Mk23 Magma (crepe).
+# Extremis "Filigrana"
+- **Riferimento:** Fumetto Extremis (Granov)
+- **Sagoma:** liscia e tonda
+- **Elementi propri:** fianchi, bicipiti e cosce oro, dischi luminosi
+- **Casco:** quello originale della mod, solo ricolorato.
+- **Reattore:** tondo
+- **Colori:** rosso, oro caldo (`#efe6d2`, `#c98a2e`, `#33291f`, `#ffb63d`)

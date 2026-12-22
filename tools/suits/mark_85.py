@@ -1,72 +1,52 @@
-import math
+"""Mark LXXXV, the last one: anatomical gold sleeves and thighs under red shells, grey-rimmed trapezoid light, a nod to the classic comics."""
+from suitkit import Suit, field, on, plates, reactor
 
-from suitkit import Suit, field, on, reactor
-
-S = Suit("mark_85", 'Mark LXXXV "Aurora"', 'Mark LXXXV "Aurora"', dict(p="#1f3d38", s="#2fd08c", v="#8a4fd0", d="#0f1d1c", g="#b9ffdc"), metal=("p", "d"), nano=True)
-
-
-def curtain(y0, amp=.7, freq=.9, wide=1.1, phase=0.):
-    """Curtain of light: a crisp lower edge in green that fades upwards into violet."""
-    def draw(a, b):
-        base = y0 + math.sin(a * freq + phase) * amp + math.sin(a * freq * 2.3 + phase) * amp * .3
-        t = (b - base) / wide
-        if 0 <= t < .22:
-            return "s", 4
-        if .22 <= t < .5:
-            return "s", 2 if int(a * 4 + 80) % 3 else 1
-        if .5 <= t < 1 and int(a * 4 + 80) % 2:
-            return "v", 2 if t < .75 else 1
-        return None
-    return field(draw)
-
-
-def edge(c):
-    """Crest: lit along its whole spine."""
-    for i in range(c.w):
-        if c.face not in ("up", "down"):
-            c.set(i, 0, "s", 3)
-
-
+S = Suit("mark_85", 'Mark LXXXV "Tramonto"', 'Mark LXXXV "Sunset"', dict(p="#a2201d", s="#d2a24a", l="#81858c", k="#5f1212", d="#221b1c", g="#effbff"), metal=("p", "s", "l", "d"), nano=True)
 b = S.box
-S.helmet("p", "s", "v")
-# one unbroken crest from the brow to the small of the back
-b("helmet", (-.35, 32.6, -3.4), (.7, 1.4, 4.4), ["p", edge], rot=(8, 0, 0))
-b("helmet", (-.35, 32.8, .6), (.7, 1.8, 4.6), ["v", edge], rot=(-8, 0, 0))
-# --- chest
-b("chest", (-4.1, 11.6, -2.3), (8.2, 12.6, 4.6), ["d"])
-b("chest", (-4.6, 17.8, -2.8), (9.2, 6.2, 5.4), ["p"])
-b("chest", (.4, 18, -3.8), (4.2, 5.7, 1.2), ["p", on("front", curtain(19.4, .6, 1.1, 2.4)), on("front", curtain(22.2, .4, 1.1, 1.3, 1))], rot=(0, -14, 0), pivot=(.4, 20, -3.8), pair=True)
-b("chest", (-1.2, 15.6, -4.2), (2.4, 8, 1.2), ["d"])
-b("reactor", (-.8, 16.2, -4.7), (1.6, 6.8, .8), ["v", on("front", field(lambda x, y: ("g", 4) if abs(x) < .3 else ("g", 3) if abs(x) < .55 and int(y * 2) % 2 else None))])
-b("chest", (1.1, 16, -4), (.6, 6.8, .8), ["s"], rot=(0, 0, -5), pair=True)
-b("chest", (.9, 14.8, -3.2), (2.6, 2.6, .9), ["p", on("front", curtain(15.2, .3, 1.4, 1.2))], rot=(0, 0, 9), pair=True)
-b("chest", (.6, 12.6, -3), (2.6, 2.1, .8), ["p"], rot=(0, 0, 9), pair=True)
-b("chest", (3.2, 12.6, -2.4), (1.2, 5, 4.8), ["p", on("left right", curtain(14, .4, 1.2, 1.8))], pair=True)
-b("chest", (-4, 11.3, -2.6), (8, 1.2, 5.2), ["v", on("front", field(lambda x, y: ("s", 3) if abs(y - 12.2 + abs(x) * .12) < .16 else None))])
-b("chest", (-2.6, 23.8, -2.3), (5.2, .8, 4.6), ["p"])
-# --- back: crest of seven blades, light spills on both sides
-for n, (y, d) in enumerate(((22.4, 2), (20.8, 2.6), (19.2, 3), (17.6, 2.8), (16, 2.4), (14.4, 1.9), (12.8, 1.4))):
-    b("chest", (-.4, y, 2.6), (.8, 1.7, d), ["p" if n % 2 else "v", edge], rot=(-14, 0, 0))
-b("chest", (.9, 13.2, 2.5), (3.4, 10.4, .9), ["p", on("back", curtain(15, .7, .9, 2.6)), on("back", curtain(19.6, .8, .9, 3.2, 1.3))], pair=True)
-b("boosters", (1.4, 15.2, 3.2), (1.7, 2.2, .8), ["d", on("down back", "g")], pair="same")
-# --- arms: shoulders in four slats
-b("arm", (3.9, 13.6, -2), (4, 10.6, 4), ["d"])
-b("arm", (4, 21, -2.4), (4, 2.9, 4.8), ["p"])
-for n, (y, x, r) in enumerate(((23.6, 5.2, -14), (22.4, 5.7, -20), (21.2, 6, -26), (20, 6.1, -32))):
-    b("arm", (x, y, -2.8 + n * .12), (3.8 - n * .3, .7, 5.6 - n * .24), ["v" if n == 1 else "p", edge], rot=(0, 0, r), pivot=(x, y + .3, 0))
-b("arm", (4.2, 18, -2.2), (3.7, 2.2, 4.4), ["p"])
-b("arm", (4, 13.8, -2.3), (4.1, 4.2, 4.6), ["p", on("front left back", curtain(14.8, .5, 1.1, 2.4))])
-b("arm", (8, 14, -.35), (1, 5, .7), ["v"], rot=(0, 0, -8))
-b("hand", (3.8, 11.4, -2.1), (4, 2.5, 4.2), ["d", on("front left back", field(lambda a, y: ("p", 2) if y < 12.4 else ("s", 2) if y < 12.7 else None))])
-b("hand", (5, 11, -1), (2, .6, 2), ["s", on("down", "g")])
-# --- legs
-b("leg", (.02, 4.6, -2.1), (3.9, 7.6, 4.2), ["d"])
-b("leg", (.2, 7.2, -2.5), (3.9, 4.7, 5), ["p", on("front left back", curtain(8.2, .5, 1.1, 2.6, .8))])
-b("leg", (1.7, 7.4, -3.1), (.7, 4.2, .8), ["v"])
-b("leg", (.8, 5.2, -2.8), (2.5, 2, 1.1), ["p", on("front", field(lambda x, y: ("s", 3) if abs(y - 6 - abs(x - 2) * .5) < .16 else None))])
-b("boot", (.1, -.3, -2.4), (4, 5.2, 4.8), ["p", on("front left back", curtain(1.4, .4, 1.1, 2.2, 2))])
-b("boot", (1.6, .8, 2.3), (.7, 4.2, 1.5), ["v", edge], rot=(-10, 0, 0))
-b("boot", (4, 1, -.35), (.8, 3.6, .7), ["p", edge], rot=(0, 0, -8))
-b("boot", (.5, -.4, -4.6), (3.2, 1.4, 2.4), ["p", on("up", field(lambda x, z: ("s", 3) if abs(x - 2.1) < .2 else None))])
-b("boot", (1, -.6, -1.4), (2.2, .4, 2.8), ["d", on("down", "g")])
-S.points.update(hand=(6, 11, 0), core=(0, 19.6, -4.9), thrust=[("boot", (2.1, -.6, 0)), ("chest", (2.2, 15.2, 3.6))])
+S.helmet("p", "s")
+frame = lambda x, y: max(abs(y) * 1.15, abs(x) - y * .45)
+b("chest", (-4.2, 11.8, -2.4), (8.4, 12.2, 4.8), ["d"])
+b("chest", (-4.7, 18.6, -2.9), (9.4, 5.1, 5.9), ["p", plates("back", ("s", 2, [(3, 23.7), (4.7, 23.7), (4.7, 21.4)]))])
+b("chest", (.02, 18.2, -4.1), (4.1, 4.7, 1.5), ["p", plates("front", ("/", [(1.8, 22.9), (2.4, 21), (1.6, 18.2)]), ("s", 2, [(2.8, 22.9), (4.1, 22.9), (4.1, 21.2)]), ("+", [(2.6, 20.4), (4, 20)]))], rot=(0, -13, 0), pivot=(0, 20, -4.1), pair=True)
+b("chest", (-1.9, 19, -4.6), (3.8, 3.1, .8), ["l", plates("front", ("p", 2, [(1.3, 19), (1.9, 19), (1.9, 20.6)]))])
+b("reactor", (-1.4, 19.35, -4.95), (2.8, 2.4, .7), ["l", reactor(0, 20.6, 1.1, 8, "l", frame, .65)])
+b("chest", (2.2, 22.9, -3), (2.3, 1.2, 4.8), ["p"], rot=(0, 0, -12), pair=True)
+# abdomen: three pairs of muscles, gold obliques
+for y, w in ((16.6, 2), (15, 1.8), (13.4, 1.6)):
+    b("chest", (.08, y, -3.4), (w, 1.5, 1), ["p", plates("front", ("+", [(.3, y + 1.1), (w - .2, y + 1.1)]))], rot=(0, -6, 5), pivot=(0, y, -3), pair=True)
+b("chest", (2, 15.8, -3), (1.9, 2, 1), ["s", plates("front", ("/", [(2, 16.4), (3.9, 17.2)]))], rot=(0, 0, 18), pair=True)
+b("chest", (1.8, 13.4, -2.9), (1.8, 2, 1), ["s"], rot=(0, 0, 18), pair=True)
+b("chest", (3, 12.9, -2.6), (1.2, 5.4, 5.2), ["p", plates("left right", ("s", 2, [(-2.6, 16), (0, 14.6), (0, 13.6), (-2.6, 15)]))], pair=True)
+b("chest", (-4.2, 11.3, -2.7), (8.4, 1.7, 5.4), ["p", plates("front", ("s", 2, [(1.6, 13), (3.2, 13), (2, 11.3), (1.2, 11.3)]))])
+b("chest", (-1.1, 10.7, -2.9), (2.2, 1.5, .9), ["p"])
+# back: trapezius and lats, gold spine
+b("chest", (.4, 18.4, 2.7), (3.6, 5, 1.1), ["p", plates("back", ("/", [(1.6, 23.4), (3, 20.6), (4, 20)]))], rot=(0, 10, -6), pivot=(0, 20, 2.7), pair=True)
+b("chest", (.6, 13, 2.4), (3, 5.2, .9), ["p", plates("back", ("s", 2, [(2.4, 18.2), (3.6, 18.2), (3.6, 15)]), ("/", [(.6, 15.4), (2.6, 16.2)]))], pair=True)
+b("chest", (-.5, 12.8, 2.5), (1, 10.6, 1.1), ["s", on("back", field(lambda x, y: -2 if y % 1.3 < .25 else None))])
+b("boosters", (1.3, 17.8, 3.6), (1.8, 1.4, .8), ["l", on("back", field(lambda x, y: ("g", 3) if abs(y - 18.5) < .3 and 1.5 < abs(x) < 2.9 else None))], pair="same")
+# arms: gold deltoid under a red cap, gold biceps
+b("arm", (4.1, 13.6, -2.1), (4, 10.4, 4.2), ["d"])
+b("arm", (4.1, 21.4, -2.9), (4.4, 2.4, 5.8), ["p", plates("left", ("/", [(-1.6, 23.8), (-2.2, 21.4)]), ("/", [(1.6, 23.8), (2.2, 21.4)]))])
+b("arm", (4.6, 23.7, -2), (3.4, .8, 4), ["p"])
+b("arm", (4.6, 19.8, -2.7), (4.3, 1.8, 5.4), ["s", plates("left", ("/", [(0, 21.6), (0, 19.8)]))], rot=(0, 0, 7))
+b("arm", (4.1, 17, -2.4), (4, 2.9, 4.8), ["s", plates("front", ("/", [(4.1, 17.8), (6, 18.8), (8.1, 17.8)]), mid=None), plates("left", ("/", [(-2.4, 18), (0, 19), (2.4, 18)]))])
+b("arm", (4, 13.3, -2.6), (4.5, 3.9, 5.2), ["p", plates("front", ("s", 2, [(0, 17.2), (.8, 17.2), (0, 15.6)]), ("/", [(1.4, 17.2), (1.8, 15), (1, 13.3)]), mid=6.25), plates("left", ("/", [(-2.6, 15.4), (0, 14.4), (2.6, 15.4)]))])
+b("arm", (8.3, 13.6, -1.4), (.7, 3.2, 2.8), ["p", plates("left", ("s", 2, [(-.5, 16.8), (.5, 16.8), (0, 15.2)]))])
+b("hand", (4.1, 11.4, -2.2), (4.2, 2.1, 4.4), ["p", on("front back", field(lambda x, y: -2 if (x - 4.1) % 1.05 < .2 and y < 12.8 else None))])
+b("hand", (4.6, 12.2, -2.6), (3.2, .9, .9), ["l"])
+b("hand", (5.2, 11, -.9), (1.9, .5, 1.9), ["d", on("down", "g")])
+# legs: gold quadriceps in two bundles
+b("leg", (.02, 4.6, -2.1), (4, 7.6, 4.2), ["d"])
+b("leg", (.1, 7.2, -2.5), (4.1, 4.8, 5), ["s", plates("left", ("p", 2, [(-.6, 12), (2.5, 12), (2.5, 8), (.8, 7.2)])), plates("back", ("p", 2, [(0, 12), (2, 12), (2, 9), (0, 7.6)]), mid=2.15)])
+b("leg", (.3, 7.6, -3), (1.6, 4.2, .8), ["s", plates("front", ("/", [(.3, 9.4), (1.9, 10.4)]), mid=None)], rot=(0, 0, -5))
+b("leg", (2.1, 7.6, -3), (1.7, 3.8, .8), ["s"], rot=(0, 0, 6))
+b("leg", (.6, 11, -2.9), (3.2, 1, .7), ["p"], rot=(0, 0, 14))
+b("leg", (.5, 5.4, -2.9), (3.4, 2.1, 1.1), ["p", plates("front", ("/", [(0, 5.8), (1.2, 7)]), mid=2.2)])
+b("leg", (.3, 4.9, 1.6), (3.5, 2.4, .8), ["l"])
+b("boot", (.05, .9, -2.5), (4.1, 4.5, 5), ["p", plates("front", ("s", 2, [(1.7, 5.4), (2.1, 5.4), (2.1, 2.6)]), ("/", [(1.4, 5.4), (1.2, .9)]), mid=2.1), plates("left", ("s", 2, [(-2.5, 5.4), (-1, 5.4), (-2, 2.8), (-2.5, 2.8)]), ("/", [(.6, 5.4), (0, .9)]))])
+b("boot", (1.1, 1.6, -2.9), (2, 3.6, .8), ["p", plates("front", ("k", 2, [(0, 3), (1, 3.8), (1, 3.4), (0, 2.6)]), mid=2.1)])
+b("boot", (3.9, 1.4, -.8), (.7, 3.4, 2.4), ["p"])
+b("boot", (.7, 1.4, 2.2), (2.8, 3.8, .9), ["p", plates("back", ("/", [(0, 5.2), (0, 1.4)]), mid=2.1)])
+b("boot", (0, -.3, -2.75), (4.2, 1.4, 5.4), ["p", on("front left back", field(lambda a, y: ("l", 2) if y < .2 else None))])
+b("boot", (.9, -.7, -1.3), (2.4, .5, 2.6), ["d", on("down", "g")])
+S.points.update(hand=(6.2, 11, 0), core=(0, 20.6, -5), thrust=[("boot", (2.1, -.7, 0)), ("chest", (2.2, 17.8, 4.2))])

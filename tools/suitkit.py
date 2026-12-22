@@ -29,7 +29,7 @@ BODY = {"head": ((-4, 24, -4), (4, 32, 4)), "body": ((-4, 12, -2), (4, 24, 2)), 
 
 
 NOT_V = {"mark_1", "mark_9", "mark_11", "mark_13", "mark_14", "mark_15", "mark_16", "mark_17", "mark_23", "mark_24", "mark_25", "mark_26", "mark_28", "mark_29", "mark_33",
-         "mark_34", "mark_35", "mark_36", "mark_37", "mark_38", "mark_41", "mark_44", "mark_48", "iron_monger", "iron_patriot", "space_armor", "stealth_armor", "thorbuster", "war_machine_mk2"}
+         "mark_34", "mark_35", "mark_36", "mark_37", "mark_38", "mark_41", "mark_44", "mark_48", "iron_monger", "iron_patriot", "space_armor", "stealth_armor", "superior_iron_man", "thorbuster", "war_machine_mk2"}
 
 
 def write_png(path, w, h, px):
