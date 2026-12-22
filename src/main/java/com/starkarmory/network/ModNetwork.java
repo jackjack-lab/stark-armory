@@ -1,0 +1,117 @@
+package com.starkarmory.network;
+
+import com.starkarmory.StarkArmory;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.simple.SimpleChannel;
+
+public final class ModNetwork {
+    private static final String PROTOCOL_VERSION = "3";
+    public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(StarkArmory.id("main"), () -> "3", "3"::equals, "3"::equals);
+
+    private ModNetwork() {
+    }
+
+    public static void register() {
+        int id = 0;
+        CHANNEL.messageBuilder(KeyActionPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+            .encoder(KeyActionPacket::encode)
+            .decoder(KeyActionPacket::decode)
+            .consumerMainThread(KeyActionPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(FlightStatePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(FlightStatePacket::encode)
+            .decoder(FlightStatePacket::decode)
+            .consumerMainThread(FlightStatePacket::handle)
+            .add();
+        CHANNEL.messageBuilder(HudMessagePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(HudMessagePacket::encode)
+            .decoder(HudMessagePacket::decode)
+            .consumerMainThread(HudMessagePacket::handle)
+            .add();
+        CHANNEL.messageBuilder(SyncSuitStatsPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(SyncSuitStatsPacket::encode)
+            .decoder(SyncSuitStatsPacket::decode)
+            .consumerMainThread(SyncSuitStatsPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(AbilityInputPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+            .encoder(AbilityInputPacket::encode)
+            .decoder(AbilityInputPacket::decode)
+            .consumerMainThread(AbilityInputPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(AbilityCooldownPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(AbilityCooldownPacket::encode)
+            .decoder(AbilityCooldownPacket::decode)
+            .consumerMainThread(AbilityCooldownPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(ActionPosePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(ActionPosePacket::encode)
+            .decoder(ActionPosePacket::decode)
+            .consumerMainThread(ActionPosePacket::handle)
+            .add();
+        CHANNEL.messageBuilder(AbilityFxPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(AbilityFxPacket::encode)
+            .decoder(AbilityFxPacket::decode)
+            .consumerMainThread(AbilityFxPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(SyncResearchPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(SyncResearchPacket::encode)
+            .decoder(SyncResearchPacket::decode)
+            .consumerMainThread(SyncResearchPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(OpenJarvisPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(OpenJarvisPacket::encode)
+            .decoder(OpenJarvisPacket::decode)
+            .consumerMainThread(OpenJarvisPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(WorkbenchActionPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+            .encoder(WorkbenchActionPacket::encode)
+            .decoder(WorkbenchActionPacket::decode)
+            .consumerMainThread(WorkbenchActionPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(RecallActionPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+            .encoder(RecallActionPacket::encode)
+            .decoder(RecallActionPacket::decode)
+            .consumerMainThread(RecallActionPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(SyncArmoryPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(SyncArmoryPacket::encode)
+            .decoder(SyncArmoryPacket::decode)
+            .consumerMainThread(SyncArmoryPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(ProtocolPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+            .encoder(ProtocolPacket::encode)
+            .decoder(ProtocolPacket::decode)
+            .consumerMainThread(ProtocolPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(RemoteControlPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+            .encoder(RemoteControlPacket::encode)
+            .decoder(RemoteControlPacket::decode)
+            .consumerMainThread(RemoteControlPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(RemoteViewPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(RemoteViewPacket::encode)
+            .decoder(RemoteViewPacket::decode)
+            .consumerMainThread(RemoteViewPacket::handle)
+            .add();
+    }
+
+    public static void sendToServer(Object packet) {
+        CHANNEL.sendToServer(packet);
+    }
+
+    public static void sendToPlayer(ServerPlayer player, Object packet) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), packet);
+    }
+
+    public static void sendToTrackingAndSelf(Entity entity, Object packet) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> entity), packet);
+    }
+
+    public static void sendToAll(Object packet) {
+        CHANNEL.send(PacketDistributor.ALL.noArg(), packet);
+    }
+}

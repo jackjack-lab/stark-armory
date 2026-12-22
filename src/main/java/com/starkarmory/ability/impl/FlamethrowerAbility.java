@@ -1,0 +1,62 @@
+package com.starkarmory.ability.impl;
+
+import com.starkarmory.ability.Ability;
+import com.starkarmory.ability.AbilityContext;
+import com.starkarmory.ability.AbilitySlot;
+import com.starkarmory.ability.AbilityTargets;
+import com.starkarmory.ability.ActionPose;
+import com.starkarmory.ability.InputType;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
+public final class FlamethrowerAbility extends Ability {
+    private static final int DURATION = 30;
+    private static final double RANGE = 7.0;
+
+    public FlamethrowerAbility() {
+        super(Ability.Properties.of(AbilitySlot.REPULSOR, InputType.TAP).energy(1500).cooldown(60).pose(ActionPose.REPULSOR_RIGHT));
+    }
+
+    @Override
+    public boolean activate(AbilityContext ctx) {
+        ctx.state().startChannel(this, 30, 1.0F);
+        showPose(ctx.player(), ActionPose.REPULSOR_RIGHT, 30, false);
+        playSound(ctx.player(), SoundEvents.FIRECHARGE_USE, 1.0F, 0.7F);
+        return true;
+    }
+
+    @Override
+    public void channelTick(AbilityContext ctx, int tick) {
+        ServerPlayer player = ctx.player();
+        ServerLevel level = ctx.level();
+        Vec3 dir = player.getLookAngle();
+
+        for (boolean left : new boolean[]{false, true}) {
+            Vec3 from = AbilityTargets.handPos(player, left);
+
+            for (int i = 0; i < 4; i++) {
+                Vec3 v = dir.scale(0.5 + level.random.nextDouble() * 0.4)
+                    .add(level.random.nextGaussian() * 0.06, level.random.nextGaussian() * 0.06, level.random.nextGaussian() * 0.06);
+                level.sendParticles(ParticleTypes.FLAME, from.x, from.y, from.z, 0, v.x, v.y, v.z, 1.0);
+            }
+        }
+
+        if (tick % 4 == 0) {
+            playSound(player, SoundEvents.BLAZE_SHOOT, 0.4F, 1.4F);
+        }
+
+        if (tick % 3 == 0) {
+            Vec3 eye = player.getEyePosition();
+            Vec3 end = AbilityTargets.beamEnd(level, player, eye, dir, 7.0);
+
+            for (LivingEntity target : AbilityTargets.alongBeam(level, player, eye, end, 1.2)) {
+                target.setSecondsOnFire(5);
+                AbilityTargets.hurtRapid(target, level.damageSources().inFire(), 1.5F * ctx.damageScale());
+            }
+        }
+    }
+}

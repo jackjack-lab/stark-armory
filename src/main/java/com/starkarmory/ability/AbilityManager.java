@@ -1,0 +1,244 @@
+package com.starkarmory.ability;
+
+import com.starkarmory.ability.impl.FlaresAbility;
+import com.starkarmory.config.CommonConfig;
+import com.starkarmory.data.StarkPlayerData;
+import com.starkarmory.energy.SuitEnergy;
+import com.starkarmory.item.SuitArmorItem;
+import com.starkarmory.network.AbilityCooldownPacket;
+import com.starkarmory.network.ActionPosePacket;
+import com.starkarmory.network.HudMessagePacket;
+import com.starkarmory.network.ModNetwork;
+import com.starkarmory.registry.ModEffects;
+import com.starkarmory.suit.SuitAccess;
+import com.starkarmory.suit.SuitDefinition;
+import com.starkarmory.suit.SuitTrait;
+import java.util.List;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+
+public final class AbilityManager {
+    private static final int CHARGE_TIMEOUT = 200;
+    private static final int UPKEEP_INTERVAL = 10;
+    private static final float EFFICIENT_COST = 0.6F;
+    private static final float OVERCHARGED_COOLDOWN = 0.75F;
+    private static final float OVERDRIVE_COOLDOWN = 0.5F;
+
+    private AbilityManager() {
+    }
+
+    public static void onInput(ServerPlayer player, ResourceLocation id, boolean pressed, int[] targets) {
+        if (!player.isSpectator() && player.isAlive()) {
+            Ability ability = ModAbilities.get(id);
+            SuitDefinition suit = SuitAccess.active(player);
+            if (ability != null && suit != null && ModAbilities.has(suit, ability)) {
+                StarkPlayerData.get(player).ifPresent(data -> {
+                    if (pressed) {
+                        press(player, suit, data.abilities(), ability, targets);
+                    } else if (data.abilities().charging() == ability) {
+                        finishCharge(player, suit, data.abilities());
+                    }
+                });
+            }
+        }
+    }
+
+    private static void press(ServerPlayer player, SuitDefinition suit, AbilityState state, Ability ability, int[] targets) {
+        ItemStack chest = SuitAccess.reactor(player);
+        long now = player.level().getGameTime();
+        if (state.onCooldown(ability, now)) {
+            ModNetwork.sendToPlayer(player, new AbilityCooldownPacket(ability.id(), state.cooldownLeft(ability, now)));
+        } else {
+            switch (ability.input()) {
+                case TOGGLE:
+                    toggle(player, suit, chest, state, ability, now);
+                    break;
+                case TAP:
+                    if (state.channel() == null && state.charging() == null) {
+                        fire(player, suit, chest, state, ability, 1.0F, targets);
+                    }
+                    break;
+                case CHARGE:
+                    if (state.channel() != null || state.charging() != null) {
+                        return;
+                    }
+
+                    if (!hasEnergy(player, chest, cost(suit, ability, ability.minCharge()))) {
+                        noEnergy(player, ability);
+                        return;
+                    }
+
+                    state.startCharging(ability, now);
+                    ability.startCharging(player);
+                    ModNetwork.sendToTrackingAndSelf(player, new ActionPosePacket(player.getId(), ability.pose(), 0, true));
+            }
+        }
+    }
+
+    private static void finishCharge(ServerPlayer player, SuitDefinition suit, AbilityState state) {
+        Ability ability = state.charging();
+        if (ability != null) {
+            long held = player.level().getGameTime() - state.chargeStart();
+            state.stopCharging();
+            float charge = Mth.clamp((float)held / ability.maxChargeTicks(), 0.0F, 1.0F);
+            boolean fired = charge >= ability.minCharge() && fire(player, suit, SuitAccess.reactor(player), state, ability, charge, AbilityContext.NO_TARGETS);
+            if (!fired) {
+                ModNetwork.sendToTrackingAndSelf(player, new ActionPosePacket(player.getId(), ActionPose.NONE, 0, false));
+            }
+        }
+    }
+
+    private static boolean fire(ServerPlayer player, SuitDefinition suit, ItemStack chest, AbilityState state, Ability ability, float charge, int[] targets) {
+        int cost = cost(suit, ability, charge);
+        if (!hasEnergy(player, chest, cost)) {
+            noEnergy(player, ability);
+            return false;
+        }
+
+        AbilityContext ctx = new AbilityContext(player, suit, chest, state, charge, targets);
+        if (!ability.activate(ctx)) {
+            return false;
+        }
+
+        spend(player, chest, cost);
+        startCooldown(player, state, ability, scaledCooldown(player, suit, ability, ability.cooldownAfter(ctx)));
+        return true;
+    }
+
+    private static void toggle(ServerPlayer player, SuitDefinition suit, ItemStack chest, AbilityState state, Ability ability, long now) {
+        boolean on = !AbilityToggles.isOn(chest, ability);
+        AbilityContext ctx = new AbilityContext(player, suit, chest, state, 1.0F, AbilityContext.NO_TARGETS);
+        if (on) {
+            if (!ability.canSwitchOn(ctx)) {
+                return;
+            }
+
+            int cost = cost(suit, ability, 1.0F);
+            if (!hasEnergy(player, chest, cost)) {
+                noEnergy(player, ability);
+                return;
+            }
+
+            spend(player, chest, cost);
+        }
+
+        AbilityToggles.set(chest, ability, on);
+        ability.onToggle(ctx, on);
+        startCooldown(player, state, ability, scaledCooldown(player, suit, ability, ability.cooldown(1.0F)));
+    }
+
+    public static void tick(ServerPlayer player, StarkPlayerData data) {
+        AbilityState state = data.abilities();
+        SuitDefinition suit = SuitAccess.active(player);
+        ItemStack chest = SuitAccess.reactor(player);
+        if (suit != null && player.isAlive()) {
+            long now = player.level().getGameTime();
+            Ability charging = state.charging();
+            if (charging != null && now - state.chargeStart() > charging.maxChargeTicks() + 200) {
+                finishCharge(player, suit, state);
+            }
+
+            Ability channel = state.channel();
+            if (channel != null) {
+                channel.channelTick(new AbilityContext(player, suit, chest, state, state.channelPower(), AbilityContext.NO_TARGETS), state.channelTick());
+                state.advanceChannel();
+            }
+
+            if (state.flareTicks() > 0) {
+                FlaresAbility.deflect(player, FlaresAbility.radiusFor(suit));
+                state.setFlareTicks(state.flareTicks() - 1);
+            }
+
+            tickToggles(player, suit, state, chest, now);
+        } else {
+            shutDown(player, state, chest);
+        }
+    }
+
+    private static void tickToggles(ServerPlayer player, SuitDefinition suit, AbilityState state, ItemStack chest, long now) {
+        List<Ability> active = AbilityToggles.active(chest);
+        if (!active.isEmpty()) {
+            float upkeep = 0.0F;
+
+            for (Ability ability : active) {
+                upkeep += ability.upkeep();
+            }
+
+            int owed = state.addUpkeep(upkeep * CommonConfig.ENERGY_MULTIPLIER.get().floatValue() * costScale(suit), now % 10L == 0L);
+            if (owed > 0 && !player.getAbilities().instabuild) {
+                if (SuitEnergy.extract(chest, owed, false) < owed) {
+                    AbilityToggles.clear(chest);
+                    ModNetwork.sendToPlayer(player, new HudMessagePacket(Component.translatable("hud.starkarmory.ability.power_lost"), true));
+                }
+            }
+        }
+    }
+
+    private static void shutDown(ServerPlayer player, AbilityState state, ItemStack chest) {
+        if (state.charging() != null || state.channel() != null) {
+            state.stopCharging();
+            state.stopChannel();
+            ModNetwork.sendToTrackingAndSelf(player, new ActionPosePacket(player.getId(), ActionPose.NONE, 0, false));
+        }
+
+        state.setFlareTicks(0);
+        if (chest.getItem() instanceof SuitArmorItem && AbilityToggles.anyOn(chest)) {
+            AbilityToggles.clear(chest);
+        }
+    }
+
+    private static int cost(SuitDefinition suit, Ability ability, float charge) {
+        return Math.round(ability.energyCost(charge) * CommonConfig.ENERGY_MULTIPLIER.get().floatValue() * costScale(suit));
+    }
+
+    public static float costScale(SuitDefinition suit) {
+        return suit.has(SuitTrait.EFFICIENT_REACTOR) ? 0.6F : 1.0F;
+    }
+
+    private static int scaledCooldown(ServerPlayer player, SuitDefinition suit, Ability ability, int ticks) {
+        float scale = 1.0F;
+        if (suit.has(SuitTrait.OVERCHARGED_REPULSORS) && (ability.slot() == AbilitySlot.REPULSOR || ability.slot() == AbilitySlot.UNIBEAM)) {
+            scale *= 0.75F;
+        }
+
+        if (player.hasEffect(ModEffects.OVERDRIVE.get())) {
+            scale *= 0.5F;
+        }
+
+        return Math.round(ticks * scale);
+    }
+
+    public static void lockout(ServerPlayer player, Ability ability, int ticks) {
+        StarkPlayerData.get(player).ifPresent(data -> {
+            long now = player.level().getGameTime();
+            int left = Math.max(ticks, data.abilities().cooldownLeft(ability, now));
+            data.abilities().setCooldown(ability, now + left);
+            ModNetwork.sendToPlayer(player, new AbilityCooldownPacket(ability.id(), left));
+        });
+    }
+
+    private static boolean hasEnergy(ServerPlayer player, ItemStack chest, int cost) {
+        return player.getAbilities().instabuild || SuitEnergy.extract(chest, cost, true) >= cost;
+    }
+
+    private static void spend(ServerPlayer player, ItemStack chest, int cost) {
+        if (!player.getAbilities().instabuild) {
+            SuitEnergy.extract(chest, cost, false);
+        }
+    }
+
+    private static void startCooldown(ServerPlayer player, AbilityState state, Ability ability, int base) {
+        int ticks = Math.round(base * CommonConfig.ABILITY_COOLDOWN_MULTIPLIER.get().floatValue());
+        if (ticks > 0) {
+            state.setCooldown(ability, player.level().getGameTime() + ticks);
+            ModNetwork.sendToPlayer(player, new AbilityCooldownPacket(ability.id(), ticks));
+        }
+    }
+
+    private static void noEnergy(ServerPlayer player, Ability ability) {
+        ModNetwork.sendToPlayer(player, new HudMessagePacket(Component.translatable("hud.starkarmory.ability.no_energy", ability.displayName()), true));
+    }
+}

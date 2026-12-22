@@ -1,0 +1,93 @@
+package com.starkarmory.registry;
+
+import com.starkarmory.block.ArcReactorBlock;
+import com.starkarmory.block.ContainmentBarsBlock;
+import com.starkarmory.block.GantryBlock;
+import com.starkarmory.block.HallOfArmorBlock;
+import com.starkarmory.block.JarvisCoreBlock;
+import com.starkarmory.block.RepairStationBlock;
+import com.starkarmory.block.StarkWorkbenchBlock;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.function.Supplier;
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DoubleHighBlockItem;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class ModBlocks {
+    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, "starkarmory");
+    private static final List<RegistryObject<? extends Block>> CREATIVE_ORDER = new ArrayList<>();
+    public static final RegistryObject<Block> TITANIUM_ORE = block(
+        "titanium_ore", () -> new DropExperienceBlock(Properties.copy(Blocks.IRON_ORE), UniformInt.of(0, 2))
+    );
+    public static final RegistryObject<Block> DEEPSLATE_TITANIUM_ORE = block(
+        "deepslate_titanium_ore", () -> new DropExperienceBlock(Properties.copy(Blocks.DEEPSLATE_IRON_ORE), UniformInt.of(0, 2))
+    );
+    public static final RegistryObject<Block> DEEPSLATE_PALLADIUM_ORE = block(
+        "deepslate_palladium_ore", () -> new DropExperienceBlock(Properties.copy(Blocks.DEEPSLATE_DIAMOND_ORE).lightLevel(s -> 3), UniformInt.of(3, 7))
+    );
+    public static final RegistryObject<Block> TITANIUM_BLOCK = block(
+        "titanium_block", () -> new Block(Properties.copy(Blocks.IRON_BLOCK).mapColor(MapColor.COLOR_LIGHT_GRAY))
+    );
+    public static final RegistryObject<Block> PALLADIUM_BLOCK = block(
+        "palladium_block", () -> new Block(Properties.copy(Blocks.IRON_BLOCK).mapColor(MapColor.TERRACOTTA_WHITE))
+    );
+    public static final RegistryObject<StarkWorkbenchBlock> STARK_WORKBENCH = block(
+        "stark_workbench", () -> new StarkWorkbenchBlock(machine().noOcclusion().lightLevel(s -> 7), false)
+    );
+    public static final RegistryObject<StarkWorkbenchBlock> CRUDE_WORKBENCH = block(
+        "crude_workbench", () -> new StarkWorkbenchBlock(Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD), true)
+    );
+    public static final RegistryObject<ArcReactorBlock> ARC_REACTOR = block(
+        "arc_reactor", () -> new ArcReactorBlock(machine().lightLevel(ArcReactorBlock::light))
+    );
+    public static final RegistryObject<RepairStationBlock> REPAIR_STATION = block("repair_station", () -> new RepairStationBlock(machine().noOcclusion()));
+    public static final RegistryObject<GantryBlock> GANTRY = block("gantry", () -> new GantryBlock(machine().noOcclusion()));
+    public static final RegistryObject<JarvisCoreBlock> JARVIS_CORE = block("jarvis_core", () -> new JarvisCoreBlock(machine().lightLevel(s -> 9)));
+    public static final RegistryObject<HallOfArmorBlock> HALL_OF_ARMOR = registerHall();
+    public static final RegistryObject<ContainmentBarsBlock> CONTAINMENT_BARS = BLOCKS.register(
+        "containment_bars", () -> new ContainmentBarsBlock(Properties.copy(Blocks.IRON_BARS).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion())
+    );
+
+    private ModBlocks() {
+    }
+
+    private static Properties machine() {
+        return Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops();
+    }
+
+    private static <B extends Block> RegistryObject<B> block(String name, Supplier<B> factory) {
+        RegistryObject<B> block = BLOCKS.register(name, factory);
+        ModItems.ITEMS.register(name, () -> new BlockItem(block.get(), new net.minecraft.world.item.Item.Properties()));
+        CREATIVE_ORDER.add(block);
+        return block;
+    }
+
+    private static RegistryObject<HallOfArmorBlock> registerHall() {
+        RegistryObject<HallOfArmorBlock> block = BLOCKS.register("hall_of_armor", () -> new HallOfArmorBlock(machine().noOcclusion().lightLevel(s -> 6)));
+        ModItems.ITEMS
+            .register("hall_of_armor", () -> new DoubleHighBlockItem(block.get(), new net.minecraft.world.item.Item.Properties().rarity(Rarity.UNCOMMON)));
+        CREATIVE_ORDER.add(block);
+        return block;
+    }
+
+    public static List<RegistryObject<? extends Block>> creativeOrder() {
+        return Collections.unmodifiableList(CREATIVE_ORDER);
+    }
+
+    public static void register(IEventBus modBus) {
+        BLOCKS.register(modBus);
+    }
+}

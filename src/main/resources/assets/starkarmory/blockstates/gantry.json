@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "starkarmory:block/gantry",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "starkarmory:block/gantry"
+    },
+    "facing=south": {
+      "model": "starkarmory:block/gantry",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starkarmory:block/gantry",
+      "y": 270
+    }
+  }
+}

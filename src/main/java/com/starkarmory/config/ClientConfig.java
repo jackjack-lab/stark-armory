@@ -1,0 +1,32 @@
+package com.starkarmory.config;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
+import net.minecraftforge.common.ForgeConfigSpec.Builder;
+import net.minecraftforge.common.ForgeConfigSpec.DoubleValue;
+import net.minecraftforge.common.ForgeConfigSpec.IntValue;
+
+public final class ClientConfig {
+    public static final ForgeConfigSpec SPEC;
+    public static final DoubleValue HUD_SCALE;
+    public static final IntValue HUD_COLOR;
+    public static final BooleanValue HUD_MINIMAL;
+    public static final BooleanValue REDUCED_PARTICLES;
+
+    private ClientConfig() {
+    }
+
+    static {
+        Builder b = new Builder();
+        b.push("hud");
+        HUD_SCALE = b.comment("Scale of the visor HUD text and widgets").defineInRange("scale", 1.0, 0.5, 2.0);
+        HUD_COLOR = b.comment("HUD colour as 0xRRGGBB; -1 uses the suit assistant colour (JARVIS blue, FRIDAY orange)")
+            .defineInRange("color", -1, -1, 16777215);
+        HUD_MINIMAL = b.comment("Show only crosshair, energy and messages").define("minimal", false);
+        b.pop();
+        b.push("effects");
+        REDUCED_PARTICLES = b.comment("Spawn fewer thruster and spark particles").define("reducedParticles", false);
+        b.pop();
+        SPEC = b.build();
+    }
+}

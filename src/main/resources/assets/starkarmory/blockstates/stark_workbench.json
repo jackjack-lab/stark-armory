@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "starkarmory:block/stark_workbench",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "starkarmory:block/stark_workbench"
+    },
+    "facing=south": {
+      "model": "starkarmory:block/stark_workbench",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starkarmory:block/stark_workbench",
+      "y": 270
+    }
+  }
+}

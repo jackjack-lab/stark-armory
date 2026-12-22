@@ -1,0 +1,103 @@
+package com.starkarmory.flight;
+
+import com.starkarmory.ability.AbilityToggles;
+import com.starkarmory.ability.ModAbilities;
+import com.starkarmory.registry.ModEffects;
+import com.starkarmory.suit.SuitStats;
+import com.starkarmory.suit.SuitTrait;
+import com.starkarmory.suit.SuitTraits;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+
+public final class FlightModifiers {
+    private static final float AFTERBURNER_SPEED = 1.5F;
+    private static final float AFTERBURNER_COST = 2.5F;
+    private static final float END_SPEED = 0.6F;
+    private static final float END_COST = 1.5F;
+    private static final float AERODYNAMIC_SPEED = 1.1F;
+    private static final float AERODYNAMIC_COST = 0.8F;
+    private static final double HIGH_ALTITUDE = 150.0;
+    private static final float HIGH_ALTITUDE_SPEED = 1.3F;
+    private static final float HIGH_ALTITUDE_COST = 0.7F;
+    private static final float EFFICIENT_COST = 0.6F;
+    private static final float CRUISE_COST = 0.3F;
+    private static final float OVERDRIVE_SPEED = 1.3F;
+
+    private FlightModifiers() {
+    }
+
+    public static float speed(Player player) {
+        float factor = 1.0F;
+        if (afterburner(player)) {
+            factor *= 1.5F;
+        }
+
+        if (thinAir(player)) {
+            factor *= 0.6F;
+        }
+
+        if (SuitTraits.has(player, SuitTrait.AERODYNAMIC)) {
+            factor *= 1.1F;
+        }
+
+        if (stratosphere(player)) {
+            factor *= 1.3F;
+        }
+
+        if (player.hasEffect(ModEffects.OVERDRIVE.get())) {
+            factor *= 1.3F;
+        }
+
+        return factor;
+    }
+
+    public static float cost(Player player) {
+        float factor = 1.0F;
+        if (afterburner(player)) {
+            factor *= 2.5F;
+        }
+
+        if (thinAir(player)) {
+            factor *= 1.5F;
+        }
+
+        if (SuitTraits.has(player, SuitTrait.AERODYNAMIC)) {
+            factor *= 0.8F;
+        }
+
+        if (stratosphere(player)) {
+            factor *= 0.7F;
+        }
+
+        if (SuitTraits.has(player, SuitTrait.EFFICIENT_REACTOR)) {
+            factor *= 0.6F;
+        }
+
+        if (cruise(player)) {
+            factor *= 0.3F;
+        }
+
+        return factor;
+    }
+
+    public static double maxAltitude(Player player, SuitStats stats) {
+        return !SuitTraits.has(player, SuitTrait.STRATOSPHERE) && !SuitTraits.has(player, SuitTrait.FREEZE_IMMUNE) ? stats.maxAltitude() : Double.MAX_VALUE;
+    }
+
+    public static boolean cruise(Player player) {
+        return AbilityToggles.isOn(player.getItemBySlot(EquipmentSlot.CHEST), ModAbilities.CRUISE_CONTROL.get());
+    }
+
+    private static boolean afterburner(Player player) {
+        return AbilityToggles.isOn(player.getItemBySlot(EquipmentSlot.CHEST), ModAbilities.AFTERBURNER.get());
+    }
+
+    private static boolean thinAir(Player player) {
+        return player.level().dimension() == Level.END && !SuitTraits.has(player, SuitTrait.SPACE_FLIGHT);
+    }
+
+    private static boolean stratosphere(Player player) {
+        return player.getY() > 150.0 && SuitTraits.has(player, SuitTrait.STRATOSPHERE);
+    }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:blaze_powder"
+    },
+    "R": {
+      "tag": "forge:dusts/redstone"
+    },
+    "T": {
+      "tag": "forge:ingots/titanium"
+    }
+  },
+  "pattern": [
+    "T T",
+    "TBT",
+    "TRT"
+  ],
+  "result": {
+    "item": "starkarmory:thruster"
+  },
+  "show_notification": true
+}

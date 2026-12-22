@@ -1,0 +1,173 @@
+package com.starkarmory.entity;
+
+import com.starkarmory.ability.AbilityExplosions;
+import com.starkarmory.ability.AbilityTargets;
+import com.starkarmory.registry.ModDamageTypes;
+import com.starkarmory.registry.ModEntities;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.HitResult.Type;
+import net.minecraftforge.event.ForgeEventFactory;
+
+public class RepulsorBlastEntity extends Projectile implements StarkProjectile {
+    private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(RepulsorBlastEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(RepulsorBlastEntity.class, EntityDataSerializers.INT);
+    private static final int LIFETIME = 30;
+    private float damage = 4.0F;
+    private float blastRadius;
+
+    public RepulsorBlastEntity(EntityType<? extends RepulsorBlastEntity> type, Level level) {
+        super(type, level);
+        this.noPhysics = true;
+    }
+
+    public static RepulsorBlastEntity create(Level level, LivingEntity owner, Vec3 from, Vec3 velocity, float size, float damage, float blastRadius, int color) {
+        RepulsorBlastEntity blast = new RepulsorBlastEntity(ModEntities.REPULSOR_BLAST.get(), level);
+        blast.setOwner(owner);
+        blast.setPos(from);
+        blast.setDeltaMovement(velocity);
+        blast.faceMovement();
+        blast.entityData.set(SIZE, size);
+        blast.entityData.set(COLOR, color);
+        blast.damage = damage;
+        blast.blastRadius = blastRadius;
+        return blast;
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        this.entityData.define(SIZE, 0.2F);
+        this.entityData.define(COLOR, 12580095);
+    }
+
+    public float size() {
+        return this.entityData.get(SIZE);
+    }
+
+    public int color() {
+        return this.entityData.get(COLOR);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        Vec3 motion = this.getDeltaMovement();
+        if (!this.level().isClientSide) {
+            HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
+            if (hit.getType() != Type.MISS && !ForgeEventFactory.onProjectileImpact(this, hit)) {
+                this.onHit(hit);
+                if (this.isRemoved()) {
+                    return;
+                }
+            }
+
+            if (this.tickCount > 30) {
+                if (this.blastRadius > 0.0F) {
+                    this.burst(this.position());
+                } else {
+                    this.discard();
+                }
+
+                return;
+            }
+        } else {
+            this.trail(motion);
+        }
+
+        this.setPos(this.getX() + motion.x, this.getY() + motion.y, this.getZ() + motion.z);
+    }
+
+    private void trail(Vec3 motion) {
+        int steps = 2 + Math.round(this.size() * 4.0F);
+
+        for (int i = 0; i < steps; i++) {
+            double t = (double)i / steps;
+            this.level()
+                .addParticle(
+                    ParticleTypes.ELECTRIC_SPARK,
+                    this.getX() - motion.x * t,
+                    this.getY() + this.getBbHeight() / 2.0F - motion.y * t,
+                    this.getZ() - motion.z * t,
+                    0.0,
+                    0.0,
+                    0.0
+                );
+        }
+    }
+
+    @Override
+    protected boolean canHitEntity(Entity entity) {
+        return super.canHitEntity(entity) && AbilityTargets.canHarm(this.getOwner(), entity);
+    }
+
+    @Override
+    protected void onHitEntity(EntityHitResult result) {
+        if (this.blastRadius > 0.0F) {
+            this.burst(result.getLocation());
+        } else {
+            if (result.getEntity() instanceof LivingEntity target) {
+                AbilityTargets.hurt(target, ModDamageTypes.source(this.level(), ModDamageTypes.REPULSOR, this, this.getOwner()), this.damage);
+                Vec3 push = this.getDeltaMovement().normalize().scale(0.35 + this.size());
+                target.push(push.x, 0.15, push.z);
+            }
+
+            this.sparks(result.getLocation());
+            this.discard();
+        }
+    }
+
+    @Override
+    protected void onHitBlock(BlockHitResult result) {
+        super.onHitBlock(result);
+        if (this.blastRadius > 0.0F) {
+            this.burst(result.getLocation());
+        } else {
+            this.sparks(result.getLocation());
+            this.discard();
+        }
+    }
+
+    private void burst(Vec3 pos) {
+        AbilityExplosions.detonate(this, this.getOwner(), pos, this.blastRadius, this.damage);
+        this.discard();
+    }
+
+    private void sparks(Vec3 pos) {
+        if (this.level() instanceof ServerLevel server) {
+            server.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.x, pos.y, pos.z, 10, 0.15, 0.15, 0.15, 0.3);
+            server.sendParticles(ParticleTypes.SMOKE, pos.x, pos.y, pos.z, 3, 0.1, 0.1, 0.1, 0.02);
+        }
+    }
+
+    private void faceMovement() {
+        Vec3 v = this.getDeltaMovement();
+        this.setYRot((float)(Mth.atan2(v.x, v.z) * 180.0F / (float)Math.PI));
+        this.setXRot((float)(Mth.atan2(v.y, v.horizontalDistance()) * 180.0F / (float)Math.PI));
+        this.yRotO = this.getYRot();
+        this.xRotO = this.getXRot();
+    }
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distanceSq) {
+        return distanceSq < 16384.0;
+    }
+
+    @Override
+    public boolean isNoGravity() {
+        return true;
+    }
+}

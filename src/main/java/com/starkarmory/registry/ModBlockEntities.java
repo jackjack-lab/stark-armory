@@ -1,0 +1,39 @@
+package com.starkarmory.registry;
+
+import com.starkarmory.block.entity.ArcReactorBlockEntity;
+import com.starkarmory.block.entity.GantryBlockEntity;
+import com.starkarmory.block.entity.HallOfArmorBlockEntity;
+import com.starkarmory.block.entity.RepairStationBlockEntity;
+import com.starkarmory.block.entity.StarkWorkbenchBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityType.Builder;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class ModBlockEntities {
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, "starkarmory");
+    public static final RegistryObject<BlockEntityType<StarkWorkbenchBlockEntity>> STARK_WORKBENCH = BLOCK_ENTITIES.register(
+        "stark_workbench", () -> Builder.of(StarkWorkbenchBlockEntity::new, ModBlocks.STARK_WORKBENCH.get(), ModBlocks.CRUDE_WORKBENCH.get()).build(null)
+    );
+    public static final RegistryObject<BlockEntityType<ArcReactorBlockEntity>> ARC_REACTOR = BLOCK_ENTITIES.register(
+        "arc_reactor", () -> Builder.of(ArcReactorBlockEntity::new, ModBlocks.ARC_REACTOR.get()).build(null)
+    );
+    public static final RegistryObject<BlockEntityType<HallOfArmorBlockEntity>> HALL_OF_ARMOR = BLOCK_ENTITIES.register(
+        "hall_of_armor", () -> Builder.of(HallOfArmorBlockEntity::new, ModBlocks.HALL_OF_ARMOR.get()).build(null)
+    );
+    public static final RegistryObject<BlockEntityType<RepairStationBlockEntity>> REPAIR_STATION = BLOCK_ENTITIES.register(
+        "repair_station", () -> Builder.of(RepairStationBlockEntity::new, ModBlocks.REPAIR_STATION.get()).build(null)
+    );
+    public static final RegistryObject<BlockEntityType<GantryBlockEntity>> GANTRY = BLOCK_ENTITIES.register(
+        "gantry", () -> Builder.of(GantryBlockEntity::new, ModBlocks.GANTRY.get()).build(null)
+    );
+
+    private ModBlockEntities() {
+    }
+
+    public static void register(IEventBus modBus) {
+        BLOCK_ENTITIES.register(modBus);
+    }
+}

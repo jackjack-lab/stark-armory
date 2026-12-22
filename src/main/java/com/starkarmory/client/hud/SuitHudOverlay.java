@@ -1,0 +1,132 @@
+package com.starkarmory.client.hud;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.starkarmory.client.flight.FlightVisuals;
+import com.starkarmory.config.ClientConfig;
+import com.starkarmory.energy.SuitEnergy;
+import com.starkarmory.flight.FlightState;
+import com.starkarmory.registry.ModEffects;
+import com.starkarmory.suit.SuitAccess;
+import com.starkarmory.suit.SuitDefinition;
+import java.util.Locale;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.client.gui.overlay.ForgeGui;
+
+public final class SuitHudOverlay {
+    private SuitHudOverlay() {
+    }
+
+    public static void render(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player != null && HudState.visorActive(mc)) {
+            SuitDefinition suit = HudState.helmetSuit(mc);
+            int color = HudState.color(suit);
+            boolean minimal = ClientConfig.HUD_MINIMAL.get();
+            Font font = mc.font;
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            if (!minimal) {
+                TargetTracker.render(graphics, font, player, width, height, partialTick, color);
+            }
+
+            float scale = ClientConfig.HUD_SCALE.get().floatValue();
+            graphics.pose().pushPose();
+            graphics.pose().scale(scale, scale, 1.0F);
+            int w = Math.round(width / scale);
+            int h = Math.round(height / scale);
+            int cx = w / 2;
+            int cy = h / 2;
+            HudWidgets.crosshair(graphics, cx, cy, color);
+            drawEnergy(graphics, font, player, w, cy, color);
+            AbilityHud.render(graphics, font, player, w, h, cx, cy, color, partialTick);
+            if (!minimal) {
+                HudWidgets.compass(graphics, font, cx, 8, player.getViewYRot(partialTick), color);
+                drawStatus(graphics, font, player, cx, 34, color);
+                drawFlightData(graphics, font, player, cy, color);
+                drawIntegrity(graphics, font, player, h, color);
+                if (suit != null) {
+                    graphics.drawString(
+                        font,
+                        Component.translatable("hud.starkarmory.assistant." + suit.hudStyle().name().toLowerCase(Locale.ROOT)),
+                        10,
+                        8,
+                        HudWidgets.argb(color, 255),
+                        true
+                    );
+                    graphics.drawString(font, Component.translatable(suit.translationKey()), 10, 19, HudWidgets.argb(color, 176), true);
+                }
+            }
+
+            HudMessages.render(graphics, font, cx, h - 72, color);
+            graphics.pose().popPose();
+            RenderSystem.disableBlend();
+        }
+    }
+
+    private static void drawEnergy(GuiGraphics graphics, Font font, LocalPlayer player, int w, int cy, int color) {
+        ItemStack reactor = SuitAccess.reactor(player);
+        float ratio = reactor.isEmpty() ? 0.0F : SuitEnergy.ratio(reactor);
+        int rgb = HudWidgets.levelColor(ratio, color);
+        boolean blinkOff = ratio < 0.1F && player.tickCount / 5 % 2 == 0;
+        int barX = w - 14;
+        int barY = cy - 40;
+        if (!blinkOff) {
+            HudWidgets.verticalBar(graphics, barX, barY, 5, 80, ratio, rgb);
+        }
+
+        Component label = reactor.isEmpty()
+            ? Component.translatable("hud.starkarmory.energy_none")
+            : Component.translatable("hud.starkarmory.energy", Math.round(ratio * 100.0F));
+        graphics.drawString(font, label, w - 8 - font.width(label), barY - 12, HudWidgets.argb(rgb, 255), true);
+    }
+
+    private static void drawFlightData(GuiGraphics graphics, Font font, LocalPlayer player, int cy, int color) {
+        double dx = player.getX() - player.xo;
+        double dy = player.getY() - player.yo;
+        double dz = player.getZ() - player.zo;
+        double speed = Math.sqrt(dx * dx + dy * dy + dz * dz) * 20.0;
+        int argb = HudWidgets.argb(color, 255);
+        graphics.drawString(font, Component.translatable("hud.starkarmory.altitude", Mth.floor(player.getY())), 10, cy - 12, argb, true);
+        graphics.drawString(font, Component.translatable("hud.starkarmory.speed", String.format(Locale.ROOT, "%.1f", speed)), 10, cy + 2, argb, true);
+    }
+
+    private static void drawStatus(GuiGraphics graphics, Font font, LocalPlayer player, int cx, int y, int color) {
+        FlightState state = FlightVisuals.state(player);
+        MutableComponent line = Component.empty();
+        if (state != FlightState.NONE) {
+            line.append(Component.translatable("hud.starkarmory.state." + state.name().toLowerCase(Locale.ROOT)));
+        }
+
+        if (player.hasEffect(MobEffects.NIGHT_VISION)) {
+            if (!line.getString().isEmpty()) {
+                line.append("  ");
+            }
+
+            line.append(Component.translatable("hud.starkarmory.night_vision"));
+        }
+
+        int stateColor = state == FlightState.ICED ? 16766287 : color;
+        if (!line.getString().isEmpty()) {
+            graphics.drawCenteredString(font, line, cx, y, HudWidgets.argb(stateColor, 255));
+        }
+
+        if (player.hasEffect(ModEffects.PALLADIUM_POISONING.get())) {
+            graphics.drawCenteredString(font, Component.translatable("hud.starkarmory.palladium"), cx, y + 11, HudWidgets.argb(16734799, 255));
+        }
+    }
+
+    private static void drawIntegrity(GuiGraphics graphics, Font font, LocalPlayer player, int h, int color) {
+        int y = h - 64;
+        graphics.drawString(font, Component.translatable("hud.starkarmory.integrity"), 10, y - 11, HudWidgets.argb(color, 192), true);
+        HudWidgets.silhouette(graphics, 12, y, player);
+    }
+}

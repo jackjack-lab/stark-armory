@@ -1,0 +1,22 @@
+package com.starkarmory.registry;
+
+import com.starkarmory.ability.OverdriveEffect;
+import com.starkarmory.energy.PalladiumPoisoningEffect;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class ModEffects {
+    public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, "starkarmory");
+    public static final RegistryObject<MobEffect> PALLADIUM_POISONING = EFFECTS.register("palladium_poisoning", PalladiumPoisoningEffect::new);
+    public static final RegistryObject<MobEffect> OVERDRIVE = EFFECTS.register("overdrive", OverdriveEffect::new);
+
+    private ModEffects() {
+    }
+
+    public static void register(IEventBus modBus) {
+        EFFECTS.register(modBus);
+    }
+}

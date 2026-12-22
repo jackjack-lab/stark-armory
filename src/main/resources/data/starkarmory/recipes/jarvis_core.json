@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "starkarmory:ai_core"
+    },
+    "H": {
+      "item": "starkarmory:hud_chip"
+    },
+    "T": {
+      "tag": "forge:ingots/titanium"
+    }
+  },
+  "pattern": [
+    "THT",
+    "HAH",
+    "THT"
+  ],
+  "result": {
+    "item": "starkarmory:jarvis_core"
+  },
+  "show_notification": true
+}

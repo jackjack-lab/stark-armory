@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starkarmory:block/arc_reactor_front",
+    "side": "starkarmory:block/arc_reactor_side",
+    "top": "starkarmory:block/arc_reactor_top_new_element"
+  }
+}

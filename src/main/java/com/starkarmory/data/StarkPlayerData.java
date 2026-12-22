@@ -1,0 +1,215 @@
+package com.starkarmory.data;
+
+import com.starkarmory.ability.AbilityState;
+import com.starkarmory.config.CommonConfig;
+import com.starkarmory.flight.FlightState;
+import java.util.Optional;
+import java.util.UUID;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.CapabilityManager;
+import net.minecraftforge.common.capabilities.CapabilityToken;
+import net.minecraftforge.common.capabilities.ICapabilitySerializable;
+import net.minecraftforge.common.util.LazyOptional;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+public final class StarkPlayerData {
+    public static final Capability<StarkPlayerData> CAPABILITY = CapabilityManager.get(new CapabilityToken<StarkPlayerData>() {});
+    private boolean flightGranted;
+    private boolean flightSpeedOverridden;
+    private boolean nightVision;
+    private int palladiumExposure;
+    private boolean newElementReactor;
+    private boolean implant;
+    @Nullable
+    private UUID lastSuit;
+    private final AbilityState abilities = new AbilityState();
+    private final MotionTracker motion = new MotionTracker();
+    private boolean flightStateSent;
+    private FlightState lastFlightState = FlightState.NONE;
+    private int landingTicks;
+    private int energyWarningBand;
+    private boolean nightVisionApplied;
+    private float pendingEnergyDrain;
+
+    public static Optional<StarkPlayerData> get(Player player) {
+        return player.getCapability(CAPABILITY).resolve();
+    }
+
+    public boolean flightGranted() {
+        return this.flightGranted;
+    }
+
+    public void setFlightGranted(boolean v) {
+        this.flightGranted = v;
+    }
+
+    public boolean flightSpeedOverridden() {
+        return this.flightSpeedOverridden;
+    }
+
+    public void setFlightSpeedOverridden(boolean v) {
+        this.flightSpeedOverridden = v;
+    }
+
+    public boolean nightVision() {
+        return this.nightVision;
+    }
+
+    public void setNightVision(boolean v) {
+        this.nightVision = v;
+    }
+
+    public boolean nightVisionApplied() {
+        return this.nightVisionApplied;
+    }
+
+    public void setNightVisionApplied(boolean v) {
+        this.nightVisionApplied = v;
+    }
+
+    public int palladiumExposure() {
+        return this.palladiumExposure;
+    }
+
+    public void setPalladiumExposure(int v) {
+        this.palladiumExposure = Math.max(0, v);
+    }
+
+    public boolean newElementReactor() {
+        return this.newElementReactor;
+    }
+
+    public void setNewElementReactor(boolean v) {
+        this.newElementReactor = v;
+    }
+
+    public boolean implant() {
+        return this.implant;
+    }
+
+    public void setImplant(boolean v) {
+        this.implant = v;
+    }
+
+    @Nullable
+    public UUID lastSuit() {
+        return this.lastSuit;
+    }
+
+    public void setLastSuit(@Nullable UUID v) {
+        this.lastSuit = v;
+    }
+
+    public AbilityState abilities() {
+        return this.abilities;
+    }
+
+    public MotionTracker motion() {
+        return this.motion;
+    }
+
+    public boolean flightStateSent() {
+        return this.flightStateSent;
+    }
+
+    public FlightState lastFlightState() {
+        return this.lastFlightState;
+    }
+
+    public void setLastFlightState(FlightState s) {
+        this.lastFlightState = s;
+        this.flightStateSent = true;
+    }
+
+    public int landingTicks() {
+        return this.landingTicks;
+    }
+
+    public void setLandingTicks(int v) {
+        this.landingTicks = v;
+    }
+
+    public int energyWarningBand() {
+        return this.energyWarningBand;
+    }
+
+    public void setEnergyWarningBand(int v) {
+        this.energyWarningBand = v;
+    }
+
+    public int addEnergyDrain(float amount, boolean settle) {
+        this.pendingEnergyDrain += amount;
+        if (!settle) {
+            return 0;
+        }
+
+        int whole = (int)this.pendingEnergyDrain;
+        this.pendingEnergyDrain -= whole;
+        return whole;
+    }
+
+    public void copyFrom(StarkPlayerData other, boolean death) {
+        this.nightVision = other.nightVision;
+        this.newElementReactor = other.newElementReactor;
+        this.palladiumExposure = other.palladiumExposure;
+        this.abilities.copyFrom(other.abilities);
+        this.implant = other.implant && (!death || CommonConfig.IMPLANT_KEPT_ON_DEATH.get());
+        this.lastSuit = other.lastSuit;
+        this.flightGranted = !death && other.flightGranted;
+        this.flightSpeedOverridden = !death && other.flightSpeedOverridden;
+    }
+
+    public CompoundTag save() {
+        CompoundTag tag = new CompoundTag();
+        tag.putBoolean("FlightGranted", this.flightGranted);
+        tag.putBoolean("FlightSpeedOverridden", this.flightSpeedOverridden);
+        tag.putBoolean("NightVision", this.nightVision);
+        tag.putInt("PalladiumExposure", this.palladiumExposure);
+        tag.putBoolean("NewElementReactor", this.newElementReactor);
+        tag.put("Cooldowns", this.abilities.save());
+        tag.putBoolean("Implant", this.implant);
+        if (this.lastSuit != null) {
+            tag.putUUID("LastSuit", this.lastSuit);
+        }
+
+        return tag;
+    }
+
+    public void load(CompoundTag tag) {
+        this.flightGranted = tag.getBoolean("FlightGranted");
+        this.flightSpeedOverridden = tag.getBoolean("FlightSpeedOverridden");
+        this.nightVision = tag.getBoolean("NightVision");
+        this.palladiumExposure = tag.getInt("PalladiumExposure");
+        this.newElementReactor = tag.getBoolean("NewElementReactor");
+        this.abilities.load(tag.getCompound("Cooldowns"));
+        this.implant = tag.getBoolean("Implant");
+        this.lastSuit = tag.hasUUID("LastSuit") ? tag.getUUID("LastSuit") : null;
+    }
+
+    public static final class Provider implements ICapabilitySerializable<CompoundTag> {
+        private final StarkPlayerData data = new StarkPlayerData();
+        private final LazyOptional<StarkPlayerData> optional = LazyOptional.of(() -> this.data);
+
+        @NotNull
+        @Override
+        public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
+            return StarkPlayerData.CAPABILITY.orEmpty(cap, this.optional);
+        }
+
+        public CompoundTag serializeNBT() {
+            return this.data.save();
+        }
+
+        public void deserializeNBT(CompoundTag tag) {
+            this.data.load(tag);
+        }
+
+        public void invalidate() {
+            this.optional.invalidate();
+        }
+    }
+}

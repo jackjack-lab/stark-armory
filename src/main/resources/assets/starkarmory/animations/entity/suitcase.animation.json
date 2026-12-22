@@ -1,0 +1,36 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "open": {
+   "animation_length": 0.5,
+   "loop": "hold_on_last_frame",
+   "bones": {
+    "lid": {
+     "rotation": {
+      "0": {
+       "vector": [
+        0,
+        0,
+        0
+       ]
+      },
+      "0.15": {
+       "vector": [
+        0,
+        0,
+        0
+       ]
+      },
+      "0.5": {
+       "vector": [
+        -105,
+        0,
+        0
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,81 @@
+buildscript {
+    repositories {
+        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+        mavenCentral()
+    }
+    dependencies { classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT' }
+}
+plugins {
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
+}
+apply plugin: 'org.spongepowered.mixin'
+
+version = mod_version
+group = 'com.starkarmory'
+base { archivesName = 'starkarmory' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+    copyIdeResources = true
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            mods { starkarmory { source sourceSets.main } }
+        }
+        client {}
+        server { args '--nogui' }
+        gameTestServer {
+            workingDirectory project.file('run-gametest')
+            property 'forge.enabledGameTestNamespaces', 'starkarmory'
+        }
+    }
+}
+
+mixin {
+    add sourceSets.main, 'starkarmory.refmap.json'
+    config 'starkarmory.mixins.json'
+    config 'starkarmory.client.mixins.json'
+}
+
+repositories {
+    maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
+    mavenCentral()
+    flatDir { dir 'libs' }
+}
+
+configurations { recovered }
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    recovered fg.deobf('blank:starkarmory-original:0.1.0')
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+jar {
+    manifest {
+        attributes([
+            'Specification-Title': 'starkarmory', 'Specification-Vendor': 'jackjack-lab', 'Specification-Version': '1',
+            'Implementation-Title': 'stark-armory', 'Implementation-Version': project.version, 'Implementation-Vendor': 'jackjack-lab'
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
+
+// Recupero dal jar originale: stampa il jar rimappato e il classpath per il decompilatore.
+tasks.register('recoveryPaths') {
+    doLast {
+        println 'RECOVERED=' + configurations.recovered.files.join(';')
+        file('recovery/classpath.txt').text = configurations.compileClasspath.files.join('\n')
+    }
+}
+
+// Permette di scrivere comandi (es. "stop") al server avviato da Gradle.
+tasks.matching { it.name == 'runServer' }.configureEach { standardInput = System.in }

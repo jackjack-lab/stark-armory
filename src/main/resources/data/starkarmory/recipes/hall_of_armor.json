@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:armor_stand"
+    },
+    "G": {
+      "tag": "forge:glass"
+    },
+    "T": {
+      "tag": "forge:ingots/titanium"
+    }
+  },
+  "pattern": [
+    "TGT",
+    "GAG",
+    "TGT"
+  ],
+  "result": {
+    "item": "starkarmory:hall_of_armor"
+  },
+  "show_notification": true
+}

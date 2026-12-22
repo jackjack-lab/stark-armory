@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "starkarmory:block/repair_station",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "starkarmory:block/repair_station"
+    },
+    "facing=south": {
+      "model": "starkarmory:block/repair_station",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starkarmory:block/repair_station",
+      "y": 270
+    }
+  }
+}

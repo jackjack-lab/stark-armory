@@ -1,0 +1,471 @@
+package com.starkarmory.entity;
+
+import com.starkarmory.ability.AbilityToggles;
+import com.starkarmory.ability.ModAbilities;
+import com.starkarmory.ability.Shockwave;
+import com.starkarmory.armory.ArmoryRecord;
+import com.starkarmory.armory.ArmorySavedData;
+import com.starkarmory.block.entity.SuitRack;
+import com.starkarmory.energy.SuitEnergy;
+import com.starkarmory.recall.RecallFx;
+import com.starkarmory.registry.ModEntities;
+import com.starkarmory.registry.ModSounds;
+import com.starkarmory.suit.SuitDamage;
+import com.starkarmory.suit.SuitDefinition;
+import com.starkarmory.suit.SuitStats;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PlayerRideableJumping;
+import net.minecraft.world.entity.Entity.MoveFunction;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.DismountHelper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar;
+import software.bernie.geckolib.core.object.PlayState;
+
+public class MechEntity extends SuitShellEntity implements PlayerRideableJumping {
+    private static final EntityDataAccessor<Float> CHARGE = SynchedEntityData.defineId(MechEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> HELD = SynchedEntityData.defineId(MechEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> LOCKED = SynchedEntityData.defineId(MechEntity.class, EntityDataSerializers.BOOLEAN);
+    public static final float SCALE = 1.5F;
+    private static final double PILOT_HEIGHT = 1.1;
+    private static final int LEAP_COST = 1200;
+    private static final float THROW_IMPACT_DAMAGE = 8.0F;
+    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
+    private static final RawAnimation HOLD = RawAnimation.begin().thenLoop("hold");
+    private final List<MechEntity.Thrown> thrown = new ArrayList<>();
+    private float pendingLeap;
+    private boolean rightFist;
+
+    public MechEntity(EntityType<? extends MechEntity> type, Level level) {
+        super(type, level);
+        this.setMaxUpStep(1.1F);
+    }
+
+    public static Builder createAttributes() {
+        return Mob.createMobAttributes()
+            .add(Attributes.MAX_HEALTH, 120.0)
+            .add(Attributes.MOVEMENT_SPEED, 0.22)
+            .add(Attributes.FOLLOW_RANGE, 32.0)
+            .add(Attributes.ATTACK_DAMAGE, 12.0)
+            .add(Attributes.ARMOR, 20.0)
+            .add(Attributes.ARMOR_TOUGHNESS, 8.0)
+            .add(Attributes.KNOCKBACK_RESISTANCE, 1.0);
+    }
+
+    public static MechEntity create(
+        ServerLevel level, SuitDefinition suit, NonNullList<ItemStack> pieces, Vec3 feet, float yaw, @Nullable UUID recordId, @Nullable UUID ownerId
+    ) {
+        MechEntity mech = new MechEntity(ModEntities.MECH.get(), level);
+        mech.setUp(suit, pieces, feet, yaw, recordId, ownerId);
+        SuitStats stats = suit.stats();
+        mech.getAttribute(Attributes.MAX_HEALTH).setBaseValue(60.0 + stats.integrity() / 20.0);
+        mech.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.16 + 0.05 * Math.min(2.0F, stats.flightSpeed()));
+        mech.getAttribute(Attributes.ARMOR).setBaseValue(Math.min(30, stats.helmetArmor() + stats.chestArmor() + stats.legsArmor() + stats.bootsArmor()));
+        mech.healthFromPieces();
+        mech.refreshCharge();
+        return mech;
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(CHARGE, 0.0F);
+        this.entityData.define(HELD, -1);
+        this.entityData.define(LOCKED, false);
+    }
+
+    public ItemStack reactor() {
+        return this.items().get(SuitRack.index(EquipmentSlot.CHEST));
+    }
+
+    @Nullable
+    public Player pilot() {
+        return this.getControllingPassenger() instanceof Player player ? player : null;
+    }
+
+    @Override
+    protected boolean shrugsOff() {
+        return false;
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (hand == InteractionHand.MAIN_HAND && !this.isVehicle()) {
+            ShellMode mode = this.mode();
+            if (mode != ShellMode.OPEN && mode != ShellMode.STANDING && !mode.fights()) {
+                return InteractionResult.PASS;
+            }
+
+            if (this.level().isClientSide) {
+                return InteractionResult.SUCCESS;
+            }
+
+            if (!this.mayEnter(player)) {
+                player.displayClientMessage(Component.translatable("message.starkarmory.shell_not_yours"), true);
+                return InteractionResult.CONSUME;
+            }
+
+            if (player.isSecondaryUseActive()) {
+                if (player.getMainHandItem().isEmpty()) {
+                    this.pack(player);
+                }
+
+                return InteractionResult.CONSUME;
+            } else {
+                this.enter(player);
+                return InteractionResult.CONSUME;
+            }
+        } else {
+            return InteractionResult.PASS;
+        }
+    }
+
+    @Override
+    public void enter(LivingEntity wearer) {
+        if (wearer instanceof Player player && !this.isVehicle()) {
+            this.stand();
+            if (player.startRiding(this, true)) {
+                this.setYRot(player.getYRot());
+                this.yBodyRot = this.yHeadRot = this.getYRot();
+                this.level().playSound(null, this.getX(), this.getEyeY(), this.getZ(), ModSounds.FACEPLATE_CLOSE.get(), SoundSource.NEUTRAL, 1.0F, 0.7F);
+                SuitDefinition suit = this.suit();
+                if (player instanceof ServerPlayer server && suit != null) {
+                    RecallFx.hud(server, Component.translatable("hud.starkarmory.suit_online", Component.translatable(suit.translationKey())), false);
+                }
+            }
+        }
+    }
+
+    private void pack(Player player) {
+        if (!this.stillMine()) {
+            this.discard();
+        } else {
+            for (ItemStack piece : this.takeItems()) {
+                if (!piece.isEmpty()) {
+                    SuitDamage.giveOrDrop(player, piece);
+                }
+            }
+
+            if (this.level() instanceof ServerLevel server) {
+                ArmorySavedData data = ArmorySavedData.get(server.getServer());
+                ArmoryRecord record = data.get(this.recordId());
+                if (record != null && record.heldBy(this.getUUID())) {
+                    record.setLoose(server.dimension(), this.blockPosition());
+                    data.changed(record);
+                }
+            }
+
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(), ModSounds.FACEPLATE_OPEN.get(), SoundSource.NEUTRAL, 1.0F, 0.6F);
+            this.discard();
+        }
+    }
+
+    @Nullable
+    @Override
+    public LivingEntity getControllingPassenger() {
+        return this.getFirstPassenger() instanceof Player player ? player : null;
+    }
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return this.getPassengers().isEmpty() && passenger instanceof Player;
+    }
+
+    @Override
+    protected void positionRider(Entity passenger, MoveFunction move) {
+        move.accept(passenger, this.getX(), this.getY() + 1.1, this.getZ());
+    }
+
+    @Override
+    protected void removePassenger(Entity passenger) {
+        super.removePassenger(passenger);
+        this.release();
+        if (!this.level().isClientSide) {
+            this.level().playSound(null, this.getX(), this.getEyeY(), this.getZ(), ModSounds.FACEPLATE_OPEN.get(), SoundSource.NEUTRAL, 0.9F, 0.7F);
+        }
+    }
+
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        double reach = (this.getBbWidth() + passenger.getBbWidth()) / 2.0F + 0.4;
+
+        for (float turn : new float[]{0.0F, 90.0F, -90.0F, 180.0F}) {
+            Vec3 spot = this.position().add(Vec3.directionFromRotation(0.0F, this.getYRot() + turn).scale(reach));
+            BlockPos column = BlockPos.containing(spot);
+
+            for (int dy : new int[]{0, 1, -1}) {
+                Vec3 safe = DismountHelper.findSafeDismountLocation(passenger.getType(), this.level(), column.above(dy), true);
+                if (safe != null) {
+                    return safe;
+                }
+            }
+        }
+
+        return super.getDismountLocationForPassenger(passenger);
+    }
+
+    @Override
+    protected void tickRidden(Player player, Vec3 input) {
+        super.tickRidden(player, input);
+        this.setRot(player.getYRot(), player.getXRot() * 0.5F);
+        this.yRotO = this.getYRot();
+        this.yBodyRot = this.getYRot();
+        this.yHeadRot = this.getYRot();
+        if (this.pendingLeap > 0.0F && this.isControlledByLocalInstance()) {
+            if (this.onGround()) {
+                this.leap(this.pendingLeap);
+            }
+
+            this.pendingLeap = 0.0F;
+        }
+    }
+
+    @Override
+    protected Vec3 getRiddenInput(Player player, Vec3 input) {
+        if (this.locked()) {
+            return Vec3.ZERO;
+        }
+
+        float forward = player.zza < 0.0F ? player.zza * 0.4F : player.zza;
+        return new Vec3(player.xxa * 0.5F, 0.0, forward);
+    }
+
+    @Override
+    protected float getRiddenSpeed(Player player) {
+        return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED);
+    }
+
+    @Override
+    public void onPlayerJump(int power) {
+        if (power > 0) {
+            this.pendingLeap = Mth.clamp(power / 90.0F, 0.2F, 1.0F);
+        }
+    }
+
+    @Override
+    public boolean canJump() {
+        return this.isVehicle() && this.entityData.get(CHARGE) > 0.02F && !this.locked();
+    }
+
+    @Override
+    public void handleStartJump(int power) {
+        ItemStack reactor = this.reactor();
+        Player pilot = this.pilot();
+        if (pilot == null || !pilot.getAbilities().instabuild) {
+            SuitEnergy.extract(reactor, 1200 * Mth.clamp(power, 20, 100) / 100, false);
+        }
+
+        this.refreshCharge();
+        this.level().playSound(null, this.getX(), this.getY(), this.getZ(), ModSounds.MISSILE_LAUNCH.get(), SoundSource.NEUTRAL, 1.2F, 0.6F);
+    }
+
+    @Override
+    public void handleStopJump() {
+    }
+
+    private void leap(float power) {
+        Vec3 ahead = Vec3.directionFromRotation(0.0F, this.getYRot()).scale(0.7 * power);
+        this.setDeltaMovement(this.getDeltaMovement().add(ahead.x, 0.55 + 0.8 * power, ahead.z));
+        this.hasImpulse = true;
+    }
+
+    @Override
+    public boolean causeFallDamage(float distance, float multiplier, DamageSource source) {
+        if (distance > 3.0F && this.level() instanceof ServerLevel server) {
+            double radius = 2.0 + Math.min(12.0F, distance) * 0.3;
+            Shockwave.blast(server, this, this.pilot(), this.position(), radius, 2.0F + Math.min(12.0F, distance) * 0.6F, 1.2F);
+            Shockwave.effects(server, this, this.position(), radius, 1.4F, 0.8F);
+        }
+
+        return false;
+    }
+
+    public boolean nextFist() {
+        this.rightFist = !this.rightFist;
+        return this.rightFist;
+    }
+
+    public boolean isHolding() {
+        return this.entityData.get(HELD) >= 0;
+    }
+
+    @Nullable
+    public Entity held() {
+        int id = this.entityData.get(HELD);
+        return id < 0 ? null : this.level().getEntity(id);
+    }
+
+    public void grab(LivingEntity target) {
+        target.stopRiding();
+        target.ejectPassengers();
+        this.entityData.set(HELD, target.getId());
+        this.level().playSound(null, target.getX(), target.getY(), target.getZ(), ModSounds.METAL_CLANK.get(), SoundSource.NEUTRAL, 1.0F, 0.6F);
+    }
+
+    public void release() {
+        if (!this.level().isClientSide) {
+            this.entityData.set(HELD, -1);
+        }
+    }
+
+    public void throwHeld(Vec3 direction, float damage, Player pilot) {
+        Entity held = this.held();
+        this.release();
+        if (held != null) {
+            held.setDeltaMovement(direction.normalize().scale(2.2).add(0.0, 0.45, 0.0));
+            held.hurtMarked = true;
+            held.hasImpulse = true;
+            if (held instanceof LivingEntity living) {
+                living.hurt(this.damageSources().playerAttack(pilot), damage);
+            }
+
+            this.thrown.add(new MechEntity.Thrown(held, pilot.getUUID(), damage + 8.0F, new int[]{0}));
+            this.triggerAnim("arms", "throw");
+            this.level().playSound(null, this.getX(), this.getEyeY(), this.getZ(), ModSounds.REPULSOR_FIRE.get(), SoundSource.NEUTRAL, 0.8F, 0.5F);
+        }
+    }
+
+    public Vec3 holdPoint(Entity held) {
+        Vec3 ahead = Vec3.directionFromRotation(0.0F, this.yBodyRot).scale(1.3 + held.getBbWidth() / 2.0F);
+        return this.position().add(ahead).add(0.0, 2.0 - held.getBbHeight() / 2.0F, 0.0);
+    }
+
+    private void tickHeld() {
+        Entity held = this.held();
+        if (held == null) {
+            if (this.isHolding() && !this.level().isClientSide) {
+                this.release();
+            }
+        } else if (this.level().isClientSide || held.isAlive() && !(held.distanceTo(this) > 8.0F) && this.isVehicle()) {
+            Vec3 spot = this.holdPoint(held);
+            held.setPos(spot.x, spot.y, spot.z);
+            held.setDeltaMovement(Vec3.ZERO);
+            held.fallDistance = 0.0F;
+        } else {
+            this.release();
+        }
+    }
+
+    private void tickThrown() {
+        Iterator<MechEntity.Thrown> it = this.thrown.iterator();
+
+        while (it.hasNext()) {
+            MechEntity.Thrown t = it.next();
+            int age = ++t.ticks()[0];
+            Entity entity = t.entity();
+            if (!entity.isAlive() || age > 80) {
+                it.remove();
+            } else if (age > 3 && (entity.onGround() || entity.horizontalCollision || entity.verticalCollision)) {
+                Player pilot = this.level().getPlayerByUUID(t.pilot());
+                if (entity instanceof LivingEntity living) {
+                    living.hurt(pilot != null ? this.damageSources().playerAttack(pilot) : this.damageSources().mobAttack(this), t.damage());
+                }
+
+                if (this.level() instanceof ServerLevel server) {
+                    server.sendParticles(ParticleTypes.EXPLOSION, entity.getX(), entity.getY() + 0.3, entity.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+                    server.playSound(null, entity.getX(), entity.getY(), entity.getZ(), ModSounds.LANDING_IMPACT.get(), SoundSource.NEUTRAL, 0.8F, 1.2F);
+                }
+
+                it.remove();
+            }
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!this.isRemoved()) {
+            this.tickHeld();
+            if (this.level().isClientSide) {
+                if (!this.onGround() && this.getDeltaMovement().y > 0.15) {
+                    this.thrusters();
+                }
+            } else {
+                this.tickThrown();
+                if (this.tickCount % 20 == 0) {
+                    this.refreshCharge();
+                }
+
+                this.entityData.set(LOCKED, AbilityToggles.isOn(this.reactor(), ModAbilities.HYDRAULIC_LOCK.get()));
+            }
+        }
+    }
+
+    private void refreshCharge() {
+        this.entityData.set(CHARGE, SuitEnergy.ratio(this.reactor()));
+    }
+
+    public boolean locked() {
+        return this.entityData.get(LOCKED);
+    }
+
+    public float charge() {
+        return this.entityData.get(CHARGE);
+    }
+
+    private void thrusters() {
+        double yaw = this.yBodyRot * (float) (Math.PI / 180.0);
+
+        for (double side : new double[]{-0.35, 0.35}) {
+            double x = this.getX() + Math.cos(yaw) * side;
+            double z = this.getZ() + Math.sin(yaw) * side;
+            this.level().addParticle(ParticleTypes.FLAME, x, this.getY(), z, 0.0, -0.25, 0.0);
+            this.level().addParticle(ParticleTypes.LARGE_SMOKE, x, this.getY() - 0.2, z, 0.0, -0.05, 0.0);
+        }
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        if (this.level() instanceof ServerLevel server && !this.isRemoved() && !this.dead) {
+            server.sendParticles(ParticleTypes.EXPLOSION_EMITTER, this.getX(), this.getY() + 1.5, this.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+            server.playSound(null, this.getX(), this.getY(), this.getZ(), ModSounds.LANDING_IMPACT.get(), SoundSource.NEUTRAL, 2.0F, 0.6F);
+        }
+
+        super.die(source);
+    }
+
+    @Override
+    public void registerControllers(ControllerRegistrar controllers) {
+        super.registerControllers(controllers);
+        controllers.add(new AnimationController<>(this, "legs", 4, state -> state.isMoving() && this.onGround() ? state.setAndContinue(WALK) : PlayState.STOP));
+        controllers.add(
+            new AnimationController<>(this, "arms", 2, state -> this.isHolding() ? state.setAndContinue(HOLD) : PlayState.STOP)
+                .triggerableAnim("punch_right", RawAnimation.begin().thenPlay("punch_right"))
+                .triggerableAnim("punch_left", RawAnimation.begin().thenPlay("punch_left"))
+                .triggerableAnim("throw", RawAnimation.begin().thenPlay("throw"))
+                .triggerableAnim("slam", RawAnimation.begin().thenPlay("slam"))
+        );
+    }
+
+    private record Thrown(Entity entity, UUID pilot, float damage, int[] ticks) {
+    }
+}

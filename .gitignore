@@ -1,0 +1,7 @@
+build/
+.gradle/
+run/
+run-gametest/
+recovery/
+.idea/
+*.iml

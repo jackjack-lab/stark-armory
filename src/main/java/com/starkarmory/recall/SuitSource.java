@@ -1,0 +1,81 @@
+package com.starkarmory.recall;
+
+import com.starkarmory.armory.ArmoryRecord;
+import com.starkarmory.block.HallOfArmorBlock;
+import com.starkarmory.block.entity.HallOfArmorBlockEntity;
+import com.starkarmory.block.entity.SuitRack;
+import com.starkarmory.config.CommonConfig;
+import com.starkarmory.entity.SuitShellEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+public record SuitSource(@Nullable NonNullList<ItemStack> items, @Nullable Vec3 feet, float yaw, boolean fromCase, boolean near, @Nullable SuitShellEntity shell) {
+    @Nullable
+    public static SuitSource take(MinecraftServer server, LivingEntity wearer, ArmoryRecord record, boolean keepShell) {
+        ServerLevel there = server.getLevel(record.dimension());
+        boolean sameDim = record.dimension().equals(wearer.level().dimension());
+        double far = CommonConfig.RECALL_FAR_DISTANCE.get().intValue();
+        Vec3 where = sameDim ? Vec3.atBottomCenterOf(record.pos()) : null;
+        switch (record.state()) {
+            case HALL:
+                HallOfArmorBlockEntity hall = there == null ? null : RecallService.loadedCase(there, record);
+                if (hall != null) {
+                    BlockPos pos = record.pos();
+                    BlockState state = there.getBlockState(pos);
+                    float yaw = state.getBlock() instanceof HallOfArmorBlock ? state.getValue(HallOfArmorBlock.FACING).toYRot() : 0.0F;
+                    Vec3 feet = new Vec3(pos.getX() + 0.5, pos.getY() + 0.125, pos.getZ() + 0.5);
+                    boolean near = sameDim && feet.distanceTo(wearer.position()) <= far;
+                    NonNullList<ItemStack> items = NonNullList.withSize(4, ItemStack.EMPTY);
+
+                    for (EquipmentSlot slot : SuitRack.SLOTS) {
+                        items.set(SuitRack.index(slot), hall.rack().get(slot));
+                    }
+
+                    record.setInFlight(record.dimension(), pos);
+                    hall.rack().takeAll();
+                    return new SuitSource(items, sameDim ? feet : null, yaw, true, near, null);
+                }
+
+                return snapshot(record, where);
+            case SHELL:
+                if ((there != null && record.holder() != null ? there.getEntity(record.holder()) : null) instanceof SuitShellEntity shell && shell.isAlive()) {
+                    boolean near = sameDim && shell.distanceTo(wearer) <= far;
+                    if (keepShell && near) {
+                        return new SuitSource(null, shell.position(), shell.yBodyRot, false, true, shell);
+                    }
+
+                    NonNullList<ItemStack> items = shell.takeItems();
+                    record.setInFlight(record.dimension(), shell.blockPosition());
+                    Vec3 feet = shell.position();
+                    float yaw = shell.yBodyRot;
+                    shell.discard();
+                    return new SuitSource(items, sameDim ? feet : null, yaw, false, near, null);
+                }
+
+                return snapshot(record, where);
+            case STOWED:
+                return snapshot(record, null);
+            default:
+                return null;
+        }
+    }
+
+    @Nullable
+    private static SuitSource snapshot(ArmoryRecord record, @Nullable Vec3 where) {
+        if (!record.hasSnapshot()) {
+            return null;
+        }
+
+        NonNullList<ItemStack> items = record.copySnapshot();
+        record.setInFlight(record.dimension(), record.pos());
+        return new SuitSource(items, where, 0.0F, false, false, null);
+    }
+}

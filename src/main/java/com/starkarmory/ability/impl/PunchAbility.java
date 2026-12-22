@@ -1,0 +1,76 @@
+package com.starkarmory.ability.impl;
+
+import com.starkarmory.ability.Ability;
+import com.starkarmory.ability.AbilityContext;
+import com.starkarmory.ability.AbilitySlot;
+import com.starkarmory.ability.AbilityTargets;
+import com.starkarmory.ability.ActionPose;
+import com.starkarmory.ability.InputType;
+import com.starkarmory.ability.Shockwave;
+import com.starkarmory.registry.ModSounds;
+import java.util.Comparator;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
+public final class PunchAbility extends Ability {
+    private static final double REACH = 4.5;
+    private final float damage;
+    private final float knockback;
+    private final double shockwave;
+    private final boolean left;
+
+    public PunchAbility(InputType input, int energy, int cooldown, float damage, float knockback, double shockwave, boolean left) {
+        super(
+            Ability.Properties.of(AbilitySlot.SECONDARY, input)
+                .energy(energy)
+                .cooldown(cooldown)
+                .charge(30, 0.2F)
+                .pose(left ? ActionPose.REPULSOR_LEFT : ActionPose.REPULSOR_RIGHT)
+        );
+        this.damage = damage;
+        this.knockback = knockback;
+        this.shockwave = shockwave;
+        this.left = left;
+    }
+
+    @Override
+    public void startCharging(ServerPlayer player) {
+        playSound(player, ModSounds.REPULSOR_CHARGE.get(), 0.8F, 0.6F);
+    }
+
+    @Override
+    public boolean activate(AbilityContext ctx) {
+        ServerPlayer player = ctx.player();
+        Vec3 eye = player.getEyePosition();
+        Vec3 dir = player.getLookAngle();
+        Vec3 end = AbilityTargets.beamEnd(ctx.level(), player, eye, dir, 4.5);
+        LivingEntity target = AbilityTargets.alongBeam(ctx.level(), player, eye, end, 0.7)
+            .stream()
+            .min(Comparator.comparingDouble(e -> e.distanceToSqr(player)))
+            .orElse(null);
+        showPose(player, this.left ? ActionPose.REPULSOR_LEFT : ActionPose.REPULSOR_RIGHT, 6, false);
+        if (target == null && this.shockwave <= 0.0) {
+            return false;
+        }
+
+        float power = this.input() == InputType.CHARGE ? 0.35F + 0.65F * ctx.charge() : 1.0F;
+        Vec3 impact = target != null ? target.getBoundingBox().getCenter() : end;
+        if (target != null) {
+            AbilityTargets.hurt(target, ctx.level().damageSources().playerAttack(player), this.damage * power * ctx.damageScale());
+            Vec3 throwDir = new Vec3(dir.x, 0.0, dir.z).normalize();
+            target.push(throwDir.x * this.knockback * power, 0.3 + 0.2 * this.knockback * power, throwDir.z * this.knockback * power);
+            target.hurtMarked = true;
+        }
+
+        if (this.shockwave > 0.0) {
+            Shockwave.blast(ctx.level(), player, player, impact, this.shockwave * power, this.damage * 0.5F * power * ctx.damageScale(), 1.5F * power);
+            Shockwave.effects(ctx.level(), player, impact, this.shockwave * power, 1.2F, 0.6F * power);
+        }
+
+        ctx.level().sendParticles(ParticleTypes.EXPLOSION, impact.x, impact.y, impact.z, 1, 0.0, 0.0, 0.0, 0.0);
+        playSound(player, ModSounds.REPULSOR_FIRE.get(), 1.0F, 0.6F);
+        return true;
+    }
+}

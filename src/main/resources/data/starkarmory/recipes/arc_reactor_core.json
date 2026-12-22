@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "tag": "forge:ingots/copper"
+    },
+    "P": {
+      "tag": "forge:ingots/palladium"
+    },
+    "T": {
+      "tag": "forge:ingots/titanium"
+    }
+  },
+  "pattern": [
+    "TCT",
+    "CPC",
+    "TCT"
+  ],
+  "result": {
+    "item": "starkarmory:arc_reactor_core"
+  },
+  "show_notification": true
+}

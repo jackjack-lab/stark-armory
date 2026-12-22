@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "starkarmory:arc_reactor_core"
+    },
+    "R": {
+      "tag": "forge:storage_blocks/redstone"
+    },
+    "T": {
+      "tag": "forge:ingots/titanium"
+    }
+  },
+  "pattern": [
+    "TRT",
+    "RCR",
+    "TRT"
+  ],
+  "result": {
+    "item": "starkarmory:arc_reactor"
+  },
+  "show_notification": true
+}

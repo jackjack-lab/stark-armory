@@ -1,0 +1,303 @@
+package com.starkarmory.suit;
+
+import com.starkarmory.ability.Ability;
+import com.starkarmory.ability.AbilityToggles;
+import com.starkarmory.ability.Allegiance;
+import com.starkarmory.ability.ModAbilities;
+import com.starkarmory.ability.impl.CamouflageAbility;
+import com.starkarmory.config.CommonConfig;
+import com.starkarmory.item.SuitArmorItem;
+import com.starkarmory.network.HudMessagePacket;
+import com.starkarmory.network.ModNetwork;
+import com.starkarmory.registry.ModEffects;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.ForgeMod;
+import net.minecraftforge.event.ItemAttributeModifierEvent;
+import net.minecraftforge.event.VanillaGameEvent;
+import net.minecraftforge.event.TickEvent.Phase;
+import net.minecraftforge.event.TickEvent.PlayerTickEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingFallEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.LivingEvent.LivingVisibilityEvent;
+import net.minecraftforge.event.entity.living.MobEffectEvent.Applicable;
+import net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed;
+import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.api.Event.Result;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+
+@EventBusSubscriber(modid = "starkarmory")
+public final class SuitTraits {
+    private static final UUID LUCK_ID = UUID.fromString("5b0f1b8e-61a4-4d55-9b0e-0e3f1c2a7a01");
+    private static final UUID SWIM_ID = UUID.fromString("5b0f1b8e-61a4-4d55-9b0e-0e3f1c2a7a02");
+    private static final UUID HEAVY_ID = UUID.fromString("5b0f1b8e-61a4-4d55-9b0e-0e3f1c2a7a03");
+    private static final UUID MODULE_ID = UUID.fromString("5b0f1b8e-61a4-4d55-9b0e-0e3f1c2a7a04");
+    private static final Set<GameEvent> MOVEMENT = Set.of(
+        GameEvent.STEP, GameEvent.HIT_GROUND, GameEvent.SWIM, GameEvent.SPLASH, GameEvent.FLAP, GameEvent.ELYTRA_GLIDE, GameEvent.RESONATE_1
+    );
+    private static final double MAGNET_RANGE = 7.0;
+    private static final double FIELD_RANGE = 8.0;
+    private static final Map<UUID, BlockPos> SAFE_GROUND = new HashMap<>();
+
+    private SuitTraits() {
+    }
+
+    public static boolean has(LivingEntity entity, SuitTrait trait) {
+        SuitDefinition suit = SuitArmorItem.fullSet(entity);
+        return suit == null ? false : suit.has(trait) || suit.modular() && SuitModule.of(entity.getItemBySlot(EquipmentSlot.CHEST)).grants(trait);
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(PlayerTickEvent event) {
+        if (event.phase == Phase.END && event.player instanceof ServerPlayer player && player.isAlive()) {
+            SuitDefinition suit = SuitArmorItem.fullSet(player);
+            if (suit != null) {
+                ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+                int age = player.tickCount;
+                if (age % 10 == 0 && AbilityToggles.anyActive(chest, CamouflageAbility.class)) {
+                    CamouflageAbility.refresh(player);
+                }
+
+                if (has(player, SuitTrait.FREEZE_IMMUNE)) {
+                    player.setTicksFrozen(0);
+                }
+
+                if (has(player, SuitTrait.FIRE_IMMUNE) && player.isOnFire()) {
+                    player.clearFire();
+                }
+
+                if (has(player, SuitTrait.WATER_BREATHING) && player.isEyeInFluid(FluidTags.WATER)) {
+                    player.setAirSupply(player.getMaxAirSupply());
+                }
+
+                if (age % 10 == 0 && has(player, SuitTrait.EFFECT_IMMUNE)) {
+                    for (MobEffect effect : new MobEffect[]{MobEffects.POISON, MobEffects.WITHER, ModEffects.PALLADIUM_POISONING.get()}) {
+                        player.removeEffect(effect);
+                    }
+                }
+
+                if (age % 80 == 0 && has(player, SuitTrait.REGENERATION) && player.getHealth() < player.getMaxHealth()) {
+                    player.heal(1.0F);
+                }
+
+                if (age % 60 == 0 && has(player, SuitTrait.SELF_REPAIR)) {
+                    selfRepair(player);
+                }
+
+                if (age % 4 == 0 && has(player, SuitTrait.ITEM_MAGNET)) {
+                    magnet(player);
+                }
+
+                if (age % 40 == 0 && AbilityToggles.isOn(chest, ModAbilities.REGEN_FIELD.get())) {
+                    regenField(player);
+                }
+
+                if (CommonConfig.VOID_RESCUE_ENABLED.get() && has(player, SuitTrait.VOID_RESCUE)) {
+                    voidRescue(player);
+                }
+            }
+        }
+    }
+
+    private static void selfRepair(ServerPlayer player) {
+        for (ItemStack piece : player.getInventory().armor) {
+            if (piece.getItem() instanceof SuitArmorItem && !SuitIntegrity.isDamaged(piece)) {
+                int max = SuitIntegrity.max(piece);
+                if (SuitIntegrity.get(piece) < max) {
+                    SuitIntegrity.set(piece, Math.min(max, SuitIntegrity.get(piece) + Math.max(1, max / 30)));
+                    player.causeFoodExhaustion(1.5F);
+                    player.serverLevel().sendParticles(ParticleTypes.SMALL_FLAME, player.getX(), player.getY() + 1.0, player.getZ(), 6, 0.3, 0.5, 0.3, 0.0);
+                    return;
+                }
+            }
+        }
+    }
+
+    private static void magnet(ServerPlayer player) {
+        Vec3 center = player.position().add(0.0, 0.6, 0.0);
+
+        for (ItemEntity item : player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(7.0), itemx -> !itemx.hasPickUpDelay())) {
+            Vec3 pull = center.subtract(item.position());
+            if (!(pull.lengthSqr() < 1.0)) {
+                item.setDeltaMovement(pull.normalize().scale(0.35));
+            }
+        }
+    }
+
+    private static void regenField(ServerPlayer player) {
+        for (LivingEntity ally : player.level()
+            .getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(8.0), e -> e instanceof Player || Allegiance.allies(player, e))) {
+            ally.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 0, true, true));
+        }
+
+        player.serverLevel()
+            .sendParticles(
+                ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(), 12, 2.6666666666666665, 0.5, 2.6666666666666665, 0.0
+            );
+    }
+
+    private static void voidRescue(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        if (player.onGround() && !player.isPassenger()) {
+            SAFE_GROUND.put(player.getUUID(), player.blockPosition());
+        } else if (!(player.getY() > level.getMinBuildHeight() - 8)) {
+            BlockPos safe = SAFE_GROUND.get(player.getUUID());
+            if (safe == null || !level.isLoaded(safe)) {
+                safe = level.dimension() == Level.END ? ServerLevel.END_SPAWN_POINT : level.getSharedSpawnPos();
+                safe = level.getHeightmapPos(Types.MOTION_BLOCKING, safe);
+            }
+
+            player.teleportTo(safe.getX() + 0.5, safe.getY() + 1.0, safe.getZ() + 0.5);
+            player.setDeltaMovement(Vec3.ZERO);
+            player.hurtMarked = true;
+            player.fallDistance = 0.0F;
+            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 100, 0, true, false));
+            ModNetwork.sendToPlayer(player, new HudMessagePacket(Component.translatable("hud.starkarmory.void_rescue"), true));
+        }
+    }
+
+    public static void forget(UUID player) {
+        SAFE_GROUND.remove(player);
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerLoggedOutEvent event) {
+        forget(event.getEntity().getUUID());
+    }
+
+    @SubscribeEvent
+    public static void onAttack(LivingAttackEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (event.getSource().is(DamageTypeTags.IS_FIRE) && has(entity, SuitTrait.FIRE_IMMUNE)
+            || event.getSource().is(DamageTypes.LIGHTNING_BOLT) && has(entity, SuitTrait.LIGHTNING_PROOF)) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onFall(LivingFallEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity.getPersistentData().getLong("starkarmory.safe_landing") > entity.level().getGameTime()) {
+            event.setDamageMultiplier(0.0F);
+            entity.getPersistentData().remove("starkarmory.safe_landing");
+        }
+    }
+
+    @SubscribeEvent
+    public static void onEffect(Applicable event) {
+        MobEffect effect = event.getEffectInstance().getEffect();
+        if ((effect == MobEffects.POISON || effect == MobEffects.WITHER || effect == ModEffects.PALLADIUM_POISONING.get())
+            && has(event.getEntity(), SuitTrait.EFFECT_IMMUNE)) {
+            event.setResult(Result.DENY);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onBreakSpeed(BreakSpeed event) {
+        Player player = event.getEntity();
+        float speed = event.getNewSpeed();
+        if (has(player, SuitTrait.FAST_DIGGING)) {
+            speed *= 1.8F;
+        }
+
+        if (has(player, SuitTrait.SWIM_SPEED) && player.isEyeInFluid(FluidTags.WATER)) {
+            speed *= 5.0F;
+        }
+
+        event.setNewSpeed(speed);
+    }
+
+    @SubscribeEvent
+    public static void onVisibility(LivingVisibilityEvent event) {
+        if (event.getEntity() instanceof Player player) {
+            ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+
+            for (Ability ability : AbilityToggles.active(chest)) {
+                if (ability instanceof CamouflageAbility camo) {
+                    event.modifyVisibility(camo.visibility(player));
+                }
+            }
+
+            if (has(player, SuitTrait.SILENT_STEPS) && player.isShiftKeyDown()) {
+                event.modifyVisibility(0.5);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onHurt(LivingHurtEvent event) {
+        if (event.getSource().getEntity() instanceof ServerPlayer player) {
+            ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+
+            for (Ability ability : AbilityToggles.active(chest)) {
+                if (ability instanceof CamouflageAbility camo && camo.breaksOnAttack()) {
+                    AbilityToggles.set(chest, camo, false);
+                    player.removeEffect(MobEffects.INVISIBILITY);
+                    ModNetwork.sendToPlayer(player, new HudMessagePacket(Component.translatable("hud.starkarmory.camouflage_broken"), true));
+                }
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onGameEvent(VanillaGameEvent event) {
+        if (event.getCause() instanceof LivingEntity living && MOVEMENT.contains(event.getVanillaEvent()) && has(living, SuitTrait.SILENT_STEPS)) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onAttributes(ItemAttributeModifierEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (stack.getItem() instanceof SuitArmorItem item) {
+            EquipmentSlot var5 = item.getEquipmentSlot();
+            if (event.getSlotType() == var5) {
+                SuitDefinition suit = item.definition();
+                if (var5 == EquipmentSlot.CHEST && suit.has(SuitTrait.LUCK)) {
+                    event.addModifier(Attributes.LUCK, new AttributeModifier(LUCK_ID, "Suit luck", 2.0, Operation.ADDITION));
+                }
+
+                if (var5 == EquipmentSlot.LEGS && suit.has(SuitTrait.SWIM_SPEED)) {
+                    event.addModifier(ForgeMod.SWIM_SPEED.get(), new AttributeModifier(SWIM_ID, "Suit swim speed", 1.5, Operation.MULTIPLY_BASE));
+                }
+
+                if (var5 == EquipmentSlot.LEGS && suit.has(SuitTrait.HEAVY)) {
+                    event.addModifier(Attributes.MOVEMENT_SPEED, new AttributeModifier(HEAVY_ID, "Heavy suit", -0.15, Operation.MULTIPLY_TOTAL));
+                }
+
+                if (var5 == EquipmentSlot.CHEST && suit.modular() && SuitModule.of(stack) == SuitModule.HEAVY) {
+                    event.addModifier(Attributes.ARMOR, new AttributeModifier(MODULE_ID, "Heavy module", 6.0, Operation.ADDITION));
+                    event.addModifier(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(MODULE_ID, "Heavy module", 3.0, Operation.ADDITION));
+                    event.addModifier(Attributes.MOVEMENT_SPEED, new AttributeModifier(MODULE_ID, "Heavy module", -0.1, Operation.MULTIPLY_TOTAL));
+                }
+            }
+        }
+    }
+}

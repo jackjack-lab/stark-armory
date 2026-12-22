@@ -1,0 +1,146 @@
+{
+  "thruster_loop": {
+    "sounds": [
+      {
+        "name": "starkarmory:thruster_loop"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.thruster"
+  },
+  "faceplate_open": {
+    "sounds": [
+      {
+        "name": "starkarmory:faceplate_open"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.faceplate_open"
+  },
+  "faceplate_close": {
+    "sounds": [
+      {
+        "name": "starkarmory:faceplate_close"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.faceplate_close"
+  },
+  "hud_beep": {
+    "sounds": [
+      {
+        "name": "starkarmory:hud_beep"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.hud_beep"
+  },
+  "hud_alert": {
+    "sounds": [
+      {
+        "name": "starkarmory:hud_alert"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.hud_alert"
+  },
+  "landing_impact": {
+    "sounds": [
+      {
+        "name": "starkarmory:landing_impact"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.landing"
+  },
+  "suit_crash": {
+    "sounds": [
+      {
+        "name": "starkarmory:suit_crash"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.crash"
+  },
+  "metal_clank": {
+    "sounds": [
+      {
+        "name": "starkarmory:metal_clank"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.clank"
+  },
+  "repulsor_charge": {
+    "sounds": [
+      {
+        "name": "starkarmory:repulsor_charge"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.repulsor_charge"
+  },
+  "repulsor_fire": {
+    "sounds": [
+      {
+        "name": "starkarmory:repulsor_fire"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.repulsor_fire"
+  },
+  "unibeam": {
+    "sounds": [
+      {
+        "name": "starkarmory:unibeam"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.unibeam"
+  },
+  "missile_launch": {
+    "sounds": [
+      {
+        "name": "starkarmory:missile_launch"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.missile"
+  },
+  "explosion": {
+    "sounds": [
+      {
+        "name": "starkarmory:explosion"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.explosion"
+  },
+  "sparks": {
+    "sounds": [
+      {
+        "name": "starkarmory:sparks"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.sparks"
+  },
+  "nano_form": {
+    "sounds": [
+      {
+        "name": "starkarmory:nano_form"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.nano_form"
+  },
+  "piece_whoosh": {
+    "sounds": [
+      {
+        "name": "starkarmory:piece_whoosh"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.piece_whoosh"
+  },
+  "flare": {
+    "sounds": [
+      {
+        "name": "starkarmory:flare"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.flare"
+  },
+  "laser": {
+    "sounds": [
+      {
+        "name": "starkarmory:laser"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.laser"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.starkarmory.client.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "starkarmory.refmap.json",
+  "mixins": [],
+  "client": [
+    "HumanoidModelMixin",
+    "MinecraftMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

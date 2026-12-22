@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:anvil"
+    },
+    "H": {
+      "item": "starkarmory:hud_chip"
+    },
+    "S": {
+      "item": "starkarmory:servo_motor"
+    },
+    "T": {
+      "tag": "forge:ingots/titanium"
+    }
+  },
+  "pattern": [
+    " H ",
+    "SAS",
+    "TTT"
+  ],
+  "result": {
+    "item": "starkarmory:repair_station"
+  },
+  "show_notification": true
+}

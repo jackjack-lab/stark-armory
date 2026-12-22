@@ -1,0 +1,66 @@
+package com.starkarmory.client.network;
+
+import com.starkarmory.ability.AbilityFx;
+import com.starkarmory.ability.ActionPose;
+import com.starkarmory.armory.ArmoryEntry;
+import com.starkarmory.client.ability.AbilityCooldowns;
+import com.starkarmory.client.ability.AbilityFxClient;
+import com.starkarmory.client.ability.ActionPoses;
+import com.starkarmory.client.armory.ClientArmory;
+import com.starkarmory.client.flight.FlightVisuals;
+import com.starkarmory.client.hud.HudMessages;
+import com.starkarmory.client.protocol.RemoteView;
+import com.starkarmory.client.research.ClientResearch;
+import com.starkarmory.client.screen.JarvisScreen;
+import com.starkarmory.flight.FlightState;
+import com.starkarmory.network.OpenJarvisPacket;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
+
+public final class ClientPacketHandler {
+    private ClientPacketHandler() {
+    }
+
+    public static void flightState(int entityId, FlightState state) {
+        FlightVisuals.setState(entityId, state);
+    }
+
+    public static void hudMessage(Component message, boolean alert) {
+        HudMessages.add(message, alert);
+    }
+
+    public static void abilityCooldown(ResourceLocation ability, int ticks) {
+        AbilityCooldowns.set(ability, ticks);
+    }
+
+    public static void actionPose(int entityId, ActionPose pose, int ticks, boolean charging, float aimYaw, float aimPitch) {
+        ActionPoses.set(entityId, pose, ticks, charging, aimYaw, aimPitch);
+    }
+
+    public static void armory(boolean implant, @Nullable UUID last, List<ArmoryEntry> suits) {
+        ClientArmory.set(implant, last, suits);
+    }
+
+    public static void abilityFx(int entityId, AbilityFx fx, int duration, float power) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null) {
+            AbilityFxClient.play(mc.level, entityId, fx, duration, power);
+        }
+    }
+
+    public static void research(List<ResourceLocation> unlocked) {
+        ClientResearch.set(unlocked);
+    }
+
+    public static void openJarvis(OpenJarvisPacket packet) {
+        Minecraft.getInstance().setScreen(new JarvisScreen(packet));
+    }
+
+    public static void remoteView(int shellId) {
+        RemoteView.view(shellId);
+    }
+}

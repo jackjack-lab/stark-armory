@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "starkarmory:item/superior_iron_man_helmet"
+  }
+}

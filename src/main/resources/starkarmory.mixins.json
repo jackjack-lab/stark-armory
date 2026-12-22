@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.starkarmory.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "starkarmory.refmap.json",
+  "mixins": [],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

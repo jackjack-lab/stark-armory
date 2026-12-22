@@ -1,0 +1,166 @@
+package com.starkarmory.ability;
+
+import com.starkarmory.network.AbilityFxPacket;
+import com.starkarmory.network.ActionPosePacket;
+import com.starkarmory.network.HudMessagePacket;
+import com.starkarmory.network.ModNetwork;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+
+public abstract class Ability {
+    private final AbilitySlot slot;
+    private final InputType input;
+    private final int energyCost;
+    private final int cooldown;
+    private final int maxChargeTicks;
+    private final float minCharge;
+    private final ActionPose pose;
+    private ResourceLocation id;
+
+    protected Ability(Ability.Properties properties) {
+        this.slot = properties.slot;
+        this.input = properties.input;
+        this.energyCost = properties.energyCost;
+        this.cooldown = properties.cooldown;
+        this.maxChargeTicks = properties.maxChargeTicks;
+        this.minCharge = properties.minCharge;
+        this.pose = properties.pose;
+    }
+
+    public final AbilitySlot slot() {
+        return this.slot;
+    }
+
+    public final InputType input() {
+        return this.input;
+    }
+
+    public final int maxChargeTicks() {
+        return this.maxChargeTicks;
+    }
+
+    public final float minCharge() {
+        return this.minCharge;
+    }
+
+    public final ActionPose pose() {
+        return this.pose;
+    }
+
+    public int energyCost(float charge) {
+        return this.energyCost;
+    }
+
+    public int cooldown(float charge) {
+        return this.cooldown;
+    }
+
+    public int cooldownAfter(AbilityContext ctx) {
+        return this.cooldown(ctx.charge());
+    }
+
+    public int upkeep() {
+        return 0;
+    }
+
+    public boolean activate(AbilityContext ctx) {
+        return false;
+    }
+
+    public void channelTick(AbilityContext ctx, int tick) {
+    }
+
+    public void startCharging(ServerPlayer player) {
+    }
+
+    public void onToggle(AbilityContext ctx, boolean on) {
+    }
+
+    public boolean canSwitchOn(AbilityContext ctx) {
+        return true;
+    }
+
+    public final ResourceLocation id() {
+        if (this.id == null) {
+            this.id = ModAbilities.key(this);
+        }
+
+        return this.id;
+    }
+
+    public final String translationKey() {
+        return "ability." + this.id().getNamespace() + "." + this.id().getPath();
+    }
+
+    public final Component displayName() {
+        return Component.translatable(this.translationKey());
+    }
+
+    public final ResourceLocation icon() {
+        return this.id().withPath("textures/gui/ability/" + this.id().getPath() + ".png");
+    }
+
+    @Override
+    public String toString() {
+        return "Ability[" + this.id() + "]";
+    }
+
+    protected static void showPose(ServerPlayer player, ActionPose pose, int ticks, boolean charging) {
+        ModNetwork.sendToTrackingAndSelf(player, new ActionPosePacket(player.getId(), pose, ticks, charging));
+    }
+
+    protected static void showFx(ServerPlayer player, AbilityFx fx, int duration, float power) {
+        ModNetwork.sendToTrackingAndSelf(player, new AbilityFxPacket(player.getId(), fx, duration, power));
+    }
+
+    protected static void playSound(ServerPlayer player, SoundEvent sound, float volume, float pitch) {
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, volume, pitch);
+    }
+
+    protected static void hudMessage(ServerPlayer player, Component text, boolean alert) {
+        ModNetwork.sendToPlayer(player, new HudMessagePacket(text, alert));
+    }
+
+    public static final class Properties {
+        private final AbilitySlot slot;
+        private final InputType input;
+        private int energyCost;
+        private int cooldown;
+        private int maxChargeTicks = 20;
+        private float minCharge;
+        private ActionPose pose = ActionPose.NONE;
+
+        private Properties(AbilitySlot slot, InputType input) {
+            this.slot = slot;
+            this.input = input;
+        }
+
+        public static Ability.Properties of(AbilitySlot slot, InputType input) {
+            return new Ability.Properties(slot, input);
+        }
+
+        public Ability.Properties energy(int fe) {
+            this.energyCost = fe;
+            return this;
+        }
+
+        public Ability.Properties cooldown(int ticks) {
+            this.cooldown = ticks;
+            return this;
+        }
+
+        public Ability.Properties charge(int maxTicks, float minCharge) {
+            this.maxChargeTicks = Math.max(1, maxTicks);
+            this.minCharge = minCharge;
+            return this;
+        }
+
+        public Ability.Properties pose(ActionPose pose) {
+            this.pose = pose;
+            return this;
+        }
+    }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 1.0,
+  "ingredient": [
+    {
+      "item": "starkarmory:raw_palladium"
+    },
+    {
+      "item": "starkarmory:deepslate_palladium_ore"
+    }
+  ],
+  "result": "starkarmory:palladium_ingot"
+}

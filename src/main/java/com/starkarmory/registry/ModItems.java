@@ -1,0 +1,107 @@
+package com.starkarmory.registry;
+
+import com.starkarmory.item.BlueprintItem;
+import com.starkarmory.item.NanoHousingItem;
+import com.starkarmory.item.NewElementReactorItem;
+import com.starkarmory.item.RecallBraceletsItem;
+import com.starkarmory.item.RecallImplantItem;
+import com.starkarmory.item.StarkManualItem;
+import com.starkarmory.item.SuitArmorItem;
+import com.starkarmory.item.SuitcaseItem;
+import com.starkarmory.suit.ModSuits;
+import com.starkarmory.suit.SuitDefinition;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.ArmorItem.Type;
+import net.minecraft.world.item.Item.Properties;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class ModItems {
+    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, "starkarmory");
+    private static final Map<String, EnumMap<Type, RegistryObject<SuitArmorItem>>> SUIT_PIECES = new LinkedHashMap<>();
+    public static final RegistryObject<Item> NEW_ELEMENT_REACTOR;
+    public static final RegistryObject<Item> RECALL_IMPLANT;
+    public static final RegistryObject<Item> RECALL_BRACELETS;
+    public static final RegistryObject<Item> NANO_HOUSING;
+    public static final RegistryObject<Item> SUITCASE;
+    public static final RegistryObject<Item> RAW_TITANIUM;
+    public static final RegistryObject<Item> TITANIUM_INGOT;
+    public static final RegistryObject<Item> RAW_PALLADIUM;
+    public static final RegistryObject<Item> PALLADIUM_INGOT;
+    public static final RegistryObject<Item> GOLD_TITANIUM_ALLOY;
+    public static final RegistryObject<Item> ALLOY_PLATE;
+    public static final RegistryObject<Item> SERVO_MOTOR;
+    public static final RegistryObject<Item> THRUSTER;
+    public static final RegistryObject<Item> REPULSOR_NODE;
+    public static final RegistryObject<Item> HUD_CHIP;
+    public static final RegistryObject<Item> AI_CORE;
+    public static final RegistryObject<Item> ARC_REACTOR_CORE;
+    public static final RegistryObject<Item> NEW_ELEMENT;
+    public static final RegistryObject<Item> NANITES;
+    public static final RegistryObject<Item> BLUEPRINT;
+    public static final RegistryObject<Item> STARK_MANUAL;
+
+    private ModItems() {
+    }
+
+    private static RegistryObject<Item> material(String name) {
+        return ITEMS.register(name, () -> new Item(new Properties()));
+    }
+
+    public static String pieceName(SuitDefinition def, Type type) {
+        return def.id() + "_" + type.getName();
+    }
+
+    public static SuitArmorItem piece(SuitDefinition def, Type type) {
+        return SUIT_PIECES.get(def.id()).get(type).get();
+    }
+
+    public static Map<String, EnumMap<Type, RegistryObject<SuitArmorItem>>> suitPieces() {
+        return Collections.unmodifiableMap(SUIT_PIECES);
+    }
+
+    public static void register(IEventBus modBus) {
+        ITEMS.register(modBus);
+    }
+
+    static {
+        for (SuitDefinition def : ModSuits.all()) {
+            EnumMap<Type, RegistryObject<SuitArmorItem>> pieces = new EnumMap<>(Type.class);
+
+            for (Type type : Type.values()) {
+                pieces.put(type, ITEMS.register(pieceName(def, type), () -> new SuitArmorItem(def, type, new Properties())));
+            }
+
+            SUIT_PIECES.put(def.id(), pieces);
+        }
+
+        NEW_ELEMENT_REACTOR = ITEMS.register("new_element_reactor", () -> new NewElementReactorItem(new Properties().stacksTo(1).rarity(Rarity.EPIC)));
+        RECALL_IMPLANT = ITEMS.register("recall_implant", () -> new RecallImplantItem(new Properties().rarity(Rarity.RARE)));
+        RECALL_BRACELETS = ITEMS.register("recall_bracelets", () -> new RecallBraceletsItem(new Properties().rarity(Rarity.RARE)));
+        NANO_HOUSING = ITEMS.register("nano_housing", () -> new NanoHousingItem(new Properties().rarity(Rarity.EPIC)));
+        SUITCASE = ITEMS.register("suitcase", () -> new SuitcaseItem(new Properties().rarity(Rarity.RARE)));
+        RAW_TITANIUM = material("raw_titanium");
+        TITANIUM_INGOT = material("titanium_ingot");
+        RAW_PALLADIUM = material("raw_palladium");
+        PALLADIUM_INGOT = material("palladium_ingot");
+        GOLD_TITANIUM_ALLOY = material("gold_titanium_alloy");
+        ALLOY_PLATE = material("alloy_plate");
+        SERVO_MOTOR = material("servo_motor");
+        THRUSTER = material("thruster");
+        REPULSOR_NODE = material("repulsor_node");
+        HUD_CHIP = material("hud_chip");
+        AI_CORE = ITEMS.register("ai_core", () -> new Item(new Properties().rarity(Rarity.UNCOMMON)));
+        ARC_REACTOR_CORE = ITEMS.register("arc_reactor_core", () -> new Item(new Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));
+        NEW_ELEMENT = ITEMS.register("new_element", () -> new Item(new Properties().rarity(Rarity.EPIC)));
+        NANITES = ITEMS.register("nanites", () -> new Item(new Properties().rarity(Rarity.RARE)));
+        BLUEPRINT = ITEMS.register("blueprint", () -> new BlueprintItem(new Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+        STARK_MANUAL = ITEMS.register("stark_manual", () -> new StarkManualItem(new Properties().stacksTo(1)));
+    }
+}

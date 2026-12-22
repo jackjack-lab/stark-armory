@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,tier=new_element": {
+      "model": "starkarmory:block/arc_reactor_new_element",
+      "y": 90
+    },
+    "facing=east,tier=palladium": {
+      "model": "starkarmory:block/arc_reactor",
+      "y": 90
+    },
+    "facing=north,tier=new_element": {
+      "model": "starkarmory:block/arc_reactor_new_element"
+    },
+    "facing=north,tier=palladium": {
+      "model": "starkarmory:block/arc_reactor"
+    },
+    "facing=south,tier=new_element": {
+      "model": "starkarmory:block/arc_reactor_new_element",
+      "y": 180
+    },
+    "facing=south,tier=palladium": {
+      "model": "starkarmory:block/arc_reactor",
+      "y": 180
+    },
+    "facing=west,tier=new_element": {
+      "model": "starkarmory:block/arc_reactor_new_element",
+      "y": 270
+    },
+    "facing=west,tier=palladium": {
+      "model": "starkarmory:block/arc_reactor",
+      "y": 270
+    }
+  }
+}

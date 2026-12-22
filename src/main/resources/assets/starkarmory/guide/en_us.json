@@ -1,0 +1,907 @@
+{
+  "title": "Stark Manual",
+  "subtitle": "Researching, building and flying the suits",
+  "chapters": [
+    {
+      "id": "start",
+      "title": "Getting Started",
+      "icon": "starkarmory:mark_3_helmet",
+      "entries": [
+        {
+          "id": "welcome",
+          "title": "Welcome to the Workshop",
+          "icon": "starkarmory:mark_3_helmet",
+          "content": [
+            "This manual covers the whole mod: where to find the materials, how to research and build the suits, and how to wear them, fly them and call them from afar.",
+            "Suits are not made at a crafting table. Each one is a **research project** at the {item:starkarmory:stark_workbench}: research it first, then the bench fabricates its four pieces.",
+            "A suit only works when it is **complete**: wear the helmet, chestplate, leggings and boots of the same suit and you get flight, weapons and abilities. Every suit has a **signature power** no other suit has.",
+            "Start with {entry:start/path|The Path in Short} and keep {entry:start/keys|The Keys} at hand.",
+            "---",
+            "# How to read this manual",
+            "The **Suits**, **Abilities**, **Traits** and **Recipes** chapters fill themselves in from the mod's data: for every suit you find its signature power, weapons, traits, how it is put on and its research card with costs and prerequisites.",
+            "Links in the text take you to the page that explains that topic.",
+            "If you lose this book, make another from a book and an iron ingot:",
+            {
+              "recipe": "starkarmory:stark_manual"
+            }
+          ]
+        },
+        {
+          "id": "path",
+          "title": "The Path in Short",
+          "icon": "starkarmory:titanium_ingot",
+          "content": [
+            "# 1. Materials",
+            "- Mine **titanium** and smelt it: it is the base of almost everything. See {entry:materials/titanium|Titanium}.",
+            "- Deeper down, in deepslate, look for **palladium**: the first reactor needs it. See {entry:materials/palladium|Palladium}.",
+            "# 2. The first bench",
+            "- Build the {item:starkarmory:crude_workbench} and research the {suit:mark_1}: an iron suit that cannot fly but leaps on rockets.",
+            "- Then move to the {item:starkarmory:stark_workbench} and research the {suit:mark_2}, the {suit:mark_3} and the ones after. See {entry:workshop/tree|The Research Tree}.",
+            "---",
+            "# 3. Power",
+            "- The {item:starkarmory:arc_reactor} makes energy and charges the suits. Put the {item:starkarmory:repair_station} and the {item:starkarmory:hall_of_armor} cases next to it.",
+            "# 4. The new element",
+            "- After the Mk3, research the **new element**: every chestplate from the Mk6 on needs it, and it cures palladium poisoning. See {entry:materials/new_element|The New Element}.",
+            "---",
+            "# 5. Calling the suits",
+            "- The {suit:mark_42} project fabricates the **subdermal implants**: register your suits and call them anywhere with {key:key.starkarmory.recall}. See {entry:deploy/implant|Subdermal Implants}.",
+            "# 6. The Legion and the protocols",
+            "- Research the Legion suits, put them in cases and link a {item:starkarmory:jarvis_core}: you can deploy them all at once. See {entry:protocols/house_party|House Party}."
+          ]
+        },
+        {
+          "id": "keys",
+          "title": "The Keys",
+          "icon": "starkarmory:hud_chip",
+          "content": [
+            "Every key can be changed under Options → Controls → Stark Armory. This page shows the ones you are using.",
+            "# Weapons",
+            "- {key:key.starkarmory.repulsor}: repulsor. Tap for a shot, hold to charge. Some suits have another weapon here, such as the flamethrower or the mech's punch.",
+            "- {key:key.starkarmory.unibeam}: chest unibeam, hold to charge.",
+            "- {key:key.starkarmory.missiles}: missiles at the targets locked by the visor.",
+            "- {key:key.starkarmory.ability_wheel}: hold it to open the ability wheel and pick one; tap it to use the one picked.",
+            "# Suit",
+            "- {key:key.starkarmory.faceplate}: opens and closes the faceplate. Nanotech suits pull back the whole helmet.",
+            "- {key:key.starkarmory.toggle_hud}: shows or hides the visor HUD.",
+            "- {key:key.starkarmory.night_vision}: night vision, if the helmet has it.",
+            "---",
+            "# Recall",
+            "- {key:key.starkarmory.recall} tapped: calls the last suit you used. Wearing a nanotech suit, it folds it back into the reactor.",
+            "- {key:key.starkarmory.recall} held: the suit wheel, with orders, remote piloting and protocols.",
+            "- {key:key.sneak} + {key:key.starkarmory.recall}: sends a suit to the player you are looking at. Held for 3 seconds: the Clean Slate protocol.",
+            "- {key:key.starkarmory.leave_suit}: step out and leave the suit standing. It also gets you out of a mech, folds the briefcase and ends remote piloting.",
+            "# Flight",
+            "- {key:key.jump} twice: take off and land. In flight {key:key.jump} climbs, {key:key.sneak} descends and {key:key.sprint} boosts."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "materials",
+      "title": "Materials",
+      "icon": "starkarmory:titanium_ingot",
+      "entries": [
+        {
+          "id": "titanium",
+          "title": "Titanium",
+          "icon": "starkarmory:raw_titanium",
+          "content": [
+            {
+              "items": [
+                "starkarmory:titanium_ore",
+                "starkarmory:deepslate_titanium_ore",
+                "starkarmory:raw_titanium",
+                "starkarmory:titanium_ingot"
+              ]
+            },
+            "Titanium is found in the Overworld between Y -48 and Y 32, in both stone and deepslate. It is fairly common: the veins are big and frequent.",
+            "You need an **iron pickaxe** or better. Fortune gives more raw titanium, Silk Touch gives you the ore block.",
+            "Smelt the raw titanium or the ore in a furnace, or faster in a blast furnace:",
+            {
+              "recipe": "starkarmory:titanium_ingot_from_smelting"
+            },
+            "---",
+            "Nine ingots make a block, and the block turns back into nine ingots. The gantry also needs a block of titanium.",
+            {
+              "recipe": "starkarmory:titanium_block"
+            }
+          ]
+        },
+        {
+          "id": "palladium",
+          "title": "Palladium",
+          "icon": "starkarmory:raw_palladium",
+          "content": [
+            {
+              "items": [
+                "starkarmory:deepslate_palladium_ore",
+                "starkarmory:raw_palladium",
+                "starkarmory:palladium_ingot",
+                "starkarmory:palladium_block"
+              ]
+            },
+            "Palladium is rare and deep: only in Overworld deepslate, from the bottom of the world up to Y -8, in small veins.",
+            "It seldom shows on cave walls: dig tunnels through the deepslate instead. You need an **iron pickaxe**.",
+            "It smelts like titanium:",
+            {
+              "recipe": "starkarmory:palladium_ingot_from_smelting"
+            },
+            "---",
+            "You need it for the **arc reactor core** and to synthesise the new element.",
+            "Careful: the suits with a palladium reactor, Mk2 to Mk5, poison you over time. See {entry:energy/palladium|Palladium Poisoning}."
+          ]
+        },
+        {
+          "id": "alloy",
+          "title": "Gold-Titanium Alloy",
+          "icon": "starkarmory:gold_titanium_alloy",
+          "content": [
+            "**Gold-titanium alloy** is what the classic suits are made of. It is made at a crafting table: two titanium ingots and one gold ingot give two alloy ingots.",
+            {
+              "recipe": "starkarmory:gold_titanium_alloy"
+            },
+            "Two alloy ingots make three **alloy plates**, the shell of almost every suit from the Mk3 on.",
+            {
+              "recipe": "starkarmory:alloy_plate"
+            }
+          ]
+        },
+        {
+          "id": "components",
+          "title": "Components",
+          "icon": "starkarmory:servo_motor",
+          "content": [
+            "These parts are made at an ordinary crafting table and go into the suits and the workshop blocks.",
+            "# Servo motor",
+            "Moves the suits' legs and the gantry's arms.",
+            {
+              "recipe": "starkarmory:servo_motor"
+            },
+            "---",
+            "# Thruster",
+            "Goes into the boots of every suit that flies.",
+            {
+              "recipe": "starkarmory:thruster"
+            },
+            "# Repulsor node",
+            "The heart of the repulsors: two in every chestplate.",
+            {
+              "recipe": "starkarmory:repulsor_node"
+            },
+            "---",
+            "# HUD chip",
+            "The visor electronics: in every helmet and in many blocks.",
+            {
+              "recipe": "starkarmory:hud_chip"
+            },
+            "# AI core",
+            "The brain of the Legion suits, the modular suits and the JARVIS core.",
+            {
+              "recipe": "starkarmory:ai_core"
+            },
+            "---",
+            "# Arc reactor core",
+            "The palladium reactor: it goes into the chest of the Mk1 to Mk5 and into the Arc Reactor block.",
+            {
+              "recipe": "starkarmory:arc_reactor_core"
+            },
+            "# Nanites",
+            "What nanotech suits are made of, and the best repair material.",
+            {
+              "recipe": "starkarmory:nanites"
+            }
+          ]
+        },
+        {
+          "id": "new_element",
+          "title": "The New Element",
+          "icon": "starkarmory:new_element",
+          "content": [
+            "The **new element** replaces palladium. It cannot be mined: it is synthesised at the {item:starkarmory:stark_workbench} with the **New element synthesis** project, unlocked once you have researched the {suit:mark_3}.",
+            {
+              "research": "new_element"
+            },
+            "---",
+            "Once researched, the bench fabricates:",
+            "- the {item:starkarmory:new_element}, which goes into the chest of every suit from the Mk6 on;",
+            "- the {item:starkarmory:new_element_reactor}, which cures palladium poisoning for good. See {entry:energy/palladium|Palladium Poisoning}.",
+            "Right-click a palladium {item:starkarmory:arc_reactor} with a new element: the reactor switches to the new element and makes four times as much."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workshop",
+      "title": "Workshop and Research",
+      "icon": "starkarmory:stark_workbench",
+      "entries": [
+        {
+          "id": "crude",
+          "title": "Crude Workbench",
+          "icon": "starkarmory:crude_workbench",
+          "content": [
+            "The first bench, made from what you can find in a cave. It researches and fabricates the {suit:mark_1} **only**.",
+            {
+              "recipe": "starkarmory:crude_workbench"
+            },
+            "---",
+            {
+              "research": "mark_1"
+            },
+            "The Mk1 is iron, cannot fly and has no night vision, but it has flamethrowers and leaps on rockets. Its chest needs an {item:starkarmory:arc_reactor_core}, so you already need some palladium."
+          ]
+        },
+        {
+          "id": "bench",
+          "title": "Stark Workbench",
+          "icon": "starkarmory:stark_workbench",
+          "content": [
+            "The real bench: it is built from the crude workbench and researches every project.",
+            {
+              "recipe": "starkarmory:stark_workbench"
+            },
+            "---",
+            "# How to use it",
+            "- Right-click to open it. Pick a project from the list: the hologram shows the suit.",
+            "- Put the materials in the bench's **grid**: research and fabrication take them from there.",
+            "- Press **Research**. The materials are used up at once, then the bench works on its own for the time shown.",
+            "- Once researched, click a piece to fabricate it. It comes out in the **output slot**, which must be emptied before the next one.",
+            "---",
+            "# Good to know",
+            "- A bench runs one research at a time, but you can build more than one.",
+            "- Research is **yours**: it counts at every bench, but each player does their own.",
+            "- The bench keeps working when you close it, as long as that part of the world stays loaded.",
+            "- Some projects fabricate other things too: the briefcase with the Mk5, the bracelets with the Mk7, the implants with the Mk42."
+          ]
+        },
+        {
+          "id": "costs",
+          "title": "What Research Takes",
+          "icon": "starkarmory:alloy_plate",
+          "content": [
+            "Each generation of suits asks for different materials:",
+            "- **Mk1**: iron and redstone; iron pieces.",
+            "- **Mk2**, the prototype: titanium, redstone and iron; titanium pieces.",
+            "- **Ironheart**: titanium, copper blocks and a HUD chip; titanium pieces.",
+            "- **All the others**: gold-titanium alloy, HUD chips and redstone blocks, plus diamonds for the most famous; alloy plate pieces.",
+            "- On top of that **mechs** need iron blocks, the **Legion** and modular suits an AI core, **nanotech** suits nanites, and the last of the line netherite and a nether star.",
+            "---",
+            "The pieces always use the same components: a HUD chip in the helmet, the reactor and repulsor nodes in the chestplate, servo motors in the leggings, thrusters in the boots of flying suits.",
+            "The chestplate's reactor is the {item:starkarmory:arc_reactor_core} for the Mk1 to Mk5 and the Ironheart, and the {item:starkarmory:new_element} for every other suit.",
+            "The research cards in the **Suits** chapter show the exact costs and times."
+          ]
+        },
+        {
+          "id": "tree",
+          "title": "The Research Tree",
+          "icon": "starkarmory:mark_42_helmet",
+          "content": [
+            "Each project unlocks after the one before it. The main line:",
+            "- {suit:mark_1} → {suit:mark_2} → {suit:mark_3} → {suit:mark_4}",
+            "- {suit:mark_4} → {suit:mark_5}, {suit:mark_6}, {suit:war_machine_mk1}",
+            "- {suit:mark_6} → {suit:mark_7} → {suit:mark_42}",
+            "- {suit:mark_42} → {suit:mark_43} → {suit:mark_45} → {suit:mark_46} → {suit:mark_47} → {suit:mark_50} → {suit:mark_85}",
+            "- {suit:mark_46} → {suit:mark_49}",
+            "- {suit:mark_3} → new element",
+            "---",
+            "# Side branches",
+            "- {suit:mark_1} → {suit:ironheart}",
+            "- {suit:war_machine_mk1} → {suit:iron_patriot} → {suit:war_machine_mk2}",
+            "- {suit:mark_7} → {suit:mark_8}, and from the Mk8 the whole **Legion** up to the Mk41; the {suit:mark_38} needs the {suit:mark_24} instead.",
+            "- {suit:mark_42} → {suit:mark_44}, {suit:extremis}, {suit:space_armor}",
+            "- {suit:mark_44} → {suit:mark_48}, {suit:iron_monger}, {suit:thorbuster}",
+            "- {suit:extremis} → {suit:bleeding_edge} → {suit:model_prime}",
+            "- {suit:extremis} → {suit:superior_iron_man}",
+            "- {suit:mark_16} → {suit:stealth_armor}",
+            "Every research card always names the project it needs."
+          ]
+        },
+        {
+          "id": "blueprints",
+          "title": "Recovered Blueprints",
+          "icon": "starkarmory:blueprint",
+          "content": [
+            "A {item:starkarmory:blueprint} teaches its project at once, with no research and no prerequisites: hold it and right-click.",
+            "They are not found in survival: they come from creative mode, in the Stark Industries tab, or from an admin."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "energy",
+      "title": "Power and Upkeep",
+      "icon": "starkarmory:arc_reactor",
+      "entries": [
+        {
+          "id": "reactor",
+          "title": "Arc Reactor",
+          "icon": "starkarmory:arc_reactor",
+          "content": [
+            {
+              "recipe": "starkarmory:arc_reactor"
+            },
+            "The reactor makes energy (FE) by itself, with no fuel: a little with the palladium core, four times as much with the new element.",
+            "---",
+            "- It pushes energy into the blocks it touches: repair station, Hall of Armor cases or any block that takes FE.",
+            "- Right-click with a **chestplate** in hand: it goes on charge. Right-click with an empty hand: you get it back.",
+            "- Anyone wearing a suit within a couple of blocks charges wirelessly.",
+            "- Right-click with a {item:starkarmory:new_element}: the reactor switches to the new element.",
+            "- Right-click with anything else: shows output and stored energy."
+          ]
+        },
+        {
+          "id": "suit_energy",
+          "title": "Suit Energy",
+          "icon": "starkarmory:mark_3_chestplate",
+          "content": [
+            "The energy is stored in the **chestplate**: you see it in the piece's tooltip and on the HUD.",
+            "Flight, hovering, boosting and every weapon use energy. When it runs low the visor warns you; at zero flight cuts out and the suit becomes dead weight.",
+            "# To recharge it",
+            "- stand near an Arc Reactor, or put the chestplate on it;",
+            "- store the suit in a powered Hall of Armor case;",
+            "- some suits recharge by themselves: see the Reactor Array, Heat Sink and Hydrogen Converter traits.",
+            "In the End, suits without space flight fly slower and use more energy."
+          ]
+        },
+        {
+          "id": "integrity",
+          "title": "Integrity and Damage",
+          "icon": "starkarmory:alloy_plate",
+          "content": [
+            "Every piece has its own **integrity**. A new, complete suit soaks up almost half the damage you take, and what it soaks up wears down the pieces.",
+            "When a piece reaches zero it **detaches** and becomes **damaged**: it cannot be worn until it is fully repaired.",
+            "---",
+            "Crashing into a wall at high speed damages the helmet and chestplate.",
+            "Hitting the ground hard, on the other hand, is a **superhero landing**: a shockwave that does not hurt you.",
+            "Nanotech suits repair themselves by eating the nanites in your inventory; the Extremis and the Superior repair themselves at the cost of your food."
+          ]
+        },
+        {
+          "id": "repair",
+          "title": "Repair Station",
+          "icon": "starkarmory:repair_station",
+          "content": [
+            {
+              "recipe": "starkarmory:repair_station"
+            },
+            "It runs on energy: put it next to an Arc Reactor.",
+            "- Put the piece in its slot and a material in the other.",
+            "- Materials buy integrity: an iron ingot a little, a titanium ingot more, an alloy plate more still, nanites most of all.",
+            "- The energy turns that bought integrity into repairs, a bit at a time.",
+            "A damaged piece can be worn again only once it is fully repaired."
+          ]
+        },
+        {
+          "id": "palladium",
+          "title": "Palladium Poisoning",
+          "icon": "starkarmory:new_element_reactor",
+          "content": [
+            "The suits from the {suit:mark_2} to the {suit:mark_5} have a palladium reactor. Wearing their chestplate for long poisons you:",
+            "- after about half an hour of use, slowness sets in;",
+            "- after about an hour, the poisoning starts to hurt you.",
+            "The poisoning **stays** even when you take the suit off. The visor warns you as the toxicity rises.",
+            "---",
+            "The cure is the {item:starkarmory:new_element_reactor}: hold right-click to install it in your chest. You are cured for good, and from then on palladium no longer poisons you.",
+            "It is fabricated under the new element project, see {entry:materials/new_element|The New Element}."
+          ]
+        },
+        {
+          "id": "hall",
+          "title": "Hall of Armor",
+          "icon": "starkarmory:hall_of_armor",
+          "content": [
+            {
+              "recipe": "starkarmory:hall_of_armor"
+            },
+            "A two-block-tall case to display a suit and keep it charged.",
+            "- Right-click with a piece in hand: it goes into the case. A case holds one suit.",
+            "- Right-click with an empty hand: you put on the suit on display.",
+            "- Sneaking, empty-handed, at an empty case: you store the suit you are wearing.",
+            "- Sneaking, empty-handed, with a complete suit in the case: you **register** it (implants needed).",
+            "---",
+            "Every case has an energy store that charges the chestplate on display. Side-by-side cases share their energy: one Arc Reactor next to one of them powers the whole gallery.",
+            "A registered suit leaves its case when you call it and flies back there when you send it home.",
+            "Place a {item:starkarmory:jarvis_core} against a case to oversee the whole gallery, see {entry:protocols/jarvis|JARVIS Core}."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wearing",
+      "title": "Wearing and Flying",
+      "icon": "starkarmory:mark_3_chestplate",
+      "entries": [
+        {
+          "id": "full_set",
+          "title": "The Full Set",
+          "icon": "starkarmory:mark_3_chestplate",
+          "content": [
+            "A suit only comes alive with **all four pieces** of the same suit on.",
+            "You can put them on by hand like ordinary armor, or use the gantry, a case, the briefcase or the recall.",
+            "Hover over a piece to see its energy, integrity, tier and how it is put on.",
+            "As soon as it is complete, the visor lights up and tells you the suit is online.",
+            "Mechs are the exception: put their four pieces on by hand and they become the mech at once, with you at the controls. See {entry:wearing/mechs|Mechs}."
+          ]
+        },
+        {
+          "id": "flight",
+          "title": "Flying",
+          "icon": "starkarmory:thruster",
+          "content": [
+            "Press {key:key.jump} twice to take off, as in creative flight, and twice again to land.",
+            "- {key:key.jump}: climb.",
+            "- {key:key.sneak}: descend.",
+            "- {key:key.sprint}: boost, faster but more costly.",
+            "- With no key pressed you hover in place.",
+            "The {suit:mark_1} and the mechs cannot fly.",
+            "---",
+            "Some suits, such as the Mk2 and the Legion, have a **ceiling**: above it the thrusters ice up and you sink slowly.",
+            "Touching down at high speed is a **superhero landing**: a shockwave hurts nearby hostiles and pushes the rest away, without breaking blocks.",
+            "Crashing into a wall, on the other hand, damages the suit."
+          ]
+        },
+        {
+          "id": "hud",
+          "title": "HUD and Visor",
+          "icon": "starkarmory:hud_chip",
+          "content": [
+            "With the helmet closed, in first person, the visor shows altitude, speed, energy, piece integrity, a compass and the assistant's messages, from JARVIS or FRIDAY.",
+            "- {key:key.starkarmory.toggle_hud} hides or shows it.",
+            "- {key:key.starkarmory.faceplate} opens the faceplate, which lifts forward and bares the face. With it open the visor is off. Nanotech suits pull back the whole helmet.",
+            "- {key:key.starkarmory.night_vision} turns on night vision; the Mk1 does not have it.",
+            "---",
+            "# Target lock",
+            "The visor locks onto up to 6 hostile mobs in front of you by itself, in sight and within 48 blocks, and frames them with name, health and distance. Missiles go for them.",
+            "HUD colour, size and the minimal version can be changed in the settings, see {entry:extra/config|Settings}."
+          ]
+        },
+        {
+          "id": "weapons",
+          "title": "Weapons and Abilities",
+          "icon": "starkarmory:repulsor_node",
+          "content": [
+            "Every suit's weapons sit on four keys:",
+            "- {key:key.starkarmory.repulsor}: the palm weapon, usually the repulsor.",
+            "- {key:key.starkarmory.unibeam}: the chest weapon, usually the unibeam.",
+            "- {key:key.starkarmory.missiles}: missiles or a heavy attack.",
+            "- {key:key.starkarmory.ability_wheel}: all the rest, the **secondary systems**.",
+            "# How they work",
+            "- **Shot**: tap the key.",
+            "- **Charge**: hold and release; the longer you charge, the stronger it is.",
+            "- **Toggle**: one tap turns it on, one tap turns it off; it uses energy while on.",
+            "---",
+            "# The ability wheel",
+            "Hold {key:key.starkarmory.ability_wheel}: the wheel opens with the suit's secondary systems. Move the mouse onto the one you want and release. From then on a tap of {key:key.starkarmory.ability_wheel} uses it.",
+            "If the ability picked on the wheel is a **charge** one, a tap is enough: it charges to full by itself and fires as soon as it is full.",
+            "Every ability has an energy cost and a cooldown, shown on the HUD. The **Abilities** chapter describes them all.",
+            "Every suit has a **signature power**, marked on its page: it is what makes the suit unique."
+          ]
+        },
+        {
+          "id": "mechs",
+          "title": "Mechs",
+          "icon": "starkarmory:mark_44_helmet",
+          "content": [
+            "The Hulkbusters, the Iron Monger and the Mk38 are **mechs**: too big to wear, they are ridden like a mount.",
+            "- To climb in, put the four pieces on by hand, and they become the mech with you inside, or right-click one of your standing mechs.",
+            "- Move with the movement keys; {key:key.jump} leaps, further if you hold it.",
+            "- {key:key.starkarmory.repulsor}: heavy punch. {key:key.starkarmory.unibeam}: grab, then press again to throw. {key:key.starkarmory.missiles}: ground slam.",
+            "---",
+            "- {key:key.sneak} or {key:key.starkarmory.leave_suit}: climb out; the mech stays standing where you left it. To have it stand guard, use the {entry:protocols/orders|orders}.",
+            "- Sneaking, right-click the mech with an empty hand: you take it apart and get the four pieces back.",
+            "Inside the mech, blows hit the mech instead of you and wear down the pieces it is made of."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deploy",
+      "title": "Suiting Up and Recall",
+      "icon": "starkarmory:recall_implant",
+      "entries": [
+        {
+          "id": "gantry",
+          "title": "Suit-Up Gantry",
+          "icon": "starkarmory:gantry",
+          "content": [
+            {
+              "recipe": "starkarmory:gantry"
+            },
+            "The gantry's robotic arms fit the suit onto you piece by piece, from the boots to the helmet.",
+            "- Right-click with the pieces in hand to load them: all four are needed.",
+            "- Step onto the platform and keep still for a second: the arms get to work.",
+            "---",
+            "- To take it off: with the gantry empty, step onto the platform wearing the suit and stay crouched.",
+            "- Sneaking, right-click with an empty hand: you take back the loaded pieces.",
+            "It works with any suit, and it is the natural way for the early ones, Mk1 to Mk6."
+          ]
+        },
+        {
+          "id": "implant",
+          "title": "Subdermal Implants",
+          "icon": "starkarmory:recall_implant",
+          "content": [
+            "Registering and calling suits takes the **subdermal implants**. They are fabricated at the Stark Workbench once you have researched the {suit:mark_42}.",
+            {
+              "research": "mark_42"
+            },
+            "---",
+            "Hold right-click with the implants in hand for 2 seconds: they install in your forearms. It stings a little, half a heart, and the item is used up.",
+            "The implants stay after death, unless the server is set up otherwise."
+          ]
+        },
+        {
+          "id": "register",
+          "title": "Registering a Suit",
+          "icon": "starkarmory:mark_42_chestplate",
+          "content": [
+            "A registered suit is **yours**: you call it, send it to others, give it orders and find it in the JARVIS terminal.",
+            "There are two ways, both with the implants installed:",
+            "- with a piece in hand, {key:key.sneak} + right-click: registers the four pieces of that suit you wear or carry;",
+            "- {key:key.sneak} + right-click with an empty hand on a Hall of Armor case holding the complete suit.",
+            "A suit registered by another player will not open for you."
+          ]
+        },
+        {
+          "id": "call",
+          "title": "Calling a Suit",
+          "icon": "starkarmory:mark_42_helmet",
+          "content": [
+            "With the implants and a registered suit:",
+            "- tap {key:key.starkarmory.recall}: the last suit you used comes to you;",
+            "- hold {key:key.starkarmory.recall}: the **suit wheel** opens; pick the one to call and release;",
+            "- {key:key.sneak} + {key:key.starkarmory.recall} while looking at another player within 32 blocks: the suit flies onto them. The server may ask them to accept by crouching.",
+            "---",
+            "A suit only answers if it is in a case, standing somewhere or folded into the nanotech reactor. In your inventory, in a chest or on the ground it is **loose** and cannot fly to you.",
+            "If it is very far away, it appears in the air a few dozen blocks from you and flies over.",
+            "---",
+            "# From the suit wheel",
+            "- **Send back to the Hall**: the suit you wear comes off and flies back to its case.",
+            "- **Leave standing**: you step out and leave it there.",
+            "- Orders, remote piloting and House Party: see {entry:protocols/orders|Orders to the Suits}.",
+            "# Stepping out",
+            "{key:key.starkarmory.leave_suit} gets you out and leaves the suit standing; right-click it to step back in. If the suit has sentry mode, it guards the area: see {entry:protocols/sentry|Sentry Mode}."
+          ]
+        },
+        {
+          "id": "deploy_types",
+          "title": "Deploy Types",
+          "icon": "starkarmory:suitcase",
+          "content": [
+            "Each suit arrives its own way when you call it. The type is written in the piece's tooltip and on its page.",
+            "- **Gantry**: fitted at the gantry; when called, it flies to you whole.",
+            "- **Autonomous flight**: flies to you whole, lands in front of you and opens up: right-click to step in.",
+            "- **Piece-by-piece recall**: the pieces fly separately and lock onto you wherever you are.",
+            "---",
+            "- **Suitcase** and **Auto-catch bracelets**: see {entry:deploy/suitcase|Briefcase and Bracelets}.",
+            "- **Nanite formation**: forms out of the reactor on your chest, see {entry:deploy/nano|Nanotech Suits}.",
+            "- **Extremis**: grows out of your body and costs 6 food points; it will not form on an empty stomach. Tapping {key:key.starkarmory.recall} again takes it back in.",
+            "- **Drop pod**: comes down from the sky in a pod beside you and steps out ready. Indoors, with no open sky above you, it flies in instead."
+          ]
+        },
+        {
+          "id": "nano",
+          "title": "Nanotech Suits",
+          "icon": "starkarmory:nano_housing",
+          "content": [
+            "The nanotech suits, that is the Mk50, Mk85 and Bleeding Edge, live inside a **nanotech Arc Reactor** worn on your chest.",
+            "- The first time, put it on by hand and register it.",
+            "- Tap {key:key.starkarmory.recall}: the nanites flow back and the reactor stays in the chestplate slot.",
+            "- With the reactor in the chestplate slot, tap {key:key.starkarmory.recall}: the nanites flow out and cover the body, starting from the chest. That is why not even the implants are needed.",
+            "---",
+            "- {key:key.starkarmory.faceplate} pulls back or reforms the whole helmet.",
+            "- Every two seconds the most worn piece eats a nanite from your inventory and mends. A detached piece still has to go to the repair station."
+          ]
+        },
+        {
+          "id": "suitcase",
+          "title": "Briefcase and Bracelets",
+          "icon": "starkarmory:recall_bracelets",
+          "content": [
+            "# Briefcase (Mk5)",
+            "With the {suit:mark_5} project the bench fabricates the suit already folded into its {item:starkarmory:suitcase}.",
+            "- Right-click on the ground or in the air: the briefcase opens and the suit climbs onto you.",
+            "- Wearing the Mk5, {key:key.starkarmory.leave_suit} folds it back into the briefcase, which goes into your inventory.",
+            "No implants needed. While it is folded in the briefcase, though, it does not answer {key:key.starkarmory.recall}.",
+            "---",
+            "# Recall bracelets (Mk7)",
+            "With the {suit:mark_7} project the bench fabricates the {item:starkarmory:recall_bracelets}. Keep them in your inventory:",
+            "- the registered Mk7 answers {key:key.starkarmory.recall} even without implants;",
+            "- if you fall more than 30 blocks without a suit, the Mk7 flies in and catches you mid-air.",
+            "With the bracelets in your inventory you can also **register** the Mk7 without implants, in the usual two ways (see {entry:deploy/register|Registering a Suit})."
+          ]
+        },
+        {
+          "id": "armory",
+          "title": "Where Are My Suits",
+          "icon": "starkarmory:hall_of_armor",
+          "content": [
+            "Every registered suit has a state: in its case, worn, in flight, standing alone, stowed (nanotech), loose or destroyed.",
+            "- You see it on the suit wheel and in the **My suits** tab of the JARVIS terminal.",
+            "- **Loose** means it is in an inventory, a chest or on the ground: put it back in a case or wear it and it can be reached again.",
+            "- **Destroyed** means it was reduced to scrap: repair the pieces at the station and wear it again."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "protocols",
+      "title": "Protocols",
+      "icon": "starkarmory:jarvis_core",
+      "entries": [
+        {
+          "id": "jarvis",
+          "title": "JARVIS Core",
+          "icon": "starkarmory:jarvis_core",
+          "content": [
+            {
+              "recipe": "starkarmory:jarvis_core"
+            },
+            "Place it against a Hall of Armor case and open it with right-click: it links to the gallery. It has to be opened at least once for the link to count.",
+            "---",
+            "The terminal has two tabs:",
+            "- **Gallery**: the suits on display in the linked cases, with their charge;",
+            "- **My suits**: every registered suit, where it is and how it is doing, and whether you have the implants.",
+            "It also has the buttons for the **House Party** and **Clean Slate** protocols."
+          ]
+        },
+        {
+          "id": "sentry",
+          "title": "Sentry Mode",
+          "icon": "minecraft:shield",
+          "content": [
+            "Some suits, left standing with {key:key.starkarmory.leave_suit}, **stand guard**: they fight off hostile mobs that come close, within 16 blocks.",
+            "Sentry mode belongs to the {suit:mark_7}, the whole Legion, the modular suits, the nanotech suits and the War Machines. Mechs stay put when you climb out: use the {entry:protocols/orders|orders} to have them fight.",
+            "They use their own energy and can be broken. If destroyed they drop their pieces as scrap to repair, unless the server is set up otherwise.",
+            "Right-click to step back in, or call them with {key:key.starkarmory.recall}."
+          ]
+        },
+        {
+          "id": "orders",
+          "title": "Orders to the Suits",
+          "icon": "minecraft:lead",
+          "content": [
+            "Hold {key:key.starkarmory.recall}: if you have sentry-capable suits out on their own, the wheel also shows the orders.",
+            "- **Follow me**: they follow you in flight and fight at your side.",
+            "- **Guard this area**: they stand guard around you.",
+            "- **Return to the Hall**: they fly back to their cases."
+          ]
+        },
+        {
+          "id": "remote",
+          "title": "Remote Piloting",
+          "icon": "minecraft:ender_eye",
+          "content": [
+            "The {suit:mark_42} and the {suit:mark_47} can be piloted from afar: you look through their eyes and steer them while your body stays where it is.",
+            "- Leave it standing somewhere, then hold {key:key.starkarmory.recall} and pick **Pilot remotely**.",
+            "- Move with the movement keys, {key:key.jump} and {key:key.sneak} to climb and descend, attack to fire.",
+            "- {key:key.starkarmory.leave_suit} brings you back to your body; the suit stays on guard.",
+            "---",
+            "The link breaks if the suit goes too far (about 96 blocks), runs out of energy, or if you die or change dimension.",
+            "While you pilot, your body stays where you left it: put it somewhere safe."
+          ]
+        },
+        {
+          "id": "suit_jump",
+          "title": "Suit Jump",
+          "icon": "starkarmory:mark_43_helmet",
+          "content": [
+            "Wearing a suit, right-click another of your standing suits: you jump straight into it.",
+            "The one you had steps out and stays standing; if it has sentry mode it follows you and fights at your side."
+          ]
+        },
+        {
+          "id": "house_party",
+          "title": "House Party Protocol",
+          "icon": "starkarmory:mark_33_helmet",
+          "content": [
+            "Deploys all the **Legion** suits (Mk8–Mk41) you have registered at once: they leave their cases or come down from the sky in formation and fight at your side.",
+            "# What it takes",
+            "- a {item:starkarmory:jarvis_core} touching a Hall of Armor case, opened at least once;",
+            "- at least **6** registered Legion suits (the server can change the number);",
+            "- the suits must be in their cases or already out on their own.",
+            "---",
+            "# How to start it",
+            "- hold {key:key.starkarmory.recall}, leave the cursor in the middle of the wheel and wait for the bar to fill, about 3 seconds;",
+            "- or press **House Party** in the JARVIS terminal.",
+            "At most 16 take off at once."
+          ]
+        },
+        {
+          "id": "clean_slate",
+          "title": "Clean Slate Protocol",
+          "icon": "minecraft:firework_rocket",
+          "content": [
+            "Dismisses the deployed Legion suits for good: they climb high and burst into fireworks. They break no blocks and hurt no one, but **you lose them**.",
+            "- Hold {key:key.sneak} + {key:key.starkarmory.recall} for 3 seconds, then confirm;",
+            "- or press **Clean Slate** in the JARVIS terminal, which asks for confirmation."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "suits",
+      "title": "Suits",
+      "icon": "starkarmory:mark_42_helmet",
+      "auto": "suits",
+      "intro": [
+        "Every suit in the mod, in research order. Each page shows the signature power, weapons, traits, how it is put on and the research card with costs and prerequisites.",
+        "There are three tiers: **iconic**, **prototype and Legion**, **alternative**. The tier changes the costs, not the worth of the signature power."
+      ]
+    },
+    {
+      "id": "abilities",
+      "title": "Abilities",
+      "icon": "starkarmory:repulsor_node",
+      "auto": "abilities",
+      "intro": [
+        "Every suit system. Each one sits on a key: {key:key.starkarmory.repulsor}, {key:key.starkarmory.unibeam}, {key:key.starkarmory.missiles} or the {key:key.starkarmory.ability_wheel} wheel.",
+        "- **Shot**: one tap.",
+        "- **Charge**: hold and release.",
+        "- **Toggle**: on or off; it uses energy while on."
+      ]
+    },
+    {
+      "id": "traits",
+      "title": "Traits",
+      "icon": "starkarmory:gold_titanium_alloy",
+      "auto": "traits",
+      "intro": [
+        "Traits are passive effects: they work by themselves as long as you wear the complete suit. Some suits have several, others none."
+      ]
+    },
+    {
+      "id": "recipes",
+      "title": "Recipes",
+      "icon": "minecraft:crafting_table",
+      "auto": "recipes",
+      "intro": [
+        "Every recipe in the mod for the crafting table, furnace and blast furnace.",
+        "Suit pieces are not here: they are fabricated at the Stark Workbench after research, see {entry:workshop/bench|Stark Workbench}."
+      ]
+    },
+    {
+      "id": "extra",
+      "title": "Commands, Settings and Shaders",
+      "icon": "minecraft:command_block",
+      "entries": [
+        {
+          "id": "commands",
+          "title": "Commands",
+          "icon": "minecraft:command_block",
+          "content": [
+            "They need operator permissions; in single player, cheats on.",
+            "- /starkarmory give <players> <suit>: gives the four pieces of a suit.",
+            "- /starkarmory energy <percent> [players]: sets the energy of the worn suit.",
+            "- /starkarmory integrity <percent>: sets the integrity of the worn pieces.",
+            "- /starkarmory repair: fully repairs the pieces you wear and carry.",
+            "---",
+            "- /starkarmory research unlockall [players]: unlocks every research.",
+            "- /starkarmory palladium cure: cures palladium poisoning.",
+            "- /starkarmory palladium <ticks>: sets the palladium exposure.",
+            "- /starkarmory implant [players] [remove]: installs or removes the implants.",
+            "- /starkarmory armory: lists your registered suits and where they are."
+          ]
+        },
+        {
+          "id": "config",
+          "title": "Settings",
+          "icon": "minecraft:comparator",
+          "content": [
+            "The world rules live in **starkarmory-common.toml**, in the config folder:",
+            "- **energy**: multiplier on every cost;",
+            "- **damage**: how much a new suit soaks up, how fast it wears, landing damage and damage between players;",
+            "- **palladium**: how soon the poisoning sets in;",
+            "- **abilities**: damage, cooldowns and whether explosions break blocks (off by default);",
+            "---",
+            "- **workshop**: research time, Arc Reactor output, nanite repairs;",
+            "- **recall**: distances, ally confirmation, implants after death, the fall that triggers the bracelets;",
+            "- **protocols**: Legion minimum and maximum, scrap, sentry and remote-pilot range;",
+            "- **suits**: Nano Gauntlet on or off, Extremis food cost, void rescue.",
+            "---",
+            "Graphics live in **starkarmory-client.toml**: HUD size and colour, minimal HUD and fewer particles.",
+            "Every suit's stats (armor, speed, energy, integrity, ceiling and so on) can be changed with a datapack, in data/starkarmory/suit_stats/<suit>.json."
+          ]
+        },
+        {
+          "id": "shaders",
+          "title": "Shaders",
+          "icon": "minecraft:glowstone",
+          "content": [
+            "The suits work with Oculus and a shader pack without any special settings: the lights of the reactor, eyes and repulsors stay lit and glow.",
+            "Every suit also has **labPBR** maps. In packs that support them, switch to that format: the metal reflects, the plates get raised edges and the lights light up the piece.",
+            "- Complementary: Materials → Material format: labPBR.",
+            "- BSL: Advanced Materials.",
+            "Without labPBR the suit looks as it does without shaders, with its lights on."
+          ]
+        },
+        {
+          "id": "faq",
+          "title": "Common Problems",
+          "icon": "minecraft:redstone_torch",
+          "content": [
+            "# The suit will not fly",
+            "You need all four pieces of the same suit and some energy in the chestplate. The Mk1 and the mechs cannot fly.",
+            "# The recall does nothing",
+            "You need the implants and a registered suit that is in a case, standing on its own or folded into the reactor. In your inventory or a chest it is loose and will not answer.",
+            "---",
+            "# I cannot wear a piece",
+            "It is damaged: repair it fully at the repair station.",
+            "# The bench will not research",
+            "Check the materials in the grid, that the previous project is researched and that the bench is not already busy. The crude workbench only does the Mk1.",
+            "---",
+            "# I am slow and losing health",
+            "It is palladium poisoning: install the new element reactor.",
+            "# The visor is gone",
+            "You opened the faceplate ({key:key.starkarmory.faceplate}) or hid the HUD ({key:key.starkarmory.toggle_hud}). In third person the visor is not shown."
+          ]
+        }
+      ]
+    }
+  ],
+  "suits": {
+    "mark_1": "Rough iron welded in a hurry, with a flamethrower on each wrist. It cannot fly: it leaps on rockets, and its scrap rocket is loaded with the gunpowder you carry. Its front takes hits well; its back, far less.",
+    "mark_2": "The first prototype that truly flies, all silvery titanium. It can cut its thrusters and drop onto the ground like a shell. Fly too high or through the cold, though, and ice shuts it down.",
+    "mark_3": "Red and gold, in an alloy that no longer ices up. Its shoulder turrets pick out the hostiles by themselves and hit them all at once, never touching a bystander.",
+    "mark_4": "The Mk3 refined, with a filter that keeps out poison, hunger and nausea and slows the palladium down. Its thermal flares fill the sky and throw off anything fired at you.",
+    "mark_5": "A light suit that folds into a briefcase and opens anywhere. It tears weapons out of hands: bows, crossbows, even an enderman's block.",
+    "mark_6": "The first suit with the new element in its chest, and the first fully sealed: underwater you never run out of air. Its wrist laser cuts through a whole line of enemies.",
+    "mark_7": "It follows you anywhere through the bracelets: fall too far and it flies in to catch you mid-air. Its signature is the micro-missile salvo shared out among every locked target.",
+    "mark_8": "The first of the Legion, with a kevlar layer under the plates that takes the sting out of explosions. In flight it barrel-rolls aside and the shots miss.",
+    "mark_9": "Its right glove is an explosive charge: throw it, it sticks to the target, and you set it off when you choose. For a while you are down to one repulsor.",
+    "mark_10": "Fast in the air, but its trick is on the ground: foot clamps pin it in place. Anchored, nothing moves it and it hits much harder.",
+    "mark_11": "An infiltration suit: it leaps far on its leg pistons, with no flame and no noise. Crouched, mobs notice it very late.",
+    "mark_12": "Dark and sharp: in the dark, mobs see it at half the distance. The lasers on both wrists sweep everything in front of it.",
+    "mark_13": "Shaped for flight, it uses less power and goes faster. On its back it carries a gun that fires real steel darts.",
+    "mark_14": "Light and quick on foot. When it counts, it pushes the reactor into overdrive: everything faster for ten seconds, then a moment to cool down.",
+    "mark_15": "A spy suit: its optical camouflage makes it vanish and whoever was chasing it loses track. The first shot you fire, though, gives it away.",
+    "mark_16": "Built for the night: in the dark it turns invisible and its steps set off no vibration. Striking a mob that has not seen it deals nearly double.",
+    "mark_17": "Its heart-shaped reactor fires the biggest unibeam in the armory. Crouched, it opens it into a short cone that sweeps everything away.",
+    "mark_18": "An assault suit with shoulder launchers: a barrage of missiles that find the enemies by themselves. It can also hide under camouflage before it strikes.",
+    "mark_19": "Built for altitude and cold. It bursts forward hard enough to break the sound barrier, and the shockwave throws everything around it.",
+    "mark_20": "A long-range suit with a huge energy reserve. On autopilot it flies wherever you look by itself, using very little power.",
+    "mark_21": "All gold: piglins take it for one of their own and luck follows it. It flies with no ceiling, and in sunlight its glare blinds enemies.",
+    "mark_22": "With its extra boosters, its explosive boost hurls it forward like no other suit.",
+    "mark_23": "Made for heat: it swims through lava, cannot burn and recharges in there. The heat it soaks up comes back out as a wave of fire.",
+    "mark_24": "Heavy and slow, but hitting it hurts: its reactive plating sends blows back and dulls explosions. On the missile key it slams the ground.",
+    "mark_25": "A demolition suit: its charged punch opens a shockwave around the impact. Not even lightning scratches it.",
+    "mark_26": "Shielded against radiation: poison, wither and hunger cannot touch it. Its pulse punch sends anyone flying.",
+    "mark_27": "It takes on the colour of whatever is under its feet. Stand still and it turns invisible, and mobs lose you.",
+    "mark_28": "A suit for contaminated zones: immune to toxic effects, it clears you and your allies of every harmful effect. The visor warns of lit TNT and creepers about to blow.",
+    "mark_29": "A construction suit: it digs faster, pulls in nearby items by itself and opens a tunnel in a moment with its jackhammer.",
+    "mark_30": "An efficient reactor that uses far less power, and blades hidden in the forearms for anyone who gets too close.",
+    "mark_31": "Built for speed: lightning dashes and a reactor that wastes no power.",
+    "mark_32": "Its repulsors are overcharged: they hit harder and recharge sooner. From its whole body it releases a ring of force that throws everyone back.",
+    "mark_33": "The silver centurion projects a magnetic field that turns projectiles aside and drags metal towards it. Its energy blades run red-hot and set their targets alight.",
+    "mark_34": "Left-handed by design: all its weight is in the left arm, and its charged southpaw floors almost anything.",
+    "mark_35": "Extending claws on its arms: it catches distant creatures and items and reels them in.",
+    "mark_36": "It carries a sonic cannon on its back that, instead of wounding, stuns and slows everything in front of it.",
+    "mark_37": "A deep-sea suit: it breathes and swims fast underwater, where it recharges and gains Conduit Power. Its electric discharge deals double to anything wet.",
+    "mark_38": "A heavy-lifting mech, built to carry and hold. With its hydraulic lock it plants itself and becomes a wall.",
+    "mark_39": "Built for high altitude and space: it flies at full thrust in the End, never freezes and has endless oxygen. Its starboost shoots it almost straight up into the sky.",
+    "mark_40": "The fastest of the Legion. With its afterburner lit it breaks the sound barrier, and the mobs it flies past are thrown aside.",
+    "mark_41": "Light and modular, it locks on in an instant. In battle it comes apart: gloves, arms and legs fly at the enemies and snap back into place.",
+    "mark_42": "The first suit that flies to you piece by piece wherever you are, and that you can pilot from afar. Its rocket punch flies out, strikes and returns to the wrist.",
+    "mark_43": "The Mk42 perfected: it locks on almost instantly. Its armor-piercing missiles go straight through any protection.",
+    "mark_44": "A colossal mech that comes down from the sky in a pod. Besides punching and grabbing, it can shut an enemy inside a cage of bars.",
+    "mark_45": "The first with FRIDAY in the helmet. Its threat scan makes every hostile nearby glow, even through walls.",
+    "mark_46": "Made for duels: FRIDAY studies whoever attacks you and after a few blows shows you how to beat them. It also carries a wrist shield.",
+    "mark_47": "It can be piloted from afar like the Mk42. Its welding drones rebuild blocks destroyed by explosions.",
+    "mark_48": "The second Hulkbuster: nimbler than the first, with a reactor array that recharges by itself. From its whole body it fires a 360° repulsor nova.",
+    "mark_49": "A rescue suit: rather than fight, it protects. Its dome heals allies and stops projectiles.",
+    "mark_50": "It lives inside the reactor on your chest and forms from nanites in a moment. Its nanite blades cut deeper than any fist, with shield and cannon a tap away.",
+    "mark_85": "The last nanotech suit and the toughest. Its gauntlet wipes out every hostile around in one stroke, but it leaves you spent.",
+    "war_machine_mk1": "A heavy war suit: where others rely on repulsors, it opens fire with the shoulder minigun. Left alone, it stands guard.",
+    "iron_patriot": "War Machine repainted and refined: its shoulder pulse rifle fires few shots, but precise and heavy ones.",
+    "war_machine_mk2": "The latest War Machine: its shoulder cannon fires shells that burst on impact.",
+    "iron_monger": "A huge, brutal mech built to crush. Its ground slam shakes everything around it.",
+    "extremis": "You do not put it on: it grows out of your body, fed by your food reserves. It repairs itself and can burn food to heal you at once.",
+    "bleeding_edge": "Extremis evolved: nanites that live in the reactor and turn into any weapon. Its signature is the nanite cannon.",
+    "model_prime": "A suit of swappable layers: standard, stealth, heavy or space, changed in an instant for whatever lies ahead.",
+    "space_armor": "Built for space: full thrust in the End, endless oxygen, and if you fall into the void it brings you back to the ground. It can also switch off gravity for the enemies around it.",
+    "stealth_armor": "Black and silent: its stealth field makes it almost invisible, day and night, even in a fight.",
+    "thorbuster": "Built to stand up to thunder: lightning does nothing to it, and it calls lightning down wherever it looks.",
+    "superior_iron_man": "White, modular and nearly indestructible: its plating repairs itself and its aura heals anyone standing near.",
+    "ironheart": "Built in a garage from titanium and copper. When it gets damaged you patch it on the spot, with the iron or copper ingots in your pocket."
+  }
+}

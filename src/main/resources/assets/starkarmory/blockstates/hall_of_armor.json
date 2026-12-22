@@ -1,0 +1,254 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_upper"
+      },
+      "when": {
+        "facing": "north",
+        "half": "upper"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_upper_left"
+      },
+      "when": {
+        "facing": "north",
+        "half": "upper",
+        "left": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_upper_right"
+      },
+      "when": {
+        "facing": "north",
+        "half": "upper",
+        "right": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_upper",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "half": "upper"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_upper_left",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "half": "upper",
+        "left": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_upper_right",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "half": "upper",
+        "right": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_upper",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "half": "upper"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_upper_left",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "half": "upper",
+        "left": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_upper_right",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "half": "upper",
+        "right": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_upper",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "half": "upper"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_upper_left",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "half": "upper",
+        "left": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_upper_right",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "half": "upper",
+        "right": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_lower"
+      },
+      "when": {
+        "facing": "north",
+        "half": "lower"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_lower_left"
+      },
+      "when": {
+        "facing": "north",
+        "half": "lower",
+        "left": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_lower_right"
+      },
+      "when": {
+        "facing": "north",
+        "half": "lower",
+        "right": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_lower",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "half": "lower"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_lower_left",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "half": "lower",
+        "left": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_lower_right",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "half": "lower",
+        "right": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_lower",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "half": "lower"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_lower_left",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "half": "lower",
+        "left": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_lower_right",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "half": "lower",
+        "right": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_lower",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "half": "lower"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_lower_left",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "half": "lower",
+        "left": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "starkarmory:block/hall_of_armor_lower_right",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "half": "lower",
+        "right": "false"
+      }
+    }
+  ]
+}

@@ -1,0 +1,224 @@
+package com.starkarmory.client.ability;
+
+import com.starkarmory.ability.Ability;
+import com.starkarmory.ability.AbilityContext;
+import com.starkarmory.ability.AbilitySlot;
+import com.starkarmory.ability.InputType;
+import com.starkarmory.ability.ModAbilities;
+import com.starkarmory.client.hud.HudMessages;
+import com.starkarmory.client.hud.TargetTracker;
+import com.starkarmory.client.input.SuitKeys;
+import com.starkarmory.client.screen.AbilityWheelScreen;
+import com.starkarmory.network.AbilityInputPacket;
+import com.starkarmory.network.ModNetwork;
+import com.starkarmory.registry.ModSounds;
+import com.starkarmory.suit.SuitAccess;
+import com.starkarmory.suit.SuitDefinition;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import org.jetbrains.annotations.Nullable;
+
+public final class ClientAbilities {
+    private static final int WHEEL_HOLD_TICKS = 5;
+    private static final Map<String, ResourceLocation> SELECTED = new HashMap<>();
+    private static final Map<AbilitySlot, Ability> PRESSED = new EnumMap<>(AbilitySlot.class);
+    private static final Set<AbilitySlot> HANDLED = EnumSet.noneOf(AbilitySlot.class);
+    @Nullable
+    private static Ability charging;
+    private static int chargeTicks;
+    private static int wheelTicks = -1;
+    @Nullable
+    private static Ability windUp;
+    private static int windUpTicks;
+
+    private ClientAbilities() {
+    }
+
+    public static void tick(Minecraft mc) {
+        LocalPlayer player = mc.player;
+        if (player != null) {
+            SuitDefinition suit = SuitAccess.active(player);
+            slot(mc, suit, AbilitySlot.REPULSOR, SuitKeys.REPULSOR);
+            slot(mc, suit, AbilitySlot.UNIBEAM, SuitKeys.UNIBEAM);
+            slot(mc, suit, AbilitySlot.MISSILES, SuitKeys.MISSILES);
+            wheel(mc, suit);
+            if (charging != null) {
+                chargeTicks++;
+            }
+
+            if (windUp != null && --windUpTicks <= 0) {
+                release(windUp);
+                windUp = null;
+            }
+        }
+    }
+
+    private static void slot(Minecraft mc, @Nullable SuitDefinition suit, AbilitySlot slot, KeyMapping key) {
+        boolean clicked = false;
+
+        while (key.consumeClick()) {
+            clicked = true;
+        }
+
+        boolean down = key.isDown();
+        if ((clicked || down) && !HANDLED.contains(slot)) {
+            HANDLED.add(slot);
+            press(mc, suit, slot);
+        }
+
+        if (!down) {
+            HANDLED.remove(slot);
+            Ability pressed = PRESSED.remove(slot);
+            if (pressed != null) {
+                release(pressed);
+            }
+        }
+    }
+
+    private static void press(Minecraft mc, @Nullable SuitDefinition suit, AbilitySlot slot) {
+        if (suit != null) {
+            Ability ability = ModAbilities.forSlot(suit, slot);
+            if (ability == null) {
+                HudMessages.add(Component.translatable("hud.starkarmory.ability.none"), false);
+            } else if (AbilityCooldowns.ticksLeft(ability) > 0) {
+                deny(mc);
+            } else {
+                int[] targets = slot == AbilitySlot.MISSILES ? lockedIds() : AbilityContext.NO_TARGETS;
+                ModNetwork.sendToServer(new AbilityInputPacket(ability.id(), true, targets));
+                PRESSED.put(slot, ability);
+                if (ability.input() == InputType.CHARGE) {
+                    charging = ability;
+                    chargeTicks = 0;
+                }
+            }
+        }
+    }
+
+    private static void release(Ability ability) {
+        if (ability.input() == InputType.CHARGE) {
+            ModNetwork.sendToServer(new AbilityInputPacket(ability.id(), false, AbilityContext.NO_TARGETS));
+        }
+
+        if (charging == ability) {
+            charging = null;
+        }
+    }
+
+    private static void wheel(Minecraft mc, @Nullable SuitDefinition suit) {
+        boolean clicked = false;
+
+        while (SuitKeys.WHEEL.consumeClick()) {
+            clicked = true;
+        }
+
+        boolean down = SuitKeys.WHEEL.isDown();
+        if (wheelTicks < 0) {
+            if (!clicked && !down) {
+                return;
+            }
+
+            wheelTicks = 0;
+        }
+
+        if (!down) {
+            if (wheelTicks < 5) {
+                useSelected(mc, suit);
+            }
+
+            wheelTicks = -1;
+        } else {
+            if (++wheelTicks == 5) {
+                openWheel(mc, suit);
+            }
+        }
+    }
+
+    private static void openWheel(Minecraft mc, @Nullable SuitDefinition suit) {
+        if (suit != null && mc.screen == null) {
+            List<Ability> options = ModAbilities.secondaries(suit);
+            if (options.isEmpty()) {
+                HudMessages.add(Component.translatable("hud.starkarmory.ability.no_secondary"), false);
+            } else {
+                mc.setScreen(new AbilityWheelScreen(suit, options, selected(suit, options)));
+            }
+        }
+    }
+
+    private static void useSelected(Minecraft mc, @Nullable SuitDefinition suit) {
+        if (suit != null) {
+            Ability ability = selected(suit);
+            if (ability == null) {
+                HudMessages.add(Component.translatable("hud.starkarmory.ability.no_secondary"), false);
+            } else if (AbilityCooldowns.ticksLeft(ability) > 0) {
+                deny(mc);
+            } else if (windUp == null) {
+                ModNetwork.sendToServer(new AbilityInputPacket(ability.id(), true, lockedIds()));
+                if (ability.input() == InputType.CHARGE) {
+                    windUp = ability;
+                    windUpTicks = ability.maxChargeTicks();
+                    charging = ability;
+                    chargeTicks = 0;
+                }
+            }
+        }
+    }
+
+    @Nullable
+    public static Ability selected(SuitDefinition suit) {
+        List<Ability> options = ModAbilities.secondaries(suit);
+        return options.isEmpty() ? null : selected(suit, options);
+    }
+
+    private static Ability selected(SuitDefinition suit, List<Ability> options) {
+        ResourceLocation id = SELECTED.get(suit.id());
+
+        for (Ability ability : options) {
+            if (ability.id().equals(id)) {
+                return ability;
+            }
+        }
+
+        return options.get(0);
+    }
+
+    public static void select(SuitDefinition suit, Ability ability) {
+        SELECTED.put(suit.id(), ability.id());
+        HudMessages.add(Component.translatable("hud.starkarmory.ability.selected", ability.displayName()), false);
+    }
+
+    @Nullable
+    public static Ability charging() {
+        return charging;
+    }
+
+    public static float chargeProgress() {
+        return charging == null ? 0.0F : Math.min(1.0F, (float)chargeTicks / charging.maxChargeTicks());
+    }
+
+    public static void clear() {
+        PRESSED.clear();
+        HANDLED.clear();
+        charging = null;
+        wheelTicks = -1;
+        windUp = null;
+    }
+
+    private static int[] lockedIds() {
+        return TargetTracker.targets().stream().mapToInt(Entity::getId).toArray();
+    }
+
+    private static void deny(Minecraft mc) {
+        mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.HUD_BEEP.get(), 0.6F, 0.5F));
+    }
+}

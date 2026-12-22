@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "forge:storage_blocks/titanium"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "S": {
+      "item": "starkarmory:servo_motor"
+    },
+    "T": {
+      "tag": "forge:ingots/titanium"
+    }
+  },
+  "pattern": [
+    "SPS",
+    "T T",
+    "TBT"
+  ],
+  "result": {
+    "item": "starkarmory:gantry"
+  },
+  "show_notification": true
+}

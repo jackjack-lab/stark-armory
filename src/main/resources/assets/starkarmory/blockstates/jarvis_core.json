@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "starkarmory:block/jarvis_core",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "starkarmory:block/jarvis_core"
+    },
+    "facing=south": {
+      "model": "starkarmory:block/jarvis_core",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starkarmory:block/jarvis_core",
+      "y": 270
+    }
+  }
+}

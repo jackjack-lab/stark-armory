@@ -1,0 +1,75 @@
+package com.starkarmory.suit;
+
+import com.starkarmory.data.StarkPlayerData;
+import com.starkarmory.item.SuitArmorItem;
+import com.starkarmory.network.HudMessagePacket;
+import com.starkarmory.network.KeyAction;
+import com.starkarmory.network.ModNetwork;
+import com.starkarmory.recall.RecallFx;
+import com.starkarmory.recall.SuitPiece;
+import com.starkarmory.registry.ModSounds;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+
+public final class SuitActions {
+    private SuitActions() {
+    }
+
+    public static void handle(ServerPlayer player, KeyAction action) {
+        switch (action) {
+            case FACEPLATE:
+                toggleFaceplate(player);
+                break;
+            case NIGHT_VISION:
+                toggleNightVision(player);
+        }
+    }
+
+    private static void toggleFaceplate(ServerPlayer player) {
+        ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
+        if (helmet.getItem() instanceof SuitArmorItem item) {
+            boolean open = !SuitArmorItem.isFaceplateOpen(helmet);
+            SuitArmorItem.setFaceplateOpen(helmet, open);
+            if (item.definition().family() == ModelFamily.NANO) {
+                RecallFx.nano(player.serverLevel(), player, SuitPiece.HELMET, !open);
+            } else {
+                player.level()
+                    .playSound(
+                        null,
+                        player.getX(),
+                        player.getEyeY(),
+                        player.getZ(),
+                        open ? ModSounds.FACEPLATE_OPEN.get() : ModSounds.FACEPLATE_CLOSE.get(),
+                        SoundSource.PLAYERS,
+                        0.8F,
+                        1.0F
+                    );
+            }
+        }
+    }
+
+    private static void toggleNightVision(ServerPlayer player) {
+        SuitDefinition helmet = SuitArmorItem.suitIn(player, EquipmentSlot.HEAD);
+        if (helmet != null) {
+            if (!helmet.nightVision()) {
+                ModNetwork.sendToPlayer(player, new HudMessagePacket(Component.translatable("hud.starkarmory.night_vision_unavailable"), false));
+            } else {
+                StarkPlayerData.get(player)
+                    .ifPresent(
+                        data -> {
+                            data.setNightVision(!data.nightVision());
+                            ModNetwork.sendToPlayer(
+                                player,
+                                new HudMessagePacket(
+                                    Component.translatable(data.nightVision() ? "hud.starkarmory.night_vision_on" : "hud.starkarmory.night_vision_off"), false
+                                )
+                            );
+                        }
+                    );
+            }
+        }
+    }
+}

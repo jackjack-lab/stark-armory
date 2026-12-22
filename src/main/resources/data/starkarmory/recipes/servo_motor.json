@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "forge:ingots/iron"
+    },
+    "R": {
+      "tag": "forge:dusts/redstone"
+    },
+    "T": {
+      "tag": "forge:ingots/titanium"
+    }
+  },
+  "pattern": [
+    " I ",
+    "RTR",
+    " I "
+  ],
+  "result": {
+    "count": 2,
+    "item": "starkarmory:servo_motor"
+  },
+  "show_notification": true
+}

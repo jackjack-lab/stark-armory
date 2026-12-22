@@ -1,0 +1,234 @@
+package com.starkarmory.protocol;
+
+import com.starkarmory.armory.ArmoryRecord;
+import com.starkarmory.armory.ArmorySavedData;
+import com.starkarmory.armory.ArmoryState;
+import com.starkarmory.config.CommonConfig;
+import com.starkarmory.entity.RepulsorBlastEntity;
+import com.starkarmory.entity.ShellMode;
+import com.starkarmory.entity.SuitShellEntity;
+import com.starkarmory.entity.ai.ShellAttacks;
+import com.starkarmory.network.ModNetwork;
+import com.starkarmory.network.RemoteControlPacket;
+import com.starkarmory.network.RemoteViewPacket;
+import com.starkarmory.recall.RecallFx;
+import com.starkarmory.registry.ModSounds;
+import com.starkarmory.suit.SuitDefinition;
+import com.starkarmory.suit.SuitStats;
+import com.starkarmory.suit.SuitStatsManager;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+public final class RemotePilot {
+    private static final int FIRE_COOLDOWN = 8;
+    private static final int SILENCE_LIMIT = 100;
+    private static final Map<UUID, RemotePilot.Link> BY_PLAYER = new HashMap<>();
+    private static final Map<UUID, RemotePilot.Link> BY_SHELL = new HashMap<>();
+
+    private RemotePilot() {
+    }
+
+    public static boolean isPiloting(ServerPlayer player) {
+        return BY_PLAYER.containsKey(player.getUUID());
+    }
+
+    public static void start(ServerPlayer player, UUID recordId) {
+        stop(player, false);
+        ArmoryRecord record = ArmorySavedData.get(player.server).get(recordId);
+        SuitDefinition suit = record == null ? null : record.suit();
+        if (record != null && suit != null && record.owner().equals(player.getUUID())) {
+            if (!suit.remotePilot()) {
+                RecallFx.say(player, "message.starkarmory.remote_not_supported");
+            } else {
+                ServerLevel level = player.serverLevel();
+                if ((
+                        record.state() == ArmoryState.SHELL && record.holder() != null && record.dimension().equals(level.dimension())
+                            ? level.getEntity(record.holder())
+                            : null
+                    ) instanceof SuitShellEntity shell
+                    && shell.isAlive()
+                    && !shell.isVehicle()
+                    && !(shell.distanceTo(player) > range(level))) {
+                    ShellMode mode = shell.mode();
+                    if (mode != ShellMode.STANDING && mode != ShellMode.OPEN && !mode.fights()) {
+                        RecallFx.say(player, "message.starkarmory.remote_out_of_reach");
+                    } else {
+                        RemotePilot.Link link = new RemotePilot.Link(player.getUUID(), shell.getUUID(), shell.getYRot());
+                        BY_PLAYER.put(link.player, link);
+                        BY_SHELL.put(link.shell, link);
+                        shell.setMode(ShellMode.REMOTE);
+                        shell.setNoGravity(true);
+                        ModNetwork.sendToPlayer(player, new RemoteViewPacket(shell.getId()));
+                        RecallFx.hud(player, Component.translatable("hud.starkarmory.remote_on", Component.translatable(suit.translationKey())), false);
+                    }
+                } else {
+                    RecallFx.say(player, "message.starkarmory.remote_out_of_reach");
+                }
+            }
+        }
+    }
+
+    public static void stop(ServerPlayer player, boolean tell) {
+        RemotePilot.Link link = BY_PLAYER.remove(player.getUUID());
+        if (link != null) {
+            BY_SHELL.remove(link.shell);
+
+            for (ServerLevel level : player.server.getAllLevels()) {
+                if (level.getEntity(link.shell) instanceof SuitShellEntity shell && shell.mode() == ShellMode.REMOTE) {
+                    letGo(shell);
+                }
+            }
+
+            ModNetwork.sendToPlayer(player, new RemoteViewPacket(-1));
+            if (tell) {
+                RecallFx.hud(player, Component.translatable("hud.starkarmory.remote_off"), false);
+            }
+        }
+    }
+
+    public static void forget(UUID player) {
+        RemotePilot.Link link = BY_PLAYER.remove(player);
+        if (link != null) {
+            BY_SHELL.remove(link.shell);
+        }
+    }
+
+    public static void clear() {
+        BY_PLAYER.clear();
+        BY_SHELL.clear();
+    }
+
+    private static void letGo(SuitShellEntity shell) {
+        SuitDefinition suit = shell.suit();
+        if (suit != null && suit.sentry()) {
+            shell.guard(shell.position());
+        } else {
+            shell.stand();
+        }
+    }
+
+    public static void input(ServerPlayer player, RemoteControlPacket packet) {
+        RemotePilot.Link link = BY_PLAYER.get(player.getUUID());
+        if (link != null) {
+            if (Float.isFinite(packet.forward()) && Float.isFinite(packet.strafe()) && Float.isFinite(packet.yaw()) && Float.isFinite(packet.pitch())) {
+                link.forward = Mth.clamp(packet.forward(), -1.0F, 1.0F);
+                link.strafe = Mth.clamp(packet.strafe(), -1.0F, 1.0F);
+                link.up = packet.up();
+                link.down = packet.down();
+                link.fire = packet.fire();
+                link.yaw = Mth.wrapDegrees(packet.yaw());
+                link.pitch = Mth.clamp(packet.pitch(), -90.0F, 90.0F);
+                link.silence = 0;
+            } else {
+                stop(player, true);
+            }
+        }
+    }
+
+    public static void check(ServerPlayer player) {
+        RemotePilot.Link link = BY_PLAYER.get(player.getUUID());
+        if (link != null) {
+            if (!(player.isAlive() && player.serverLevel().getEntity(link.shell) instanceof SuitShellEntity shell)
+                || !shell.isAlive()
+                || shell.mode() != ShellMode.REMOTE
+                || shell.distanceTo(player) > range(player.serverLevel())) {
+                stop(player, true);
+            }
+        }
+    }
+
+    public static void drive(SuitShellEntity shell) {
+        RemotePilot.Link link = BY_SHELL.get(shell.getUUID());
+        ServerLevel level = (ServerLevel)shell.level();
+        ServerPlayer player = link == null ? null : level.getServer().getPlayerList().getPlayer(link.player);
+        if (link != null && player != null) {
+            SuitDefinition suit = shell.suit();
+            if (suit != null && ++link.silence <= 100) {
+                SuitStats stats = SuitStatsManager.get(suit);
+                boolean moving = link.forward != 0.0F || link.strafe != 0.0F || link.up || link.down;
+                if (shell.tickCount % 20 == 0 && !ShellAttacks.spend(shell, stats.hoverCost() * 20 * (moving ? 2 : 1))) {
+                    stop(player, false);
+                    RecallFx.hud(player, Component.translatable("hud.starkarmory.remote_no_energy"), true);
+                } else {
+                    shell.setYRot(link.yaw);
+                    shell.yBodyRot = link.yaw;
+                    shell.yHeadRot = link.yaw;
+                    shell.setXRot(link.pitch);
+                    double speed = 0.45 * stats.flightSpeed();
+                    Vec3 look = Vec3.directionFromRotation(link.pitch, link.yaw);
+                    double yaw = link.yaw * (float) (Math.PI / 180.0);
+                    Vec3 left = new Vec3(Math.cos(yaw), 0.0, Math.sin(yaw));
+                    Vec3 wanted = look.scale(link.forward * speed)
+                        .add(left.scale(link.strafe * speed * 0.7))
+                        .add(0.0, ((link.up ? 1 : 0) - (link.down ? 1 : 0)) * 0.35, 0.0);
+                    shell.setDeltaMovement(shell.getDeltaMovement().lerp(wanted, 0.25));
+                    shell.hasImpulse = true;
+                    if (link.cooldown > 0) {
+                        link.cooldown--;
+                    }
+
+                    if (link.fire && link.cooldown == 0) {
+                        link.cooldown = 8;
+                        fire(level, shell, look, suit);
+                    }
+                }
+            } else {
+                stop(player, true);
+            }
+        } else {
+            if (link != null) {
+                forget(link.player);
+            }
+
+            letGo(shell);
+        }
+    }
+
+    private static void fire(ServerLevel level, SuitShellEntity shell, Vec3 look, SuitDefinition suit) {
+        if (ShellAttacks.spend(shell, 250)) {
+            Vec3 from = shell.getEyePosition().add(look.scale(0.6));
+            float damage = 6.0F * SuitStatsManager.get(suit).damageMultiplier() * CommonConfig.ABILITY_DAMAGE_MULTIPLIER.get().floatValue();
+            level.addFreshEntity(RepulsorBlastEntity.create(level, shell, from, look.scale(2.4), 0.3F, damage, 0.0F, suit.palette().glow()));
+            level.playSound(null, shell.getX(), shell.getEyeY(), shell.getZ(), ModSounds.REPULSOR_FIRE.get(), SoundSource.NEUTRAL, 0.8F, 1.1F);
+        }
+    }
+
+    private static double range(ServerLevel level) {
+        int view = level.getServer().getPlayerList().getViewDistance();
+        return Math.min(CommonConfig.REMOTE_PILOT_RANGE.get(), Math.max(16, (view - 1) * 16));
+    }
+
+    @Nullable
+    public static UUID shellOf(ServerPlayer player) {
+        RemotePilot.Link link = BY_PLAYER.get(player.getUUID());
+        return link == null ? null : link.shell;
+    }
+
+    private static final class Link {
+        final UUID player;
+        final UUID shell;
+        float forward;
+        float strafe;
+        boolean up;
+        boolean down;
+        boolean fire;
+        float yaw;
+        float pitch;
+        int cooldown;
+        int silence;
+
+        Link(UUID player, UUID shell, float yaw) {
+            this.player = player;
+            this.shell = shell;
+            this.yaw = yaw;
+        }
+    }
+}

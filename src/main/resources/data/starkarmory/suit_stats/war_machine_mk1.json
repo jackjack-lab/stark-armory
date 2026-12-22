@@ -1,0 +1,19 @@
+{
+  "acceleration": 0.07,
+  "armor": {
+    "boots": 4,
+    "chest": 9,
+    "helmet": 4,
+    "legs": 7
+  },
+  "boost_factor": 3.0,
+  "can_fly": true,
+  "damage_multiplier": 1.15,
+  "energy_capacity": 260000,
+  "flight_cost": 10,
+  "flight_speed": 1.1,
+  "hover_cost": 4,
+  "integrity": 1300,
+  "knockback_resistance": 0.2,
+  "toughness": 3.0
+}
