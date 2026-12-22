@@ -29,6 +29,13 @@ minecraft {
         }
         client {}
         server { args '--nogui' }
+        visualCheck {
+            parent runs.client
+            workingDirectory project.file('run-visual')
+            property 'starkarmory.visual', 'true'
+            jvmArg '-Xmx2G'
+            args '--width', '960', '--height', '540'
+        }
         gameTestServer {
             workingDirectory project.file('run-gametest')
             property 'forge.enabledGameTestNamespaces', 'starkarmory'
@@ -60,6 +67,8 @@ dependencies {
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 jar {
+    // I test restano nel progetto, non nella mod.
+    exclude 'com/starkarmory/gametest/**', 'data/starkarmory/structures/empty.nbt'
     manifest {
         attributes([
             'Specification-Title': 'starkarmory', 'Specification-Vendor': 'jackjack-lab', 'Specification-Version': '1',

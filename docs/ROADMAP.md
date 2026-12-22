@@ -6,7 +6,7 @@
 - [x] 1. Repulsori: mira, carica, sparo
 - [x] 6. Slam in picchiata
 - [x] 2. House Party: le armature imitano il giocatore
-- [ ] 5. Nanotecnologia: animazioni e suoni
+- [x] 5. Nanotecnologia: animazioni e suoni
 
 ## Abilità firma Mk1-Mk50
 - [ ] Lista in docs/ABILITIES.md e confronto con le abilità presenti

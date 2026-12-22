@@ -28,12 +28,11 @@ public final class NanoStowDelivery extends Delivery {
         SuitPiece.RIGHT_ARM,
         SuitPiece.CHEST
     };
-    private static final int STEP = 2;
-    public static final int RETRACT_TICKS = 4;
+    private static final int START = 2;
     private final UUID wearerId;
     private final NonNullList<ItemStack> items;
     private final boolean[] owned = new boolean[4];
-    private int next;
+    private boolean melting;
     private int gone;
 
     public NanoStowDelivery(ServerLevel level, UUID recordId, ServerPlayer wearer, NonNullList<ItemStack> items) {
@@ -48,23 +47,25 @@ public final class NanoStowDelivery extends Delivery {
         if (wearer == null) {
             this.finishNow();
         } else {
-            while (this.next < ORDER.length && this.age >= 2 + this.next * 2) {
-                SuitPiece piece = ORDER[this.next++];
+            if (!this.melting && this.age >= START) {
+                this.melting = true;
 
-                for (EquipmentSlot slot : piece.slots()) {
-                    ItemStack ours = this.items.get(SuitRack.index(slot));
-                    if (wearer.getItemBySlot(slot) != ours) {
-                        this.finishNow();
-                        return;
+                for (SuitPiece piece : ORDER) {
+                    for (EquipmentSlot slot : piece.slots()) {
+                        ItemStack ours = this.items.get(SuitRack.index(slot));
+                        if (wearer.getItemBySlot(slot) != ours) {
+                            this.finishNow();
+                            return;
+                        }
+
+                        SuitAssembly.setRetracting(ours, piece, true);
                     }
-
-                    SuitAssembly.setRetracting(ours, piece, true);
                 }
 
-                RecallFx.nano(this.level, wearer, piece, false);
+                RecallFx.nanoSuit(this.level, wearer, false);
             }
 
-            while (this.gone < this.next && this.age >= 2 + this.gone * 2 + 4) {
+            while (this.melting && this.gone < ORDER.length && this.age >= START + NanoTiming.detachTick(ORDER[this.gone])) {
                 SuitPiece piece = ORDER[this.gone++];
 
                 for (EquipmentSlot slot : piece.slots()) {
@@ -153,6 +154,10 @@ public final class NanoStowDelivery extends Delivery {
 
     @Nullable
     private ServerPlayer wearer() {
+        if (this.level.getEntity(this.wearerId) instanceof ServerPlayer player) {
+            return player;
+        }
+
         return this.level.getServer().getPlayerList().getPlayer(this.wearerId);
     }
 

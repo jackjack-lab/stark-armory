@@ -1,13 +1,17 @@
 package com.starkarmory.client.render;
 
-import com.starkarmory.suit.SuitCapabilities;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.starkarmory.StarkArmory;
 import com.starkarmory.ability.AbilityToggles;
+import com.starkarmory.ability.ActionPose;
 import com.starkarmory.ability.impl.NanoBladesAbility;
 import com.starkarmory.ability.impl.NanoShieldAbility;
+import com.starkarmory.client.ability.ActionPoses;
+import com.starkarmory.config.CommonConfig;
 import com.starkarmory.item.SuitArmorItem;
+import com.starkarmory.suit.SuitCapabilities;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -24,20 +28,28 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
+/** Blade, shield and cannon, growing out of the hand and flowing back into it. */
 public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(StarkArmory.id("nano_weapons"), "main");
     private static final ResourceLocation TEXTURE = StarkArmory.id("textures/entity/nano_weapons.png");
-    private final ModelPart blade;
-    private final ModelPart shield;
+    private static final int BLADE = 0;
+    private static final int SHIELD = 1;
+    private static final int CANNON = 2;
+    private static final float RETRACT_TICKS = 5.0F;
+    private static final float FORGET_AFTER = 40.0F;
+    private static final Map<Integer, Track> TRACKS = new HashMap<>();
+    @Nullable
+    private static ModelPart[] parts;
 
     public NanoWeaponLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, EntityModelSet models) {
         super(parent);
         ModelPart root = models.bakeLayer(LAYER);
-        this.blade = root.getChild("blade");
-        this.shield = root.getChild("shield");
+        parts = new ModelPart[]{root.getChild("blade"), root.getChild("shield"), root.getChild("cannon")};
     }
 
     public static LayerDefinition createLayer() {
@@ -45,6 +57,15 @@ public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         PartDefinition root = mesh.getRoot();
         root.addOrReplaceChild("blade", CubeListBuilder.create().texOffs(0, 0).addBox(-1.5F, 9.0F, -1.5F, 1.0F, 13.0F, 3.0F), PartPose.ZERO);
         root.addOrReplaceChild("shield", CubeListBuilder.create().texOffs(16, 0).addBox(-5.0F, 9.5F, -6.0F, 12.0F, 1.0F, 12.0F), PartPose.ZERO);
+        root.addOrReplaceChild(
+            "cannon",
+            CubeListBuilder.create()
+                .texOffs(0, 17)
+                .addBox(-4.0F, 7.0F, -3.0F, 6.0F, 9.0F, 6.0F)
+                .texOffs(24, 17)
+                .addBox(-3.0F, 16.0F, -2.0F, 4.0F, 3.0F, 4.0F),
+            PartPose.ZERO
+        );
         return LayerDefinition.create(mesh, 64, 32);
     }
 
@@ -60,26 +81,91 @@ public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         float netHeadYaw,
         float headPitch
     ) {
-        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-        if (chest.getItem() instanceof SuitArmorItem && AbilityToggles.anyOn(chest) && SuitCapabilities.fullSuit(player) != null) {
-            boolean bladeOut = AbilityToggles.anyActive(chest, NanoBladesAbility.class);
-            boolean shieldUp = AbilityToggles.anyActive(chest, NanoShieldAbility.class);
-            if (bladeOut || shieldUp) {
-                VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
-                if (bladeOut) {
-                    poseStack.pushPose();
-                    this.getParentModel().rightArm.translateAndRotate(poseStack);
-                    this.blade.render(poseStack, consumer, 15728880, OverlayTexture.NO_OVERLAY);
-                    poseStack.popPose();
-                }
+        Track track = track(player);
+        if (track != null) {
+            draw(poseStack, buffers, track, BLADE, this.getParentModel().rightArm);
+            draw(poseStack, buffers, track, SHIELD, this.getParentModel().leftArm);
+            draw(poseStack, buffers, track, CANNON, this.getParentModel().rightArm);
+        }
+    }
 
-                if (shieldUp) {
-                    poseStack.pushPose();
-                    this.getParentModel().leftArm.translateAndRotate(poseStack);
-                    this.shield.render(poseStack, consumer, 15728880, OverlayTexture.NO_OVERLAY);
-                    poseStack.popPose();
-                }
+    public static void renderInHand(
+        PoseStack poseStack, MultiBufferSource buffers, AbstractClientPlayer player, PlayerModel<AbstractClientPlayer> body, boolean right
+    ) {
+        Track track = track(player);
+        if (track != null && right) {
+            draw(poseStack, buffers, track, BLADE, body.rightArm);
+            draw(poseStack, buffers, track, CANNON, body.rightArm);
+        } else if (track != null) {
+            draw(poseStack, buffers, track, SHIELD, body.leftArm);
+        }
+    }
+
+    @Nullable
+    private static Track track(AbstractClientPlayer player) {
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        if (!(chest.getItem() instanceof SuitArmorItem)) {
+            TRACKS.remove(player.getId());
+            return null;
+        }
+
+        float now = NanoFormation.now();
+        boolean ready = SuitCapabilities.fullSuit(player) != null;
+        boolean toggled = ready && AbilityToggles.anyOn(chest);
+        boolean[] wanted = {
+            toggled && AbilityToggles.anyActive(chest, NanoBladesAbility.class),
+            toggled && AbilityToggles.anyActive(chest, NanoShieldAbility.class),
+            ready && ActionPoses.pose(player) == ActionPose.CANNON
+        };
+        Track track = TRACKS.get(player.getId());
+        if (track == null || now - track.seen > FORGET_AFTER) {
+            if (!wanted[BLADE] && !wanted[SHIELD] && !wanted[CANNON]) {
+                return null;
+            }
+
+            track = new Track();
+            TRACKS.put(player.getId(), track);
+        }
+
+        for (int i = 0; i < wanted.length; i++) {
+            if (track.out[i] != wanted[i]) {
+                track.out[i] = wanted[i];
+                track.since[i] = now;
             }
         }
+
+        track.seen = now;
+        return track;
+    }
+
+    private static void draw(PoseStack poseStack, MultiBufferSource buffers, Track track, int weapon, ModelPart arm) {
+        float age = NanoFormation.now() - track.since[weapon];
+        ResourceLocation texture = TEXTURE;
+        if (track.out[weapon]) {
+            float share = age / CommonConfig.NANO_WEAPON_TICKS.get();
+            if (share < 1.0F) {
+                texture = NanoFront.weapon(TEXTURE, Mth.clamp((int)(share * NanoFront.FORM_STEPS), 0, NanoFront.FORM_STEPS - 1), false);
+            }
+        } else {
+            float share = age / RETRACT_TICKS;
+            if (share >= 1.0F) {
+                return;
+            }
+
+            texture = NanoFront.weapon(TEXTURE, Mth.clamp((int)(share * NanoFront.MELT_STEPS), 0, NanoFront.MELT_STEPS - 1), true);
+        }
+
+        if (parts != null) {
+            poseStack.pushPose();
+            arm.translateAndRotate(poseStack);
+            parts[weapon].render(poseStack, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), 15728880, OverlayTexture.NO_OVERLAY);
+            poseStack.popPose();
+        }
+    }
+
+    private static final class Track {
+        final boolean[] out = new boolean[3];
+        final float[] since = {-1000.0F, -1000.0F, -1000.0F};
+        float seen;
     }
 }

@@ -52,5 +52,18 @@
 - Dopo 40 tick senza attacchi del giocatore scelgono da sole i nemici, restando in formazione (artigli e martelli possono staccarsi).
 - Con 16 armature il server di prova sta a circa 12 ms per tick.
 
+## Nanotecnologia (`recall/NanoTiming`, `client/render/NanoFront`)
+- `tools/gen_nano_masks.py` scrive per ogni texel della tuta QUANDO arrivano i naniti (rosso = vestizione, verde = svestizione,
+  blu = tono della cella). Il percorso è reattore, petto, braccia e gambe, mani e piedi, elmo; le celle sono irregolari.
+- `NanoFront` ne ricava 24 maschere di vestizione e 16 di svestizione: bordo luminoso, strato grezzo scuro, placche finali.
+  Sono texture normali (32 riciclate), nessuno shader: compatibile con Oculus.
+- La svestizione non è la formazione al contrario: le placche si sciolgono e tornano al reattore in rivoli di velocità diversa.
+- Il server aggancia ogni pezzo quando il fronte lo raggiunge, quindi le funzioni arrivano insieme all'immagine.
+- Durate in config: `nanotech.formTicks` 32, `meltTicks` 20, `weaponTicks` 7. I numeri di `NanoTiming` e dello script vanno cambiati insieme.
+- Prima persona: `FirstPersonArm` disegna la tuta sul braccio (tutte le tute); durante la formazione le braccia si alzano.
+- Lama, scudo e cannone (`NanoWeaponLayer`) crescono dalla mano con lo stesso effetto.
+- `tools/gen_sounds.py` sintetizza i suoni a strati, 3 varianti ciascuno, picco 0,8.
+
 ## Verifiche
+- `sh tools/check_visual.sh`: apre il gioco muto, recita le scene di `gametest/VisualCheck` e salva le schermate in `run-visual/screenshots`.
 - `sh tools/check_gametest.sh`: GameTest. `sh tools/check_server.sh`: avvio del server fino a "Done".

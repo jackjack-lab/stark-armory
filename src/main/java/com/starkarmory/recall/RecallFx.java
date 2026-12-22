@@ -39,6 +39,11 @@ public final class RecallFx {
         ModNetwork.sendToTrackingAndSelf(wearer, new AbilityFxPacket(wearer.getId(), AbilityFx.NANO_WAVE, piece.ordinal(), forming ? 1.0F : 0.0F));
     }
 
+    /** One sound for the whole front: it follows the wearer, on foot or in flight. */
+    public static void nanoSuit(ServerLevel level, LivingEntity wearer, boolean forming) {
+        level.playSound(null, wearer, (forming ? ModSounds.NANO_DRESS : ModSounds.NANO_UNDRESS).get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+    }
+
     public static void hud(ServerPlayer player, Component message, boolean alert) {
         ModNetwork.sendToPlayer(player, new HudMessagePacket(message, alert));
     }

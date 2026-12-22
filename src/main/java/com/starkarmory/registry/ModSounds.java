@@ -24,6 +24,9 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> EXPLOSION = register("explosion");
     public static final RegistryObject<SoundEvent> SPARKS = register("sparks");
     public static final RegistryObject<SoundEvent> NANO_FORM = register("nano_form");
+    public static final RegistryObject<SoundEvent> NANO_DRESS = register("nano_dress");
+    public static final RegistryObject<SoundEvent> NANO_UNDRESS = register("nano_undress");
+    public static final RegistryObject<SoundEvent> NANO_WEAPON = register("nano_weapon");
     public static final RegistryObject<SoundEvent> PIECE_WHOOSH = register("piece_whoosh");
     public static final RegistryObject<SoundEvent> FLARE = register("flare");
     public static final RegistryObject<SoundEvent> LASER = register("laser");

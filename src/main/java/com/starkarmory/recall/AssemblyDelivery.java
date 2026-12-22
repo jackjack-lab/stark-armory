@@ -48,7 +48,6 @@ public final class AssemblyDelivery extends Delivery {
         SuitPiece.RIGHT_BOOT,
         SuitPiece.HELMET
     };
-    private static final int NANO_STEP = 3;
     private final UUID wearerId;
     @Nullable
     private final UUID ownerId;
@@ -81,7 +80,7 @@ public final class AssemblyDelivery extends Delivery {
         this.lastSeen = wearer.position();
         if (style == AssemblyDelivery.Style.NANO) {
             for (int i = 0; i < NANO_ORDER.length; i++) {
-                this.inbound.add(new AssemblyDelivery.Inbound(NANO_ORDER[i], Vec3.ZERO, 2 + i * 3, 0));
+                this.inbound.add(new AssemblyDelivery.Inbound(NANO_ORDER[i], Vec3.ZERO, NanoTiming.attachTick(NANO_ORDER[i]), 0));
             }
         } else {
             List<SuitPiece> order = new ArrayList<>(SuitPiece.BODY);
@@ -108,8 +107,11 @@ public final class AssemblyDelivery extends Delivery {
                 if (!in.done) {
                     if (this.style == AssemblyDelivery.Style.NANO) {
                         if (this.age >= in.delay) {
+                            if (in.piece == SuitPiece.CHEST) {
+                                RecallFx.nanoSuit(this.level, wearer, true);
+                            }
+
                             this.attach(wearer, in.piece);
-                            RecallFx.nano(this.level, wearer, in.piece, true);
                             in.done = true;
                         }
                     } else {
@@ -123,7 +125,8 @@ public final class AssemblyDelivery extends Delivery {
                 this.closeFaceplate(wearer);
             }
 
-            if (this.inbound.stream().allMatch(inx -> inx.done) && (this.faceplateCloseAt < 0 || this.age >= this.faceplateCloseAt)) {
+            boolean settled = this.style != AssemblyDelivery.Style.NANO || this.age > CommonConfig.NANO_FORM_TICKS.get();
+            if (settled && this.inbound.stream().allMatch(inx -> inx.done) && (this.faceplateCloseAt < 0 || this.age >= this.faceplateCloseAt)) {
                 this.complete(wearer);
             }
         } else {

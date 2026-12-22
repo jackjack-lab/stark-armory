@@ -7,6 +7,8 @@ import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.entity.SuitPieceEntity;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.recall.AssemblyDelivery;
+import com.starkarmory.recall.Delivery;
+import com.starkarmory.recall.NanoStowDelivery;
 import com.starkarmory.recall.DeliveryManager;
 import com.starkarmory.recall.SpawnPoints;
 import com.starkarmory.recall.SuitPiece;
@@ -160,6 +162,55 @@ public final class PieceTests {
                 player.discard();
                 check(full, "suit not complete");
                 check(state[2] >= 6, "pieces arrived together, only " + state[2] + " steps");
+                helper.succeed();
+            }
+        });
+    }
+
+    /** Nanotech in free fall: chest first, helmet last, about 1.6 seconds; then everything flows back into the housing. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void nanoSuitWhileFalling(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.player(helper);
+        Vec3 origin = helper.absoluteVec(new Vec3(0.0, 200.0, 0.0));
+        SuitDefinition suit = TestSuits.suit("mark_50");
+        NonNullList<ItemStack> items = TestSuits.items(suit);
+        player.setPos(origin);
+        AssemblyDelivery delivery = new AssemblyDelivery(
+            helper.getLevel(), null, player, player.getUUID(), suit, items, AssemblyDelivery.Style.NANO, java.util.Map.of(), false
+        );
+        DeliveryManager.start(delivery);
+        int[] tick = {0, 0, 0, 0};
+        Delivery[] stow = new Delivery[1];
+        helper.onEachTick(() -> {
+            int t = ++tick[0];
+            player.setPos(origin.subtract(0.0, t, 0.0));
+            SuitCapabilities caps = SuitCapabilities.of(player);
+            if (tick[1] == 0 && caps.chest()) {
+                tick[1] = t;
+                check(!caps.arm(true) && !caps.helmet(), "the front did not start from the reactor");
+            }
+
+            if (tick[2] == 0 && caps.helmet()) {
+                tick[2] = t;
+                check(caps.mask() == SuitPiece.bodyMask(), "the helmet was not the last");
+            }
+
+            if (delivery.isDone() && stow[0] == null) {
+                check(tick[1] > 0 && tick[2] - tick[1] >= 15, "too fast: " + tick[1] + ", " + tick[2]);
+                check(t >= 30 && t <= 38, "dressing took " + t + " ticks");
+                check(SuitCapabilities.fullSuit(player) == suit, "suit not complete");
+                tick[3] = t;
+                NonNullList<ItemStack> worn = NonNullList.withSize(4, ItemStack.EMPTY);
+                for (net.minecraft.world.entity.EquipmentSlot slot : com.starkarmory.block.entity.SuitRack.SLOTS) {
+                    worn.set(com.starkarmory.block.entity.SuitRack.index(slot), player.getItemBySlot(slot));
+                }
+
+                stow[0] = new NanoStowDelivery(helper.getLevel(), java.util.UUID.randomUUID(), player, worn);
+                DeliveryManager.start(stow[0]);
+            } else if (stow[0] != null && stow[0].isDone()) {
+                check(t - tick[3] <= 26, "undressing took " + (t - tick[3]) + " ticks");
+                check(SuitCapabilities.of(player).mask() == 0, "pieces left on the body");
+                player.discard();
                 helper.succeed();
             }
         });

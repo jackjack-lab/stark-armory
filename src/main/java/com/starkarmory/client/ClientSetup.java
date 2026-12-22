@@ -1,5 +1,8 @@
 package com.starkarmory.client;
 
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
+import com.starkarmory.client.render.NanoFront;
 import com.starkarmory.client.hud.PalladiumOverlay;
 import com.starkarmory.client.hud.SuitHudOverlay;
 import com.starkarmory.client.hud.VisorOverlay;
@@ -60,6 +63,11 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent event) {
         SuitKeys.register(event);
+    }
+
+    @SubscribeEvent
+    public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((ResourceManagerReloadListener)manager -> NanoFront.clear());
     }
 
     @SubscribeEvent

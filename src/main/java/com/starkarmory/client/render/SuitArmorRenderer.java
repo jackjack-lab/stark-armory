@@ -1,12 +1,12 @@
 package com.starkarmory.client.render;
 
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import com.starkarmory.recall.SuitPiece;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.starkarmory.StarkArmory;
 import com.starkarmory.client.ability.SuitSenses;
 import com.starkarmory.item.SuitArmorItem;
-import java.util.HashMap;
-import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -25,7 +25,12 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
     private static final ResourceLocation HOLOGRAM_TEXTURE = StarkArmory.id("textures/misc/hologram.png");
     private static int hologram;
     private static final float CHAMELEON_STRENGTH = 0.75F;
-    private final Map<String, float[]> growth = new HashMap<>();
+    @Nullable
+    private NanoFormation.Cut[] cuts;
+    @Nullable
+    private String onlyArm;
+    /** Set while the crack layer draws: nanites that are still moving have no cracks. */
+    boolean drawingCracks;
 
     public SuitArmorRenderer() {
         super(new SuitArmorModel());
@@ -57,13 +62,10 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
         }
 
         SuitBones.applyAttachments(model, animatable.definition());
-        this.growth.clear();
+        this.cuts = null;
         Entity entity = this.getCurrentEntity();
         if (stack != null && slot != null && entity != null && NanoFormation.applies(animatable.definition())) {
-            float[] parts = NanoFormation.progress(entity, slot, stack, NanoFormation.now());
-            if (parts != null) {
-                NanoFormation.growth(model, slot, parts, this.growth);
-            }
+            this.cuts = NanoFormation.progress(entity, slot, stack, NanoFormation.now());
         }
     }
 
@@ -83,18 +85,41 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
         float blue,
         float alpha
     ) {
-        float[] grow = this.growth.isEmpty() ? null : this.growth.get(bone.getName());
-        if (grow == null) {
+        if (this.onlyArm != null && bone.getParent() == null && !bone.getName().equals(this.onlyArm)) {
+            return;
+        }
+
+        SuitPiece piece = this.cuts == null || hologram != 0 ? null : SuitBones.pieceOf(bone.getName());
+        if (piece == null) {
             super.renderRecursively(
                 poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha
             );
         } else {
+            NanoFormation.Cut cut = this.cuts[piece.ordinal()];
+            if (cut != null && this.drawingCracks) {
+                return;
+            }
+
+            RenderType type = renderType;
+            float swell = 1.0F;
+            if (cut != null) {
+                ResourceLocation texture = NanoFront.suit(
+                    this.getTextureLocation(animatable), cut.step(), cut.melt(), isReRender, animatable.definition().palette().glow()
+                );
+                type = isReRender ? RenderType.eyes(texture) : RenderType.armorCutoutNoCull(texture);
+                swell = cut.swell();
+            }
+
+            // Every piece can be at its own step: the buffer is fetched again because changing texture closes the previous one.
+            VertexConsumer own = bufferSource.getBuffer(type);
+            float x = (float)(-piece.modelX() / 16.0);
+            float y = (float)(piece.modelY() / 16.0);
             poseStack.pushPose();
-            poseStack.translate(grow[0], grow[1], grow[2]);
-            poseStack.scale(grow[3], grow[4], grow[5]);
-            poseStack.translate(-grow[0], -grow[1], -grow[2]);
+            poseStack.translate(x, y, 0.0F);
+            poseStack.scale(swell, swell, swell);
+            poseStack.translate(-x, -y, 0.0F);
             super.renderRecursively(
-                poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha
+                poseStack, animatable, bone, type, bufferSource, own, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha
             );
             poseStack.popPose();
         }
@@ -113,6 +138,17 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
             } finally {
                 hologram = 0;
             }
+        }
+    }
+
+    /** One arm alone, in the space of the first-person hand. */
+    public void renderArm(PoseStack poseStack, int light, boolean right) {
+        this.onlyArm = right ? "armorRightArm" : "armorLeftArm";
+
+        try {
+            this.renderToBuffer(poseStack, null, light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+        } finally {
+            this.onlyArm = null;
         }
     }
 

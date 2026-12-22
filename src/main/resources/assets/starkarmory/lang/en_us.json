@@ -693,5 +693,8 @@
   "guide.starkarmory.used_by_none": "No suit uses it.",
   "guide.starkarmory.recipe.cooking": "Furnace",
   "guide.starkarmory.recipe.missing": "Recipe not found: %s",
-  "hud.starkarmory.ability.needs_full_suit": "The full suit is needed"
+  "hud.starkarmory.ability.needs_full_suit": "The full suit is needed",
+  "subtitles.starkarmory.nano_dress": "Nanites form a suit",
+  "subtitles.starkarmory.nano_undress": "Nanites flow back",
+  "subtitles.starkarmory.nano_weapon": "Nanite weapon forms"
 }

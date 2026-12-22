@@ -53,6 +53,11 @@ public final class ActionPoses {
         });
     }
 
+    public static ActionPose pose(LivingEntity entity) {
+        ActionPoses.Entry entry = POSES.get(entity.getId());
+        return entry == null ? ActionPose.NONE : entry.pose;
+    }
+
     public static boolean leftHand(LivingEntity entity) {
         ActionPoses.Entry entry = POSES.get(entity.getId());
         return entry != null && entry.pose == ActionPose.REPULSOR_LEFT;

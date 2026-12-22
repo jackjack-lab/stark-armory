@@ -1,33 +1,48 @@
 package com.starkarmory.client.render;
 
+import com.starkarmory.config.CommonConfig;
+import com.starkarmory.item.SuitArmorItem;
+import com.starkarmory.recall.NanoTiming;
 import com.starkarmory.recall.SuitAssembly;
 import com.starkarmory.recall.SuitPiece;
 import com.starkarmory.suit.DeployType;
 import com.starkarmory.suit.SuitDefinition;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.cache.object.GeoBone;
-import software.bernie.geckolib.cache.object.GeoCube;
-import software.bernie.geckolib.cache.object.GeoQuad;
-import software.bernie.geckolib.cache.object.GeoVertex;
 
+/** Follows the nanotech front on every wearer: which pieces are forming or melting, and how far they are. */
 public final class NanoFormation {
-    public static final float FORM_TICKS = 7.0F;
-    public static final float RETRACT_TICKS = 4.0F;
     private static final float FORGET_AFTER = 5.0F;
-    private static final float MIN_SCALE = 0.02F;
     private static final SuitPiece[] PARTS = SuitPiece.values();
-    private static final Map<Long, NanoFormation.Track> TRACKS = new HashMap<>();
+    private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+    private static final Map<Long, Track> TRACKS = new HashMap<>();
+    /** Slots seen without a nanotech piece in the last tick, by the same key as the tracks. */
+    private static final Set<Long> EMPTY = new HashSet<>();
+
+    /** One piece on its way. progress runs from 0 to 1 over the piece itself, step picks the mask. */
+    public record Cut(int step, boolean melt, float progress) {
+        /** The fresh plates stand out a little, then settle. */
+        public float swell() {
+            return this.melt ? 1.0F - 0.04F * this.progress : 1.0F + 0.05F * Mth.sin(this.progress * Mth.PI);
+        }
+    }
 
     private NanoFormation() {
     }
@@ -40,58 +55,61 @@ public final class NanoFormation {
         return (float)Util.getMillis() / 50.0F;
     }
 
+    /** Pieces still on their way, by ordinal; null when everything in the slot is settled. */
     @Nullable
-    public static float[] progress(Entity entity, EquipmentSlot slot, ItemStack stack, float now) {
+    public static Cut[] progress(Entity entity, EquipmentSlot slot, ItemStack stack, float now) {
         long key = (long)entity.getId() << 4 | slot.ordinal();
         int visible = SuitAssembly.visibleMask(stack, slot);
         int retracting = SuitAssembly.retracting(stack) & visible;
-        NanoFormation.Track track = TRACKS.get(key);
-        if (track == null || track.item != stack.getItem() || now - track.seen > 5.0F) {
+        Track track = TRACKS.get(key);
+        if (track == null || track.item != stack.getItem() || now - track.seen > FORGET_AFTER) {
             if (TRACKS.size() > 64) {
                 TRACKS.values().removeIf(old -> now - old.seen > 100.0F);
             }
 
-            track = new NanoFormation.Track(stack.getItem());
-            track.visible = SuitAssembly.isComplete(stack) && retracting == 0 ? visible : 0;
+            track = new Track(stack.getItem());
+            // A slot this client just saw empty is being formed now, even when its item arrives in one go (legs, boots, helmet).
+            boolean fresh = EMPTY.contains(key);
+            track.visible = !fresh && SuitAssembly.isComplete(stack) && retracting == 0 ? visible : 0;
             TRACKS.put(key, track);
         }
 
-        int formedNow = visible & ~track.visible;
-        int retractNow = retracting & ~track.retracting;
-        float[] out = null;
+        Cut[] out = null;
 
         for (SuitPiece piece : PARTS) {
             int i = piece.ordinal();
             int bit = piece.bit();
-            if ((formedNow & bit) != 0) {
+            if ((visible & ~track.visible & bit) != 0) {
                 track.formed[i] = now;
             }
 
-            if ((retractNow & bit) != 0) {
+            if ((retracting & ~track.retracting & bit) != 0) {
                 track.retract[i] = now;
-            }
-
-            if ((retracting & bit) == 0) {
+            } else if ((retracting & bit) == 0) {
                 track.retract[i] = Float.NaN;
             }
 
-            float p = 1.0F;
-            if (!Float.isNaN(track.retract[i])) {
-                p = 1.0F - Mth.clamp((now - track.retract[i]) / 4.0F, 0.0F, 1.0F);
-            } else if (!Float.isNaN(track.formed[i])) {
-                p = Mth.clamp((now - track.formed[i]) / 7.0F, 0.0F, 1.0F);
-                if (p >= 1.0F) {
+            Cut cut = null;
+            if ((visible & bit) != 0 && !Float.isNaN(track.retract[i])) {
+                float share = Mth.clamp((now - track.retract[i]) / CommonConfig.NANO_MELT_TICKS.get(), 0.0F, 0.999F);
+                cut = new Cut((int)(share * NanoFront.MELT_STEPS), true, share);
+            } else if ((visible & bit) != 0 && !Float.isNaN(track.formed[i])) {
+                float start = NanoTiming.start(piece) / NanoTiming.FORM_REACH;
+                float end = Math.min(1.0F, (NanoTiming.end(piece) + 0.12F) / NanoTiming.FORM_REACH);
+                float share = start + (now - track.formed[i]) / CommonConfig.NANO_FORM_TICKS.get();
+                if (share >= end) {
                     track.formed[i] = Float.NaN;
+                } else {
+                    cut = new Cut((int)(share * NanoFront.FORM_STEPS), false, (share - start) / (end - start));
                 }
             }
 
-            if (p < 1.0F) {
+            if (cut != null) {
                 if (out == null) {
-                    out = new float[PARTS.length];
-                    Arrays.fill(out, 1.0F);
+                    out = new Cut[PARTS.length];
                 }
 
-                out[i] = p;
+                out[i] = cut;
             }
         }
 
@@ -101,122 +119,85 @@ public final class NanoFormation {
         return out;
     }
 
-    public static void growth(BakedGeoModel model, EquipmentSlot slot, float[] parts, Map<String, float[]> out) {
-        for (SuitPiece piece : SuitPiece.of(slot)) {
-            float p = parts[piece.ordinal()];
-            if (!(p >= 1.0F)) {
-                switch (piece) {
-                    case CHEST:
-                        float[] reactor = bounds(model, "reactor");
-                        float[] chest = reactor != null ? reactor : bounds(model, "chest");
-                        if (chest != null) {
-                            Vector3f at = new Vector3f((chest[0] + chest[3]) / 2.0F, (chest[1] + chest[4]) / 2.0F, (chest[2] + chest[5]) / 2.0F);
-                            float s = scale(ease(p));
-                            out.put("chest", transform(at, s, s, s));
-                            if (reactor != null) {
-                                out.put("reactor", transform(at, 1.0F / s, 1.0F / s, 1.0F / s));
-                            }
-                        }
-                        break;
-                    case LEFT_ARM:
-                        sleeve(model, "left_arm", p, out);
-                        break;
-                    case RIGHT_ARM:
-                        sleeve(model, "right_arm", p, out);
-                        break;
-                    case LEFT_GLOVE:
-                        if (parts[SuitPiece.LEFT_ARM.ordinal()] >= 1.0F) {
-                            sleeve(model, "left_hand", p, out);
-                        }
-                        break;
-                    case RIGHT_GLOVE:
-                        if (parts[SuitPiece.RIGHT_ARM.ordinal()] >= 1.0F) {
-                            sleeve(model, "right_hand", p, out);
-                        }
-                        break;
-                    case LEFT_LEG:
-                        sleeve(model, "left_leg", p, out);
-                        break;
-                    case RIGHT_LEG:
-                        sleeve(model, "right_leg", p, out);
-                        break;
-                    case LEFT_BOOT:
-                        sleeve(model, "left_boot", p, out);
-                        break;
-                    case RIGHT_BOOT:
-                        sleeve(model, "right_boot", p, out);
-                        break;
-                    case HELMET:
-                        float[] b = bounds(model, "helmet");
-                        if (b != null) {
-                            float e = ease(p);
-                            float w = scale(0.55F + 0.45F * e);
-                            out.put("helmet", transform(new Vector3f((b[0] + b[3]) / 2.0F, b[1], (b[2] + b[5]) / 2.0F), w, scale(e), w));
-                        }
-                }
-            }
-        }
-    }
+    /** Keeps the clocks running for wearers nobody is drawing, such as oneself in first person, and sheds a few sparks. */
+    public static void tick(ClientLevel level) {
+        float now = now();
+        Set<Long> empty = new HashSet<>();
 
-    private static void sleeve(BakedGeoModel model, String name, float p, Map<String, float[]> out) {
-        if (!(p >= 1.0F)) {
-            float[] b = bounds(model, name);
-            if (b != null) {
-                float e = ease(p);
-                float w = scale(0.45F + 0.55F * e);
-                out.put(name, transform(new Vector3f((b[0] + b[3]) / 2.0F, b[4], (b[2] + b[5]) / 2.0F), w, scale(e), w));
-            }
-        }
-    }
-
-    private static float[] transform(Vector3f at, float sx, float sy, float sz) {
-        return new float[]{at.x, at.y, at.z, sx, sy, sz};
-    }
-
-    private static float ease(float p) {
-        float q = 1.0F - p;
-        return 1.0F - q * q * q;
-    }
-
-    private static float scale(float s) {
-        return Math.max(0.02F, s);
-    }
-
-    @Nullable
-    private static float[] bounds(BakedGeoModel model, String name) {
-        GeoBone bone = model.getBone(name).orElse(null);
-        if (bone != null && !bone.getCubes().isEmpty()) {
-            float[] b = new float[]{Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
-
-            for (GeoCube cube : bone.getCubes()) {
-                for (GeoQuad quad : cube.quads()) {
-                    if (quad != null) {
-                        for (GeoVertex vertex : quad.vertices()) {
-                            Vector3f v = vertex.position();
-                            b[0] = Math.min(b[0], v.x);
-                            b[1] = Math.min(b[1], v.y);
-                            b[2] = Math.min(b[2], v.z);
-                            b[3] = Math.max(b[3], v.x);
-                            b[4] = Math.max(b[4], v.y);
-                            b[5] = Math.max(b[5], v.z);
-                        }
+        for (Player player : level.players()) {
+            for (EquipmentSlot slot : SLOTS) {
+                ItemStack stack = player.getItemBySlot(slot);
+                if (stack.getItem() instanceof SuitArmorItem armor && applies(armor.definition())) {
+                    Cut[] cuts = progress(player, slot, stack, now);
+                    if (cuts != null) {
+                        sparks(level, player, slot, cuts, armor.definition());
                     }
+                } else if (player.tickCount > 20) {
+                    // Not right after joining or changing dimension, when the equipment has yet to arrive.
+                    long key = (long)player.getId() << 4 | slot.ordinal();
+                    TRACKS.remove(key);
+                    empty.add(key);
                 }
             }
-
-            return b[0] <= b[3] ? b : null;
-        } else {
-            return null;
         }
+
+        EMPTY.clear();
+        EMPTY.addAll(empty);
+    }
+
+    /** From 0 to 1 and back while the front is on the arms: in first person they are raised to be seen. */
+    public static float armsRaised(Player player) {
+        ItemStack stack = player.getItemBySlot(EquipmentSlot.CHEST);
+        if (stack.getItem() instanceof SuitArmorItem armor && applies(armor.definition())) {
+            Cut[] cuts = progress(player, EquipmentSlot.CHEST, stack, now());
+            Cut arm = cuts == null ? null : cuts[SuitPiece.RIGHT_ARM.ordinal()];
+            if (arm != null) {
+                return Mth.clamp(Math.min(arm.progress(), 1.0F - arm.progress()) * 6.0F, 0.0F, 1.0F);
+            }
+        }
+
+        return 0.0F;
+    }
+
+    private static void sparks(ClientLevel level, Player player, EquipmentSlot slot, Cut[] cuts, SuitDefinition suit) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean inHead = player == mc.player && mc.options.getCameraType().isFirstPerson();
+        if (player.isInvisible() || inHead && slot == EquipmentSlot.HEAD) {
+            return;
+        }
+
+        RandomSource random = level.random;
+        int rgb = suit.palette().glow();
+        DustParticleOptions dust = new DustParticleOptions(
+            new Vector3f((rgb >> 16 & 0xFF) / 255.0F, (rgb >> 8 & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F), 0.45F
+        );
+
+        for (SuitPiece piece : SuitPiece.BODY) {
+            Cut cut = cuts[piece.ordinal()];
+            if (cut != null && piece.covers(slot) && random.nextInt(3) != 0) {
+                double half = piece == SuitPiece.LEFT_BOOT || piece == SuitPiece.RIGHT_BOOT ? 0.15 : 0.35;
+                // The helmet closes upwards, everything else runs down; melting drains back the other way.
+                double along = (piece == SuitPiece.HELMET ? 2.0F * cut.progress() - 1.0F : 1.0F - 2.0F * cut.progress()) * (cut.melt() ? -half : half);
+                double angle = random.nextDouble() * Math.PI * 2.0;
+                double radius = piece == SuitPiece.CHEST ? 0.08 + 0.25 * (cut.melt() ? 1.0F - cut.progress() : cut.progress()) : 0.17;
+                Vec3 at = piece.anchor(player).add(Math.cos(angle) * radius, along, Math.sin(angle) * radius);
+                level.addParticle(dust, at.x, at.y, at.z, 0.0, 0.0, 0.0);
+            }
+        }
+    }
+
+    public static void clear() {
+        TRACKS.clear();
+        EMPTY.clear();
     }
 
     private static final class Track {
-        Item item;
+        final Item item;
         int visible;
         int retracting;
         float seen;
-        final float[] formed = new float[NanoFormation.PARTS.length];
-        final float[] retract = new float[NanoFormation.PARTS.length];
+        final float[] formed = new float[PARTS.length];
+        final float[] retract = new float[PARTS.length];
 
         Track(Item item) {
             this.item = item;

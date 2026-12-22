@@ -1,0 +1,231 @@
+package com.starkarmory.gametest;
+
+import com.starkarmory.ability.AbilityContext;
+import com.starkarmory.ability.AbilityManager;
+import com.starkarmory.entity.SuitShellEntity;
+import com.starkarmory.recall.AssemblyDelivery;
+import com.starkarmory.recall.DeliveryManager;
+import com.starkarmory.recall.NanoStowDelivery;
+import com.starkarmory.recall.SuitPiece;
+import com.starkarmory.suit.SuitDefinition;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.UUID;
+import java.util.function.Consumer;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.TickEvent.ClientTickEvent;
+import net.minecraftforge.event.TickEvent.Phase;
+import net.minecraftforge.event.TickEvent.RenderTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+
+/** Development only: plays a few scenes in a real client, takes screenshots and quits. See tools/check_visual.sh. */
+@EventBusSubscriber(modid = "starkarmory", value = Dist.CLIENT)
+public final class VisualCheck {
+    private static final boolean ON = Boolean.getBoolean("starkarmory.visual");
+    private static final Minecraft MC = Minecraft.getInstance();
+    private static final TreeMap<Integer, Runnable> SCRIPT = new TreeMap<>();
+    private static boolean opened;
+    private static int clock = -60;
+    private static String shot;
+    private static int last;
+
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent event) {
+        if (!ON || event.phase != Phase.END) {
+            return;
+        }
+
+        if (!opened && MC.screen instanceof TitleScreen) {
+            opened = true;
+            LevelSettings settings = new LevelSettings(
+                "visual", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT
+            );
+            MC.createWorldOpenFlows()
+                .createFreshLevel(
+                    "visual",
+                    settings,
+                    new WorldOptions(1L, false, false),
+                    access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions()
+                );
+        } else if (MC.player != null && MC.level != null && MC.getSingleplayerServer() != null) {
+            if (SCRIPT.isEmpty()) {
+                script();
+            }
+
+            MC.setScreen(null);
+            Runnable step = SCRIPT.get(++clock);
+            if (step != null) {
+                step.run();
+            }
+
+            if (clock > last + 10) {
+                MC.stop();
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRenderTick(RenderTickEvent event) {
+        if (ON && event.phase == Phase.END && shot != null && MC.level != null) {
+            Screenshot.grab(MC.gameDirectory, shot + ".png", MC.getMainRenderTarget(), message -> {
+            });
+            shot = null;
+        }
+    }
+
+    private static void at(int tick, Runnable action) {
+        SCRIPT.merge(tick, action, (a, b) -> () -> {
+            a.run();
+            b.run();
+        });
+        last = Math.max(last, tick);
+    }
+
+    private static void shoot(int tick, String name) {
+        at(tick, () -> shot = name);
+    }
+
+    private static void server(int tick, Consumer<ServerPlayer> action) {
+        at(tick, () -> MC.getSingleplayerServer().execute(() -> action.accept(MC.getSingleplayerServer().getPlayerList().getPlayers().get(0))));
+    }
+
+    private static void view(int tick, CameraType camera, float pitch) {
+        at(tick, () -> {
+            MC.options.setCameraType(camera);
+            MC.player.setXRot(pitch);
+        });
+    }
+
+    private static void ability(int tick, String id, boolean down) {
+        server(tick, p -> AbilityManager.onInput(p, new net.minecraft.resources.ResourceLocation("starkarmory", id), down, AbilityContext.NO_TARGETS));
+    }
+
+    private static void strip(ServerPlayer player) {
+        for (EquipmentSlot slot : com.starkarmory.block.entity.SuitRack.SLOTS) {
+            player.setItemSlot(slot, ItemStack.EMPTY);
+        }
+    }
+
+    private static void dress(int tick) {
+        server(tick, p -> {
+            strip(p);
+            SuitDefinition suit = TestSuits.suit("mark_50");
+            DeliveryManager.start(new AssemblyDelivery(
+                p.serverLevel(), null, p, p.getUUID(), suit, TestSuits.items(suit), AssemblyDelivery.Style.NANO, Map.of(), false
+            ));
+        });
+    }
+
+    private static void script() {
+        server(1, p -> {
+            p.getInventory().clearContent();
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(6000L);
+            level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+        });
+        // 1. Dressing, seen from the front.
+        view(5, CameraType.THIRD_PERSON_FRONT, 5.0F);
+        dress(10);
+        for (int t : new int[]{7, 12, 17, 23, 29, 33, 45}) {
+            shoot(10 + t, String.format("1_dress_%02d", t));
+        }
+
+        // 2. The same on one's own arm.
+        view(60, CameraType.FIRST_PERSON, 0.0F);
+        dress(65);
+        for (int t : new int[]{12, 15, 18, 21, 24}) {
+            shoot(65 + t, "2_first_person_" + t);
+        }
+
+        shoot(65 + 45, "2_first_person_done");
+        // 3. Aiming, first and third person, then the shot.
+        ability(115, "repulsor", true);
+        shoot(120, "3_aim_start");
+        shoot(142, "3_aim_charged");
+        server(143, AbilityManager::fireAimed);
+        shoot(145, "3_aim_recoil");
+        view(146, CameraType.THIRD_PERSON_FRONT, -8.0F);
+        shoot(172, "3_aim_front");
+        ability(174, "repulsor", false);
+        // 4. Weapons out of the hand.
+        ability(185, "nano_blades", true);
+        shoot(188, "4_blade_growing");
+        shoot(198, "4_blade");
+        ability(210, "nano_shield", true);
+        shoot(222, "4_shield");
+        ability(225, "nano_blades", true);
+        ability(226, "nano_shield", true);
+        ability(240, "nano_cannon", true);
+        shoot(245, "4_cannon_growing");
+        shoot(252, "4_cannon");
+        // 5. Undressing.
+        view(270, CameraType.THIRD_PERSON_FRONT, 5.0F);
+        server(275, p -> {
+            NonNullList<ItemStack> items = NonNullList.withSize(4, ItemStack.EMPTY);
+            for (EquipmentSlot slot : com.starkarmory.block.entity.SuitRack.SLOTS) {
+                items.set(com.starkarmory.block.entity.SuitRack.index(slot), p.getItemBySlot(slot));
+            }
+
+            DeliveryManager.start(new NanoStowDelivery(p.serverLevel(), UUID.randomUUID(), p, items));
+        });
+        for (int t : new int[]{5, 9, 13, 17, 21}) {
+            shoot(275 + t, String.format("5_undress_%02d", t));
+        }
+
+        // 6. The Legion: on the ground, aiming, in flight.
+        view(310, CameraType.THIRD_PERSON_FRONT, 12.0F);
+        server(311, p -> {
+            strip(p);
+            TestSuits.wear(p, TestSuits.suit("mark_3"), SuitPiece.BODY.toArray(new SuitPiece[0]));
+            String[] suits = {"mark_7", "mark_17", "mark_21", "mark_33", "mark_42", "mark_45", "mark_22", "mark_16"};
+            for (int i = 0; i < suits.length; i++) {
+                SuitDefinition suit = TestSuits.suit(suits[i]);
+                Vec3 at = p.position().add(i * 2 - 7, 6.0, -6.0);
+                SuitShellEntity shell = SuitShellEntity.create(p.serverLevel(), suit, TestSuits.items(suit), at, 0.0F, null, p.getUUID());
+                p.serverLevel().addFreshEntity(shell);
+                shell.follow(i);
+            }
+        });
+        shoot(325, "6_legion_landing");
+        shoot(390, "6_legion_ground");
+        ability(392, "repulsor", true);
+        shoot(425, "6_legion_aims");
+        ability(428, "repulsor", false);
+        at(440, () -> MC.options.keyUp.setDown(true));
+        shoot(452, "6_legion_walks");
+        server(453, p -> p.teleportTo(p.getX(), p.getY() + 25.0, p.getZ()));
+        at(457, () -> {
+            MC.player.getAbilities().flying = true;
+            MC.player.onUpdateAbilities();
+        });
+        view(481, CameraType.THIRD_PERSON_BACK, 10.0F);
+        shoot(500, "6_legion_flies");
+        for (int t = 501; t < 520; t++) {
+            at(t, () -> MC.player.setYRot(MC.player.getYRot() + 4.0F));
+        }
+
+        shoot(514, "6_legion_turns");
+        at(520, () -> MC.options.keyUp.setDown(false));
+        view(521, CameraType.THIRD_PERSON_FRONT, 5.0F);
+        shoot(550, "6_legion_hovers");
+    }
+}

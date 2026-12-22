@@ -142,5 +142,47 @@
       }
     ],
     "subtitle": "subtitles.starkarmory.laser"
+  },
+  "nano_dress": {
+    "sounds": [
+      {
+        "name": "starkarmory:nano_dress_1"
+      },
+      {
+        "name": "starkarmory:nano_dress_2"
+      },
+      {
+        "name": "starkarmory:nano_dress_3"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.nano_dress"
+  },
+  "nano_undress": {
+    "sounds": [
+      {
+        "name": "starkarmory:nano_undress_1"
+      },
+      {
+        "name": "starkarmory:nano_undress_2"
+      },
+      {
+        "name": "starkarmory:nano_undress_3"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.nano_undress"
+  },
+  "nano_weapon": {
+    "sounds": [
+      {
+        "name": "starkarmory:nano_weapon_1"
+      },
+      {
+        "name": "starkarmory:nano_weapon_2"
+      },
+      {
+        "name": "starkarmory:nano_weapon_3"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.nano_weapon"
   }
 }

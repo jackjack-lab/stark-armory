@@ -38,6 +38,7 @@ public final class SuitDamageLayer extends GeoRenderLayer<SuitArmorItem> {
             float ratio = SuitIntegrity.ratio(stack);
             if (!(ratio >= 0.5F)) {
                 RenderType cracks = RenderType.armorCutoutNoCull(ratio < 0.2F ? HEAVY_CRACKS : CRACKS);
+                this.armorRenderer.drawingCracks = true;
                 this.getRenderer()
                     .reRender(
                         bakedModel,
@@ -54,6 +55,7 @@ public final class SuitDamageLayer extends GeoRenderLayer<SuitArmorItem> {
                         1.0F,
                         1.0F
                     );
+                this.armorRenderer.drawingCracks = false;
             }
         }
     }

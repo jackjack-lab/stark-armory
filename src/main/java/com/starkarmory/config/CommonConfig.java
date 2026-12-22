@@ -68,6 +68,9 @@ public final class CommonConfig {
     public static final DoubleValue SLAM_MAX_KNOCKBACK;
     public static final BooleanValue SLAM_BREAKS_BLOCKS;
     public static final DoubleValue SLAM_LEGION_SHARE;
+    public static final IntValue NANO_FORM_TICKS;
+    public static final IntValue NANO_MELT_TICKS;
+    public static final IntValue NANO_WEAPON_TICKS;
     public static final DoubleValue LEGION_SPACING;
     public static final IntValue LEGION_DELAY_MIN;
     public static final IntValue LEGION_DELAY_MAX;
@@ -105,6 +108,11 @@ public final class CommonConfig {
         REPULSOR_CHARGE_TICKS = b.comment("Ticks an aiming hand needs to reach full power").defineInRange("chargeTicks", 24, 1, 400);
         REPULSOR_MIN_POWER = b.comment("Power of a shot fired without charging").defineInRange("minPower", 0.3, 0.0, 1.0);
         REPULSOR_SHOT_DELAY = b.comment("Shortest pause in ticks between two shots").defineInRange("shotDelay", 5, 0, 200);
+        b.pop();
+        b.push("nanotech");
+        NANO_FORM_TICKS = b.comment("Ticks a nanotech suit takes to form").defineInRange("formTicks", 32, 8, 200);
+        NANO_MELT_TICKS = b.comment("Ticks a nanotech suit takes to flow back into the reactor").defineInRange("meltTicks", 20, 6, 200);
+        NANO_WEAPON_TICKS = b.comment("Ticks a nanotech weapon takes to grow out of the hand").defineInRange("weaponTicks", 7, 2, 40);
         b.pop();
         b.push("diveSlam");
         SLAM_PITCH = b.comment("How far down, in degrees, the pilot must look for a dive to end in a slam").defineInRange("pitch", 50.0, 0.0, 90.0);

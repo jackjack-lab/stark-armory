@@ -24,8 +24,7 @@ public final class NanoCannonAbility extends Ability {
         ServerPlayer player = ctx.player();
         ctx.state().startChannel(this, 17, 1.0F);
         showPose(player, ActionPose.CANNON, 16, true);
-        showFx(player, AbilityFx.NANO_FORM, 10, 1.0F);
-        playSound(player, ModSounds.NANO_FORM.get(), 1.0F, 1.0F);
+        playSound(player, ModSounds.NANO_WEAPON.get(), 1.0F, 0.9F);
         playSound(player, ModSounds.REPULSOR_CHARGE.get(), 1.2F, 0.5F);
         return true;
     }

@@ -3,6 +3,7 @@ package com.starkarmory.client.recall;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.starkarmory.client.ability.ActionPoses;
+import com.starkarmory.client.render.NanoFormation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
@@ -38,6 +39,23 @@ public final class RecallHand {
                     armTransform(pose, side);
                     renderArm(pose, event.getMultiBufferSource(), event.getPackedLight(), player, right);
                     pose.popPose();
+                }
+
+                return;
+            }
+
+            float raised = NanoFormation.armsRaised(player);
+            if (raised > 0.0F) {
+                event.setCanceled(true);
+                if (event.getHand() == InteractionHand.MAIN_HAND) {
+                    for (int side = -1; side <= 1; side += 2) {
+                        PoseStack pose = event.getPoseStack();
+                        pose.pushPose();
+                        pose.translate(side * 0.08F, -0.9F * (1.0F - raised), 0.0F);
+                        armTransform(pose, side);
+                        renderArm(pose, event.getMultiBufferSource(), event.getPackedLight(), player, side > 0);
+                        pose.popPose();
+                    }
                 }
 
                 return;

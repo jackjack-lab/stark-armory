@@ -28,6 +28,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -107,6 +108,12 @@ public class SuitArmorItem extends ArmorItem implements GeoItem {
         }
 
         return builder.build();
+    }
+
+    /** The vanilla armour layer asks for a texture too: without this it looks for a file that does not exist. */
+    @Override
+    public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
+        return "starkarmory:textures/armor/" + this.definition.id() + ".png";
     }
 
     @Override

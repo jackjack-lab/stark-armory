@@ -1,5 +1,6 @@
 package com.starkarmory.client.render;
 
+import org.jetbrains.annotations.Nullable;
 import com.starkarmory.recall.SuitAssembly;
 import com.starkarmory.recall.SuitPiece;
 import com.starkarmory.suit.ModelAttachment;
@@ -20,6 +21,18 @@ public final class SuitBones {
     private static final Map<SuitPiece, List<String>> PIECE_BONES = new EnumMap<>(SuitPiece.class);
 
     private SuitBones() {
+    }
+
+    /** The piece whose outermost bone this is. */
+    @Nullable
+    public static SuitPiece pieceOf(String bone) {
+        for (Entry<SuitPiece, List<String>> e : PIECE_BONES.entrySet()) {
+            if (e.getValue().contains(bone)) {
+                return e.getKey();
+            }
+        }
+
+        return null;
     }
 
     public static void resetBelowRoots(BakedGeoModel model) {

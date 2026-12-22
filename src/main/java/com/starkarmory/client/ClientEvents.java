@@ -1,5 +1,8 @@
 package com.starkarmory.client;
 
+import net.minecraftforge.client.event.RenderArmEvent;
+import com.starkarmory.client.render.FirstPersonArm;
+import com.starkarmory.client.render.NanoFormation;
 import com.starkarmory.client.ability.AbilityCooldowns;
 import com.starkarmory.client.ability.AbilityFxClient;
 import com.starkarmory.client.ability.ActionPoses;
@@ -67,6 +70,7 @@ public final class ClientEvents {
                 ActionPoses.tick(mc.level);
                 BeamEffects.tick(mc.level);
                 AbilityFxClient.tick(mc.level);
+                NanoFormation.tick(mc.level);
             }
         }
     }
@@ -128,6 +132,11 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent
+    public static void onRenderArm(RenderArmEvent event) {
+        FirstPersonArm.render(event);
+    }
+
+    @SubscribeEvent
     public static void onMovementInput(MovementInputUpdateEvent event) {
         RemoteView.steer(event);
     }
@@ -161,6 +170,7 @@ public final class ClientEvents {
         AbilityCooldowns.clear();
         ActionPoses.clear();
         BeamEffects.clear();
+        NanoFormation.clear();
         AbilityFxClient.clear();
         ClientResearch.clear();
         ClientArmory.clear();
