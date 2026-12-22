@@ -70,14 +70,14 @@ public final class SuitTraits {
     }
 
     public static boolean has(LivingEntity entity, SuitTrait trait) {
-        SuitDefinition suit = SuitArmorItem.fullSet(entity);
+        SuitDefinition suit = SuitCapabilities.fullSuit(entity);
         return suit == null ? false : suit.has(trait) || suit.modular() && SuitModule.of(entity.getItemBySlot(EquipmentSlot.CHEST)).grants(trait);
     }
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent event) {
         if (event.phase == Phase.END && event.player instanceof ServerPlayer player && player.isAlive()) {
-            SuitDefinition suit = SuitArmorItem.fullSet(player);
+            SuitDefinition suit = SuitCapabilities.fullSuit(player);
             if (suit != null) {
                 ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
                 int age = player.tickCount;

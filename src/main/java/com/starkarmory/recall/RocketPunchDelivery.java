@@ -79,7 +79,7 @@ public final class RocketPunchDelivery extends Delivery {
                 RecallFx.lock(this.level, owner, this.piece);
                 this.finish();
             } else {
-                this.entity.plan(this.piece.anchor(owner), owner.yBodyRot, true);
+                this.entity.dock(owner);
             }
         } else {
             this.finishNow();

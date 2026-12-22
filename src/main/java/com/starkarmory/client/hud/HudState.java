@@ -4,6 +4,7 @@ import com.starkarmory.config.ClientConfig;
 import com.starkarmory.entity.MechEntity;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.suit.SuitAccess;
+import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.suit.SuitDefinition;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -32,7 +33,7 @@ public final class HudState {
         }
 
         ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
-        return helmet.getItem() instanceof SuitArmorItem && !SuitArmorItem.isFaceplateOpen(helmet);
+        return SuitCapabilities.of(player).helmet() && !SuitArmorItem.isFaceplateOpen(helmet);
     }
 
     @Nullable

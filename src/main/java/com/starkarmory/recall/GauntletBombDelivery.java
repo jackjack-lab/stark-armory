@@ -105,7 +105,7 @@ public final class GauntletBombDelivery extends Delivery {
                         return;
                     }
 
-                    this.entity.plan(SuitPiece.RIGHT_GLOVE.anchor(owner), owner.yBodyRot, true);
+                    this.entity.dock(owner);
             }
         } else {
             this.finishNow();
@@ -171,7 +171,7 @@ public final class GauntletBombDelivery extends Delivery {
         AbilityExplosions.detonate(this.entity, owner, at, 3.0F, this.damage);
         this.phase = GauntletBombDelivery.Phase.RETURNING;
         this.stuckTo = -1;
-        this.entity.plan(SuitPiece.RIGHT_GLOVE.anchor(owner), owner.yBodyRot, true);
+        this.entity.dock(owner);
     }
 
     @Override

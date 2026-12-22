@@ -1,5 +1,6 @@
 package com.starkarmory.block.entity;
 
+import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.registry.ModBlockEntities;
 import com.starkarmory.registry.ModSounds;
@@ -74,7 +75,7 @@ public class GantryBlockEntity extends StarkBlockEntity implements DropsContents
             this.standTicks = still ? this.standTicks + 1 : 0;
             if (this.rack.isComplete() && this.standTicks >= 20) {
                 this.start(player, false);
-            } else if (this.rack.isEmpty() && player.isShiftKeyDown() && this.standTicks >= 30 && SuitArmorItem.fullSet(player) != null) {
+            } else if (this.rack.isEmpty() && player.isShiftKeyDown() && this.standTicks >= 30 && SuitCapabilities.fullSuit(player) != null) {
                 this.start(player, true);
             }
         } else {
@@ -92,7 +93,7 @@ public class GantryBlockEntity extends StarkBlockEntity implements DropsContents
     private void start(Player player, boolean undress) {
         this.occupant = player.getUUID();
         this.undressing = undress;
-        this.undressSuit = undress ? SuitArmorItem.fullSet(player) : null;
+        this.undressSuit = undress ? SuitCapabilities.fullSuit(player) : null;
         this.step = 0;
         this.stepTicks = 10;
         player.displayClientMessage(Component.translatable(undress ? "message.starkarmory.gantry_undress" : "message.starkarmory.gantry_dress"), true);

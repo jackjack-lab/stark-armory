@@ -31,6 +31,8 @@ public final class StarkPlayerData {
     private boolean flightStateSent;
     private FlightState lastFlightState = FlightState.NONE;
     private int landingTicks;
+    private int flightGrace;
+    private boolean hadFlightPieces;
     private int energyWarningBand;
     private boolean nightVisionApplied;
     private float pendingEnergyDrain;
@@ -123,6 +125,22 @@ public final class StarkPlayerData {
     public void setLastFlightState(FlightState s) {
         this.lastFlightState = s;
         this.flightStateSent = true;
+    }
+
+    public int flightGrace() {
+        return this.flightGrace;
+    }
+
+    public void setFlightGrace(int ticks) {
+        this.flightGrace = ticks;
+    }
+
+    public boolean hadFlightPieces() {
+        return this.hadFlightPieces;
+    }
+
+    public void setHadFlightPieces(boolean v) {
+        this.hadFlightPieces = v;
     }
 
     public int landingTicks() {

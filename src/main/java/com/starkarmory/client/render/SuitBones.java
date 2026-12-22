@@ -32,7 +32,7 @@ public final class SuitBones {
 
     public static void hideMissing(BakedGeoModel model, ItemStack stack, EquipmentSlot slot) {
         int mask = SuitAssembly.visibleMask(stack, slot);
-        if (mask != SuitPiece.fullMask(slot)) {
+        if (mask != SuitPiece.withGloves(SuitPiece.fullMask(slot))) {
             switch (slot) {
                 case CHEST:
                     if (!has(mask, SuitPiece.CHEST)) {
@@ -52,11 +52,11 @@ public final class SuitBones {
                     }
                     break;
                 case FEET:
-                    if (!has(mask, SuitPiece.RIGHT_LEG)) {
+                    if (!has(mask, SuitPiece.RIGHT_BOOT)) {
                         bone(model, "right_boot", b -> b.setHidden(true));
                     }
 
-                    if (!has(mask, SuitPiece.LEFT_LEG)) {
+                    if (!has(mask, SuitPiece.LEFT_BOOT)) {
                         bone(model, "left_boot", b -> b.setHidden(true));
                     }
                     break;
@@ -141,7 +141,7 @@ public final class SuitBones {
 
     private static boolean isOtherPart(String name, SuitPiece piece) {
         for (Entry<SuitPiece, List<String>> e : PIECE_BONES.entrySet()) {
-            if (e.getKey() != piece && e.getValue().contains(name)) {
+            if (e.getKey() != piece && !piece.carries(e.getKey()) && e.getValue().contains(name)) {
                 return true;
             }
         }
@@ -211,7 +211,9 @@ public final class SuitBones {
         PIECE_BONES.put(SuitPiece.RIGHT_ARM, List.of("right_arm"));
         PIECE_BONES.put(SuitPiece.LEFT_GLOVE, List.of("left_hand"));
         PIECE_BONES.put(SuitPiece.RIGHT_GLOVE, List.of("right_hand"));
-        PIECE_BONES.put(SuitPiece.LEFT_LEG, List.of("left_leg", "left_boot"));
-        PIECE_BONES.put(SuitPiece.RIGHT_LEG, List.of("right_leg", "right_boot"));
+        PIECE_BONES.put(SuitPiece.LEFT_LEG, List.of("left_leg"));
+        PIECE_BONES.put(SuitPiece.LEFT_BOOT, List.of("left_boot"));
+        PIECE_BONES.put(SuitPiece.RIGHT_BOOT, List.of("right_boot"));
+        PIECE_BONES.put(SuitPiece.RIGHT_LEG, List.of("right_leg"));
     }
 }

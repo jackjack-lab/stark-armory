@@ -37,6 +37,23 @@ public final class CommonConfig {
     public static final IntValue SENTRY_RANGE;
     public static final IntValue REMOTE_PILOT_RANGE;
 
+    public static final DoubleValue PARTIAL_FLIGHT_BOOTS;
+    public static final DoubleValue PARTIAL_FLIGHT_LEGS;
+    public static final DoubleValue PARTIAL_FLIGHT_CHEST;
+    public static final DoubleValue PARTIAL_WEAPON_POWER;
+    public static final DoubleValue LEGS_SPEED_BONUS;
+    public static final DoubleValue LEGS_JUMP_BONUS;
+    public static final DoubleValue ARM_PUNCH_BONUS;
+    public static final IntValue PIECE_RESERVE;
+    public static final IntValue BOOT_LOSS_GRACE;
+    public static final IntValue PIECE_GAP_MIN;
+    public static final IntValue PIECE_GAP_MAX;
+    public static final DoubleValue PIECE_CLOSING_SPEED;
+    public static final DoubleValue PIECE_CLOSING_GROWTH;
+    public static final DoubleValue PIECE_LATCH_RADIUS;
+    public static final DoubleValue PIECE_DOCK_RADIUS;
+    public static final IntValue PIECE_TIMEOUT;
+
     private CommonConfig() {
     }
 
@@ -87,6 +104,26 @@ public final class CommonConfig {
         IMPLANT_KEPT_ON_DEATH = b.comment("The recall implant stays installed after death").define("implantKeptOnDeath", true);
         AUTOCATCH_FALL_DISTANCE = b.comment("Blocks of free fall after which recall bracelets call their suit")
             .defineInRange("autocatchFallDistance", 30, 4, 1000);
+        b.pop();
+        b.push("partialSuit");
+        PARTIAL_FLIGHT_BOOTS = b.comment("Share of the flight speed given by both boots alone").defineInRange("flightBoots", 0.35, 0.05, 1.0);
+        PARTIAL_FLIGHT_LEGS = b.comment("Flight speed share added by both legs").defineInRange("flightLegs", 0.25, 0.0, 1.0);
+        PARTIAL_FLIGHT_CHEST = b.comment("Flight speed share added by the chest").defineInRange("flightChest", 0.25, 0.0, 1.0);
+        PARTIAL_WEAPON_POWER = b.comment("Power of repulsors and unibeam when only the chest feeds them").defineInRange("weaponPower", 0.6, 0.0, 1.0);
+        LEGS_SPEED_BONUS = b.comment("Walking speed bonus of both powered legs").defineInRange("legsSpeedBonus", 0.2, 0.0, 2.0);
+        LEGS_JUMP_BONUS = b.comment("Upward speed both powered legs add to a jump").defineInRange("legsJumpBonus", 0.12, 0.0, 1.0);
+        ARM_PUNCH_BONUS = b.comment("Extra damage of a bare-handed punch with an armored arm").defineInRange("armPunchBonus", 4.0, 0.0, 100.0);
+        PIECE_RESERVE = b.comment("FE stored inside every piece, used while the chest is missing").defineInRange("pieceReserve", 3000, 0, 1000000);
+        BOOT_LOSS_GRACE = b.comment("Ticks of unstable flight after losing the pieces that kept you in the air").defineInRange("bootLossTicks", 20, 0, 200);
+        b.pop();
+        b.push("pieces");
+        PIECE_GAP_MIN = b.comment("Shortest pause in ticks between two pieces of a called suit").defineInRange("gapMin", 5, 0, 200);
+        PIECE_GAP_MAX = b.comment("Longest pause in ticks between two pieces of a called suit").defineInRange("gapMax", 25, 0, 200);
+        PIECE_CLOSING_SPEED = b.comment("How much faster than its wearer a piece flies at first (blocks per tick)").defineInRange("closingSpeed", 1.1, 0.1, 10.0);
+        PIECE_CLOSING_GROWTH = b.comment("How much that margin grows every tick").defineInRange("closingGrowth", 0.02, 0.0, 1.0);
+        PIECE_LATCH_RADIUS = b.comment("Radius around the body point where a passing piece latches on at once").defineInRange("latchRadius", 1.2, 0.2, 8.0);
+        PIECE_DOCK_RADIUS = b.comment("Distance at which a piece starts following the body and closing on it").defineInRange("dockRadius", 3.0, 0.5, 16.0);
+        PIECE_TIMEOUT = b.comment("Ticks after which a piece still in flight attaches anyway").defineInRange("timeout", 160, 20, 1200);
         b.pop();
         b.push("protocols");
         LEGION_MAX = b.comment("Most Legion suits the House Party protocol deploys at once").defineInRange("legionMax", 16, 1, 64);

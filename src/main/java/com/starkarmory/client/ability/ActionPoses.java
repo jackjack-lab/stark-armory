@@ -1,5 +1,6 @@
 package com.starkarmory.client.ability;
 
+import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.ability.AbilityTargets;
 import com.starkarmory.ability.AbilityToggles;
 import com.starkarmory.ability.ActionPose;
@@ -132,7 +133,7 @@ public final class ActionPoses {
         return chest.getItem() instanceof SuitArmorItem
             && AbilityToggles.anyOn(chest)
             && AbilityToggles.anyActive(chest, NanoShieldAbility.class)
-            && SuitArmorItem.fullSet(entity) != null;
+            && SuitCapabilities.fullSuit(entity) != null;
     }
 
     private static void gather(ClientLevel level, LivingEntity entity, ActionPose pose) {

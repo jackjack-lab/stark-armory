@@ -2,6 +2,7 @@ package com.starkarmory.entity;
 
 import com.starkarmory.ability.AbilityTargets;
 import com.starkarmory.client.recall.PieceEffects;
+import com.starkarmory.config.CommonConfig;
 import com.starkarmory.recall.PieceSteering;
 import com.starkarmory.recall.SuitPiece;
 import com.starkarmory.registry.ModDamageTypes;
@@ -38,6 +39,7 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
     private static final EntityDataAccessor<Byte> PIECE = SynchedEntityData.defineId(SuitPieceEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<String> SUIT = SynchedEntityData.defineId(SuitPieceEntity.class, EntityDataSerializers.STRING);
     private static final int STUCK_TICKS = 60;
+    private static final int DOCK_STUCK_TICKS = 10;
     private static final int NOCLIP_TICKS = 30;
     private static final double LOCK_DISTANCE = 0.4;
     private static final float MAX_LEAN = 35.0F;
@@ -67,6 +69,18 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
     private float lerpYRot;
     private float lerpXRot;
     private boolean effectsStarted;
+    private static final double TELEPORT_SQR = 144.0;
+    @Nullable
+    private LivingEntity dockTarget;
+    @Nullable
+    private Vec3 lastWearerPos;
+    private Vec3 wearerVelocity = Vec3.ZERO;
+    /** Velocity in the wearer's frame: this is what steering controls while docking. */
+    private Vec3 approach = Vec3.ZERO;
+    private int dockAge;
+    private int lockAge = -1;
+    private int lockDuration;
+    private Vec3 lockOffset = Vec3.ZERO;
 
     public SuitPieceEntity(EntityType<? extends SuitPieceEntity> type, Level level) {
         super(type, level);
@@ -105,6 +119,111 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
         this.goal = goal;
         this.goalYaw = goalYaw;
         this.lockable = lockable;
+    }
+
+    /**
+     * Flies onto the body of a wearer who may be running, falling or flying. Steering happens in the wearer's
+     * own frame, so the piece always gains on them by its closing speed, however fast they move.
+     */
+    public void dock(LivingEntity wearer) {
+        if (this.dockTarget != wearer) {
+            this.dockTarget = wearer;
+            this.lastWearerPos = null;
+            this.wearerVelocity = Vec3.ZERO;
+            this.dockAge = 0;
+            this.lockAge = -1;
+            this.lockable = true;
+        }
+    }
+
+    /** Ticks spent chasing the wearer. */
+    public int dockAge() {
+        return this.dockAge;
+    }
+
+    private void dockTick(LivingEntity wearer) {
+        Vec3 position = wearer.position();
+        Vec3 moved = this.lastWearerPos == null ? Vec3.ZERO : position.subtract(this.lastWearerPos);
+        if (moved.lengthSqr() > TELEPORT_SQR) {
+            moved = Vec3.ZERO;
+        }
+
+        if (this.lastWearerPos == null) {
+            this.approach = this.getDeltaMovement();
+        }
+
+        this.lastWearerPos = position;
+        this.wearerVelocity = this.wearerVelocity.lerp(moved, 0.6);
+        this.dockAge++;
+        this.goal = this.piece().anchor(wearer);
+        this.goalYaw = wearer.yBodyRot;
+        if (this.arrived) {
+            this.setDeltaMovement(Vec3.ZERO);
+            this.setCenter(this.goal);
+        } else if (this.lockAge >= 0) {
+            this.closeOn();
+        } else {
+            this.chase();
+        }
+    }
+
+    private void chase() {
+        double runningSpeed = this.wearerVelocity.length();
+        double closing = this.maxSpeed / 1.1 * CommonConfig.PIECE_CLOSING_SPEED.get() + this.dockAge * CommonConfig.PIECE_CLOSING_GROWTH.get();
+        double force = this.maxForce + this.dockAge * 0.01;
+        Vec3 center = this.center();
+        Vec3 predicted = this.goal.add(this.wearerVelocity);
+        this.trackStuck(center.distanceTo(this.goal));
+        boolean ghost = this.noclipTicks > 0;
+        if (ghost) {
+            this.noclipTicks--;
+        }
+
+        this.noPhysics = ghost;
+        this.approach = PieceSteering.step(this.level(), this, center, this.approach, this.goal, closing, force, !ghost, this.getId());
+        Vec3 velocity = this.approach.add(this.wearerVelocity);
+        this.setDeltaMovement(velocity);
+        this.move(MoverType.SELF, velocity);
+        if (!ghost && (this.horizontalCollision || this.verticalCollision)) {
+            this.approach = this.approach.scale(0.6);
+        }
+
+        this.setDeltaMovement(velocity);
+        Vec3 from = center.subtract(this.goal);
+        Vec3 to = this.center().subtract(predicted);
+        double miss = closestToOrigin(from, to);
+        double latch = CommonConfig.PIECE_LATCH_RADIUS.get() + 0.35 * runningSpeed;
+        double dock = CommonConfig.PIECE_DOCK_RADIUS.get() + 0.5 * runningSpeed;
+        this.orient(velocity, to.length());
+        if (miss <= dock) {
+            this.lockAge = 0;
+            this.lockDuration = miss <= latch ? 4 : 6;
+            this.lockOffset = to.length() > dock ? to.normalize().scale(dock) : to;
+            this.noPhysics = true;
+        } else {
+            this.strike(velocity);
+        }
+    }
+
+    private void closeOn() {
+        this.lockAge++;
+        double left = 1.0 - Math.min(1.0, (double)this.lockAge / this.lockDuration);
+        this.setCenter(this.goal.add(this.lockOffset.scale(left * left)));
+        this.setDeltaMovement(this.wearerVelocity);
+        this.setYRot(Mth.rotLerp(0.5F, this.getYRot(), this.goalYaw));
+        this.setXRot(this.getXRot() * 0.5F);
+        if (this.lockAge >= this.lockDuration) {
+            this.arrived = true;
+            this.setYRot(this.goalYaw);
+        }
+    }
+
+    /** Smallest distance from the origin to the segment a-b: a fast piece cannot jump over its target. */
+    private static double closestToOrigin(Vec3 a, Vec3 b) {
+        Vec3 path = b.subtract(a);
+        double lengthSqr = path.lengthSqr();
+        double t = lengthSqr < 1.0E-8 ? 0.0 : Mth.clamp(-a.dot(path) / lengthSqr, 0.0, 1.0);
+        return a.add(path.scale(t)).length();
     }
 
     public SuitPieceEntity tune(double maxSpeed, double maxForce, float impactDamage) {
@@ -162,7 +281,13 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
     }
 
     private void serverTick() {
-        if (this.arrived) {
+        if (this.dockTarget != null) {
+            if (this.dockTarget.isRemoved() || this.dockTarget.level() != this.level()) {
+                this.setDeltaMovement(Vec3.ZERO);
+            } else {
+                this.dockTick(this.dockTarget);
+            }
+        } else if (this.arrived) {
             this.setDeltaMovement(Vec3.ZERO);
             this.setCenter(this.goal);
         } else {
@@ -204,7 +329,7 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
 
     private void trackStuck(double distance) {
         if (!(distance < 1.5) && !(distance < this.bestDistance - 0.1)) {
-            if (++this.stuckTicks > 60) {
+            if (++this.stuckTicks > (this.dockTarget == null ? STUCK_TICKS : DOCK_STUCK_TICKS)) {
                 this.noclipTicks = 30;
                 this.stuckTicks = 0;
                 this.bestDistance = distance;

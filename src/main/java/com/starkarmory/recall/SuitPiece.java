@@ -8,17 +8,21 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 public enum SuitPiece {
-    LEFT_LEG(0, new EquipmentSlot[]{EquipmentSlot.LEGS, EquipmentSlot.FEET}, 2.0, 6.0),
-    RIGHT_LEG(0, new EquipmentSlot[]{EquipmentSlot.LEGS, EquipmentSlot.FEET}, -2.0, 6.0),
+    LEFT_LEG(0, new EquipmentSlot[]{EquipmentSlot.LEGS}, 2.0, 8.5),
+    RIGHT_LEG(0, new EquipmentSlot[]{EquipmentSlot.LEGS}, -2.0, 8.5),
+    /** The gloves belong to the arms; on their own they only exist as launched weapons. */
     LEFT_GLOVE(1, new EquipmentSlot[]{EquipmentSlot.CHEST}, 6.0, 11.3),
     RIGHT_GLOVE(1, new EquipmentSlot[]{EquipmentSlot.CHEST}, -6.0, 11.3),
     LEFT_ARM(2, new EquipmentSlot[]{EquipmentSlot.CHEST}, 6.0, 18.5),
     RIGHT_ARM(2, new EquipmentSlot[]{EquipmentSlot.CHEST}, -6.0, 18.5),
     CHEST(3, new EquipmentSlot[]{EquipmentSlot.CHEST}, 0.0, 18.0),
-    HELMET(4, new EquipmentSlot[]{EquipmentSlot.HEAD}, 0.0, 28.0);
+    HELMET(4, new EquipmentSlot[]{EquipmentSlot.HEAD}, 0.0, 28.0),
+    LEFT_BOOT(0, new EquipmentSlot[]{EquipmentSlot.FEET}, 2.0, 2.0),
+    RIGHT_BOOT(0, new EquipmentSlot[]{EquipmentSlot.FEET}, -2.0, 2.0);
 
     private static final SuitPiece[] VALUES = values();
-    public static final int STAGES = 5;
+    /** The eight pieces a suit is built from. */
+    public static final List<SuitPiece> BODY = List.of(HELMET, CHEST, LEFT_ARM, RIGHT_ARM, LEFT_LEG, RIGHT_LEG, LEFT_BOOT, RIGHT_BOOT);
     private final int stage;
     private final EquipmentSlot[] slots;
     private final double modelX;
@@ -33,6 +37,34 @@ public enum SuitPiece {
 
     public static SuitPiece byId(int id) {
         return id >= 0 && id < VALUES.length ? VALUES[id] : CHEST;
+    }
+
+    public boolean isGlove() {
+        return this == LEFT_GLOVE || this == RIGHT_GLOVE;
+    }
+
+    /** Whether the other part travels attached to this one. */
+    public boolean carries(SuitPiece other) {
+        return this == LEFT_ARM && other == LEFT_GLOVE || this == RIGHT_ARM && other == RIGHT_GLOVE;
+    }
+
+    public static int bodyMask() {
+        int mask = 0;
+
+        for (SuitPiece piece : BODY) {
+            mask |= piece.bit();
+        }
+
+        return mask;
+    }
+
+    /** Adds to a mask of mounted pieces the gloves carried by its arms. */
+    public static int withGloves(int mask) {
+        if ((mask & LEFT_ARM.bit()) != 0) {
+            mask |= LEFT_GLOVE.bit();
+        }
+
+        return (mask & RIGHT_ARM.bit()) != 0 ? mask | RIGHT_GLOVE.bit() : mask;
     }
 
     public int bit() {
@@ -80,7 +112,7 @@ public enum SuitPiece {
     public static int fullMask(EquipmentSlot slot) {
         int mask = 0;
 
-        for (SuitPiece piece : VALUES) {
+        for (SuitPiece piece : BODY) {
             if (piece.covers(slot)) {
                 mask |= piece.bit();
             }

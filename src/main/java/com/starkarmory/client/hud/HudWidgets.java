@@ -86,23 +86,18 @@ public final class HudWidgets {
 
     static void silhouette(GuiGraphics graphics, int x, int y, Player player) {
         MechEntity mech = SuitAccess.drivenMech(player);
-        int whole = mech == null ? 0 : ratioColor(mech.getHealth() / mech.getMaxHealth());
-        int head = mech != null ? whole : integrityColor(player.getItemBySlot(EquipmentSlot.HEAD));
-        int chest = mech != null ? whole : integrityColor(player.getItemBySlot(EquipmentSlot.CHEST));
-        int legs = mech != null ? whole : integrityColor(player.getItemBySlot(EquipmentSlot.LEGS));
-        int feet = mech != null ? whole : integrityColor(player.getItemBySlot(EquipmentSlot.FEET));
-        graphics.fill(x + 5, y, x + 11, y + 6, head);
-        graphics.fill(x + 4, y + 7, x + 12, y + 17, chest);
-        graphics.fill(x, y + 7, x + 3, y + 17, chest);
-        graphics.fill(x + 13, y + 7, x + 16, y + 17, chest);
-        graphics.fill(x + 4, y + 18, x + 7, y + 26, legs);
-        graphics.fill(x + 9, y + 18, x + 12, y + 26, legs);
-        graphics.fill(x + 4, y + 27, x + 7, y + 30, feet);
-        graphics.fill(x + 9, y + 27, x + 12, y + 30, feet);
-    }
+        if (mech == null) {
+            PieceHud.draw(graphics, x, y, player);
+            return;
+        }
 
-    static int integrityColor(ItemStack stack) {
-        return !(stack.getItem() instanceof SuitArmorItem) ? argb(16777215, 48) : ratioColor(SuitIntegrity.ratio(stack));
+        int whole = ratioColor(mech.getHealth() / mech.getMaxHealth());
+        graphics.fill(x + 5, y, x + 11, y + 6, whole);
+        graphics.fill(x + 4, y + 7, x + 12, y + 17, whole);
+        graphics.fill(x, y + 7, x + 3, y + 17, whole);
+        graphics.fill(x + 13, y + 7, x + 16, y + 17, whole);
+        graphics.fill(x + 4, y + 18, x + 7, y + 30, whole);
+        graphics.fill(x + 9, y + 18, x + 12, y + 30, whole);
     }
 
     static int ratioColor(float ratio) {

@@ -40,7 +40,7 @@ public final class RepulsorAbility extends Ability {
         float charge = ctx.charge();
         boolean left = charge < 0.15F && ctx.state().nextHandLeft();
         float size = 0.18F + 0.32F * charge;
-        float damage = (4.0F + 9.0F * charge) * ctx.damageScale();
+        float damage = (4.0F + 9.0F * charge) * ctx.damageScale() * ctx.repulsorPower(left);
         float burst = charge >= 0.6F ? 1.0F + 1.5F * (charge - 0.6F) / 0.39999998F : 0.0F;
         Vec3 velocity = player.getLookAngle().scale(2.2 + 0.8 * charge);
         ctx.level()

@@ -34,6 +34,7 @@ public final class AbilityHud {
             add(slots, ModAbilities.forSlot(suit, AbilitySlot.UNIBEAM), SuitKeys.UNIBEAM);
             add(slots, ModAbilities.forSlot(suit, AbilitySlot.MISSILES), SuitKeys.MISSILES);
             add(slots, ClientAbilities.selected(suit), SuitKeys.WHEEL);
+            slots.removeIf(slot -> !SuitAccess.allows(player, slot.ability));
             ItemStack chest = SuitAccess.reactor(player);
             int x = width - 10 - slots.size() * 24 + 4;
             int y = height - 42;

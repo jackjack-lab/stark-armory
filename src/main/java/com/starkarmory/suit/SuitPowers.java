@@ -153,7 +153,7 @@ public final class SuitPowers {
         if (event.phase == Phase.END && event.player instanceof ServerPlayer player && player.isAlive()) {
             long now = player.level().getGameTime();
             tickDive(player, now);
-            SuitDefinition worn = SuitArmorItem.fullSet(player);
+            SuitDefinition worn = SuitCapabilities.fullSuit(player);
             ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
             boolean clamped = worn != null && AbilityToggles.isOn(chest, ModAbilities.FOOT_CLAMPS.get());
             updateClamps(player, clamped);
@@ -229,7 +229,7 @@ public final class SuitPowers {
                 if (player.isInWater()) {
                     level.sendParticles(ParticleTypes.SPLASH, at.x, at.y + 0.5, at.z, 60, 1.5, 0.4, 1.5, 0.3);
                 } else {
-                    SuitDefinition suit = SuitArmorItem.fullSet(player);
+                    SuitDefinition suit = SuitCapabilities.fullSuit(player);
                     float scale = suit == null ? 1.0F : damageScale(suit);
                     double radius = 2.5 + speed * 1.5;
                     Shockwave.blast(level, player, player, at, radius, (float)(5.0 + 5.0 * speed) * scale, (float)(0.8 + speed * 0.5));
@@ -500,6 +500,10 @@ public final class SuitPowers {
         long now = victim.level().getGameTime();
         float amount = event.getAmount();
         if (source.getEntity() instanceof ServerPlayer attacker && attacker != victim) {
+            if (source.is(DamageTypes.PLAYER_ATTACK) && source.getDirectEntity() == attacker && attacker.getMainHandItem().isEmpty()) {
+                amount += SuitCapabilities.of(attacker).punchBonus();
+            }
+
             SuitDefinition suit = SuitAccess.active(attacker);
             if (suit != null) {
                 amount = dealt(attacker, suit, victim, source, amount, now);
@@ -507,7 +511,7 @@ public final class SuitPowers {
         }
 
         if (victim instanceof ServerPlayer player) {
-            SuitDefinition suit = SuitArmorItem.fullSet(player);
+            SuitDefinition suit = SuitCapabilities.fullSuit(player);
             if (suit != null) {
                 amount = taken(player, suit, source, amount, now);
             }
@@ -645,7 +649,7 @@ public final class SuitPowers {
     @SubscribeEvent
     public static void onVisibility(LivingVisibilityEvent event) {
         if (event.getEntity() instanceof Player player) {
-            SuitDefinition suit = SuitArmorItem.fullSet(player);
+            SuitDefinition suit = SuitCapabilities.fullSuit(player);
             if (suit != null) {
                 if (suit.has(SuitTrait.LOW_PROFILE) && player.isCrouching()) {
                     event.modifyVisibility(0.4);

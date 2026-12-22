@@ -1,5 +1,6 @@
 package com.starkarmory.suit;
 
+import com.starkarmory.ability.Ability;
 import com.starkarmory.entity.MechEntity;
 import com.starkarmory.item.SuitArmorItem;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -11,10 +12,20 @@ public final class SuitAccess {
     private SuitAccess() {
     }
 
+    /** The suit whose reactor is online: weapons still have to ask {@link #allows}. */
     @Nullable
     public static SuitDefinition active(LivingEntity entity) {
         MechEntity mech = drivenMech(entity);
-        return mech != null ? mech.suit() : SuitArmorItem.fullSet(entity);
+        if (mech != null) {
+            return mech.suit();
+        }
+
+        SuitCapabilities caps = SuitCapabilities.of(entity);
+        return caps.chest() ? caps.suit() : null;
+    }
+
+    public static boolean allows(LivingEntity entity, Ability ability) {
+        return drivenMech(entity) != null || SuitCapabilities.of(entity).allows(ability);
     }
 
     public static ItemStack reactor(LivingEntity entity) {

@@ -3,17 +3,23 @@ package com.starkarmory.recall;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.block.entity.SuitRack;
+import com.starkarmory.config.CommonConfig;
 import com.starkarmory.entity.SuitPieceEntity;
 import com.starkarmory.item.NanoHousingItem;
 import com.starkarmory.item.SuitArmorItem;
+import com.starkarmory.network.IncomingPiecesPacket;
+import com.starkarmory.network.ModNetwork;
 import com.starkarmory.registry.ModSounds;
 import com.starkarmory.suit.SuitDamage;
 import com.starkarmory.suit.SuitDefinition;
 import com.starkarmory.suit.SuitTrait;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
@@ -36,10 +42,10 @@ public final class AssemblyDelivery extends Delivery {
         SuitPiece.CHEST,
         SuitPiece.LEFT_ARM,
         SuitPiece.RIGHT_ARM,
-        SuitPiece.LEFT_GLOVE,
-        SuitPiece.RIGHT_GLOVE,
         SuitPiece.LEFT_LEG,
         SuitPiece.RIGHT_LEG,
+        SuitPiece.LEFT_BOOT,
+        SuitPiece.RIGHT_BOOT,
         SuitPiece.HELMET
     };
     private static final int NANO_STEP = 3;
@@ -53,6 +59,7 @@ public final class AssemblyDelivery extends Delivery {
     private final List<AssemblyDelivery.Inbound> inbound = new ArrayList<>();
     private Vec3 lastSeen;
     private int faceplateCloseAt = -1;
+    private int shownIncoming;
 
     public AssemblyDelivery(
         ServerLevel level,
@@ -77,8 +84,15 @@ public final class AssemblyDelivery extends Delivery {
                 this.inbound.add(new AssemblyDelivery.Inbound(NANO_ORDER[i], Vec3.ZERO, 2 + i * 3, 0));
             }
         } else {
-            for (SuitPiece piece : SuitPiece.values()) {
-                int delay = suit.has(SuitTrait.RAPID_ASSEMBLY) ? piece.stage() * 2 + level.random.nextInt(3) : piece.stage() * 5 + level.random.nextInt(8);
+            List<SuitPiece> order = new ArrayList<>(SuitPiece.BODY);
+            Collections.shuffle(order, new Random(level.random.nextLong()));
+            int min = CommonConfig.PIECE_GAP_MIN.get();
+            int max = Math.max(min, CommonConfig.PIECE_GAP_MAX.get());
+            int delay = 0;
+
+            for (SuitPiece piece : order) {
+                int gap = min + level.random.nextInt(max - min + 1);
+                delay += suit.has(SuitTrait.RAPID_ASSEMBLY) ? Math.max(1, gap / 2) : gap;
                 this.inbound.add(new AssemblyDelivery.Inbound(piece, spawns.getOrDefault(piece, wearer.position()), delay, fromCase ? 14 : 0));
             }
         }
@@ -87,9 +101,8 @@ public final class AssemblyDelivery extends Delivery {
     @Override
     protected void update() {
         LivingEntity wearer = this.wearer();
-        if (wearer != null && this.age <= 600 && !this.lostPlacedItem(wearer)) {
+        if (wearer != null && this.age <= TIMEOUT && !this.lostPlacedItem(wearer)) {
             this.lastSeen = wearer.position();
-            int stage = this.currentStage();
 
             for (AssemblyDelivery.Inbound in : this.inbound) {
                 if (!in.done) {
@@ -100,9 +113,14 @@ public final class AssemblyDelivery extends Delivery {
                             in.done = true;
                         }
                     } else {
-                        this.guide(wearer, in, stage);
+                        this.guide(wearer, in);
                     }
                 }
+            }
+
+            this.showIncoming(wearer);
+            if (this.faceplateCloseAt >= 0 && this.age >= this.faceplateCloseAt) {
+                this.closeFaceplate(wearer);
             }
 
             if (this.inbound.stream().allMatch(inx -> inx.done) && (this.faceplateCloseAt < 0 || this.age >= this.faceplateCloseAt)) {
@@ -113,23 +131,21 @@ public final class AssemblyDelivery extends Delivery {
         }
     }
 
-    private void guide(LivingEntity wearer, AssemblyDelivery.Inbound in, int stage) {
-        boolean turn = in.piece.stage() <= stage;
+    private void guide(LivingEntity wearer, AssemblyDelivery.Inbound in) {
         if (in.entity == null) {
             if (this.age >= in.delay) {
                 this.launch(wearer, in);
+                in.launchedAt = this.age;
             }
-        } else if (in.entity.isRemoved()) {
-            if (turn) {
-                in.entity = null;
-                this.lockOn(wearer, in);
-            }
-        } else if (turn && in.entity.arrived()) {
+        } else if (in.entity.isRemoved() || in.entity.arrived()) {
             in.entity.discard();
             this.lockOn(wearer, in);
-        } else {
-            Vec3 goal = turn ? in.piece.anchor(wearer) : holdingPoint(wearer, in);
-            in.entity.plan(goal, wearer.yBodyRot, turn);
+        } else if (this.age - in.launchedAt > CommonConfig.PIECE_TIMEOUT.get()) {
+            in.entity.discard();
+            Vec3 at = in.piece.anchor(wearer);
+            this.level.sendParticles(ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+            this.level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 30, 0.4, 0.4, 0.4, 0.25);
+            this.lockOn(wearer, in);
         }
     }
 
@@ -144,6 +160,7 @@ public final class AssemblyDelivery extends Delivery {
             entity.tune(1.8, 0.26, 4.0F);
         }
 
+        entity.dock(wearer);
         this.level.addFreshEntity(entity);
         in.entity = entity;
         if (in.ghostTicks > 0) {
@@ -151,33 +168,10 @@ public final class AssemblyDelivery extends Delivery {
         }
     }
 
-    private static Vec3 holdingPoint(LivingEntity wearer, AssemblyDelivery.Inbound in) {
-        Vec3 anchor = in.piece.anchor(wearer);
-        Vec3 from = in.entity == null ? in.spawn : in.entity.center();
-        Vec3 out = new Vec3(from.x - wearer.getX(), 0.0, from.z - wearer.getZ());
-        if (out.lengthSqr() < 0.001) {
-            out = new Vec3(in.piece.modelX() >= 0.0 ? 1.0 : -1.0, 0.0, 0.0);
-        }
-
-        return anchor.add(out.normalize().scale(2.2)).add(0.0, 0.6, 0.0);
-    }
-
     private void lockOn(LivingEntity wearer, AssemblyDelivery.Inbound in) {
         this.attach(wearer, in.piece);
         RecallFx.lock(this.level, wearer, in.piece);
         in.done = true;
-    }
-
-    private int currentStage() {
-        int stage = 5;
-
-        for (AssemblyDelivery.Inbound in : this.inbound) {
-            if (!in.done) {
-                stage = Math.min(stage, in.piece.stage());
-            }
-        }
-
-        return stage;
     }
 
     private void attach(LivingEntity wearer, SuitPiece piece) {
@@ -212,12 +206,32 @@ public final class AssemblyDelivery extends Delivery {
         }
     }
 
-    private void complete(LivingEntity wearer) {
+    private void closeFaceplate(LivingEntity wearer) {
+        this.faceplateCloseAt = -1;
         ItemStack helmet = this.items.get(SuitRack.index(EquipmentSlot.HEAD));
         if (SuitArmorItem.isFaceplateOpen(helmet)) {
             SuitArmorItem.setFaceplateOpen(helmet, false);
             this.level.playSound(null, wearer.getX(), wearer.getEyeY(), wearer.getZ(), ModSounds.FACEPLATE_CLOSE.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
         }
+    }
+
+    private void showIncoming(@Nullable LivingEntity wearer) {
+        int mask = 0;
+
+        for (AssemblyDelivery.Inbound in : this.inbound) {
+            if (!in.done) {
+                mask |= in.piece.bit();
+            }
+        }
+
+        if (mask != this.shownIncoming && wearer instanceof ServerPlayer player) {
+            this.shownIncoming = mask;
+            ModNetwork.sendToPlayer(player, new IncomingPiecesPacket(mask));
+        }
+    }
+
+    private void complete(LivingEntity wearer) {
+        this.closeFaceplate(wearer);
 
         for (ItemStack stack : this.items) {
             SuitAssembly.markComplete(stack);
@@ -237,9 +251,12 @@ public final class AssemblyDelivery extends Delivery {
             if (in.entity != null) {
                 in.entity.release();
             }
+
+            in.done = true;
         }
 
         LivingEntity wearer = this.wearer();
+        this.showIncoming(wearer);
 
         for (EquipmentSlot slot : SuitRack.SLOTS) {
             int index = SuitRack.index(slot);
@@ -342,6 +359,7 @@ public final class AssemblyDelivery extends Delivery {
         final int ghostTicks;
         @Nullable
         SuitPieceEntity entity;
+        int launchedAt;
         boolean done;
 
         Inbound(SuitPiece piece, Vec3 spawn, int delay, int ghostTicks) {

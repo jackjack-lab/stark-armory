@@ -26,7 +26,7 @@ public final class SuitAssembly {
     public static int visibleMask(ItemStack stack, EquipmentSlot slot) {
         CompoundTag tag = stack.getTag();
         int launched = tag == null ? 0 : tag.getInt("Launched");
-        return mask(stack, slot) & ~launched;
+        return SuitPiece.withGloves(mask(stack, slot) & ~launched) & ~launched;
     }
 
     public static boolean has(ItemStack stack, EquipmentSlot slot, SuitPiece piece) {

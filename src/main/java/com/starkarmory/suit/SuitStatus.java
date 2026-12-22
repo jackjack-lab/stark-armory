@@ -22,7 +22,7 @@ public final class SuitStatus {
 
     public static void tick(ServerPlayer player, StarkPlayerData data) {
         SuitDamage.ejectDamaged(player);
-        SuitDefinition suit = SuitArmorItem.fullSet(player);
+        SuitDefinition suit = SuitCapabilities.fullSuit(player);
         ItemStack reactor = SuitEnergy.reactor(player);
         if (suit != null && SuitEnergy.get(reactor) <= 0 && player.tickCount % 20 == 0) {
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1, false, false, true));
@@ -35,7 +35,7 @@ public final class SuitStatus {
     private static void updateNightVision(ServerPlayer player, StarkPlayerData data) {
         ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
         SuitDefinition suit = SuitArmorItem.suitIn(player, EquipmentSlot.HEAD);
-        boolean active = data.nightVision() && suit != null && suit.nightVision() && !SuitArmorItem.isFaceplateOpen(helmet);
+        boolean active = SuitCapabilities.of(player).helmet() && data.nightVision() && suit != null && suit.nightVision() && !SuitArmorItem.isFaceplateOpen(helmet);
         if (active) {
             MobEffectInstance current = player.getEffect(MobEffects.NIGHT_VISION);
             if (current == null || current.getDuration() < 220) {

@@ -9,6 +9,7 @@ import com.starkarmory.client.ability.ActionPoses;
 import com.starkarmory.client.armory.ClientArmory;
 import com.starkarmory.client.flight.FlightVisuals;
 import com.starkarmory.client.hud.HudMessages;
+import com.starkarmory.client.hud.PieceHud;
 import com.starkarmory.client.protocol.RemoteView;
 import com.starkarmory.client.research.ClientResearch;
 import com.starkarmory.client.screen.JarvisScreen;
@@ -58,6 +59,10 @@ public final class ClientPacketHandler {
 
     public static void openJarvis(OpenJarvisPacket packet) {
         Minecraft.getInstance().setScreen(new JarvisScreen(packet));
+    }
+
+    public static void incomingPieces(int mask) {
+        PieceHud.setIncoming(mask);
     }
 
     public static void remoteView(int shellId) {

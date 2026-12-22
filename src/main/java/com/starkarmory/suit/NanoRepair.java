@@ -18,7 +18,7 @@ public final class NanoRepair {
 
     public static void tick(ServerPlayer player) {
         if (player.tickCount % 40 == 0) {
-            SuitDefinition suit = SuitArmorItem.fullSet(player);
+            SuitDefinition suit = SuitCapabilities.fullSuit(player);
             if (suit != null && suit.nanotech()) {
                 ItemStack worst = ItemStack.EMPTY;
                 float worstRatio = 1.0F;

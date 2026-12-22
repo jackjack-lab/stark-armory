@@ -86,7 +86,7 @@ public final class SpawnPoints {
     public static Map<SuitPiece, Vec3> scatter(Vec3 base, RandomSource random) {
         Map<SuitPiece, Vec3> spawns = new EnumMap<>(SuitPiece.class);
 
-        for (SuitPiece piece : SuitPiece.values()) {
+        for (SuitPiece piece : SuitPiece.BODY) {
             spawns.put(piece, base.add((random.nextDouble() - 0.5) * 5.0, (random.nextDouble() - 0.5) * 3.0, (random.nextDouble() - 0.5) * 5.0));
         }
 
@@ -96,7 +96,7 @@ public final class SpawnPoints {
     public static Map<SuitPiece, Vec3> body(Vec3 feet, float yaw) {
         Map<SuitPiece, Vec3> spawns = new EnumMap<>(SuitPiece.class);
 
-        for (SuitPiece piece : SuitPiece.values()) {
+        for (SuitPiece piece : SuitPiece.BODY) {
             spawns.put(piece, piece.anchor(feet, yaw));
         }
 

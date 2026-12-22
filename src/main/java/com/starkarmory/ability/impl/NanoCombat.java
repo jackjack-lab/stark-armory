@@ -1,5 +1,6 @@
 package com.starkarmory.ability.impl;
 
+import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.ability.Ability;
 import com.starkarmory.ability.AbilityToggles;
 import com.starkarmory.config.CommonConfig;
@@ -30,7 +31,7 @@ public final class NanoCombat {
     public static void onAttack(LivingAttackEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-            if (!AbilityToggles.active(chest).stream().noneMatch(a -> a instanceof NanoShieldAbility) && SuitArmorItem.fullSet(player) != null) {
+            if (!AbilityToggles.active(chest).stream().noneMatch(a -> a instanceof NanoShieldAbility) && SuitCapabilities.fullSuit(player) != null) {
                 DamageSource source = event.getSource();
                 if (!source.is(DamageTypeTags.BYPASSES_ARMOR) && !source.is(DamageTypeTags.BYPASSES_SHIELD)) {
                     Vec3 from = source.getSourcePosition();
@@ -59,7 +60,7 @@ public final class NanoCombat {
     public static void onHurt(LivingHurtEvent event) {
         DamageSource source = event.getSource();
         if (source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player && source.is(DamageTypes.PLAYER_ATTACK)) {
-            SuitDefinition suit = SuitArmorItem.fullSet(player);
+            SuitDefinition suit = SuitCapabilities.fullSuit(player);
             ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
             if (suit != null) {
                 NanoBladesAbility blades = null;

@@ -1,0 +1,30 @@
+# Stark Armory: note di progetto
+
+> Il progetto è stato ricostruito il 22/12/2026 decompilando `starkarmory-0.1.0.jar` (Vineflower, nomi ufficiali).
+> Il DESIGN.md originale non era nel jar: questo documento riparte dal codice.
+
+## Regole generali
+- Forge 1.20.1, GeckoLib 4. Il server decide, i client mostrano.
+- Soglie, tempi e danni stanno in `CommonConfig`; le statistiche delle tute in `data/starkarmory/suit_stats`.
+
+## Pezzi (`recall/SuitPiece`)
+- Otto pezzi (`SuitPiece.BODY`): casco, torace, 2 braccia, 2 gambali, 2 stivali.
+- I guanti non sono pezzi a sé: viaggiano con il braccio (`carries`) ed esistono da soli solo come armi lanciate.
+- I pezzi montati sono una bitmask nell'NBT dell'oggetto (`SuitAssembly`, tag `Assembly`). Nessun tag = tutto montato.
+
+## Funzioni (`suit/SuitCapabilities`)
+- È l'unico punto che decide cosa si può fare con i pezzi montati. Volo, armi e HUD chiedono qui.
+- Il volo si somma: stivali 35%, gambali +25%, torace +25%, tuta completa 100%.
+- Pezzi di tute diverse non si sommano: comanda il torace, poi stivali, gambali, casco.
+- Senza torace ogni pezzo usa la propria riserva (tag `Reserve`), che si ricarica dal reattore.
+- Se in volo si perdono i pezzi necessari c'è 1 s di sbandamento (`flightGrace`), poi il volo si spegne.
+
+## Aggancio in movimento (`entity/SuitPieceEntity.dock`)
+- La sterzata avviene nel sistema di riferimento di chi indossa la tuta: velocità del pezzo = velocità del
+  giocatore + un margine che cresce nel tempo. La velocità viene dalla differenza di posizione tra i tick.
+- Il controllo è sul segmento percorso nel tick, quindi un pezzo veloce non può saltare il bersaglio.
+- Entro circa 3 blocchi il pezzo segue il corpo e si chiude in 4-6 tick.
+- Bloccato da un ostacolo per 10 tick lo attraversa; dopo 160 tick si aggancia comunque.
+
+## Verifiche
+- `sh tools/check_gametest.sh`: GameTest. `sh tools/check_server.sh`: avvio del server fino a "Done".

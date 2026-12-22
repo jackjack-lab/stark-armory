@@ -27,7 +27,9 @@ public final class SuitHudOverlay {
     public static void render(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player != null && HudState.visorActive(mc)) {
+        if (player != null && !HudState.visorActive(mc)) {
+            PieceHud.minimal(graphics, mc, player, width, height);
+        } else if (player != null) {
             SuitDefinition suit = HudState.helmetSuit(mc);
             int color = HudState.color(suit);
             boolean minimal = ClientConfig.HUD_MINIMAL.get();

@@ -1,5 +1,6 @@
 package com.starkarmory.recall;
 
+import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.config.CommonConfig;
@@ -24,7 +25,7 @@ public final class AutoCatch {
             if (!player.isSpectator()
                 && !player.getAbilities().flying
                 && !player.isFallFlying()
-                && SuitArmorItem.fullSet(player) == null
+                && SuitCapabilities.fullSuit(player) == null
                 && RecallBraceletsItem.carries(player)) {
                 long now = player.level().getGameTime();
                 Long last = LAST_TRIGGER.get(player.getUUID());

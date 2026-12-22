@@ -26,10 +26,10 @@ public final class ReturnDelivery extends Delivery {
         SuitPiece.CHEST,
         SuitPiece.RIGHT_ARM,
         SuitPiece.LEFT_ARM,
-        SuitPiece.RIGHT_GLOVE,
-        SuitPiece.LEFT_GLOVE,
         SuitPiece.RIGHT_LEG,
-        SuitPiece.LEFT_LEG
+        SuitPiece.LEFT_LEG,
+        SuitPiece.RIGHT_BOOT,
+        SuitPiece.LEFT_BOOT
     };
     private static final int STEP = 4;
     private static final int MAX_FLIGHT = 140;

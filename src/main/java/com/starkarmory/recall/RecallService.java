@@ -1,5 +1,6 @@
 package com.starkarmory.recall;
 
+import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.ArmoryState;
@@ -356,7 +357,7 @@ public final class RecallService {
         if (SuitAccess.drivenMech(player) != null) {
             player.stopRiding();
         } else {
-            SuitDefinition suit = SuitArmorItem.fullSet(player);
+            SuitDefinition suit = SuitCapabilities.fullSuit(player);
             if (suit == null) {
                 RecallFx.say(player, "message.starkarmory.no_full_suit");
             } else if (suit.deployType() == DeployType.SUITCASE) {
@@ -415,7 +416,7 @@ public final class RecallService {
 
     @Nullable
     private static SuitShellEntity stepOut(ServerPlayer player) {
-        SuitDefinition suit = SuitArmorItem.fullSet(player);
+        SuitDefinition suit = SuitCapabilities.fullSuit(player);
         if (suit != null && !suit.mech()) {
             UUID id = SuitIds.wornWhole(player);
             if (DeliveryManager.isBusy(id)) {

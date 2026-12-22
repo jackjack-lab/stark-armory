@@ -1,5 +1,6 @@
 package com.starkarmory.client.recall;
 
+import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.armory.SuitIds;
 import com.starkarmory.client.hud.HudMessages;
 import com.starkarmory.client.input.SuitKeys;
@@ -37,7 +38,7 @@ public final class RecallInput {
             while (SuitKeys.LEAVE_SUIT.consumeClick()) {
                 if (RemoteView.active()) {
                     ModNetwork.sendToServer(new RecallActionPacket(RecallActionPacket.Action.STOP_PILOT));
-                } else if (SuitArmorItem.fullSet(player) != null || SuitAccess.drivenMech(player) != null) {
+                } else if (SuitCapabilities.fullSuit(player) != null || SuitAccess.drivenMech(player) != null) {
                     ModNetwork.sendToServer(new RecallActionPacket(RecallActionPacket.Action.LEAVE));
                 }
             }
@@ -97,7 +98,7 @@ public final class RecallInput {
     }
 
     private static void openWheel(Minecraft mc, LocalPlayer player) {
-        SuitWheelScreen screen = SuitWheelScreen.create(SuitIds.wornWhole(player), SuitArmorItem.fullSet(player), SuitAccess.drivenMech(player) != null);
+        SuitWheelScreen screen = SuitWheelScreen.create(SuitIds.wornWhole(player), SuitCapabilities.fullSuit(player), SuitAccess.drivenMech(player) != null);
         if (screen == null) {
             HudMessages.add(Component.translatable("hud.starkarmory.no_registered_suits"), false);
         } else {

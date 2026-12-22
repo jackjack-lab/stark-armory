@@ -1,9 +1,9 @@
 package com.starkarmory.flight;
 
+import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.data.MotionTracker;
 import com.starkarmory.data.StarkPlayerData;
-import com.starkarmory.energy.SuitEnergy;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.network.FlightStatePacket;
 import com.starkarmory.network.ModNetwork;
@@ -13,7 +13,6 @@ import com.starkarmory.suit.SuitPowers;
 import com.starkarmory.suit.SuitStats;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Abilities;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
 public final class FlightServer {
@@ -27,15 +26,34 @@ public final class FlightServer {
     }
 
     public static void tick(ServerPlayer player, StarkPlayerData data) {
-        SuitDefinition suit = SuitArmorItem.fullSet(player);
-        ItemStack reactor = SuitEnergy.reactor(player);
-        boolean canFly = suit != null && suit.stats().canFly() && SuitEnergy.get(reactor) > 0 && !player.isSpectator() && !SuitPowers.flightLocked(player);
+        SuitCapabilities caps = SuitCapabilities.of(player);
+        SuitDefinition suit = caps.suit();
+        boolean canFly = caps.canFly() && caps.energy(player) > 0 && !player.isSpectator() && !SuitPowers.flightLocked(player);
+        if (caps.canFly()) {
+            data.setFlightGrace(0);
+        } else if (data.hadFlightPieces() && player.getAbilities().flying && data.flightGranted()) {
+            // The pieces that held the wearer up are gone: a moment of unstable flight, not a dead stop.
+            data.setFlightGrace(CommonConfig.BOOT_LOSS_GRACE.get());
+        }
+
+        data.setHadFlightPieces(caps.canFly());
+        if (data.flightGrace() > 0) {
+            data.setFlightGrace(data.flightGrace() - 1);
+            canFly = !player.isSpectator();
+        }
+
         updatePermission(player, data, canFly);
         boolean suitFlying = canFly && player.getAbilities().flying;
         MotionTracker motion = data.motion();
         motion.update(player.position());
-        if (suitFlying) {
-            drainEnergy(player, data, suit.stats(), reactor, motion);
+        if (caps.unstableHover() && !player.onGround() && motion.verticalSpeed() < -0.1 && caps.energy(player) > 0) {
+            player.resetFallDistance();
+            int due = data.addEnergyDrain(suit.stats().hoverCost(), player.tickCount % ENERGY_SETTLE_TICKS == 0);
+            caps.drain(player, due);
+        }
+
+        if (suitFlying && suit != null) {
+            drainEnergy(player, data, caps, motion);
             checkCrash(player, motion);
         }
 
@@ -44,7 +62,7 @@ public final class FlightServer {
         }
 
         motion.setSuitFlying(suitFlying);
-        broadcastState(player, data, suit, suitFlying, motion);
+        broadcastState(player, data, caps, suitFlying && suit != null, motion);
     }
 
     private static void updatePermission(ServerPlayer player, StarkPlayerData data, boolean canFly) {
@@ -85,17 +103,18 @@ public final class FlightServer {
         }
     }
 
-    private static void drainEnergy(ServerPlayer player, StarkPlayerData data, SuitStats stats, ItemStack reactor, MotionTracker motion) {
+    private static void drainEnergy(ServerPlayer player, StarkPlayerData data, SuitCapabilities caps, MotionTracker motion) {
+        SuitStats stats = caps.suit().stats();
         boolean moving = motion.speed() > 0.15 || Math.abs(motion.verticalSpeed()) > 0.15;
         float cost = moving ? stats.flightCost() : stats.hoverCost();
-        if (player.isSprinting()) {
+        if (player.isSprinting() && caps.canBoost()) {
             cost *= stats.boostFactor();
         }
 
         cost *= CommonConfig.ENERGY_MULTIPLIER.get().floatValue() * FlightModifiers.cost(player);
         int due = data.addEnergyDrain(cost, player.tickCount % 10 == 0);
         if (due > 0) {
-            SuitEnergy.extract(reactor, due, false);
+            caps.drain(player, due);
         }
     }
 
@@ -108,7 +127,7 @@ public final class FlightServer {
         }
     }
 
-    private static void broadcastState(ServerPlayer player, StarkPlayerData data, SuitDefinition suit, boolean suitFlying, MotionTracker motion) {
+    private static void broadcastState(ServerPlayer player, StarkPlayerData data, SuitCapabilities caps, boolean suitFlying, MotionTracker motion) {
         FlightState previous = data.lastFlightState();
         FlightState state;
         if (data.landingTicks() > 0) {
@@ -116,9 +135,9 @@ public final class FlightServer {
             state = FlightState.LANDING;
         } else if (!suitFlying) {
             state = FlightState.NONE;
-        } else if (player.getY() > FlightModifiers.maxAltitude(player, suit.stats())) {
+        } else if (player.getY() > FlightModifiers.maxAltitude(player, caps.suit().stats())) {
             state = FlightState.ICED;
-        } else if (player.isSprinting() && motion.speed() > 0.3) {
+        } else if (player.isSprinting() && caps.canBoost() && motion.speed() > 0.3) {
             state = FlightState.BOOST;
         } else {
             boolean wasMoving = previous == FlightState.FLY || previous == FlightState.BOOST;

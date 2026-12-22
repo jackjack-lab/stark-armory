@@ -1,5 +1,6 @@
 package com.starkarmory.client.render;
 
+import com.starkarmory.suit.SuitCapabilities;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.starkarmory.StarkArmory;
@@ -60,7 +61,7 @@ public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         float headPitch
     ) {
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-        if (chest.getItem() instanceof SuitArmorItem && AbilityToggles.anyOn(chest) && SuitArmorItem.fullSet(player) != null) {
+        if (chest.getItem() instanceof SuitArmorItem && AbilityToggles.anyOn(chest) && SuitCapabilities.fullSuit(player) != null) {
             boolean bladeOut = AbilityToggles.anyActive(chest, NanoBladesAbility.class);
             boolean shieldUp = AbilityToggles.anyActive(chest, NanoShieldAbility.class);
             if (bladeOut || shieldUp) {

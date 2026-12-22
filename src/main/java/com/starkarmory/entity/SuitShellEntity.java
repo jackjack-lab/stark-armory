@@ -1,5 +1,6 @@
 package com.starkarmory.entity;
 
+import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.ArmoryState;
@@ -563,7 +564,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
             return InteractionResult.CONSUME;
         }
 
-        if (player instanceof ServerPlayer server && SuitArmorItem.fullSet(player) != null) {
+        if (player instanceof ServerPlayer server && SuitCapabilities.fullSuit(player) != null) {
             RecallService.suitJump(server, this);
         } else {
             this.enter(player);

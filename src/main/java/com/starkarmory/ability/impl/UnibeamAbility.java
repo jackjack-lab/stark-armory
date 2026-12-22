@@ -74,7 +74,7 @@ public final class UnibeamAbility extends Ability {
             Vec3 dir = player.getLookAngle();
             Vec3 end = AbilityTargets.beamEnd(ctx.level(), player, start, dir, AbilityFx.UNIBEAM_BEAM.beamRange());
             DamageSource source = ModDamageTypes.source(ctx.level(), ModDamageTypes.UNIBEAM, player, player);
-            float damage = (1.5F + 3.5F * charge) * this.scale * ctx.damageScale();
+            float damage = (1.5F + 3.5F * charge) * this.scale * ctx.damageScale() * ctx.unibeamPower();
             double radius = (0.5 + 0.5 * charge) * this.scale * this.scale;
 
             for (LivingEntity target : AbilityTargets.alongBeam(ctx.level(), player, start, end, radius)) {
@@ -92,7 +92,7 @@ public final class UnibeamAbility extends Ability {
         Vec3 look = player.getLookAngle();
         double range = 7.0F + 3.0F * charge;
         DamageSource source = ModDamageTypes.source(level, ModDamageTypes.UNIBEAM, player, player);
-        float damage = (4.0F + 8.0F * charge) * this.scale * ctx.damageScale();
+        float damage = (4.0F + 8.0F * charge) * this.scale * ctx.damageScale() * ctx.unibeamPower();
 
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range), e -> AbilityTargets.canHarm(player, e))) {
             Vec3 to = target.getBoundingBox().getCenter().subtract(start);

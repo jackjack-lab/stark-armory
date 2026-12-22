@@ -20,7 +20,7 @@ public final class BoneSwarmDelivery extends Delivery {
     private static final int OUT_TICKS = 40;
     private static final int GIVE_UP_TICKS = 240;
     private static final SuitPiece[] ORDER = new SuitPiece[]{
-        SuitPiece.RIGHT_GLOVE, SuitPiece.LEFT_GLOVE, SuitPiece.RIGHT_ARM, SuitPiece.LEFT_ARM, SuitPiece.RIGHT_LEG, SuitPiece.LEFT_LEG
+        SuitPiece.RIGHT_ARM, SuitPiece.LEFT_ARM, SuitPiece.RIGHT_LEG, SuitPiece.LEFT_LEG, SuitPiece.RIGHT_BOOT, SuitPiece.LEFT_BOOT
     };
     private final UUID ownerId;
     private final List<BoneSwarmDelivery.Flight> flights;
@@ -110,7 +110,7 @@ public final class BoneSwarmDelivery extends Delivery {
                             this.land(flight);
                             RecallFx.lock(this.level, owner, flight.piece);
                         } else {
-                            flight.entity.plan(flight.piece.anchor(owner), owner.yBodyRot, true);
+                            flight.entity.dock(owner);
                         }
                     } else {
                         this.land(flight);

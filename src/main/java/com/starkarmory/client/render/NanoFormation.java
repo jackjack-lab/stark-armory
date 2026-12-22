@@ -125,16 +125,26 @@ public final class NanoFormation {
                         sleeve(model, "right_arm", p, out);
                         break;
                     case LEFT_GLOVE:
-                        sleeve(model, "left_hand", p, out);
+                        if (parts[SuitPiece.LEFT_ARM.ordinal()] >= 1.0F) {
+                            sleeve(model, "left_hand", p, out);
+                        }
                         break;
                     case RIGHT_GLOVE:
-                        sleeve(model, "right_hand", p, out);
+                        if (parts[SuitPiece.RIGHT_ARM.ordinal()] >= 1.0F) {
+                            sleeve(model, "right_hand", p, out);
+                        }
                         break;
                     case LEFT_LEG:
-                        leg(model, slot, "left_leg", "left_boot", p, out);
+                        sleeve(model, "left_leg", p, out);
                         break;
                     case RIGHT_LEG:
-                        leg(model, slot, "right_leg", "right_boot", p, out);
+                        sleeve(model, "right_leg", p, out);
+                        break;
+                    case LEFT_BOOT:
+                        sleeve(model, "left_boot", p, out);
+                        break;
+                    case RIGHT_BOOT:
+                        sleeve(model, "right_boot", p, out);
                         break;
                     case HELMET:
                         float[] b = bounds(model, "helmet");
@@ -145,14 +155,6 @@ public final class NanoFormation {
                         }
                 }
             }
-        }
-    }
-
-    private static void leg(BakedGeoModel model, EquipmentSlot slot, String legBone, String bootBone, float p, Map<String, float[]> out) {
-        if (slot == EquipmentSlot.LEGS) {
-            sleeve(model, legBone, Mth.clamp(p * 1.6F, 0.0F, 1.0F), out);
-        } else {
-            sleeve(model, bootBone, Mth.clamp(p * 1.6F - 0.6F, 0.0F, 1.0F), out);
         }
     }
 

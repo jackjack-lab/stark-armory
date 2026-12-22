@@ -692,5 +692,6 @@
   "guide.starkarmory.used_by": "Armature",
   "guide.starkarmory.used_by_none": "Nessuna armatura la usa.",
   "guide.starkarmory.recipe.cooking": "Fornace",
-  "guide.starkarmory.recipe.missing": "Ricetta non trovata: %s"
+  "guide.starkarmory.recipe.missing": "Ricetta non trovata: %s",
+  "hud.starkarmory.ability.needs_full_suit": "Serve l'armatura completa"
 }

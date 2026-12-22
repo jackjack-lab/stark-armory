@@ -692,5 +692,6 @@
   "guide.starkarmory.used_by": "Suits",
   "guide.starkarmory.used_by_none": "No suit uses it.",
   "guide.starkarmory.recipe.cooking": "Furnace",
-  "guide.starkarmory.recipe.missing": "Recipe not found: %s"
+  "guide.starkarmory.recipe.missing": "Recipe not found: %s",
+  "hud.starkarmory.ability.needs_full_suit": "The full suit is needed"
 }

@@ -11,6 +11,7 @@ import com.starkarmory.network.HudMessagePacket;
 import com.starkarmory.network.ModNetwork;
 import com.starkarmory.registry.ModEffects;
 import com.starkarmory.suit.SuitAccess;
+import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.suit.SuitDefinition;
 import com.starkarmory.suit.SuitTrait;
 import java.util.List;
@@ -35,6 +36,14 @@ public final class AbilityManager {
             Ability ability = ModAbilities.get(id);
             SuitDefinition suit = SuitAccess.active(player);
             if (ability != null && suit != null && ModAbilities.has(suit, ability)) {
+                if (!SuitAccess.allows(player, ability)) {
+                    if (pressed) {
+                        ModNetwork.sendToPlayer(player, new HudMessagePacket(Component.translatable("hud.starkarmory.ability.needs_full_suit"), true));
+                    }
+
+                    return;
+                }
+
                 StarkPlayerData.get(player).ifPresent(data -> {
                     if (pressed) {
                         press(player, suit, data.abilities(), ability, targets);
@@ -134,6 +143,10 @@ public final class AbilityManager {
         AbilityState state = data.abilities();
         SuitDefinition suit = SuitAccess.active(player);
         ItemStack chest = SuitAccess.reactor(player);
+        if (AbilityToggles.anyOn(chest) && SuitAccess.drivenMech(player) == null && !SuitCapabilities.of(player).full()) {
+            AbilityToggles.clear(chest);
+        }
+
         if (suit != null && player.isAlive()) {
             long now = player.level().getGameTime();
             Ability charging = state.charging();

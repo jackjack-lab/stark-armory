@@ -79,22 +79,6 @@ public class SuitArmorItem extends ArmorItem implements GeoItem {
         return entity.getItemBySlot(slot).getItem() instanceof SuitArmorItem item ? item.definition : null;
     }
 
-    @Nullable
-    public static SuitDefinition fullSet(LivingEntity entity) {
-        SuitDefinition head = suitIn(entity, EquipmentSlot.HEAD);
-        if (head != null && SuitAssembly.isComplete(entity.getItemBySlot(EquipmentSlot.HEAD))) {
-            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-                if (suitIn(entity, slot) != head || !SuitAssembly.isComplete(entity.getItemBySlot(slot))) {
-                    return null;
-                }
-            }
-
-            return head;
-        } else {
-            return null;
-        }
-    }
-
     public static boolean isFaceplateOpen(ItemStack stack) {
         CompoundTag tag = stack.getTag();
         return tag != null && tag.getBoolean("FaceplateOpen");

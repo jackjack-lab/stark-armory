@@ -78,15 +78,18 @@ public final class SuitServerEvents {
 
     @SubscribeEvent
     public static void onFall(LivingFallEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && SuitArmorItem.fullSet(player) != null) {
-            landFromFall(player, event.getDistance());
+        if (event.getEntity() instanceof ServerPlayer player && SuitCapabilities.of(player).absorbsFall()) {
+            if (SuitCapabilities.of(player).full()) {
+                landFromFall(player, event.getDistance());
+            }
+
             event.setDamageMultiplier(0.0F);
         }
     }
 
     @SubscribeEvent
     public static void onFlyableFall(PlayerFlyableFallEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && SuitArmorItem.fullSet(player) != null) {
+        if (event.getEntity() instanceof ServerPlayer player && SuitCapabilities.fullSuit(player) != null) {
             landFromFall(player, event.getDistance());
         }
     }

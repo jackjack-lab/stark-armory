@@ -1,5 +1,7 @@
 package com.starkarmory.client.ability;
 
+import com.starkarmory.client.hud.HudState;
+import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.ability.AbilityToggles;
 import com.starkarmory.ability.ModAbilities;
 import com.starkarmory.ability.impl.CamouflageAbility;
@@ -29,9 +31,17 @@ public final class SuitSenses {
 
     public static boolean highlighted(Entity entity) {
         LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null
+            && entity instanceof Enemy
+            && entity.distanceToSqr(player) < 576.0
+            && HudState.visorActive(Minecraft.getInstance())
+            && player.hasLineOfSight(entity)) {
+            return true;
+        }
+
         return player != null && entity instanceof Enemy && entity instanceof LivingEntity living && living.isAlive()
             ? entity.distanceToSqr(player) < 1600.0
-                && SuitArmorItem.fullSet(player) != null
+                && SuitCapabilities.fullSuit(player) != null
                 && AbilityToggles.isOn(player.getItemBySlot(EquipmentSlot.CHEST), ModAbilities.THREAT_SCAN.get())
             : false;
     }

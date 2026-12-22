@@ -20,10 +20,10 @@ import org.jetbrains.annotations.Nullable;
 public final class NanoStowDelivery extends Delivery {
     private static final SuitPiece[] ORDER = new SuitPiece[]{
         SuitPiece.HELMET,
+        SuitPiece.LEFT_BOOT,
+        SuitPiece.RIGHT_BOOT,
         SuitPiece.LEFT_LEG,
         SuitPiece.RIGHT_LEG,
-        SuitPiece.LEFT_GLOVE,
-        SuitPiece.RIGHT_GLOVE,
         SuitPiece.LEFT_ARM,
         SuitPiece.RIGHT_ARM,
         SuitPiece.CHEST

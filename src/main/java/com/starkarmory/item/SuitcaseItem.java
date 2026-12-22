@@ -137,7 +137,7 @@ public class SuitcaseItem extends Item {
             server.addFreshEntity(SuitcaseEntity.create(server, where, player.getYRot() + 180.0F));
             Map<SuitPiece, Vec3> spawns = new EnumMap<>(SuitPiece.class);
 
-            for (SuitPiece piece : SuitPiece.values()) {
+            for (SuitPiece piece : SuitPiece.BODY) {
                 spawns.put(piece, where.add((server.random.nextDouble() - 0.5) * 0.4, 0.35, (server.random.nextDouble() - 0.5) * 0.4));
             }
 

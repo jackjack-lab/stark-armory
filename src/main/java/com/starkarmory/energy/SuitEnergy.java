@@ -1,5 +1,6 @@
 package com.starkarmory.energy;
 
+import com.starkarmory.config.CommonConfig;
 import com.starkarmory.item.SuitArmorItem;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -15,6 +16,28 @@ public final class SuitEnergy {
     public static ItemStack reactor(LivingEntity entity) {
         ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
         return chest.getItem() instanceof SuitArmorItem ? chest : ItemStack.EMPTY;
+    }
+
+    /** Small battery inside every piece, used only while there is no chest to feed it. */
+    public static int reserveCapacity() {
+        return CommonConfig.PIECE_RESERVE.get();
+    }
+
+    public static int reserve(ItemStack stack) {
+        if (!(stack.getItem() instanceof SuitArmorItem)) {
+            return 0;
+        }
+
+        CompoundTag tag = stack.getTag();
+        return tag != null && tag.contains("Reserve") ? Math.min(tag.getInt("Reserve"), reserveCapacity()) : reserveCapacity();
+    }
+
+    public static void setReserve(ItemStack stack, int value) {
+        if (value >= reserveCapacity()) {
+            stack.removeTagKey("Reserve");
+        } else {
+            stack.getOrCreateTag().putInt("Reserve", Math.max(0, value));
+        }
     }
 
     public static int capacity(ItemStack stack) {
