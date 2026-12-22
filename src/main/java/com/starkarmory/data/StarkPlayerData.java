@@ -1,5 +1,6 @@
 package com.starkarmory.data;
 
+import com.starkarmory.flight.SuitMotion;
 import com.starkarmory.ability.AbilityState;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.flight.FlightState;
@@ -31,6 +32,8 @@ public final class StarkPlayerData {
     private boolean flightStateSent;
     private FlightState lastFlightState = FlightState.NONE;
     private int landingTicks;
+    private final SuitMotion suitMotion = new SuitMotion();
+    private int touchdownTicks;
     private int diveTicks;
     private boolean slamPose;
     private int flightGrace;
@@ -143,6 +146,18 @@ public final class StarkPlayerData {
 
     public void setHadFlightPieces(boolean v) {
         this.hadFlightPieces = v;
+    }
+
+    public SuitMotion suitMotion() {
+        return this.suitMotion;
+    }
+
+    public int touchdownTicks() {
+        return this.touchdownTicks;
+    }
+
+    public void setTouchdownTicks(int ticks) {
+        this.touchdownTicks = ticks;
     }
 
     /** Above zero while an impact would be a slam. */

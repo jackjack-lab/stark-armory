@@ -20,7 +20,7 @@ public final class FlightPoses {
                 float pose = entry.pose(partialTick);
                 float landing = entry.landing(partialTick);
                 if (pose > 0.001F) {
-                    applyFlight(model, entry.state(), pose, entry.stretch(partialTick), ageInTicks);
+                    applyFlight(model, entry.state(), pose, entry.stretch(partialTick), ageInTicks + entity.getId() * 7.3F);
                 }
 
                 if (landing > 0.001F) {

@@ -8,7 +8,9 @@ public enum FlightState {
     ICED,
     LANDING,
     /** About to hit the ground head down: the body turns for the impact. */
-    SLAM;
+    SLAM,
+    /** Feet just back on the ground after a normal landing. */
+    TOUCHDOWN;
 
     private static final FlightState[] VALUES = values();
 

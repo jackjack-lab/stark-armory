@@ -1,5 +1,6 @@
 package com.starkarmory.client.ability;
 
+import com.starkarmory.entity.SuitShellEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.starkarmory.ability.AbilityTargets;
@@ -30,6 +31,10 @@ public final class AimEffects {
     }
 
     public static void startSound(LivingEntity entity) {
+        if (entity instanceof SuitShellEntity shell && shell.getId() % 4 != 0) {
+            return;
+        }
+
         Minecraft.getInstance().getSoundManager().play(new ChargeHum(entity));
     }
 
@@ -44,7 +49,7 @@ public final class AimEffects {
             VertexConsumer consumer = buffers.getBuffer(RenderType.lightning());
             ActionPoses.forEachAiming(level, (entity, left) -> {
                 float charge = ActionPoses.charge(entity, partialTick);
-                SuitDefinition suit = SuitAccess.active(entity);
+                SuitDefinition suit = entity instanceof SuitShellEntity shell ? shell.suit() : SuitAccess.active(entity);
                 int rgb = suit == null ? 0x9FE8FF : suit.palette().glow();
                 Vec3 hand = AbilityTargets.handPos(
                     entity.getEyePosition(partialTick), entity.getViewVector(partialTick), entity.getViewYRot(partialTick), left

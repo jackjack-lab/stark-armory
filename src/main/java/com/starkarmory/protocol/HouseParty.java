@@ -55,7 +55,7 @@ public final class HouseParty {
                             default -> null;
                         };
                         if (shell != null) {
-                            shell.follow();
+                            shell.follow(sent);
                             data.changed(record);
                             sent++;
                         }

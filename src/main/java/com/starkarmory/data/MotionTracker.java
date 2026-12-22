@@ -84,6 +84,11 @@ public final class MotionTracker {
         return this.dirZ;
     }
 
+    /** Smoothed blocks per tick. */
+    public Vec3 velocity() {
+        return new Vec3(this.dirX * this.speed, this.verticalSpeed, this.dirZ * this.speed);
+    }
+
     public double descent() {
         return this.descent;
     }

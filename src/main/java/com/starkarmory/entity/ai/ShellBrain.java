@@ -1,5 +1,6 @@
 package com.starkarmory.entity.ai;
 
+import net.minecraft.server.level.ServerPlayer;
 import com.starkarmory.ability.Allegiance;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.config.CommonConfig;
@@ -34,9 +35,11 @@ public final class ShellBrain {
     private int basicCooldown;
     private int signatureCooldown;
     private float orbit;
+    private final LegionMimic mimic;
 
     public ShellBrain(SuitShellEntity shell) {
         this.shell = shell;
+        this.mimic = new LegionMimic(shell);
         this.orbit = shell.getRandom().nextFloat() * 360.0F;
         this.signatureCooldown = 20 + shell.getRandom().nextInt(40);
     }
@@ -52,7 +55,7 @@ public final class ShellBrain {
             boolean legion = this.shell.mode() == ShellMode.LEGION;
             Vec3 anchor = legion && owner != null ? owner.position() : this.shell.guardPoint();
             double range = legion ? 24.0 : CommonConfig.SENTRY_RANGE.get().intValue();
-            if (--this.search <= 0 || !this.stillValid(anchor, range)) {
+            if (--this.search <= 0 || this.target != null && !this.stillValid(anchor, range)) {
                 this.target = this.findTarget(level, anchor, range, owner);
                 this.search = 10;
             }
@@ -68,6 +71,12 @@ public final class ShellBrain {
                 this.shell.setNoGravity(false);
             }
 
+            if (legion && flies && owner instanceof ServerPlayer leader) {
+                this.mimic.tick(level, suit, leader, this.target);
+                return;
+            }
+
+            this.mimic.stop();
             if (suit.mech() || this.powered()) {
                 if (this.target != null) {
                     this.engage(level, suit, flies);
@@ -98,9 +107,10 @@ public final class ShellBrain {
 
         for (Mob mob : level.getEntitiesOfClass(Mob.class, box, m -> m.isAlive() && !(m instanceof SuitShellEntity))) {
             boolean threat = mob.getTarget() != null && Allegiance.allies(this.shell, mob.getTarget());
-            if ((threat || hostile(mob)) && !Allegiance.allies(this.shell, mob) && this.shell.hasLineOfSight(mob)) {
-                double score = mob.distanceToSqr(anchor) + (threat ? 0 : 400);
-                if (score < bestScore) {
+            if ((threat || hostile(mob)) && !Allegiance.allies(this.shell, mob)) {
+                // A Legion suit takes the enemy closest to itself, a sentry the one closest to its post.
+                double score = mob.distanceToSqr(owner != null ? this.shell.position() : anchor) + (threat ? 0 : 400);
+                if (score < bestScore && this.shell.hasLineOfSight(mob)) {
                     best = mob;
                     bestScore = score;
                 }
@@ -172,8 +182,6 @@ public final class ShellBrain {
             } else if (this.shell.position().distanceToSqr(anchor) > 4.0) {
                 this.shell.getNavigation().moveTo(anchor.x, anchor.y, anchor.z, 1.0);
             }
-        } else if (owner != null) {
-            this.followInFormation(owner);
         } else {
             double distance = this.shell.position().distanceTo(anchor);
             if (!this.shell.isNoGravity()) {
@@ -186,24 +194,6 @@ public final class ShellBrain {
             } else {
                 this.shell.steerTo(anchor.add(0.0, this.shell.getBbHeight() / 2.0F, 0.0), Mth.clamp(distance * 0.2, 0.2, 1.2));
             }
-        }
-    }
-
-    private void followInFormation(Player owner) {
-        this.shell.setNoGravity(true);
-        int slot = Math.floorMod(this.shell.getUUID().hashCode(), 12);
-        double side = (slot % 2 == 0 ? 1 : -1) * (1.6 + slot / 2 * 1.4);
-        double back = 2.0 + slot / 2 * 1.2;
-        double height = 1.8 + slot % 3 * 0.6;
-        double yaw = owner.getYRot() * (float) (Math.PI / 180.0);
-        Vec3 forward = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw));
-        Vec3 right = new Vec3(-Math.cos(yaw), 0.0, -Math.sin(yaw));
-        Vec3 goal = owner.position().add(right.scale(side)).subtract(forward.scale(back)).add(0.0, height + this.shell.getBbHeight() / 2.0F, 0.0);
-        double distance = this.shell.position().add(0.0, this.shell.getBbHeight() / 2.0F, 0.0).distanceTo(goal);
-        double speed = distance > 24.0 ? 2.4 : (distance > 8.0 ? 1.4 : Math.max(0.2, distance * 0.25));
-        this.shell.steerTo(goal, speed);
-        if (distance < 2.5) {
-            this.shell.face(owner.getEyePosition().add(forward.scale(12.0)));
         }
     }
 }

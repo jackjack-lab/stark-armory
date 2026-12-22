@@ -62,8 +62,15 @@ public final class FlightServer {
         DiveSlam.tick(player, data, caps, suitFlying);
         suitFlying = suitFlying && player.getAbilities().flying;
 
+        if (motion.wasSuitFlying() && !suitFlying && player.onGround() && data.landingTicks() <= 0) {
+            data.setTouchdownTicks(5);
+        } else if (suitFlying) {
+            data.setTouchdownTicks(0);
+        }
+
         motion.setSuitFlying(suitFlying);
         broadcastState(player, data, caps, suitFlying && suit != null, motion);
+        data.suitMotion().tick(player, data);
     }
 
     private static void updatePermission(ServerPlayer player, StarkPlayerData data, boolean canFly) {
@@ -141,6 +148,9 @@ public final class FlightServer {
             state = FlightState.LANDING;
         } else if (data.slamPose()) {
             state = FlightState.SLAM;
+        } else if (data.touchdownTicks() > 0) {
+            data.setTouchdownTicks(data.touchdownTicks() - 1);
+            state = FlightState.TOUCHDOWN;
         } else if (!suitFlying) {
             state = FlightState.NONE;
         } else if (player.getY() > FlightModifiers.maxAltitude(player, caps.suit().stats())) {

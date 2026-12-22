@@ -1,5 +1,6 @@
 package com.starkarmory.flight;
 
+import com.starkarmory.entity.SuitShellEntity;
 import com.starkarmory.ability.Shockwave;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.data.MotionTracker;
@@ -82,6 +83,14 @@ public final class DiveSlam {
             player.getAbilities().flying = false;
             player.onUpdateAbilities();
         }
+    }
+
+    /** A Legion suit hitting the ground next to its owner. */
+    public static void imitate(ServerLevel level, SuitShellEntity shell, double speed) {
+        double radius = radius(speed) * 0.7;
+        float damage = damage(speed) * CommonConfig.SLAM_LEGION_SHARE.get().floatValue();
+        Shockwave.blast(level, shell, null, shell.position(), radius, damage, knockback(speed) * 0.6F);
+        Shockwave.effects(level, shell, shell.position(), radius, 0.7F, 0.15F);
     }
 
     private static void crater(ServerLevel level, ServerPlayer player) {

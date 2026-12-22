@@ -147,6 +147,7 @@ public final class AbilityManager {
             return false;
         }
 
+        StarkPlayerData.get(player).ifPresent(data -> data.suitMotion().fired(ability.slot(), charge, player.level().getGameTime()));
         spend(player, chest, cost);
         startCooldown(player, state, ability, scaledCooldown(player, suit, ability, ability.cooldownAfter(ctx)));
         return true;

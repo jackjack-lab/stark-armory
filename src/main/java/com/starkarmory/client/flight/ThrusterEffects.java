@@ -1,5 +1,7 @@
 package com.starkarmory.client.flight;
 
+import com.starkarmory.entity.SuitShellEntity;
+import net.minecraft.world.entity.LivingEntity;
 import com.starkarmory.config.ClientConfig;
 import com.starkarmory.flight.FlightState;
 import com.starkarmory.item.SuitArmorItem;
@@ -22,6 +24,7 @@ import net.minecraft.world.phys.Vec3;
 public final class ThrusterEffects {
     private static final double EFFECT_RANGE_SQR = 9216.0;
     private static final double SPARK_RANGE_SQR = 1024.0;
+    private static final int MAX_SUIT_SOUNDS = 4;
     private static final float PIVOT = 0.9F;
     private static final Map<Integer, ThrusterSound> SOUNDS = new HashMap<>();
     private static final EquipmentSlot[] ARMOR_SLOTS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -38,11 +41,12 @@ public final class ThrusterEffects {
             FlightVisuals.forEach(level, (playerx, entry) -> {
                 if (entry.state().thrusting() && !(playerx.distanceToSqr(viewer) > 9216.0)) {
                     if (!playerx.isInvisible()) {
-                        spawnThrust(level, playerx, entry, reduced);
+                        boolean far = playerx instanceof SuitShellEntity && playerx.distanceToSqr(viewer) > 256.0;
+                        spawnThrust(level, playerx, entry, reduced || far);
                     }
 
                     ThrusterSound sound = SOUNDS.get(playerx.getId());
-                    if (sound == null || sound.isStopped() || !sound.follows(playerx)) {
+                    if ((sound == null || sound.isStopped() || !sound.follows(playerx)) && audible(playerx, viewer)) {
                         ThrusterSound fresh = new ThrusterSound(playerx);
                         SOUNDS.put(playerx.getId(), fresh);
                         mc.getSoundManager().play(fresh);
@@ -59,15 +63,21 @@ public final class ThrusterEffects {
         }
     }
 
+    /** A whole Legion in the air is a handful of voices, not sixteen. */
+    private static boolean audible(LivingEntity entity, Player viewer) {
+        return !(entity instanceof SuitShellEntity)
+            || entity.distanceToSqr(viewer) < 576.0 && SOUNDS.values().stream().filter(ThrusterSound::ofSuit).count() < MAX_SUIT_SOUNDS;
+    }
+
     public static void clear() {
         SOUNDS.clear();
     }
 
-    private static void spawnThrust(ClientLevel level, Player player, FlightVisuals.Entry entry, boolean reduced) {
+    private static void spawnThrust(ClientLevel level, LivingEntity player, FlightVisuals.Entry entry, boolean reduced) {
         if (!reduced || player.tickCount % 2 == 0) {
             RandomSource random = level.random;
             FlightState state = entry.state();
-            float tilt = entry.tilt(1.0F);
+            Lean tilt = new Lean(entry.tilt(1.0F), entry.roll(1.0F));
             float stretch = entry.stretch(1.0F);
             boolean boost = state == FlightState.BOOST;
             Vec3 previous = new Vec3(player.xo, player.yo, player.zo);
@@ -99,7 +109,7 @@ public final class ThrusterEffects {
     }
 
     private static void emit(
-        ClientLevel level, Player player, float tilt, Vec3 localPoint, Vec3 localDir, Vec3 motion, int steps, ParticleOptions particle, RandomSource random
+        ClientLevel level, LivingEntity player, Lean tilt, Vec3 localPoint, Vec3 localDir, Vec3 motion, int steps, ParticleOptions particle, RandomSource random
     ) {
         Vec3 origin = bodyPoint(player, tilt, localPoint);
         Vec3 velocity = bodyDirection(player, tilt, localDir.normalize()).scale(0.14);
@@ -136,23 +146,27 @@ public final class ThrusterEffects {
         }
     }
 
-    private static Vec3 bodyPoint(Player player, float tiltDegrees, Vec3 local) {
+    private static Vec3 bodyPoint(LivingEntity player, Lean tiltDegrees, Vec3 local) {
         Vec3 tilted = tilt(new Vec3(local.x, local.y - 0.9F, local.z), tiltDegrees).add(0.0, 0.9F, 0.0);
         return toWorld(player, tilted).add(player.position());
     }
 
-    private static Vec3 bodyDirection(Player player, float tiltDegrees, Vec3 local) {
+    private static Vec3 bodyDirection(LivingEntity player, Lean tiltDegrees, Vec3 local) {
         return toWorld(player, tilt(local, tiltDegrees));
     }
 
-    private static Vec3 tilt(Vec3 v, float degrees) {
-        double t = Math.toRadians(degrees);
-        double cos = Math.cos(t);
-        double sin = Math.sin(t);
-        return new Vec3(v.x, v.y * cos - v.z * sin, v.y * sin + v.z * cos);
+    private static Vec3 tilt(Vec3 v, Lean lean) {
+        double t = Math.toRadians(lean.tilt);
+        double y = v.y * Math.cos(t) - v.z * Math.sin(t);
+        double z = v.y * Math.sin(t) + v.z * Math.cos(t);
+        double r = Math.toRadians(lean.roll);
+        return new Vec3(v.x * Math.cos(r) - y * Math.sin(r), v.x * Math.sin(r) + y * Math.cos(r), z);
     }
 
-    private static Vec3 toWorld(Player player, Vec3 v) {
+    private record Lean(float tilt, float roll) {
+    }
+
+    private static Vec3 toWorld(LivingEntity player, Vec3 v) {
         double yaw = Math.toRadians(player.yBodyRot);
         double cos = Math.cos(yaw);
         double sin = Math.sin(yaw);

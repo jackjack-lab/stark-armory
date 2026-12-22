@@ -67,6 +67,11 @@ public final class CommonConfig {
     public static final DoubleValue SLAM_MAX_RADIUS;
     public static final DoubleValue SLAM_MAX_KNOCKBACK;
     public static final BooleanValue SLAM_BREAKS_BLOCKS;
+    public static final DoubleValue SLAM_LEGION_SHARE;
+    public static final DoubleValue LEGION_SPACING;
+    public static final IntValue LEGION_DELAY_MIN;
+    public static final IntValue LEGION_DELAY_MAX;
+    public static final IntValue LEGION_INDEPENDENCE;
 
     private CommonConfig() {
     }
@@ -112,6 +117,7 @@ public final class CommonConfig {
         SLAM_MAX_RADIUS = b.comment("Radius of a slam at full speed").defineInRange("maxRadius", 7.0, 0.5, 32.0);
         SLAM_MAX_KNOCKBACK = b.comment("Knockback strength of a slam at full speed").defineInRange("maxKnockback", 2.4, 0.0, 10.0);
         SLAM_BREAKS_BLOCKS = b.comment("Whether a slam breaks the soft blocks under the pilot").define("breaksBlocks", false);
+        SLAM_LEGION_SHARE = b.comment("Share of the slam damage dealt by each Legion suit imitating it").defineInRange("legionShare", 0.35, 0.0, 1.0);
         b.pop();
         b.push("workshop");
         RESEARCH_TIME_MULTIPLIER = b.comment("Multiplier on the time every research takes at the Stark Workbench")
@@ -164,6 +170,11 @@ public final class CommonConfig {
                 "A suit destroyed while fighting on its own drops its pieces as scrap to repair;", "when false the suit is lost"
             )
             .define("destroyedSuitsLeaveScrap", true);
+        LEGION_SPACING = b.comment("Blocks between two suits in formation").defineInRange("legionSpacing", 2.4, 1.6, 10.0);
+        LEGION_DELAY_MIN = b.comment("Shortest delay in ticks before a Legion suit copies its owner").defineInRange("legionDelayMin", 2, 1, 100);
+        LEGION_DELAY_MAX = b.comment("Longest delay in ticks before a Legion suit copies its owner").defineInRange("legionDelayMax", 8, 1, 100);
+        LEGION_INDEPENDENCE = b.comment("Ticks without an attack from the owner after which the Legion picks its own fights")
+            .defineInRange("legionIndependenceTicks", 40, 0, 1200);
         SENTRY_RANGE = b.comment("Radius in blocks a sentry suit guards").defineInRange("sentryRange", 16, 4, 64);
         REMOTE_PILOT_RANGE = b.comment("Farthest a suit can be piloted from a distance (also capped by the view distance)")
             .defineInRange("remotePilotRange", 96, 16, 256);

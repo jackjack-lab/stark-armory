@@ -80,6 +80,38 @@ public final class ShellAttacks {
         return true;
     }
 
+    /** The owner's shot, repeated: same charge, at an enemy or just at a point. */
+    public static boolean repulsorAt(ServerLevel level, SuitShellEntity shell, Vec3 point, float charge) {
+        if (!spend(shell, Math.round(250.0F + 500.0F * charge))) {
+            return false;
+        }
+
+        Vec3 from = muzzle(shell);
+        Vec3 direction = point.subtract(from).normalize();
+        float burst = charge >= 0.6F ? 1.0F + charge * 0.5F : 0.0F;
+        level.addFreshEntity(
+            RepulsorBlastEntity.create(
+                level, shell, from, direction.scale(2.2 + 0.4 * charge), 0.18F + 0.32F * charge, damage(shell, 3.0F + 6.0F * charge), burst, glow(shell)
+            )
+        );
+        sound(level, shell, ModSounds.REPULSOR_FIRE.get(), 1.2F - 0.4F * charge);
+        return true;
+    }
+
+    public static boolean beamAt(ServerLevel level, SuitShellEntity shell, Vec3 point, float charge) {
+        if (!spend(shell, BEAM_COST)) {
+            return false;
+        }
+
+        Vec3 from = shell.position().add(0.0, shell.getBbHeight() * 0.68, 0.0);
+        Vec3 direction = point.subtract(from).normalize();
+        level.addFreshEntity(
+            RepulsorBlastEntity.create(level, shell, from, direction.scale(2.6), 0.5F + 0.3F * charge, damage(shell, 6.0F + 6.0F * charge), 2.2F, glow(shell))
+        );
+        sound(level, shell, ModSounds.UNIBEAM.get(), 1.0F);
+        return true;
+    }
+
     public static boolean signature(ServerLevel level, SuitShellEntity shell, LivingEntity target, ShellWeapon weapon) {
         return switch (weapon) {
             case REPULSOR -> chargedRepulsor(level, shell, target);

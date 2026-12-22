@@ -1,5 +1,10 @@
 package com.starkarmory.entity;
 
+import java.util.Set;
+import java.util.Objects;
+import java.util.HashSet;
+import com.starkarmory.flight.SuitMotionState;
+import com.starkarmory.flight.SuitMotion;
 import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
@@ -78,9 +83,9 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     private static final EntityDataAccessor<String> SUIT = SynchedEntityData.defineId(SuitShellEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(SuitShellEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> ENERGY = SynchedEntityData.defineId(SuitShellEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> MOTION = SynchedEntityData.defineId(SuitShellEntity.class, EntityDataSerializers.BYTE);
     private static final RawAnimation OPEN = RawAnimation.begin().thenPlayAndHold("suit_open");
     private static final RawAnimation CLOSE = RawAnimation.begin().thenPlayAndHold("suit_close");
-    private static final RawAnimation FLIGHT = RawAnimation.begin().thenLoop("flight");
     private static final int OPEN_TIMEOUT = 1200;
     private static final int FLIGHT_TIMEOUT = 900;
     private static final int STUCK_TICKS = 60;
@@ -107,10 +112,13 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     @Nullable
     private ShellBrain brain;
     private int cleanSlateDelay;
+    private int formationSlot;
+    private int motionTick = -1;
 
     public SuitShellEntity(EntityType<? extends SuitShellEntity> type, Level level) {
         super(type, level);
         this.setPersistenceRequired();
+        this.setMaxUpStep(1.1F);
     }
 
     public static Builder createAttributes() {
@@ -163,6 +171,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         this.entityData.define(SUIT, "");
         this.entityData.define(MODE, (byte)ShellMode.STANDING.ordinal());
         this.entityData.define(ENERGY, (byte)100);
+        this.entityData.define(MOTION, (byte)SuitMotionState.IDLE.ordinal());
     }
 
     @Nullable
@@ -172,6 +181,20 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
 
     public ShellMode mode() {
         return ShellMode.byId(this.entityData.get(MODE));
+    }
+
+    /** What the suit is doing: clients draw it with the same poses as a pilot. */
+    public SuitMotionState motion() {
+        return SuitMotionState.byId(this.entityData.get(MOTION));
+    }
+
+    public void setMotion(SuitMotionState motion) {
+        this.entityData.set(MOTION, (byte)motion.ordinal());
+        this.motionTick = this.tickCount;
+    }
+
+    public int formationSlot() {
+        return this.formationSlot;
     }
 
     public int energyPercent() {
@@ -240,7 +263,27 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         this.setNoGravity(!this.onGround());
     }
 
+    /** Joins the Legion in the first free place. */
     public void follow() {
+        Set<Integer> taken = new HashSet<>();
+
+        for (SuitShellEntity other : this.level().getEntitiesOfClass(SuitShellEntity.class, this.getBoundingBox().inflate(96.0))) {
+            if (other != this && other.mode() == ShellMode.LEGION && Objects.equals(other.ownerId, this.ownerId)) {
+                taken.add(other.formationSlot);
+            }
+        }
+
+        int slot = 0;
+
+        while (taken.contains(slot)) {
+            slot++;
+        }
+
+        this.follow(slot);
+    }
+
+    public void follow(int slot) {
+        this.formationSlot = slot;
         this.targetId = null;
         this.setMode(ShellMode.LEGION);
         this.setNoGravity(true);
@@ -253,6 +296,14 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
 
     public void ghost(int ticks) {
         this.noclipTicks = Math.max(this.noclipTicks, ticks);
+    }
+
+    /** Uses up the ghost ticks for whoever flies the suit without steer(). */
+    public void passThroughWalls() {
+        this.noPhysics = this.noclipTicks > 0;
+        if (this.noclipTicks > 0) {
+            this.noclipTicks--;
+        }
     }
 
     public Vec3 guardPoint() {
@@ -305,10 +356,27 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
                     this.closeUp();
                 }
             }
-        } else {
-            if (this.mode().flying() || this.isNoGravity()) {
-                this.exhaust();
+
+            if (this.motionTick < this.tickCount - 1) {
+                this.setMotion(this.ownMotion());
+                this.motionTick = -1;
             }
+        }
+    }
+
+    /** Outside the Legion nobody is there to copy: the suit's own speed tells. */
+    private SuitMotionState ownMotion() {
+        ShellMode mode = this.mode();
+        if (mode == ShellMode.STANDING || mode == ShellMode.OPEN) {
+            return SuitMotionState.IDLE;
+        }
+
+        Vec3 moved = this.getDeltaMovement();
+        if (mode.flying() || this.isNoGravity()) {
+            double speed = moved.length();
+            return speed > 1.3 ? SuitMotionState.BOOST : (speed > 0.12 ? SuitMotionState.FLY : SuitMotionState.HOVER);
+        } else {
+            return this.onGround() ? SuitMotion.onFoot(moved.horizontalDistance()) : SuitMotionState.JUMP;
         }
     }
 
@@ -725,18 +793,6 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         return false;
     }
 
-    private void exhaust() {
-        if (this.random.nextInt(2) == 0) {
-            double yaw = this.yBodyRot * (float) (Math.PI / 180.0);
-
-            for (double side : new double[]{-0.12, 0.12}) {
-                double x = this.getX() + Math.cos(yaw) * side;
-                double z = this.getZ() + Math.sin(yaw) * side;
-                this.level().addParticle(ParticleTypes.FLAME, x, this.getY() - 0.05, z, 0.0, -0.15, 0.0);
-            }
-        }
-    }
-
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
@@ -752,6 +808,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
             ? ShellMode.SENTRY
             : (this.mode().flying() && this.mode() != ShellMode.RETURNING ? ShellMode.STANDING : this.mode());
         tag.putByte("Mode", (byte)saved.ordinal());
+        tag.putInt("Slot", this.formationSlot);
         if (this.guard != null) {
             tag.putDouble("GuardX", this.guard.x);
             tag.putDouble("GuardY", this.guard.y);
@@ -784,6 +841,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         this.entityData.set(MODE, tag.getByte("Mode"));
         this.setNoGravity(this.mode().flying());
         this.guard = tag.contains("GuardX") ? new Vec3(tag.getDouble("GuardX"), tag.getDouble("GuardY"), tag.getDouble("GuardZ")) : null;
+        this.formationSlot = tag.getInt("Slot");
         this.recordId = tag.hasUUID("Record") ? tag.getUUID("Record") : null;
         this.ownerId = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
         this.home = tag.contains("Home") ? GlobalPos.CODEC.parse(NbtOps.INSTANCE, tag.get("Home")).result().orElse(null) : null;
@@ -795,10 +853,8 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
             ShellMode mode = this.mode();
             if (mode == ShellMode.OPEN) {
                 return state.setAndContinue(OPEN);
-            } else if (!mode.flying() && (!this.isNoGravity() || this.onGround())) {
-                return !state.isCurrentAnimation(OPEN) && !state.isCurrentAnimation(CLOSE) ? PlayState.STOP : state.setAndContinue(CLOSE);
             } else {
-                return state.setAndContinue(FLIGHT);
+                return !state.isCurrentAnimation(OPEN) && !state.isCurrentAnimation(CLOSE) ? PlayState.STOP : state.setAndContinue(CLOSE);
             }
         }));
     }

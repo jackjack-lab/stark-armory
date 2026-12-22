@@ -1,5 +1,6 @@
 package com.starkarmory.client.flight;
 
+import net.minecraft.world.entity.LivingEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.ArrayDeque;
@@ -19,25 +20,33 @@ public final class FlightPoseRenderer {
 
     public static void pre(Pre event) {
         Player player = event.getEntity();
-        FlightVisuals.Entry entry = FlightVisuals.get(player);
-        float partialTick = event.getPartialTick();
+        PUSHED.push(lean(event.getPoseStack(), player, event.getPartialTick()));
+    }
+
+    /** Tilts and rolls the whole body. True when it pushed a pose the caller has to pop. */
+    public static boolean lean(PoseStack poseStack, LivingEntity entity, float partialTick) {
+        FlightVisuals.Entry entry = FlightVisuals.get(entity);
         float tilt = entry == null ? 0.0F : entry.tilt(partialTick);
+        float roll = entry == null ? 0.0F : entry.roll(partialTick);
         float landing = entry == null ? 0.0F : entry.landing(partialTick);
-        boolean active = Math.abs(tilt) > 0.5F || landing > 0.01F;
-        PUSHED.push(active);
-        if (active) {
-            PoseStack poseStack = event.getPoseStack();
-            poseStack.pushPose();
-            poseStack.translate(0.0F, -0.45F * landing, 0.0F);
-            if (Math.abs(tilt) > 0.5F) {
-                float yaw = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
-                poseStack.translate(0.0F, 0.9F, 0.0F);
-                poseStack.mulPose(Axis.YP.rotationDegrees(-yaw));
-                poseStack.mulPose(Axis.XP.rotationDegrees(tilt));
-                poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
-                poseStack.translate(0.0F, -0.9F, 0.0F);
-            }
+        boolean turned = Math.abs(tilt) > 0.5F || Math.abs(roll) > 0.5F;
+        if (!turned && landing <= 0.01F) {
+            return false;
         }
+
+        poseStack.pushPose();
+        poseStack.translate(0.0F, -0.45F * landing, 0.0F);
+        if (turned) {
+            float yaw = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
+            poseStack.translate(0.0F, 0.9F, 0.0F);
+            poseStack.mulPose(Axis.YP.rotationDegrees(-yaw));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(roll));
+            poseStack.mulPose(Axis.XP.rotationDegrees(tilt));
+            poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
+            poseStack.translate(0.0F, -0.9F, 0.0F);
+        }
+
+        return true;
     }
 
     public static void post(Post event) {

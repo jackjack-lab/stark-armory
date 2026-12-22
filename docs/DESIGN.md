@@ -41,5 +41,16 @@
 - Danno, raggio e spinta crescono con la velocità fino a un tetto. I blocchi restano intatti se `breaksBlocks` è falso.
 - Lo slam da caduta libera resta in `SuperheroLanding`; `landingTicks` impedisce la doppia attivazione.
 
+## Legione (`flight/SuitMotion`, `entity/ai/LegionMimic`)
+- Il server calcola per il giocatore un `SuitMotionState` (movimento) e un'azione (AIM, UNIBEAM); spari e raggi sono contatori.
+- Ogni armatura nota il cambiamento e lo ripete dopo 2-8 tick. Il suo stato è un dato sincronizzato: viaggia solo quando cambia.
+- Pose identiche per costruzione: `SuitShellRenderer` fa passare uno scheletro umanoide invisibile dallo stesso
+  `HumanoidModelMixin` del giocatore e copia le rotazioni sulle ossa della tuta. Anche inclinazione, rollio e propulsori sono comuni.
+- In volo: V da otto, le altre formano una seconda V più alta. Ogni armatura insegue la velocità del proprio posto, virate comprese.
+- A terra: semicerchi alle spalle. Senza pavimento restano in volo; oltre 14 blocchi decollano per raggiungere il giocatore.
+- Bersaglio: quello sotto il mirino, altrimenti l'ostile più vicino a ciascuna, altrimenti il punto mirato.
+- Dopo 40 tick senza attacchi del giocatore scelgono da sole i nemici, restando in formazione (artigli e martelli possono staccarsi).
+- Con 16 armature il server di prova sta a circa 12 ms per tick.
+
 ## Verifiche
 - `sh tools/check_gametest.sh`: GameTest. `sh tools/check_server.sh`: avvio del server fino a "Done".
