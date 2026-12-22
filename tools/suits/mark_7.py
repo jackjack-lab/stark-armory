@@ -1,91 +1,55 @@
-import math
+"""Mark VII, battle of New York: bulkier Mark VI with a round reactor, jet pack on the back, missile hatches on shoulders and thighs, gold darts on the ribs."""
+from suitkit import Suit, field, on, plates, reactor, rivets
 
-from suitkit import Suit, field, on, reactor
-
-S = Suit("mark_7", 'Mark VII "Alveare"', 'Mark VII "Hive"', dict(p="#e0a02c", s="#5b3a22", d="#2a1d16", g="#fff0a0"), metal=("d",))
-
-
-def comb(size, keep):
-    """Uneven honeycomb: some cells are empty, some full of honey, some missing altogether."""
-    def ink(a, b):
-        row = round(b / (size * .86))
-        x = a / size - (.5 if row % 2 else 0)
-        col = round(x)
-        dx, dy = abs(x - col) * size, abs(b - row * size * .86)
-        n = (row * 7 + col * 13 + 91) % 10
-        if n >= keep:
-            return None
-        d = max(dx, dx * .5 + dy * .86)
-        if d > size * .43:
-            return "s", 1
-        if n % 3 == 0:
-            return ("d", 1) if d > size * .24 else ("s", 2)
-        return ("p", 4) if d < size * .2 and dy < size * .2 else ("p", 3) if n % 3 == 1 else None
-    return field(ink)
-
-
-def cells(xs, ys, r):
-    """Launcher mouths: hexagons with a warhead inside."""
-    def ink(a, b):
-        for n, x in enumerate(xs):
-            for y in ys:
-                dx, dy = abs(a - x), abs(b - y - (r * .9 if n % 2 else 0))
-                d = max(dy, dy * .5 + dx * .86)
-                if d < r * .4:
-                    return "p", 4
-                if d < r * .72:
-                    return "d", 0
-                if d < r:
-                    return "p", 2
-        return None
-    return field(ink)
-
-
+S = Suit("mark_7", 'Mark VII "Alveare"', 'Mark VII "Hive"', dict(p="#9a1418", s="#dcae48", l="#b9bec5", k="#5c0c10", d="#212227", g="#e6f9ff"), metal=("s", "d", "l"))
 b = S.box
-S.helmet("s", "p")
-# --- chest
-b("chest", (-4.4, 11.6, -2.5), (8.8, 12.6, 5), ["d"])
-b("chest", (-4.9, 17.4, -3), (9.8, 6.6, 5.9), ["s"])
-b("chest", (.25, 18, -4), (4.5, 5.6, 1.4), ["p", on("front", comb(1.5, 5))], rot=(0, -9, 0), pivot=(.3, 20, -4), pair=True)
-b("chest", (-1.9, 18.6, -4.5), (3.8, 3.6, .9), ["s"])
-b("reactor", (-1.7, 18.7, -4.8), (3.4, 3.4, .6), ["s", reactor(0, 20.4, 1.7, 6, "p")])
-b("chest", (-1.2, 16.6, -4), (2.4, 1.8, 1.2), ["s"])
-for x, y, ink in ((-1.1, 14.8, "p"), (-3.3, 15.2, "s"), (1.1, 15.2, "s"), (-1.1, 12.9, "s"), (-3.2, 13.2, "p"), (1, 13.2, "p")):
-    b("chest", (x, y, -3.3), (2.2, 1.7, .9), [ink])
-    b("chest", (x + .4, y - .15, -3.45), (1.4, 2, .9), [ink])
-b("chest", (3.4, 12.6, -2.6), (1.4, 5, 5.2), ["p", on("left right", comb(1.6, 5))], pair=True)
-b("chest", (-4.6, 11.3, -2.8), (9.2, 1.4, 5.6), ["s", on("front", field(lambda x, y: ("p", 3) if abs(x) < 1 else None))])
-b("chest", (-3, 23.9, -2.4), (6, .7, 5), ["s"])
-# --- back: compact pack, a block of comb with two lids
-b("chest", (-4, 14.6, 2.8), (8, 8.6, 2.6), ["s"])
-b("chest", (-3.5, 15.4, 5), (7, 7, 1), ["p", on("back", comb(1.9, 7))])
-b("chest", (-2.4, 14, 4.6), (4.8, 1.8, 1.2), ["s"])
-b("chest", (4, 16, 3.2), (.8, 5.4, 1.8), ["p"], pair=True)
-b("chest", (.4, 22.8, 3), (3, .9, 2.2), ["p"], rot=(10, 0, 0), pair=True)
-b("boosters", (1.1, 12.9, 3), (2.4, 1.9, 2.2), ["d", on("down", "g")], pair="same")
-# --- shoulders: launchers standing on the arm, seven cells each
-b("arm", (3.9, 13.6, -2.3), (4.3, 10.6, 4.6), ["d"])
-b("arm", (4, 20.4, -2.9), (4.7, 3.6, 5.8), ["p", on("left", comb(1.6, 5))])
-b("arm", (5.2, 22.4, -3.6), (4.6, 4.2, 6.4), ["s", on("front", cells((6.1, 7.5, 8.9), (23.2, 24.9), .82)), on("back left", comb(1.5, 4))])
-b("arm", (5, 26.2, -3.3), (5, .7, 5.8), ["p"])
-b("arm", (9.6, 23.2, -2), (.6, 2.4, 3), ["p"])
-b("arm", (4.2, 18.6, -2.6), (4.3, 1.8, 5.2), ["s"])
-b("arm", (4, 13.6, -2.8), (4.7, 4.2, 5.6), ["p", on("left back", comb(1.5, 5)), on("front", comb(1.4, 3))])
-b("arm", (4.9, 14.2, -3.3), (2.8, 2.6, .8), ["s", on("front", field(lambda x, y: ("d", 0) if y < 14.9 else None))])
-b("arm", (8.5, 14.2, -1.4), (.7, 2.8, 2.8), ["s"])
-b("hand", (3.8, 11.2, -2.4), (4.5, 2.5, 4.8), ["s", on("front left", field(lambda a, y: ("p", 2) if y < 11.9 else None))])
-b("hand", (5.1, 10.8, -1.1), (2.2, .6, 2.2), ["d", on("down", "g")])
-# --- legs: a small launcher on each thigh
-b("leg", (.02, 4.6, -2.3), (4.2, 7.6, 4.6), ["d"])
-b("leg", (.15, 7.4, -2.7), (4.2, 4.5, 5.4), ["p", on("front back", comb(1.5, 4))])
-b("leg", (4.1, 7.6, -2.2), (1.4, 4, 4.4), ["s", on("left", cells((-1.2, 0, 1.2), (8.6, 10), .7))])
-b("leg", (4.3, 11.4, -2), (1.1, .6, 4), ["p"])
-b("leg", (.6, 5.4, -3.2), (3.2, 2.2, 1.5), ["s"])
-b("leg", (1.2, 5.1, -3.4), (2, 2.8, 1.5), ["s"])
-b("boot", (.05, -.3, -2.6), (4.3, 5.3, 5.3), ["p", on("left back", comb(1.6, 5))])
-b("boot", (.02, 4.3, -2.8), (4.45, .9, 5.7), ["s"])
-b("boot", (.8, 1.2, -3.2), (2.8, 3.2, .9), ["s", on("front", field(lambda x, y: ("p", 2) if abs(y - 2.8) < .3 else None))])
-b("boot", (.3, -.4, -4.7), (3.8, 1.6, 2.3), ["s"])
-b("boot", (1, .8, 2.4), (2.2, 2.6, 1.1), ["s"])
-b("boot", (1, -.6, -1.4), (2.2, .4, 2.8), ["d", on("down", "g")])
-S.points.update(hand=(6.2, 10.8, 0), core=(0, 20.4, -4.9), thrust=[("boot", (2.1, -.6, 0)), ("chest", (2.3, 12.9, 4.1))])
+S.helmet("p", "s")
+b("chest", (-4.3, 11.8, -2.5), (8.6, 12.2, 5), ["d"])
+b("chest", (-4.8, 18.4, -3.1), (9.6, 5.4, 6.2), ["p", plates("front", ("l", 2, [(1.9, 23.8), (3, 23.8), (3.4, 22.8), (2.4, 22.8)]), ("/", [(3.4, 22.6), (3.6, 18.4)]))])
+b("chest", (.02, 18, -4.3), (4.3, 4.7, 1.6), ["p", plates("front", ("/", [(1.8, 22.8), (2.5, 20.4), (2, 18)]), ("/", [(2.5, 20.4), (4.3, 20.9)]), ("+", [(2.8, 22.2), (4, 22.2)]))], rot=(0, -9, 0), pivot=(0, 20, -4.3), pair=True)
+b("chest", (-1.9, 18.4, -4.5), (3.8, 4, .8), ["p", plates("front", ("k", 2, [(0, 22.4), (.9, 22.4), (.5, 21.9), (0, 21.9)]))])
+b("reactor", (-1.6, 18.7, -4.85), (3.2, 3.2, .6), ["p", reactor(0, 20.3, 1.55, 10, "l")])
+# raised silver collar in two wings, seen from the front beside the jaw
+b("chest", (2.6, 22.8, -3.4), (1.8, 1.7, 2.2), ["l", plates("front", ("p", 2, [(3.4, 24.6), (4.6, 24.6), (4.6, 22.6), (3.9, 22.6)]))], rot=(0, 0, -8), pair=True)
+b("chest", (2.8, 23, -.6), (1.9, 1.2, 3.4), ["p"], rot=(0, 0, -10), pair=True)
+# belly: one long plate, gold darts pointing at the flanks
+b("chest", (-2.2, 13.4, -3.6), (4.4, 4.8, 1.1), ["p", plates("front", ("/", [(1.2, 18.2), (1.5, 15.6), (.9, 13.4)]), ("/", [(0, 15.4), (1.4, 15.6)]))])
+b("chest", (2.1, 13.2, -3.1), (2.3, 5, 5.8), ["p", plates("front", ("s", 2, [(2.3, 17.6), (4.4, 18.2), (4.4, 17.4)]), ("s", 2, [(2.2, 15.6), (4.4, 16.4), (4.4, 15.6)]), ("k", 2, [(2.2, 13.2), (4.4, 13.2), (4.4, 14.2)])), plates("left right", ("s", 2, [(-3, 18.2), (0, 18.2), (-3, 17.4)]), ("/", [(-3, 15), (3, 15)]))], pair=True)
+b("chest", (-4.4, 11.4, -2.9), (8.8, 1.9, 5.8), ["p", plates("front", ("/", [(1.3, 13.3), (2.6, 11.4)]))])
+b("chest", (-1.1, 9.9, -3.1), (2.2, 2.6, .9), ["p", plates("front", ("k", 2, [(0, 10.8), (1, 11.8), (1, 11.2), (0, 10)]))])
+b("chest", (3.8, 9.8, -1.7), (1, 2.8, 3.4), ["l", plates("left right", ("/", [(-1.6, 11.2), (1.6, 11.2)]))], pair=True)
+# back: jet pack with two flaps, the magnets of the bracelets beside it
+b("chest", (-3.9, 14.6, 2.7), (7.8, 8.4, 1), ["k", plates("back", ("/", [(2.4, 23), (2.4, 14.6)]))])
+b("chest", (-1.5, 16, 3.5), (3, 6.6, 1.5), ["l", plates("back", ("d", 1, [(0, 21.8), (1, 21.8), (.6, 17), (0, 17)]), ("/", [(1.5, 18.6), (0, 18.6)]))])
+b("chest", (1.6, 17.4, 3.5), (2.4, 5.4, 1.3), ["p", plates("back", ("l", 2, [(1.7, 22), (2.4, 22), (2, 18), (1.7, 18)]))], rot=(0, 0, -5), pair=True)
+b("boosters", (1.5, 15.2, 3.4), (2, 2.1, 1.5), ["d", on("back", field(lambda x, y: ("l", 2) if y > 16.6 else None)), on("down", "g")], pair="same")
+b("chest", (-.6, 12.8, 2.4), (1.2, 2, 1), ["l"])
+# shoulders: missile hatches, closed, their edge in silver
+b("arm", (4.1, 13.6, -2.2), (4.1, 10.4, 4.4), ["d"])
+b("arm", (4.1, 20.6, -3.1), (5.2, 3.1, 6.2), ["p", plates("left", ("/", [(-2, 23.7), (-2, 20.6)]), ("/", [(2, 23.7), (2, 20.6)]))])
+b("arm", (4.7, 23.7, -2.4), (4, .9, 4.8), ["p", plates("up", ("l", 2, [(0, 2), (1.4, 2), (1.4, 1.5), (0, 1.5)]), ("l", 2, [(0, -1.5), (1.4, -1.5), (1.4, -2), (0, -2)]), mid=6.7)])
+b("arm", (5.1, 19.4, -2.7), (4.2, 1.4, 5.4), ["p"], rot=(0, 0, 6))
+b("arm", (4.2, 17.2, -2.5), (4.2, 2.6, 5), ["s", plates("left", ("/", [(-2.5, 18.6), (2.5, 18.6)])), plates("front", ("d", 1, [(1.4, 20), (2.2, 20), (2.2, 19)]), mid=6.3)])
+b("arm", (4, 13.4, -2.7), (4.8, 3.9, 5.4), ["p", plates("front", ("k", 2, [(0, 17.2), (.9, 17.2), (.5, 14), (0, 14)]), mid=6.4), plates("left", ("/", [(-2.7, 16.2), (2.7, 14.8)]))])
+b("arm", (8.6, 13.6, -1.7), (.9, 3.6, 3.4), ["l", plates("left", ("p", 2, [(-1.4, 17), (1.4, 17), (1.4, 15), (-1.4, 14)]))])
+b("arm", (4.4, 16.9, -3), (4.1, .7, 6), ["s"])
+b("hand", (4.1, 11.4, -2.3), (4.3, 2.2, 4.6), ["p", on("front back", field(lambda x, y: -2 if (x - 4.1) % 1.07 < .2 and y < 12.8 else None))])
+b("hand", (4.6, 12.5, -2.7), (3.3, .9, .9), ["l"])
+b("hand", (5.2, 11, -1), (2, .5, 2), ["l", on("down", "g")])
+# legs: silver plate high on the thigh, gold band over the knee
+b("leg", (.02, 4.6, -2.2), (4.1, 7.6, 4.4), ["d"])
+b("leg", (.1, 7.4, -2.7), (4.3, 4.6, 5.4), ["p", plates("front", ("s", 2, [(-2.2, 8.8), (2.2, 8), (2.2, 7.2), (-2.2, 7.2)]), mid=None), plates("front", ("s", 2, [(0, 8.4), (4.4, 8.4), (4.4, 7.4), (0, 7.4)]), mid=None), plates("left back", ("s", 2, [(-3, 8.6), (5, 8.6), (5, 7.4), (-3, 7.4)]), mid=None)])
+b("leg", (.8, 8.5, -3.2), (2.9, 3.4, .9), ["l", plates("front", ("d", 1, [(0, 11.4), (.35, 11.4), (.35, 9), (0, 9)]), ("/", [(1.4, 10.4), (.4, 10.4)]), mid=2.25)])
+b("leg", (4.1, 8.4, -1.7), (.7, 3.2, 3.4), ["p", rivets("l", (0, 0), (1, 0), (0, 1), (1, 1))])
+b("leg", (.5, 5.4, -3.1), (3.4, 2.1, 1.2), ["p", plates("front", ("/", [(0, 5.8), (1.7, 7)]), mid=2.2)])
+b("leg", (1.3, 5.9, -3.5), (1.8, 1.2, .7), ["l"])
+b("leg", (.3, 4.9, 1.7), (3.6, 2.4, .9), ["p"])
+b("boot", (.05, .9, -2.6), (4.2, 4.5, 5.2), ["p", plates("front", ("/", [(1.3, 5.4), (1.6, 3), (.8, .9)]), mid=2.15), plates("left", ("k", 2, [(-.2, 5.4), (2.6, 5.4), (2.6, 3.4), (.8, 2.6)]))])
+b("boot", (1.3, 1.4, -3), (1.7, 3.9, .7), ["p", plates("front", ("s", 2, [(0, 5.2), (.4, 5.2), (0, 4)]), mid=2.15)])
+b("boot", (.6, 1.6, 2.3), (3, 3.7, 1.2), ["p"])
+b("boot", (1, .9, 2.4), (2.2, .9, 1), ["d", on("down", "g")])
+b("boot", (4, 1.4, -.8), (.7, 2.2, 2.4), ["l"])
+b("boot", (0, -.3, -3.5), (4.3, 1.5, 6.2), ["p"])
+b("boot", (.4, -.3, -4.9), (3.5, 1.2, 1.7), ["p", plates("up", ("l", 2, [(0, -4.2), (1.7, -4.2), (1.7, -4.7), (0, -4.7)]), mid=2.15)])
+b("boot", (.9, -.7, -1.3), (2.5, .5, 2.6), ["d", on("down", "g")])
+S.points.update(hand=(6.3, 11, 0), core=(0, 20.3, -4.9), thrust=[("boot", (2.1, -.7, 0)), ("chest", (2.5, 15.2, 4.2))])

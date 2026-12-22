@@ -1,8 +1,7 @@
-# Mk14 Corallo
-- **Sagoma:** asimmetrica: a sinistra un corallo alto sulla spalla, a destra placche giovani e sottili.
-- **Elementi unici:** 1. rami di corallo sulla schiena; 2. spalle diverse; 3. placche che ricrescono dal bordo.
-- **Visore:** casco Iron Man originale della tuta, solo ricolorato: calotta corallo, maschera osso con griglia, occhi acqua.
-- **Nucleo:** reattore a sette bobine circondato da frammenti.
-- **Motivo:** pori di misura diversa e bordi irregolari.
-- **Palette:** corallo `#e2685a`, osso `#e8dcc6`, petrolio `#1d5560`, giunti `#173038`, luce `#8ff5e6`.
-- **Diversa da:** Linfa (organica liscia, venature), Mk23 Magma (crepe), Mk34 Granchio (un solo lato enorme).
+# Mark XIV "Corallo"
+- **Riferimento:** Iron Man 3, Iron Legion
+- **Sagoma:** corpo della Mk8
+- **Elementi propri:** costole a V larghe, stinchi a gradini
+- **Casco:** quello originale della mod, solo ricolorato.
+- **Reattore:** tondo
+- **Colori:** canna di fucile, argento (`#3a3d42`, `#8f979f`, `#26282c`, `#17181b`, `#f0faff`)

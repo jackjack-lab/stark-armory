@@ -1,83 +1,48 @@
-import math
+"""Mark XX "Python": long-range suit. Black breast and trunk, gold sleeves, gold rib plates curling round the flanks, bronze greaves, tanks on the back."""
+from suitkit import Suit, field, on, plates, reactor
 
-from suitkit import Suit, field, on, reactor
-
-S = Suit("mark_20", 'Mark XX "Viandante"', 'Mark XX "Wayfarer"', dict(p="#8a5a3a", s="#8fa37a", c="#eadfc4", d="#2f241d", g="#f7ffb8"), metal=("d",))
-
-
-def scales(size, ink="p", top=99):
-    """Round overlapping scales, lit on the upper rim, dark where the next row covers them."""
-    def draw(a, y):
-        if y > top:
-            return None
-        row = math.floor(y / size)
-        x = (a / size + (row % 2) * .5) % 1 - .5
-        t = y / size - row
-        edge = .5 - math.sqrt(max(0, .25 - x * x))
-        if abs(t - edge) < .13:
-            return ink, 0
-        return (ink, 3) if edge < t < edge + .32 else None
-    return on("front back left right", field(draw))
-
-
-def tank(axis_z):
-    """Cylinder: light on the left of the middle, dark at the sides, cream bands."""
-    def draw(c):
-        for i in range(c.pw):
-            u = (i + .5) / c.pw
-            tone = 1 if u < .15 else 3 if u < .3 else 4 if u < .42 else 3 if u < .6 else 2 if u < .82 else 0
-            for j in range(c.ph):
-                c.px[j][i] = ("s", tone)
-        c.each(lambda a, y: ("c", 3) if abs(y - axis_z) % 3.1 < .4 else None)
-    return on("front back left right", draw)
-
-
+S = Suit("mark_20", 'Mark XX "Viandante"', 'Mark XX "Wayfarer"', dict(p="#2b2726", s="#c39a4b", b="#7e5a31", l="#b9b6ae", d="#171514", g="#f6fbff"), metal=("p", "s", "b", "l", "d"))
 b = S.box
-S.helmet("p", "c")
-# --- chest: a traveller's harness over scaled plate
-b("chest", (-4.4, 11.6, -2.5), (8.8, 12.6, 5), ["d"])
-b("chest", (-4.8, 17.6, -2.9), (9.6, 6.4, 5.7), ["p", scales(1.6)])
-b("chest", (.2, 18.4, -3.8), (4.4, 5, 1.2), ["p", scales(1.5)], rot=(0, -8, 0), pivot=(.2, 20, -3.8), pair=True)
-b("chest", (3.2, 17.4, -4.4), (1.2, 6.6, .8), ["c", on("front", field(lambda x, y: ("d", 1) if abs(y - 20.6) < .5 and abs(abs(x) - 3.8) < .35 else None))], pair=True)
-b("reactor", (-1.6, 19, -4.6), (3.2, 3.2, .8), ["c", reactor(0, 20.6, 1.6, 10, "c")])
-b("chest", (-2.2, 17.4, -4.3), (4.4, 1.2, .8), ["c"])
-b("chest", (-3.3, 13, -3.2), (6.6, 3.8, .9), ["s", scales(1.3, "s")])
-b("chest", (3, 12.8, -2.7), (1.7, 4.2, 5.4), ["p"], pair=True)
-b("chest", (-4.7, 11.3, -2.9), (9.4, 1.5, 5.8), ["c", on("front", field(lambda x, y: ("d", 1) if abs(x) < .8 and abs(y - 12) < .4 else None))])
-for x, w in ((-4.3, 2.2), (2, 2.4)):
-    b("chest", (x, 11.5, -3.9), (w, 2, 1.2), ["p", on("front", field(lambda a, y: ("c", 3) if y > 12.9 else None))])
-b("chest", (-3, 23.8, -2.4), (6, .7, 5), ["s"])
-# --- back: two tall tanks with valves and a bedroll between them
-b("chest", (-3.2, 13.4, 2.5), (6.4, 9.6, 1.2), ["p"])
-b("chest", (.9, 12.6, 3.6), (3.4, 11.6, 3.2), ["s", tank(12.9)], pair=True)
-b("chest", (1.3, 12, 3.2), (2.6, 12.9, 4), ["s", tank(12.9)], pair=True)
-b("chest", (2.1, 24.8, 4.7), (1, 1.2, 1), ["c"], pair=True)
-b("chest", (-2.4, 25.4, 4.9), (4.8, .6, .6), ["d"])
-b("chest", (-4.6, 15.2, 3.4), (9.2, 1, 3.9), ["c"])
-b("chest", (-4.6, 20.4, 3.4), (9.2, 1, 3.9), ["c"])
-b("boosters", (1.8, 11, 4.2), (1.7, 1.3, 1.7), ["d", on("down", "g")], pair="same")
-# --- arms
-b("arm", (3.9, 13.6, -2.3), (4.3, 10.6, 4.6), ["d"])
-b("arm", (4, 20.4, -2.9), (4.9, 3.7, 5.8), ["p", scales(1.6)])
-b("arm", (4.3, 23.9, -2.4), (4, .9, 4.8), ["s"])
-b("arm", (4, 19.6, -3.1), (5.2, 1, 6.2), ["c"])
-b("arm", (4.2, 18, -2.5), (4.2, 1.8, 5), ["s", scales(1.2, "s")])
-b("arm", (4, 13.8, -2.6), (4.5, 4, 5.2), ["p", scales(1.4, top=17)])
-b("arm", (3.95, 17, -2.8), (4.8, .8, 5.6), ["c"])
-b("arm", (8.3, 14, -1.1), (1.2, 3, 2.2), ["s", tank(14.4)])
-b("hand", (3.8, 11.4, -2.4), (4.4, 2.5, 4.8), ["d", on("front left back", field(lambda a, y: ("c", 2) if y < 12.1 else None))])
-b("hand", (5.1, 11, -1.1), (2.2, .6, 2.2), ["s", on("down", "g")])
-# --- legs: a tank on each thigh
-b("leg", (.02, 4.6, -2.3), (4.2, 7.6, 4.6), ["d"])
-b("leg", (.15, 7.4, -2.6), (4, 4.5, 5.2), ["p", scales(1.5)])
-b("leg", (4, 6.8, -1.5), (2, 4.6, 3), ["s", tank(7.3)])
-b("leg", (4.3, 6.4, -1.2), (1.4, 5.5, 2.4), ["s", tank(7.3)])
-b("leg", (.02, 9.6, -2.9), (4.4, .8, 5.8), ["c"])
-b("leg", (.7, 5.4, -3.1), (3, 2.1, 1.4), ["s"])
-b("boot", (.05, -.3, -2.6), (4.3, 5.2, 5.3), ["p", scales(1.5, top=3.4)])
-b("boot", (.02, 4, -2.8), (4.45, 1.2, 5.7), ["s"])
-b("boot", (.8, 1.4, -3.1), (2.7, 2.6, .8), ["c"])
-b("boot", (.3, -.4, -4.6), (3.8, 1.8, 2.2), ["s", on("front", field(lambda x, y: ("c", 2) if y < .3 else None))])
-b("boot", (1.1, .4, 2.5), (2, 2.6, .8), ["c"])
-b("boot", (1, -.6, -1.4), (2.2, .4, 2.8), ["d", on("down", "g")])
-S.points.update(hand=(6.2, 11, 0), core=(0, 20.6, -4.7), thrust=[("boot", (2.1, -.6, 0)), ("chest", (2.6, 11, 5))])
+S.helmet("p", "s")
+b("chest", (-4.1, 11.8, -2.3), (8.2, 12.2, 4.6), ["d"])
+b("chest", (-4.6, 19, -2.8), (9.2, 4.7, 5.7), ["p", plates("front back", ("/", [(3, 23.7), (4.6, 22)]), ("s", 2, [(4, 21), (4.6, 21), (4.6, 19), (4, 19)]))])
+b("chest", (.02, 18.6, -4), (4, 4.3, 1.4), ["p", plates("front", ("+", [(1.8, 22.2), (3.8, 22)]), ("/", [(1.7, 22.8), (2.1, 20.8), (3, 19.4), (4, 19.2)]), ("s", 2, [(2.4, 19), (4, 19), (4, 18.6), (2, 18.6)]))], rot=(0, -13, 0), pivot=(0, 20, -4), pair=True)
+b("reactor", (-1.25, 19.4, -4.6), (2.5, 2.5, .7), ["p", reactor(0, 20.65, 1.2, 9, "s", heart=.55)])
+b("chest", (2.2, 22.9, -2.8), (2.1, 1, 4.4), ["s"], rot=(0, 0, -10), pair=True)
+# trunk: black front, gold ribs from the flanks, each lower and shorter
+b("chest", (-1.4, 13, -3.3), (2.8, 5.4, .9), ["p", plates("front", ("/", [(0, 17), (1.4, 17.4)]), ("/", [(0, 15.4), (1.4, 15.8)]), ("/", [(0, 13.8), (1.4, 14.2)]))])
+for y, w in ((17, 2.9), (15.6, 2.6), (14.2, 2.3), (12.9, 2)):
+    b("chest", (4.25 - w, y, -3), (w, 1, 5.4), ["s", plates("front", ("b", 2, [(0, y + .5), (4.4 - w * .5, y + .5), (4.4 - w * .5, y), (0, y)]))], rot=(0, 0, -6), pivot=(4.2, y, 0), pair=True)
+b("chest", (-4.2, 11.3, -2.7), (8.4, 1.7, 5.4), ["p", plates("front", ("s", 2, [(2, 13), (4.2, 13), (4.2, 12.4), (2.4, 12.4)]))])
+b("chest", (-1, 10.8, -2.9), (2, 1.4, .9), ["p"])
+# back: twin range tanks with bronze caps
+b("chest", (-3.8, 18.6, 2.5), (7.6, 4.8, .9), ["p"])
+b("chest", (1, 14.6, 2.7), (2.2, 7.4, 2.1), ["p", on("back left right", field(lambda a, y: ("s", 2) if abs(y - 16.4) < .3 or abs(y - 20.2) < .3 else None))], pair=True)
+b("chest", (1.3, 21.8, 3), (1.6, .9, 1.5), ["b"], pair=True)
+b("chest", (-.6, 13, 2.3), (1.2, 10, 1.4), ["b", on("back", field(lambda x, y: -2 if y % 1.6 < .25 else None))])
+b("boosters", (1.2, 13.2, 2.9), (1.8, 1.4, 1.7), ["b", on("down", "g")], pair="same")
+# arms: all gold but the cap
+b("arm", (4.1, 13.6, -2.1), (3.9, 10.4, 4.2), ["d"])
+b("arm", (4.1, 21, -2.8), (4.7, 2.8, 5.6), ["p", plates("left", ("s", 2, [(-2.8, 23.8), (-1.8, 23.8), (-2.8, 22)]), ("s", 2, [(2.8, 23.8), (1.8, 23.8), (2.8, 22)]))])
+b("arm", (4.6, 23.7, -2), (3.5, .8, 4), ["s"])
+b("arm", (4.9, 19.9, -2.5), (3.9, 1.3, 5), ["s"], rot=(0, 0, 8))
+b("arm", (4.2, 17.2, -2.3), (3.9, 2.7, 4.6), ["s", plates("left", ("b", 2, [(-2.3, 18.4), (2.3, 18.4), (2.3, 17.2), (-2.3, 17.2)])), plates("front", ("/", [(.6, 20), (.6, 17.2)]), mid=6.1)])
+b("arm", (4, 13.4, -2.5), (4.3, 3.8, 5), ["s", plates("front", ("p", 2, [(0, 17.2), (.7, 17.2), (.7, 13.4), (0, 13.4)]), mid=6.15), plates("left", ("/", [(-2.5, 14.8), (0, 16.4), (2.5, 14.8)]))])
+b("arm", (8.1, 13.8, -1.1), (.7, 2.6, 2.2), ["p", plates("left", ("s", 2, [(-.4, 15.8), (.4, 15.8), (0, 14.4)]))])
+b("hand", (4.1, 11.5, -2.1), (4.1, 2.1, 4.2), ["p", on("front back", field(lambda x, y: -2 if (x - 4.1) % 1.02 < .2 and y < 12.8 else None))])
+b("hand", (4.6, 12.4, -2.5), (3.1, .9, .9), ["s"])
+b("hand", (5.2, 11.1, -.9), (1.9, .5, 1.9), ["l", on("down", "g")])
+# legs
+b("leg", (.02, 4.6, -2), (3.9, 7.6, 4), ["d"])
+b("leg", (.1, 7.4, -2.5), (4.1, 4.6, 5), ["p", plates("front", ("/", [(1, 12), (1.6, 9.4), (1, 7.4)]), mid=2.15), plates("left", ("l", 2, [(-1, 12), (0, 12), (.6, 7.4), (-.4, 7.4)]))])
+b("leg", (1, 9.3, -2.9), (2.2, 2.5, .8), ["l", plates("front", ("p", 2, [(0, 11.4), (.5, 11.4), (.3, 9.8), (0, 9.8)]), mid=2.1)])
+b("leg", (.5, 5.4, -2.8), (3.2, 2.1, 1), ["s", plates("front", ("/", [(1.6, 6.6), (0, 5.9)]), mid=2.1)])
+b("leg", (.3, 5, 1.5), (3.4, 2.4, .8), ["b"])
+b("boot", (.05, .9, -2.4), (4, 4.5, 4.8), ["b", plates("front", ("s", 2, [(1, 5.4), (2, 5.4), (2, 3)]), mid=2.05), plates("left", ("s", 2, [(-2.4, 5.4), (2.4, 5.4), (0, 3.6)]), ("/", [(-2.4, 2.2), (2.4, 2.2)]))])
+b("boot", (1.1, 1.4, -2.85), (1.9, 3.7, .7), ["s", plates("front", ("b", 2, [(0, 4), (.6, 4), (.6, 1.4), (0, 1.4)]), mid=2.05)])
+b("boot", (.7, 1.6, 2), (2.7, 3.4, .8), ["p"])
+b("boot", (3.8, 3, -.9), (.7, 1.8, 1.8), ["p"])
+b("boot", (0, -.3, -3.3), (4.1, 1.4, 5.8), ["p"])
+b("boot", (.4, -.3, -4.6), (3.3, 1.1, 1.6), ["s"])
+b("boot", (.9, -.7, -1.3), (2.3, .5, 2.5), ["d", on("down", "g")])
+S.points.update(hand=(6.2, 11, 0), core=(0, 20.6, -4.7), thrust=[("boot", (2.1, -.7, 0)), ("chest", (2.1, 13.2, 3.7))])

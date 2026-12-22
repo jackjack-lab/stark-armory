@@ -1,8 +1,7 @@
-# Mk8 Dinamo
-- **Sagoma:** un motore elettrico: bobine sporgenti su bicipiti, ventre e fianchi.
-- **Elementi unici:** 1. bicipiti a rocchetto; 2. avvolgimento a vista al posto degli addominali; 3. rotore sdraiato sulla schiena.
-- **Visore:** casco Iron Man originale della tuta, solo ricolorato: calotta verde bottiglia, maschera rame.
-- **Nucleo:** reattore largo a sedici bobine, cuore piccolo.
-- **Motivo:** anelli orizzontali di rame, a passo diverso in ogni parte.
-- **Palette:** verde bottiglia `#1f5a3c`, rame `#c46a35`, giunti `#17231d`, luce `#b6ff9a`.
-- **Diversa da:** Mk35 Polpo (cavi e ventose), Mk31 Grillo (segmenti), Parafulmine (punte e isolatori).
+# Mark VIII "Dinamo"
+- **Riferimento:** Iron Man 3, Iron Legion
+- **Sagoma:** come la Mk7 alleggerita
+- **Elementi propri:** ventre a frecce, listelli chiari sulle cosce, zaino staccabile
+- **Casco:** quello originale della mod, solo ricolorato.
+- **Reattore:** tondo
+- **Colori:** rosso, oro pallido (`#8e1f1c`, `#d3c7a6`, `#571213`, `#232226`, `#f2fbff`)

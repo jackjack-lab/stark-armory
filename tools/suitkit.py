@@ -3,7 +3,7 @@
 No motif and no shape lives here: those belong to each suit's own file.
 Space: 1 unit = 1/16 block, y up, front = -z, x+ = the pilot's LEFT. Limbs are written on the x+ side and mirrored.
 """
-import colorsys, json, math, pathlib, re, struct, subprocess, zlib
+import colorsys, functools, json, math, pathlib, re, struct, subprocess, zlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "src/main/resources/assets/starkarmory"
@@ -194,6 +194,43 @@ def reactor(x0, y0, r, coils=10, rim="s", shape=math.hypot, heart=.42):
             return ("d", 1) if (turn * coils / math.tau + .5) % 1 < .26 else ("g", 3)
         return ("d", 0) if d < .93 else (rim, 3) if y > y0 else (rim, 1)
     return on("front", field(draw))
+
+
+def _in(pts, a, b):
+    odd = False
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
+        if (y0 > b) != (y1 > b) and a < x0 + (b - y0) * (x1 - x0) / (y1 - y0):
+            odd = not odd
+    return odd
+
+
+def _far(pts, a, b):
+    best = 99
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        dx, dy = x1 - x0, y1 - y0
+        t = max(0, min(1, ((a - x0) * dx + (b - y0) * dy) / (dx * dx + dy * dy or 1)))
+        best = min(best, math.hypot(a - x0 - t * dx, b - y0 - t * dy))
+    return best
+
+
+def plates(faces, *shapes, mid=0):
+    """Armour plates drawn in world units. (ink, tone, points) is a plate with its own lit and shaded edge,
+    ("/", points) a seam, ("+", points) a lit edge. mid: on front, back, up and down x is measured from there, both ways; None leaves it as it is."""
+    def draw(c):
+        fold = mid is not None and c.face not in ("left", "right")
+        for kind, *rest in shapes:
+            pts = [tuple(p) for p in rest[-1]]
+            if kind in "/+":
+                c.each(lambda a, b: (-2 if kind == "/" else 1) if _far(pts, abs(a - mid) if fold else a, b) < .15 else None)
+                continue
+
+            def fill(a, b):
+                a = abs(a - mid) if fold else a
+                if not _in(pts, a, b):
+                    return None
+                return kind, rest[0] + (1 if not _in(pts, a, b + .26) else -1 if not _in(pts, a, b - .26) else 0)
+            c.each(fill)
+    return on(faces, draw)
 
 
 def rivets(name, *spots):
@@ -624,18 +661,21 @@ def rnd(x, y, z, k=0):
     return ((n ^ n >> 16) & 0xFFFF) / 65535.0
 
 
+@functools.lru_cache(maxsize=4096)
+def seeds(x, y, z, size):
+    """The 27 cells around a cell, with the point each one grows from."""
+    return [((q := (x + i, y + j, z + k)), *((q[a] + rnd(*q, a + 1)) * size for a in range(3))) for i in range(-1, 2) for j in range(-1, 2) for k in range(-1, 2)]
+
+
 def crack(p, size):
     """Distance from the border between two cells of broken metal, and two values of the cell."""
-    base = [math.floor(c / size) for c in p]
+    x, y, z = p
     best = second = 1e9
     key = None
-    for i in range(-1, 2):
-        for j in range(-1, 2):
-            for k in range(-1, 2):
-                q = (base[0] + i, base[1] + j, base[2] + k)
-                d = sum(((q[a] + rnd(*q, a + 1)) * size - p[a]) ** 2 for a in range(3))
-                if d < best:
-                    best, second, key = d, best, q
-                elif d < second:
-                    second = d
+    for q, qx, qy, qz in seeds(math.floor(x / size), math.floor(y / size), math.floor(z / size), size):
+        d = (qx - x) ** 2 + (qy - y) ** 2 + (qz - z) ** 2
+        if d < best:
+            best, second, key = d, best, q
+        elif d < second:
+            second = d
     return math.sqrt(second) - math.sqrt(best), rnd(*key, 21), rnd(*key, 22)

@@ -1,8 +1,7 @@
-# Mk6 Prisma
-- **Sagoma:** polsi enormi a otto lati e una pietra tagliata su ogni spalla.
-- **Elementi unici:** 1. polsi ottagonali; 2. pietra incastonata sugli spallacci; 3. chiglia sfaccettata sulla schiena.
-- **Visore:** casco Iron Man originale della tuta, solo ricolorato: calotta viola, maschera argento, occhi magenta.
-- **Nucleo:** reattore esagonale.
-- **Motivo:** rombi sfaccettati a quattro luci, uno per piastra.
-- **Palette:** viola `#3d2a5c`, argento `#b9bdca`, magenta `#d23f9a`, giunti `#1b1626`, luce `#ff8ad8`.
-- **Diversa da:** Mk5 Origami (pieghe e carta), Mk7 Alveare (esagoni irregolari), Tangram (tasselli).
+# Mark VI "Prisma"
+- **Riferimento:** Iron Man 2 e The Avengers
+- **Sagoma:** petto a cuneo
+- **Elementi propri:** petto tagliato attorno al triangolo, anello argento sotto le spalle, ginocchia argento
+- **Casco:** quello originale della mod, solo ricolorato.
+- **Reattore:** triangolare
+- **Colori:** rosso, oro, argento (`#a5171b`, `#d8b562`, `#b6bbc2`, `#650f12`, `#25262b`, `#e2f8ff`)

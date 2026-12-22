@@ -1,8 +1,7 @@
-# Mk10 Libellula
-- **Sagoma:** quattro ali snodate, occhi composti ai lati della testa, addome sottile.
-- **Elementi unici:** 1. quattro alette in due segmenti; 2. grandi occhi laterali aggiunti al casco; 3. coda segmentata.
-- **Visore:** casco Iron Man originale della tuta, solo ricolorato: calotta turchese, maschera lime; gli occhi composti stanno solo ai lati.
-- **Nucleo:** reattore tondo a otto bobine su sterno lime.
-- **Motivo:** nervature: una principale e rami alternati.
-- **Palette:** turchese `#1799a6`, lime `#a7dc3a`, giunti `#153338`, luce `#e6ff7a`.
-- **Diversa da:** Mk9 Rondine (penne piene), Mk31 Grillo (gambe grosse), Mk33 Mantide (lame).
+# Mark X "Libellula"
+- **Riferimento:** Iron Man 3, Iron Legion
+- **Sagoma:** petto largo, stinchi larghi
+- **Elementi propri:** due getti cerchiati argento sotto i pettorali, vita nera
+- **Casco:** quello originale della mod, solo ricolorato.
+- **Reattore:** tondo entro un taglio triangolare
+- **Colori:** rosso, nero, oro, argento (`#a81e1c`, `#dcc071`, `#c0c3c6`, `#2f2d31`, `#1d1c20`, `#f4fcff`)

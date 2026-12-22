@@ -1,8 +1,7 @@
-# Mk19 Lince
-- **Sagoma:** orecchie a pinna e artigli lunghi sul dorso delle mani.
-- **Elementi unici:** 1. pinne a orecchio sulla calotta; 2. tre artigli per mano; 3. collare di ciuffi arancio.
-- **Visore:** casco Iron Man originale della tuta, solo ricolorato: calotta grigia, maschera neve; le orecchie sono aggiunte.
-- **Nucleo:** reattore ottagonale a nove bobine.
-- **Motivo:** macchie angolari a rosetta spezzata.
-- **Palette:** neve `#e7ebef`, grigio `#7d848f`, arancio bruciato `#c25a22`, giunti `#25282f`, luce `#ffc07a`.
-- **Diversa da:** Mk16 Gufo (ciuffi e dischi), Mk33 Mantide (lame), Mk2 Brina (bianca liscia).
+# Mark XIX "Lince"
+- **Riferimento:** Iron Man 3, "Tiger", alta velocità
+- **Sagoma:** slanciata
+- **Elementi propri:** graffi bianchi sul ventre e sugli avambracci, maniche e stinchi in acciaio, pinna dorsale
+- **Casco:** quello originale della mod, solo ricolorato.
+- **Reattore:** tondo
+- **Colori:** scarlatto, grigio azzurro, bianco (`#c0201f`, `#7f8b98`, `#e3e6e8`, `#cfa650`, `#22242a`, `#f4fcff`)
