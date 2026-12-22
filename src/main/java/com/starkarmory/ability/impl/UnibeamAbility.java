@@ -19,8 +19,9 @@ import net.minecraft.world.phys.Vec3;
 public final class UnibeamAbility extends Ability {
     private static final int DURATION = 14;
     private static final int HIT_INTERVAL = 2;
+    private static final double CONE = 0.88;
     private final float scale;
-    private final boolean sneakCone;
+    private final boolean cone;
 
     public UnibeamAbility() {
         this(1.0F);
@@ -30,10 +31,10 @@ public final class UnibeamAbility extends Ability {
         this(scale, false);
     }
 
-    public UnibeamAbility(float scale, boolean sneakCone) {
-        super(Ability.Properties.of(AbilitySlot.UNIBEAM, InputType.CHARGE).charge(Math.round(40.0F * scale), 0.25F).pose(ActionPose.UNIBEAM));
+    public UnibeamAbility(float scale, boolean cone) {
+        super(Ability.Properties.of(AbilitySlot.UNIBEAM, InputType.CHARGE).charge(cone ? 60 : Math.round(40.0F * scale), 0.25F).pose(ActionPose.UNIBEAM));
         this.scale = scale;
-        this.sneakCone = sneakCone;
+        this.cone = cone;
     }
 
     @Override
@@ -54,7 +55,7 @@ public final class UnibeamAbility extends Ability {
     @Override
     public boolean activate(AbilityContext ctx) {
         ServerPlayer player = ctx.player();
-        if (this.sneakCone && player.isShiftKeyDown()) {
+        if (this.cone) {
             return this.cone(ctx);
         }
 
@@ -90,24 +91,20 @@ public final class UnibeamAbility extends Ability {
         float charge = ctx.charge();
         Vec3 start = AbilityTargets.chestPos(player);
         Vec3 look = player.getLookAngle();
-        double range = 7.0F + 3.0F * charge;
+        double range = ctx.value(this, "range", 20.0F) * (0.5F + 0.5F * charge);
         DamageSource source = ModDamageTypes.source(level, ModDamageTypes.UNIBEAM, player, player);
-        float damage = (4.0F + 8.0F * charge) * this.scale * ctx.damageScale() * ctx.unibeamPower();
+        float damage = ctx.damage(this, 30.0F) * charge * ctx.unibeamPower();
 
-        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(range), e -> AbilityTargets.canHarm(player, e))) {
-            Vec3 to = target.getBoundingBox().getCenter().subtract(start);
-            double distance = to.length();
-            if (!(distance > range) && !(distance < 0.001) && !(to.normalize().dot(look) < 0.6)) {
-                AbilityTargets.hurt(target, source, damage);
-                Vec3 push = to.normalize().scale(2.0 + 2.0 * charge);
-                target.push(push.x, 0.4 + 0.3 * charge, push.z);
-                target.hurtMarked = true;
-            }
+        for (LivingEntity target : AbilityTargets.inCone(player, start, look, range, CONE)) {
+            AbilityTargets.hurt(target, source, damage);
+            Vec3 push = target.getBoundingBox().getCenter().subtract(start).normalize().scale(1.0 + charge);
+            target.push(push.x, 0.3 + 0.2 * charge, push.z);
+            target.hurtMarked = true;
         }
 
-        for (int i = 1; i <= 8; i++) {
-            Vec3 p = start.add(look.scale(i * range / 8.0));
-            double spread = i * range / 8.0 * 0.6;
+        for (int i = 1; i <= 16; i++) {
+            Vec3 p = start.add(look.scale(i * range / 16.0));
+            double spread = i * range / 16.0 * 0.45;
             level.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 4 + i * 2, spread * 0.5, spread * 0.4, spread * 0.5, 0.02);
         }
 

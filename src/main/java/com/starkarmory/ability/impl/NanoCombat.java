@@ -1,5 +1,6 @@
 package com.starkarmory.ability.impl;
 
+import com.starkarmory.ability.AbilityTargets;
 import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.ability.Ability;
 import com.starkarmory.ability.AbilityToggles;
@@ -59,7 +60,7 @@ public final class NanoCombat {
 
     public static void onHurt(LivingHurtEvent event) {
         DamageSource source = event.getSource();
-        if (source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player && source.is(DamageTypes.PLAYER_ATTACK)) {
+        if (source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player && source.is(DamageTypes.PLAYER_ATTACK) && !AbilityTargets.striking()) {
             SuitDefinition suit = SuitCapabilities.fullSuit(player);
             ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
             if (suit != null) {

@@ -1,5 +1,6 @@
 package com.starkarmory.suit;
 
+import com.starkarmory.ability.AbilityManager;
 import com.starkarmory.energy.SuitEnergy;
 import com.starkarmory.ability.AbilityTuning;
 import com.starkarmory.ability.Ability;
@@ -100,7 +101,7 @@ public final class SuitTraits {
                 }
 
                 if (age % 10 == 0 && has(player, SuitTrait.EFFECT_IMMUNE)) {
-                    for (MobEffect effect : new MobEffect[]{MobEffects.POISON, MobEffects.WITHER, ModEffects.PALLADIUM_POISONING.get()}) {
+                    for (MobEffect effect : new MobEffect[]{MobEffects.POISON, MobEffects.WITHER, MobEffects.CONFUSION, ModEffects.PALLADIUM_POISONING.get()}) {
                         player.removeEffect(effect);
                     }
                 }
@@ -242,7 +243,7 @@ public final class SuitTraits {
     @SubscribeEvent
     public static void onEffect(Applicable event) {
         MobEffect effect = event.getEffectInstance().getEffect();
-        if ((effect == MobEffects.POISON || effect == MobEffects.WITHER || effect == ModEffects.PALLADIUM_POISONING.get())
+        if ((effect == MobEffects.POISON || effect == MobEffects.WITHER || effect == MobEffects.CONFUSION || effect == ModEffects.PALLADIUM_POISONING.get())
             && has(event.getEntity(), SuitTrait.EFFECT_IMMUNE)) {
             event.setResult(Result.DENY);
         }
@@ -287,8 +288,13 @@ public final class SuitTraits {
 
             for (Ability ability : AbilityToggles.active(chest)) {
                 if (ability instanceof CamouflageAbility camo && camo.breaksOnAttack()) {
-                    AbilityToggles.set(chest, camo, false);
-                    player.removeEffect(MobEffects.INVISIBILITY);
+                    SuitDefinition suit = SuitCapabilities.fullSuit(player);
+                    if (suit == null) {
+                        continue;
+                    }
+
+                    event.setAmount(event.getAmount() * (1.0F + AbilityTuning.value(suit, camo, "first_hit", 0.0F)));
+                    AbilityManager.switchOff(player, suit, chest, camo);
                     ModNetwork.sendToPlayer(player, new HudMessagePacket(Component.translatable("hud.starkarmory.camouflage_broken"), true));
                 }
             }

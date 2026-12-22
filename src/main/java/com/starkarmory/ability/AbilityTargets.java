@@ -22,6 +22,8 @@ import net.minecraft.world.phys.HitResult.Type;
 import org.jetbrains.annotations.Nullable;
 
 public final class AbilityTargets {
+    private static boolean striking;
+
     private AbilityTargets() {
     }
 
@@ -69,7 +71,22 @@ public final class AbilityTargets {
             amount *= CommonConfig.PVP_MULTIPLIER.get().floatValue();
         }
 
-        target.hurt(source, amount);
+        strike(target, source, amount);
+    }
+
+    /** A blow of an ability: punch and blade bonuses stay out of it. */
+    public static void strike(LivingEntity target, DamageSource source, float amount) {
+        boolean before = striking;
+        striking = true;
+        try {
+            target.hurt(source, amount);
+        } finally {
+            striking = before;
+        }
+    }
+
+    public static boolean striking() {
+        return striking;
     }
 
     public static void hurtRapid(LivingEntity target, DamageSource source, float amount) {

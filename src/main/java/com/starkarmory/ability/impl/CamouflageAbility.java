@@ -1,5 +1,6 @@
 package com.starkarmory.ability.impl;
 
+import com.starkarmory.registry.ModSounds;
 import com.starkarmory.ability.Ability;
 import com.starkarmory.ability.AbilityContext;
 import com.starkarmory.ability.AbilitySlot;
@@ -36,6 +37,17 @@ public final class CamouflageAbility extends Ability {
         return this.breaksOnAttack;
     }
 
+    /** The night suit only spends its time in the light. */
+    @Override
+    public boolean timeRuns(ServerPlayer player) {
+        return this.breaksOnAttack || !dark(player);
+    }
+
+    private static boolean dark(Player player) {
+        Level level = player.level();
+        return level.isNight() || level.getMaxLocalRawBrightness(player.blockPosition()) < 7;
+    }
+
     public float visibility(Player player) {
         Level level = player.level();
         boolean dark = level.isNight() || level.getMaxLocalRawBrightness(player.blockPosition()) < 7;
@@ -55,7 +67,7 @@ public final class CamouflageAbility extends Ability {
             player.removeEffect(MobEffects.INVISIBILITY);
         }
 
-        playSound(player, SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.7F, on ? 1.4F : 0.8F);
+        playSound(player, on ? ModSounds.CLOAK.get() : ModSounds.UNCLOAK.get(), 0.8F, 1.0F);
         hudMessage(player, Component.translatable(on ? "hud.starkarmory.ability.on" : "hud.starkarmory.ability.off", this.displayName()), false);
     }
 

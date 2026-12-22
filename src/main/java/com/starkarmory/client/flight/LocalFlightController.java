@@ -1,5 +1,6 @@
 package com.starkarmory.client.flight;
 
+import com.starkarmory.registry.ModEffects;
 import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.flight.FlightModifiers;
 import com.starkarmory.flight.FlightState;
@@ -39,7 +40,7 @@ public final class LocalFlightController {
             SuitStats stats = suit.stats();
             Vec3 target = targetVelocity(player, caps);
             boolean braking = target.lengthSqr() < current.lengthSqr();
-            double rate = Math.min(1.0, stats.acceleration() * (braking ? 1.5F : 1.0F));
+            double rate = player.hasEffect(ModEffects.BOOST_RUN.get()) ? 1.0 : Math.min(1.0, stats.acceleration() * (braking ? 1.5F : 1.0F));
             player.setDeltaMovement(current.add(target.subtract(current).scale(rate)));
         } else {
             lastPosition = null;
@@ -78,7 +79,7 @@ public final class LocalFlightController {
         double yaw = Math.toRadians(player.getYRot());
         Vec3 left = new Vec3(Math.cos(yaw), 0.0, Math.sin(yaw));
         double vertical = (input.jumping ? 1 : 0) - (input.shiftKeyDown ? 1 : 0);
-        float forward = FlightModifiers.cruise(player) && input.forwardImpulse >= 0.0F ? 1.0F : input.forwardImpulse;
+        float forward = (FlightModifiers.cruise(player) || player.hasEffect(ModEffects.BOOST_RUN.get())) && input.forwardImpulse >= 0.0F ? 1.0F : input.forwardImpulse;
         Vec3 direction = player.getLookAngle().scale(forward).add(left.scale(input.leftImpulse * 0.7F)).add(0.0, vertical * 0.5, 0.0);
         if (direction.lengthSqr() > 1.0) {
             direction = direction.normalize();

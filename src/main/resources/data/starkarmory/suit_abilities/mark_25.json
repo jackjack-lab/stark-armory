@@ -1,0 +1,8 @@
+{
+  "rapid_punches": {
+    "damage": 6,
+    "hits": 5,
+    "energy": 2000,
+    "cooldown": 5
+  }
+}

@@ -70,7 +70,16 @@ public abstract class Ability {
     }
 
     public int cooldownAfter(AbilityContext ctx) {
+        if (this.input == InputType.TOGGLE && !AbilityToggles.isOn(ctx.chest(), this) && AbilityTuning.has(ctx.suit(), this, "recharge")) {
+            return ctx.ticks(this, "recharge", 0);
+        }
+
         return ctx.ticks(this, "cooldown", this.cooldown(ctx.charge()));
+    }
+
+    /** Whether the time of a toggle with a "duration" is running out right now. */
+    public boolean timeRuns(ServerPlayer player) {
+        return true;
     }
 
     /** What it costs on this suit; charged abilities pay in proportion. */

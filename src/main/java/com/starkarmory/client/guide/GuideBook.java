@@ -434,7 +434,7 @@ final class GuideBook {
             line.append(GuideText.tr("guide.starkarmory.ability.damage", decimal(AbilityTuning.value(suit, ability, "damage", 0.0F)))).append(" · ");
         }
 
-        float seconds = AbilityTuning.value(suit, ability, "cooldown", ability.cooldown(1.0F) / 20.0F);
+        float seconds = AbilityTuning.value(suit, ability, "recharge", AbilityTuning.value(suit, ability, "cooldown", ability.cooldown(1.0F) / 20.0F));
         return line.append(GuideText.tr("guide.starkarmory.ability.cost", number(ability.energyCost(suit, 1.0F)), decimal(seconds)));
     }
 

@@ -27,15 +27,9 @@ public final class MobilityAbility extends Ability {
         flat = flat.lengthSqr() < 1.0E-4 ? Vec3.ZERO : flat.normalize();
 
         Vec3 push = switch (this.kind) {
-            case BOOST -> look.scale(3.2);
             case STARBOOST -> flat.scale(0.5).add(0.0, 3.4, 0.0);
-            case DASH -> flat.scale(2.6).add(0.0, 0.12, 0.0);
             case ROCKET_JUMP -> flat.scale(AbilityTargets.leapSpeed(ctx.value(this, "distance", 12.0F), 1.0)).add(0.0, 1.0, 0.0);
         };
-        if (this.kind == MobilityAbility.Kind.DASH && push.lengthSqr() < 1.0E-4) {
-            return false;
-        }
-
         player.setDeltaMovement(push);
         player.hurtMarked = true;
         player.fallDistance = 0.0F;
@@ -43,11 +37,11 @@ public final class MobilityAbility extends Ability {
         Vec3 behind = player.position().add(0.0, 0.8, 0.0).subtract(push.normalize().scale(0.8));
         player.serverLevel()
             .sendParticles(
-                this.kind == MobilityAbility.Kind.DASH ? ParticleTypes.CLOUD : ParticleTypes.EXPLOSION,
+                ParticleTypes.EXPLOSION,
                 behind.x,
                 behind.y,
                 behind.z,
-                this.kind == MobilityAbility.Kind.DASH ? 12 : 3,
+                3,
                 0.3,
                 0.3,
                 0.3,
@@ -56,7 +50,7 @@ public final class MobilityAbility extends Ability {
         player.serverLevel().sendParticles(ParticleTypes.FLAME, behind.x, behind.y, behind.z, 20, 0.2, 0.2, 0.2, 0.08);
         playSound(
             player,
-            this.kind == MobilityAbility.Kind.DASH ? ModSounds.PIECE_WHOOSH.get() : ModSounds.MISSILE_LAUNCH.get(),
+            ModSounds.MISSILE_LAUNCH.get(),
             1.0F,
             this.kind == MobilityAbility.Kind.STARBOOST ? 0.7F : 1.1F
         );
@@ -64,9 +58,7 @@ public final class MobilityAbility extends Ability {
     }
 
     public enum Kind {
-        BOOST,
         STARBOOST,
-        DASH,
         ROCKET_JUMP;
     }
 }

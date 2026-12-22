@@ -75,6 +75,6 @@ Per ogni abilità: icona nella ruota radiale, descrizione in it_it ed en_us, cos
 | Gruppo | Stato |
 |---|---|
 | Mk1-Mk14 | fatto |
-| Mk15-Mk28 | da fare |
+| Mk15-Mk28 | fatto |
 | Mk29-Mk41 | da fare |
 | Mk42-Mk50 | da fare |

@@ -104,6 +104,7 @@ public final class SuitPowers {
     private static final int WAKE_INTERVAL = 30;
     private static final double MAGNET_RANGE = 10.0;
     private static final double CLAMP_RANGE = 2.5;
+    private static final double CHAMELEON_VISIBILITY = 0.4;
     private static final int CHAMELEON_DELAY = 20;
     private static final int ANALYSIS_HITS = 3;
     private static final int ANALYSIS_WINDOW = 400;
@@ -511,7 +512,7 @@ public final class SuitPowers {
         long now = victim.level().getGameTime();
         float amount = event.getAmount();
         if (source.getEntity() instanceof ServerPlayer attacker && attacker != victim) {
-            if (source.is(DamageTypes.PLAYER_ATTACK) && source.getDirectEntity() == attacker && attacker.getMainHandItem().isEmpty()) {
+            if (source.is(DamageTypes.PLAYER_ATTACK) && source.getDirectEntity() == attacker && attacker.getMainHandItem().isEmpty() && !AbilityTargets.striking()) {
                 amount += SuitCapabilities.of(attacker).punchBonus();
             }
 
@@ -671,7 +672,7 @@ public final class SuitPowers {
                 }
 
                 if (AbilityToggles.isOn(player.getItemBySlot(EquipmentSlot.CHEST), ModAbilities.CHAMELEON.get())) {
-                    event.modifyVisibility(STILL.getOrDefault(player.getUUID(), 0) >= 20 ? 0.1 : 0.6);
+                    event.modifyVisibility(STILL.getOrDefault(player.getUUID(), 0) >= CHAMELEON_DELAY ? 0.1 : 0.4);
                 }
             }
         }

@@ -30,6 +30,20 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> PIECE_WHOOSH = register("piece_whoosh");
     public static final RegistryObject<SoundEvent> FLARE = register("flare");
     public static final RegistryObject<SoundEvent> LASER = register("laser");
+    public static final RegistryObject<SoundEvent> CLOAK = register("cloak");
+    public static final RegistryObject<SoundEvent> UNCLOAK = register("uncloak");
+    public static final RegistryObject<SoundEvent> DASH_BURST = register("dash_burst");
+    public static final RegistryObject<SoundEvent> HEAVY_PUNCH = register("heavy_punch");
+    public static final RegistryObject<SoundEvent> CLAW_SLASH = register("claw_slash");
+    public static final RegistryObject<SoundEvent> BOOST_RUN = register("boost_run");
+    public static final RegistryObject<SoundEvent> SONIC_WAVE = register("sonic_wave");
+    public static final RegistryObject<SoundEvent> SONAR = register("sonar");
+    public static final RegistryObject<SoundEvent> TORPEDO = register("torpedo");
+    public static final RegistryObject<SoundEvent> ENERGY_BLADE = register("energy_blade");
+    public static final RegistryObject<SoundEvent> GRAPPLE = register("grapple");
+    public static final RegistryObject<SoundEvent> CAPTURE = register("capture");
+    public static final RegistryObject<SoundEvent> DRONE_LINK = register("drone_link");
+    public static final RegistryObject<SoundEvent> SPLIT = register("split");
 
     private ModSounds() {
     }

@@ -16,6 +16,8 @@ public final class AbilityState {
     private int channelTick;
     private int channelLength;
     private float channelPower;
+    private final Map<ResourceLocation, Integer> toggleTicks = new HashMap<>();
+    private final Map<ResourceLocation, Long> fullAt = new HashMap<>();
     private int flareTicks;
     private boolean leftHandNext;
     private float pendingUpkeep;
@@ -79,6 +81,24 @@ public final class AbilityState {
 
     public void stopChannel() {
         this.channel = null;
+    }
+
+    /** Ticks a timed toggle has been running, this one included. */
+    public int tickToggle(Ability ability) {
+        return this.toggleTicks.merge(ability.id(), 1, Integer::sum);
+    }
+
+    public void resetToggle(Ability ability) {
+        this.toggleTicks.remove(ability.id());
+    }
+
+    /** When all stored charges of an ability are back. */
+    public long fullAt(Ability ability) {
+        return this.fullAt.getOrDefault(ability.id(), 0L);
+    }
+
+    public void setFullAt(Ability ability, long time) {
+        this.fullAt.put(ability.id(), time);
     }
 
     public int flareTicks() {

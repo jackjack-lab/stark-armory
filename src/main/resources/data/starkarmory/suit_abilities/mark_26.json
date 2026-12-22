@@ -1,0 +1,8 @@
+{
+  "pulse_punch": {
+    "damage": 15,
+    "knockback": 8,
+    "energy": 2000,
+    "cooldown": 6
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "heart_beam": {
+    "damage": 30,
+    "range": 20,
+    "energy": 16000,
+    "cooldown": 30
+  }
+}

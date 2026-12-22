@@ -1,5 +1,7 @@
 package com.starkarmory.client.ability;
 
+import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.tags.BlockTags;
 import com.starkarmory.client.hud.HudState;
 import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.ability.AbilityToggles;
@@ -66,6 +68,10 @@ public final class SuitSenses {
                 BlockState state = level.getBlockState(pos);
                 if (!state.isAir()) {
                     int color = state.getMapColor(level, pos).col;
+                    if (state.is(BlockTags.DIRT) || state.is(BlockTags.LEAVES)) {
+                        color = BiomeColors.getAverageGrassColor(level, pos);
+                    }
+
                     if (color != 0) {
                         return color;
                     }
@@ -100,7 +106,7 @@ public final class SuitSenses {
         LocalPlayer player = Minecraft.getInstance().player;
         if (event.getType() == FogType.LAVA && player != null && SuitTraits.has(player, SuitTrait.LAVA_SWIM)) {
             event.setNearPlaneDistance(0.0F);
-            event.setFarPlaneDistance(12.0F);
+            event.setFarPlaneDistance(48.0F);
             event.setCanceled(true);
         }
     }

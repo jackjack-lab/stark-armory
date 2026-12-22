@@ -1,5 +1,8 @@
 package com.starkarmory.ability;
 
+import com.starkarmory.ability.impl.RapidPunchAbility;
+import com.starkarmory.ability.impl.DashStrikeAbility;
+import com.starkarmory.ability.impl.BoostRunAbility;
 import com.starkarmory.StarkArmory;
 import com.starkarmory.ability.impl.AreaPulseAbility;
 import com.starkarmory.ability.impl.BoneSwarmAbility;
@@ -71,11 +74,11 @@ public final class ModAbilities {
     public static final RegistryObject<Ability> ROCKET_JUMP = ABILITIES.register(
         "rocket_jump", () -> new MobilityAbility(MobilityAbility.Kind.ROCKET_JUMP, 1200, 40)
     );
-    public static final RegistryObject<Ability> BOOST = ABILITIES.register("boost", () -> new MobilityAbility(MobilityAbility.Kind.BOOST, 3000, 60));
+    public static final RegistryObject<Ability> BOOST = ABILITIES.register("boost", BoostRunAbility::new);
     public static final RegistryObject<Ability> STARBOOST = ABILITIES.register(
         "starboost", () -> new MobilityAbility(MobilityAbility.Kind.STARBOOST, 5000, 100)
     );
-    public static final RegistryObject<Ability> DASH = ABILITIES.register("dash", () -> new MobilityAbility(MobilityAbility.Kind.DASH, 800, 25));
+    public static final RegistryObject<Ability> DASH = ABILITIES.register("dash", () -> new DashStrikeAbility(DashStrikeAbility.Kind.DASH, 800, 25));
     public static final RegistryObject<Ability> ENERGY_SHIELD = ABILITIES.register("energy_shield", () -> new NanoShieldAbility(false));
     public static final RegistryObject<Ability> ENERGY_BLADES = ABILITIES.register("energy_blades", () -> new NanoBladesAbility(false, 6.0F, true));
     public static final RegistryObject<Ability> PULSE_BEAM = ABILITIES.register(
@@ -130,7 +133,7 @@ public final class ModAbilities {
     public static final RegistryObject<Ability> EXTREMIS_REPAIR = ABILITIES.register("extremis_repair", ExtremisRepairAbility::new);
     public static final RegistryObject<Ability> MODULE_SWITCH = ABILITIES.register("module_switch", ModuleSwitchAbility::new);
     public static final RegistryObject<Ability> CAMOUFLAGE = ABILITIES.register("camouflage", () -> new CamouflageAbility(true, 0.05F, 0.05F, 8));
-    public static final RegistryObject<Ability> NIGHT_CAMO = ABILITIES.register("night_camo", () -> new CamouflageAbility(false, 0.4F, 0.0F, 5));
+    public static final RegistryObject<Ability> NIGHT_CAMO = ABILITIES.register("night_camo", () -> new CamouflageAbility(false, 0.1F, 0.0F, 12));
     public static final RegistryObject<Ability> STEALTH_FIELD = ABILITIES.register("stealth_field", () -> new CamouflageAbility(false, 0.1F, 0.05F, 10));
     public static final RegistryObject<Ability> AFTERBURNER = ABILITIES.register("afterburner", () -> new SuitToggleAbility(1000, 30));
     public static final RegistryObject<Ability> THREAT_SCAN = ABILITIES.register("threat_scan", () -> new SuitToggleAbility(500, 4));
@@ -200,6 +203,15 @@ public final class ModAbilities {
     public static final RegistryObject<Ability> FIELD_REPAIR = ABILITIES.register(
         "field_repair", () -> new WorkshopAbility(WorkshopAbility.Kind.FIELD_REPAIR, 1000, 200)
     );
+
+    public static final RegistryObject<Ability> CLAW_DASH = ABILITIES.register(
+        "claw_dash", () -> new DashStrikeAbility(DashStrikeAbility.Kind.CLAWS, 2500, 160)
+    );
+    public static final RegistryObject<Ability> BULL_CHARGE = ABILITIES.register(
+        "bull_charge", () -> new DashStrikeAbility(DashStrikeAbility.Kind.CHARGE, 3500, 240)
+    );
+    public static final RegistryObject<Ability> RAPID_PUNCHES = ABILITIES.register("rapid_punches", RapidPunchAbility::new);
+    public static final RegistryObject<Ability> WIDE_DIG = ABILITIES.register("wide_dig", () -> new SuitToggleAbility(500, 1));
 
     private ModAbilities() {
     }

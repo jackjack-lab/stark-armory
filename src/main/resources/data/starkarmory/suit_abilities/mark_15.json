@@ -1,0 +1,8 @@
+{
+  "camouflage": {
+    "duration": 20,
+    "recharge": 25,
+    "first_hit": 0.5,
+    "energy": 1500
+  }
+}

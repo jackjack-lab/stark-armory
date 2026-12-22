@@ -1,0 +1,9 @@
+{
+  "missile_barrage": {
+    "count": 16,
+    "seekers": 1,
+    "damage": 3,
+    "energy": 10000,
+    "cooldown": 18
+  }
+}

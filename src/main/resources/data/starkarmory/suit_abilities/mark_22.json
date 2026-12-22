@@ -1,0 +1,7 @@
+{
+  "boost": {
+    "duration": 4,
+    "energy": 4000,
+    "cooldown": 15
+  }
+}

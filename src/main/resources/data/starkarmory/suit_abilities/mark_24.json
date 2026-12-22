@@ -1,0 +1,11 @@
+{
+  "passive": {
+    "walk_speed": -30
+  },
+  "bull_charge": {
+    "damage": 14,
+    "distance": 12,
+    "energy": 3500,
+    "cooldown": 12
+  }
+}

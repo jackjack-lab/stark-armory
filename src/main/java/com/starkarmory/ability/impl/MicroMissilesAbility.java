@@ -17,6 +17,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class MicroMissilesAbility extends Ability {
     private static final double RANGE = 64.0;
+    private static final int FAN = 14;
     private static final double AUTO_RANGE = 32.0;
     private final int count;
     private final boolean seekers;
@@ -57,6 +58,12 @@ public final class MicroMissilesAbility extends Ability {
             double spread = 0.15 + 0.1 * (i / 2 % 4);
             Vec3 from = shoulders.add(right.scale(side * 0.35));
             Vec3 launch = new Vec3(0.0, 0.55, 0.0).add(right.scale(side * spread)).add(look.scale(0.25));
+            if (count >= FAN) {
+                double open = 2.0 * i / (count - 1) - 1.0;
+                from = shoulders.add(right.scale(open * 0.45));
+                launch = new Vec3(0.0, 0.5 - 0.2 * Math.abs(open), 0.0).add(right.scale(open * 0.8)).add(look.scale(0.35));
+            }
+
             LivingEntity target = targets.isEmpty() ? null : targets.get(i % targets.size());
             MicroMissileEntity missile = MicroMissileEntity.create(
                 ctx.level(), player, from, launch, target, aim, damage, this.piercing ? 1.0F : 1.6F

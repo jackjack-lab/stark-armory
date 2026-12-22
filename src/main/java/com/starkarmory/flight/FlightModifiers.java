@@ -23,6 +23,7 @@ public final class FlightModifiers {
     private static final float HIGH_ALTITUDE_COST = 0.7F;
     private static final float EFFICIENT_COST = 0.6F;
     private static final float CRUISE_COST = 0.3F;
+    private static final float BOOST_RUN_SPEED = 1.8F;
     private static final float OVERDRIVE_SPEED = 1.3F;
 
     private FlightModifiers() {
@@ -48,6 +49,10 @@ public final class FlightModifiers {
 
         if (player.hasEffect(ModEffects.OVERDRIVE.get())) {
             factor *= 1.3F;
+        }
+
+        if (player.hasEffect(ModEffects.BOOST_RUN.get())) {
+            factor *= BOOST_RUN_SPEED;
         }
 
         if (player.isInWater() && !SuitTraits.has(player, SuitTrait.AQUATIC_FLIGHT)) {

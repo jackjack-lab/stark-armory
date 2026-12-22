@@ -184,5 +184,117 @@
       }
     ],
     "subtitle": "subtitles.starkarmory.nano_weapon"
+  },
+  "cloak": {
+    "sounds": [
+      {
+        "name": "starkarmory:cloak"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.cloak"
+  },
+  "uncloak": {
+    "sounds": [
+      {
+        "name": "starkarmory:uncloak"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.uncloak"
+  },
+  "dash_burst": {
+    "sounds": [
+      {
+        "name": "starkarmory:dash_burst"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.dash_burst"
+  },
+  "heavy_punch": {
+    "sounds": [
+      {
+        "name": "starkarmory:heavy_punch"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.heavy_punch"
+  },
+  "claw_slash": {
+    "sounds": [
+      {
+        "name": "starkarmory:claw_slash"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.claw_slash"
+  },
+  "boost_run": {
+    "sounds": [
+      {
+        "name": "starkarmory:boost_run"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.boost_run"
+  },
+  "sonic_wave": {
+    "sounds": [
+      {
+        "name": "starkarmory:sonic_wave"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.sonic_wave"
+  },
+  "sonar": {
+    "sounds": [
+      {
+        "name": "starkarmory:sonar"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.sonar"
+  },
+  "torpedo": {
+    "sounds": [
+      {
+        "name": "starkarmory:torpedo"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.torpedo"
+  },
+  "energy_blade": {
+    "sounds": [
+      {
+        "name": "starkarmory:energy_blade"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.energy_blade"
+  },
+  "grapple": {
+    "sounds": [
+      {
+        "name": "starkarmory:grapple"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.grapple"
+  },
+  "capture": {
+    "sounds": [
+      {
+        "name": "starkarmory:capture"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.capture"
+  },
+  "drone_link": {
+    "sounds": [
+      {
+        "name": "starkarmory:drone_link"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.drone_link"
+  },
+  "split": {
+    "sounds": [
+      {
+        "name": "starkarmory:split"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.split"
   }
 }

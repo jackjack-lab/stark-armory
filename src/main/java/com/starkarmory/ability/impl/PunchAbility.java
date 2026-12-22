@@ -58,9 +58,18 @@ public final class PunchAbility extends Ability {
         float power = this.input() == InputType.CHARGE ? 0.35F + 0.65F * ctx.charge() : 1.0F;
         Vec3 impact = target != null ? target.getBoundingBox().getCenter() : end;
         if (target != null) {
-            AbilityTargets.hurt(target, ctx.level().damageSources().playerAttack(player), this.damage * power * ctx.damageScale());
+            AbilityTargets.hurt(target, ctx.level().damageSources().playerAttack(player), ctx.damage(this, this.damage) * power);
             Vec3 throwDir = new Vec3(dir.x, 0.0, dir.z).normalize();
-            target.push(throwDir.x * this.knockback * power, 0.3 + 0.2 * this.knockback * power, throwDir.z * this.knockback * power);
+            double push = this.knockback * power;
+            double lift = 0.3 + 0.2 * push;
+            float blocks = ctx.value(this, "knockback", 0.0F);
+            if (blocks > 0.0F) {
+                lift = 0.5;
+                push = AbilityTargets.leapSpeed(blocks, lift);
+                target.setDeltaMovement(Vec3.ZERO);
+            }
+
+            target.push(throwDir.x * push, lift, throwDir.z * push);
             target.hurtMarked = true;
         }
 
@@ -70,7 +79,7 @@ public final class PunchAbility extends Ability {
         }
 
         ctx.level().sendParticles(ParticleTypes.EXPLOSION, impact.x, impact.y, impact.z, 1, 0.0, 0.0, 0.0, 0.0);
-        playSound(player, ModSounds.REPULSOR_FIRE.get(), 1.0F, 0.6F);
+        playSound(player, ModSounds.HEAVY_PUNCH.get(), 1.2F, 0.9F);
         return true;
     }
 }

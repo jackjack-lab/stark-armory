@@ -40,7 +40,7 @@ public final class Shockwave {
                         amount *= CommonConfig.PVP_MULTIPLIER.get().floatValue();
                     }
 
-                    target.hurt(cause, amount);
+                    AbilityTargets.strike(target, cause, amount);
                 }
 
                 Vec3 away = target.position().subtract(center).multiply(1.0, 0.0, 1.0);

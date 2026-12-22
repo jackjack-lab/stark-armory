@@ -1,5 +1,15 @@
 package com.starkarmory.gametest;
 
+import com.starkarmory.ability.AbilityToggles;
+import com.starkarmory.ability.AbilityManager;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.core.BlockPos;
 import static com.starkarmory.gametest.TestSuits.check;
 
 import com.starkarmory.ability.Ability;
@@ -145,6 +155,158 @@ public final class AbilityTests {
         run(helper, player, age -> {
             if (SuitCapabilities.fullSuit(player) == suit) {
                 check(age >= 30 && age <= 64, "dressed in " + age + " ticks");
+                done(helper, player);
+            }
+        });
+    }
+
+    /** Holds the key for the given ticks, then lets go. */
+    static void charged(GameTestHelper helper, String suit, String ability, double height, double ahead, int hold, float expected, float tolerance) {
+        ServerPlayer player = TestSuits.duelist(helper, suit, height);
+        LivingEntity target = TestSuits.target(player, ahead, 0.0);
+        run(helper, player, age -> {
+            if (age == 5) {
+                TestSuits.use(player, ability);
+            } else if (age == 5 + hold) {
+                AbilityManager.onInput(player, new ResourceLocation("starkarmory", ability), false, new int[0]);
+            } else if (age == 12 + hold) {
+                float lost = TestSuits.lost(target);
+                check(Math.abs(lost - expected) <= tolerance, suit + " " + ability + ": expected " + expected + ", got " + lost);
+                done(helper, player, target);
+            }
+        });
+    }
+
+    static boolean on(ServerPlayer player, String ability) {
+        return AbilityToggles.isOn(player.getItemBySlot(EquipmentSlot.CHEST), ModAbilities.get(new ResourceLocation("starkarmory", ability)));
+    }
+
+    /** The cloak drops at the first blow, which hits half as hard again, and stays off while it recharges. */
+    @GameTest(template = "empty")
+    public static void mark15Cloak(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_15", 610);
+        LivingEntity target = TestSuits.target(player, 2.5, 0.0);
+        run(helper, player, age -> {
+            if (age == 5) {
+                TestSuits.use(player, "camouflage");
+                check(on(player, "camouflage"), "the cloak did not start");
+            } else if (age == 20) {
+                target.hurt(player.damageSources().indirectMagic(player, player), 10.0F);
+                TestSuits.near(15.0, TestSuits.lost(target), "first hit");
+                check(!on(player, "camouflage"), "still cloaked after the attack");
+            } else if (age == 45) {
+                TestSuits.use(player, "camouflage");
+                check(!on(player, "camouflage"), "cloaked again without recharging");
+                done(helper, player, target);
+            }
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 160)
+    public static void mark17Cone(GameTestHelper helper) {
+        charged(helper, "mark_17", "heart_beam", 645, 14, 62, 30, 0.1F);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 160)
+    public static void mark18Missiles(GameTestHelper helper) {
+        strike(helper, "mark_18", "missile_barrage", 680, 14, 90, 48, 0.1F);
+    }
+
+    @GameTest(template = "empty")
+    public static void mark19Claws(GameTestHelper helper) {
+        strike(helper, "mark_19", "claw_dash", 715, 2.5, 12, 12, 0.1F);
+    }
+
+    /** Diamond ore gives more than one gem on average, and exactly one without the golden suit. */
+    @GameTest(template = "empty")
+    public static void mark21Fortune(GameTestHelper helper) {
+        ServerPlayer lucky = TestSuits.duelist(helper, "mark_21", 750);
+        ServerPlayer plain = TestSuits.duelist(helper, "mark_20", 750);
+        int[] gems = new int[2];
+        for (int i = 0; i < 300; i++) {
+            for (int k = 0; k < 2; k++) {
+                ServerPlayer digger = k == 0 ? lucky : plain;
+                for (ItemStack drop : Block.getDrops(
+                    Blocks.DIAMOND_ORE.defaultBlockState(), helper.getLevel(), digger.blockPosition(), null, digger, new ItemStack(Items.IRON_PICKAXE)
+                )) {
+                    gems[k] += drop.getCount();
+                }
+            }
+        }
+
+        check(gems[1] == 300 && gems[0] > 340 && gems[0] < 460, "gems with and without Fortune I: " + gems[0] + ", " + gems[1]);
+        lucky.discard();
+        plain.discard();
+        helper.succeed();
+    }
+
+    /** The trail burns what is near it. */
+    @GameTest(template = "empty")
+    public static void mark22Trail(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_22", 785);
+        LivingEntity target = TestSuits.target(player, 1.6, 0.0);
+        run(helper, player, age -> {
+            if (age == 5) {
+                check(!target.isOnFire(), "burning too early");
+                TestSuits.use(player, "boost");
+            } else if (age == 25) {
+                check(target.getRemainingFireTicks() > 0, "the trail does not burn");
+                done(helper, player, target);
+            }
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void mark24Charge(GameTestHelper helper) {
+        strike(helper, "mark_24", "bull_charge", 820, 2.5, 16, 14, 0.1F);
+    }
+
+    @GameTest(template = "empty")
+    public static void mark25Punches(GameTestHelper helper) {
+        strike(helper, "mark_25", "rapid_punches", 855, 3, 22, 30, 0.1F);
+    }
+
+    /** One broken block takes the wall around it along, bare-handed. */
+    @GameTest(template = "empty")
+    public static void mark25Digs(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_25", 890);
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos middle = BlockPos.containing(player.getEyePosition()).south(2);
+        for (int a = -1; a <= 1; a++) {
+            for (int b = -1; b <= 1; b++) {
+                helper.getLevel().setBlockAndUpdate(middle.offset(a, b, 0), Blocks.STONE.defaultBlockState());
+            }
+        }
+
+        run(helper, player, age -> {
+            if (age == 5) {
+                TestSuits.use(player, "wide_dig");
+                check(player.gameMode.destroyBlock(middle), "the block did not break");
+                for (int a = -1; a <= 1; a++) {
+                    for (int b = -1; b <= 1; b++) {
+                        check(helper.getLevel().isEmptyBlock(middle.offset(a, b, 0)), "a block is left at " + a + " " + b);
+                    }
+                }
+
+                done(helper, player);
+            }
+        });
+    }
+
+    @GameTest(template = "empty")
+    public static void mark26Punch(GameTestHelper helper) {
+        strike(helper, "mark_26", "pulse_punch", 925, 3, 3, 15, 0.1F);
+    }
+
+    /** Mobs notice the chameleon from 40% of the distance. */
+    @GameTest(template = "empty")
+    public static void mark27Chameleon(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_27", 960);
+        run(helper, player, age -> {
+            if (age == 5) {
+                double before = player.getVisibilityPercent(null);
+                TestSuits.use(player, "chameleon");
+                TestSuits.near(0.4 * before, player.getVisibilityPercent(null), "visibility");
                 done(helper, player);
             }
         });

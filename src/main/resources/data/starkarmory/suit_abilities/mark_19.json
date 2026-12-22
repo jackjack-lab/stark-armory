@@ -1,0 +1,11 @@
+{
+  "passive": {
+    "walk_speed": 20
+  },
+  "claw_dash": {
+    "damage": 12,
+    "distance": 8,
+    "energy": 2500,
+    "cooldown": 8
+  }
+}

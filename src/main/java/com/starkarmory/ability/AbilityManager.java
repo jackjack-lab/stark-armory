@@ -168,11 +168,23 @@ public final class AbilityManager {
             }
 
             spend(player, chest, cost);
+            state.resetToggle(ability);
         }
 
         AbilityToggles.set(chest, ability, on);
         ability.onToggle(ctx, on);
         startCooldown(player, state, ability, scaledCooldown(player, suit, ability, ability.cooldownAfter(ctx)));
+    }
+
+    /** Turns a toggle off from outside: its time is over, or something broke it. */
+    public static void switchOff(ServerPlayer player, SuitDefinition suit, ItemStack chest, Ability ability) {
+        StarkPlayerData.get(player).ifPresent(data -> {
+            AbilityState state = data.abilities();
+            AbilityContext ctx = new AbilityContext(player, suit, chest, state, 1.0F, AbilityContext.NO_TARGETS);
+            AbilityToggles.set(chest, ability, false);
+            ability.onToggle(ctx, false);
+            startCooldown(player, state, ability, scaledCooldown(player, suit, ability, ability.cooldownAfter(ctx)));
+        });
     }
 
     public static void tick(ServerPlayer player, StarkPlayerData data) {
@@ -213,6 +225,12 @@ public final class AbilityManager {
             float upkeep = 0.0F;
 
             for (Ability ability : active) {
+                int limit = Math.round(AbilityTuning.value(suit, ability, "duration", 0.0F) * 20.0F);
+                if (limit > 0 && ability.timeRuns(player) && state.tickToggle(ability) >= limit) {
+                    switchOff(player, suit, chest, ability);
+                    continue;
+                }
+
                 upkeep += ability.upkeep();
             }
 

@@ -1,5 +1,6 @@
 package com.starkarmory.registry;
 
+import com.starkarmory.ability.BoostRunEffect;
 import com.starkarmory.ability.OverdriveEffect;
 import com.starkarmory.energy.PalladiumPoisoningEffect;
 import net.minecraft.world.effect.MobEffect;
@@ -12,6 +13,7 @@ public final class ModEffects {
     public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, "starkarmory");
     public static final RegistryObject<MobEffect> PALLADIUM_POISONING = EFFECTS.register("palladium_poisoning", PalladiumPoisoningEffect::new);
     public static final RegistryObject<MobEffect> OVERDRIVE = EFFECTS.register("overdrive", OverdriveEffect::new);
+    public static final RegistryObject<MobEffect> BOOST_RUN = EFFECTS.register("boost_run", BoostRunEffect::new);
 
     private ModEffects() {
     }
