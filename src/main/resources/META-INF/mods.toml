@@ -7,7 +7,8 @@ modId="starkarmory"
 version="0.1.0"
 displayName="Stark Armory"
 authors="jackjack-lab"
-description='''Iron Man armors with cinematic deploy animations, recall implants, protocols and a full progression.'''
+description='''Iron Man armors with cinematic deploy animations, recall implants, protocols and a full progression.
+Unofficial fan-made mod, not affiliated with or endorsed by Marvel, Disney, Mojang or Microsoft. All trademarks belong to their respective owners.'''
 
 [[dependencies.starkarmory]]
     modId="forge"
