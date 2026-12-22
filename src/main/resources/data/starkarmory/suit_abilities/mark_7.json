@@ -1,0 +1,16 @@
+{
+  "micro_missiles": {
+    "count": 12,
+    "seekers": 1,
+    "damage": 4,
+    "energy": 8000,
+    "cooldown": 15
+  },
+  "wrist_laser": {
+    "damage": 10,
+    "range": 16,
+    "duration": 2,
+    "energy": 4000,
+    "cooldown": 20
+  }
+}

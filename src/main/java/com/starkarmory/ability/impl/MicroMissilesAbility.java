@@ -40,8 +40,10 @@ public final class MicroMissilesAbility extends Ability {
     @Override
     public boolean activate(AbilityContext ctx) {
         ServerPlayer player = ctx.player();
-        List<LivingEntity> targets = new ArrayList<>(AbilityTargets.lockedTargets(player, ctx.targets(), this.count, 64.0));
-        if (targets.isEmpty() && this.seekers) {
+        int count = Math.round(ctx.value(this, "count", this.count));
+        float damage = ctx.damage(this, this.piercing ? 7.0F : 6.0F);
+        List<LivingEntity> targets = new ArrayList<>(AbilityTargets.lockedTargets(player, ctx.targets(), count, 64.0));
+        if (targets.isEmpty() && (this.seekers || ctx.value(this, "seekers", 0.0F) > 0.0F)) {
             targets.addAll(this.nearestHostiles(player));
         }
 
@@ -50,14 +52,14 @@ public final class MicroMissilesAbility extends Ability {
         Vec3 right = AbilityTargets.right(player.getYRot());
         Vec3 shoulders = player.position().add(0.0, player.getBbHeight() * 0.92, 0.0).subtract(AbilityTargets.forward(player.yBodyRot).scale(0.1));
 
-        for (int i = 0; i < this.count; i++) {
+        for (int i = 0; i < count; i++) {
             double side = i % 2 == 0 ? -1 : 1;
             double spread = 0.15 + 0.1 * (i / 2 % 4);
             Vec3 from = shoulders.add(right.scale(side * 0.35));
             Vec3 launch = new Vec3(0.0, 0.55, 0.0).add(right.scale(side * spread)).add(look.scale(0.25));
             LivingEntity target = targets.isEmpty() ? null : targets.get(i % targets.size());
             MicroMissileEntity missile = MicroMissileEntity.create(
-                ctx.level(), player, from, launch, target, aim, (this.piercing ? 7.0F : 6.0F) * ctx.damageScale(), this.piercing ? 1.0F : 1.6F
+                ctx.level(), player, from, launch, target, aim, damage, this.piercing ? 1.0F : 1.6F
             );
             if (this.piercing) {
                 missile.piercing();

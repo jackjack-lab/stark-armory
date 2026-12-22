@@ -23,8 +23,9 @@ public final class FlamethrowerAbility extends Ability {
 
     @Override
     public boolean activate(AbilityContext ctx) {
-        ctx.state().startChannel(this, 30, 1.0F);
-        showPose(ctx.player(), ActionPose.REPULSOR_RIGHT, 30, false);
+        int length = ctx.ticks(this, "duration", 40);
+        ctx.state().startChannel(this, length, 1.0F);
+        showPose(ctx.player(), ActionPose.REPULSOR_RIGHT, length, false);
         playSound(ctx.player(), SoundEvents.FIRECHARGE_USE, 1.0F, 0.7F);
         return true;
     }
@@ -49,13 +50,13 @@ public final class FlamethrowerAbility extends Ability {
             playSound(player, SoundEvents.BLAZE_SHOOT, 0.4F, 1.4F);
         }
 
-        if (tick % 3 == 0) {
+        if (tick % 10 == 0) {
             Vec3 eye = player.getEyePosition();
-            Vec3 end = AbilityTargets.beamEnd(level, player, eye, dir, 7.0);
+            double range = ctx.value(this, "range", 5.0F);
 
-            for (LivingEntity target : AbilityTargets.alongBeam(level, player, eye, end, 1.2)) {
+            for (LivingEntity target : AbilityTargets.inCone(player, eye, dir, range, 0.8)) {
                 target.setSecondsOnFire(5);
-                AbilityTargets.hurtRapid(target, level.damageSources().inFire(), 1.5F * ctx.damageScale());
+                AbilityTargets.hurtRapid(target, level.damageSources().inFire(), ctx.damage(this, 3.0F) / 2.0F);
             }
         }
     }

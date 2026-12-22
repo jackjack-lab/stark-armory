@@ -1,5 +1,6 @@
 package com.starkarmory.ability.impl;
 
+import com.starkarmory.ability.AbilityTargets;
 import com.starkarmory.ability.Ability;
 import com.starkarmory.ability.AbilityContext;
 import com.starkarmory.ability.AbilitySlot;
@@ -29,7 +30,7 @@ public final class MobilityAbility extends Ability {
             case BOOST -> look.scale(3.2);
             case STARBOOST -> flat.scale(0.5).add(0.0, 3.4, 0.0);
             case DASH -> flat.scale(2.6).add(0.0, 0.12, 0.0);
-            case ROCKET_JUMP -> flat.scale(1.1).add(0.0, 1.3, 0.0);
+            case ROCKET_JUMP -> flat.scale(AbilityTargets.leapSpeed(ctx.value(this, "distance", 12.0F), 1.0)).add(0.0, 1.0, 0.0);
         };
         if (this.kind == MobilityAbility.Kind.DASH && push.lengthSqr() < 1.0E-4) {
             return false;

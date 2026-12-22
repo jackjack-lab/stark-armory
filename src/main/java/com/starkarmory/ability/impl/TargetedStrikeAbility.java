@@ -76,14 +76,15 @@ public final class TargetedStrikeAbility extends Ability {
     private boolean precisionStrike(AbilityContext ctx) {
         ServerPlayer player = ctx.player();
         ServerLevel level = player.serverLevel();
+        double range = ctx.value(this, "range", 12.0F);
         List<LivingEntity> targets = level.getEntitiesOfClass(
                 LivingEntity.class,
-                player.getBoundingBox().inflate(12.0),
-                e -> e instanceof Enemy && AbilityTargets.canHarm(player, e) && e.distanceTo(player) <= 12.0 && player.hasLineOfSight(e)
+                player.getBoundingBox().inflate(range),
+                e -> e instanceof Enemy && AbilityTargets.canHarm(player, e) && e.distanceTo(player) <= range && player.hasLineOfSight(e)
             )
             .stream()
             .sorted(Comparator.comparingDouble(e -> e.distanceToSqr(player)))
-            .limit(5L)
+            .limit((long)ctx.value(this, "targets", 5.0F))
             .toList();
         if (targets.isEmpty()) {
             hudMessage(player, Component.translatable("hud.starkarmory.no_targets"), true);
@@ -98,7 +99,7 @@ public final class TargetedStrikeAbility extends Ability {
         for (LivingEntity target : targets) {
             Vec3 from = shoulders.add(right.scale(shot % 2 == 0 ? 0.35 : -0.35));
             Vec3 to = target.getBoundingBox().getCenter();
-            AbilityTargets.hurt(target, source, 9.0F * ctx.damageScale());
+            AbilityTargets.hurt(target, source, ctx.damage(this, 9.0F));
             double length = from.distanceTo(to);
 
             for (double d = 0.6; d < length; d += 0.6) {

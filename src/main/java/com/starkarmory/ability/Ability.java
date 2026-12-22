@@ -1,5 +1,6 @@
 package com.starkarmory.ability;
 
+import com.starkarmory.suit.SuitDefinition;
 import com.starkarmory.network.AbilityFxPacket;
 import com.starkarmory.network.ActionPosePacket;
 import com.starkarmory.network.HudMessagePacket;
@@ -69,7 +70,18 @@ public abstract class Ability {
     }
 
     public int cooldownAfter(AbilityContext ctx) {
-        return this.cooldown(ctx.charge());
+        return ctx.ticks(this, "cooldown", this.cooldown(ctx.charge()));
+    }
+
+    /** What it costs on this suit; charged abilities pay in proportion. */
+    public final int energyCost(SuitDefinition suit, float charge) {
+        if (!AbilityTuning.has(suit, this, "energy")) {
+            return this.energyCost(charge);
+        }
+
+        int full = this.energyCost(1.0F);
+        float share = this.input == InputType.CHARGE && full > 0 ? (float)this.energyCost(charge) / full : 1.0F;
+        return Math.round(AbilityTuning.value(suit, this, "energy", 0.0F) * share);
     }
 
     public int upkeep() {

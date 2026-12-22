@@ -1,0 +1,12 @@
+{
+  "wrist_laser": {
+    "damage": 10,
+    "range": 16,
+    "duration": 2,
+    "energy": 6000,
+    "cooldown": 45
+  },
+  "unibeam": {
+    "power": 1.25
+  }
+}

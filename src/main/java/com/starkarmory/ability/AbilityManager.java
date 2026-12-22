@@ -172,7 +172,7 @@ public final class AbilityManager {
 
         AbilityToggles.set(chest, ability, on);
         ability.onToggle(ctx, on);
-        startCooldown(player, state, ability, scaledCooldown(player, suit, ability, ability.cooldown(1.0F)));
+        startCooldown(player, state, ability, scaledCooldown(player, suit, ability, ability.cooldownAfter(ctx)));
     }
 
     public static void tick(ServerPlayer player, StarkPlayerData data) {
@@ -240,7 +240,7 @@ public final class AbilityManager {
     }
 
     private static int cost(SuitDefinition suit, Ability ability, float charge) {
-        return Math.round(ability.energyCost(charge) * CommonConfig.ENERGY_MULTIPLIER.get().floatValue() * costScale(suit));
+        return Math.round(ability.energyCost(suit, charge) * CommonConfig.ENERGY_MULTIPLIER.get().floatValue() * costScale(suit));
     }
 
     public static float costScale(SuitDefinition suit) {
@@ -248,7 +248,7 @@ public final class AbilityManager {
     }
 
     private static int scaledCooldown(ServerPlayer player, SuitDefinition suit, Ability ability, int ticks) {
-        float scale = 1.0F;
+        float scale = AbilityTuning.passive(suit, "weapon_cooldown", 1.0F);
         if (suit.has(SuitTrait.OVERCHARGED_REPULSORS) && (ability.slot() == AbilitySlot.REPULSOR || ability.slot() == AbilitySlot.UNIBEAM)) {
             scale *= 0.75F;
         }

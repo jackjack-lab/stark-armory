@@ -6,14 +6,14 @@
     "helmet": 3,
     "legs": 6
   },
-  "boost_factor": 3.0,
+  "boost_factor": 3,
   "can_fly": true,
-  "damage_multiplier": 1.0,
-  "energy_capacity": 200000,
+  "damage_multiplier": 1,
+  "energy_capacity": 207000,
   "flight_cost": 10,
   "flight_speed": 1.4,
   "hover_cost": 4,
   "integrity": 900,
-  "knockback_resistance": 0.0,
-  "toughness": 2.0
+  "knockback_resistance": 0,
+  "toughness": 2
 }

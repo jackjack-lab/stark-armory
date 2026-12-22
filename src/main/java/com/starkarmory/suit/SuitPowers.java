@@ -1,5 +1,6 @@
 package com.starkarmory.suit;
 
+import com.starkarmory.ability.AbilityTuning;
 import com.starkarmory.ability.AbilityTargets;
 import com.starkarmory.ability.AbilityToggles;
 import com.starkarmory.ability.ExplosionMemory;
@@ -243,21 +244,31 @@ public final class SuitPowers {
         CompoundTag data = player.getPersistentData();
         int frost = data.getInt("starkarmory.frost");
         boolean flying = player.getAbilities().flying;
-        BlockPos pos = player.blockPosition();
-        boolean cold = player.getY() > suit.stats().maxAltitude() - 48 || player.level().getBiome(pos).value().coldEnoughToSnow(pos);
+        float limit = AbilityTuning.passive(suit, "ice_altitude", 220.0F);
+        boolean cold = player.getY() > limit;
+        if (data.contains("starkarmory.iced_until")) {
+            if (cold) {
+                data.putLong("starkarmory.iced_until", now + 5L);
+                player.setTicksFrozen(139);
+            } else {
+                data.remove("starkarmory.iced_until");
+                hud(player, Component.translatable("hud.starkarmory.thawed"), false);
+            }
+
+            return;
+        }
+
         if (flying && cold) {
-            frost += 2;
+            frost += 4;
         } else {
             frost = Math.max(0, frost - 3);
         }
 
         if (frost >= 140) {
             frost = 0;
-            data.putLong("starkarmory.iced_until", now + 100L);
+            data.putLong("starkarmory.iced_until", now + 5L);
             player.getAbilities().flying = false;
             player.onUpdateAbilities();
-            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 2));
-            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0));
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_HURT_FREEZE, SoundSource.PLAYERS, 1.0F, 0.7F);
             hud(player, Component.translatable("hud.starkarmory.iced_up"), true);
         } else if (flying && cold && frost % 40 == 0) {

@@ -1,5 +1,7 @@
 package com.starkarmory.suit;
 
+import com.starkarmory.ability.AbilityTuning;
+import com.starkarmory.network.SyncAbilityTuningPacket;
 import com.starkarmory.ability.AbilityExplosions;
 import com.starkarmory.ability.AbilityManager;
 import com.starkarmory.ability.ExplosionMemory;
@@ -113,11 +115,14 @@ public final class SuitServerEvents {
 
     @SubscribeEvent
     public static void onDatapackSync(OnDatapackSyncEvent event) {
+        SyncAbilityTuningPacket values = new SyncAbilityTuningPacket(AbilityTuning.snapshot());
         SyncSuitStatsPacket packet = new SyncSuitStatsPacket(SuitStatsManager.snapshot());
         if (event.getPlayer() != null) {
             ModNetwork.sendToPlayer(event.getPlayer(), packet);
+            ModNetwork.sendToPlayer(event.getPlayer(), values);
         } else {
             ModNetwork.sendToAll(packet);
+            ModNetwork.sendToAll(values);
         }
     }
 

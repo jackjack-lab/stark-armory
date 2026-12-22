@@ -30,12 +30,15 @@ public final class ForearmRocketsAbility extends Ability {
         Vec3 right = AbilityTargets.right(player.getYRot());
         Vec3 wrist = AbilityTargets.handPos(player, true);
 
-        for (int i = 0; i < 2; i++) {
+        int count = Math.round(ctx.value(this, "count", 2.0F));
+        float damage = ctx.damage(this, 8.0F);
+
+        for (int i = 0; i < count; i++) {
             Vec3 from = wrist.add(right.scale(i * 0.12)).add(0.0, i * 0.1, 0.0);
             LivingEntity target = targets.isEmpty() ? null : targets.get(i % targets.size());
             ctx.level()
                 .addFreshEntity(
-                    MicroMissileEntity.create(ctx.level(), player, from, look.scale(0.9), target, aim, 8.0F * ctx.damageScale(), 2.0F)
+                    MicroMissileEntity.create(ctx.level(), player, from, look.scale(0.9), target, aim, damage, 2.0F)
                         .flight(2, 0.12F, 2.0F, 0.15F)
                 );
         }

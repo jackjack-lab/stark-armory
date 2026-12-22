@@ -1,0 +1,15 @@
+{
+  "forearm_rockets": {
+    "count": 1,
+    "damage": 14,
+    "energy": 2500,
+    "cooldown": 8
+  },
+  "precision_strike": {
+    "targets": 6,
+    "damage": 5,
+    "range": 24,
+    "energy": 3500,
+    "cooldown": 12
+  }
+}

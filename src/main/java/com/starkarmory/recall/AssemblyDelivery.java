@@ -1,5 +1,6 @@
 package com.starkarmory.recall;
 
+import com.starkarmory.ability.AbilityTuning;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.block.entity.SuitRack;
@@ -91,7 +92,14 @@ public final class AssemblyDelivery extends Delivery {
 
             for (SuitPiece piece : order) {
                 int gap = min + level.random.nextInt(max - min + 1);
-                delay += suit.has(SuitTrait.RAPID_ASSEMBLY) ? Math.max(1, gap / 2) : gap;
+                float seconds = AbilityTuning.passive(suit, "assembly_seconds", 0.0F);
+                if (seconds > 0.0F) {
+                    // All pieces have locked on when the time is over: the last one needs a second and a half to get there.
+                    delay = Math.round(Math.max(0.0F, seconds * 20.0F - 30.0F) * this.inbound.size() / (order.size() - 1));
+                } else {
+                    delay += Math.max(1, Math.round(gap * pace(suit)));
+                }
+
                 this.inbound.add(new AssemblyDelivery.Inbound(piece, spawns.getOrDefault(piece, wearer.position()), delay, fromCase ? 14 : 0));
             }
         }
@@ -159,7 +167,7 @@ public final class AssemblyDelivery extends Delivery {
         SuitPieceEntity entity = SuitPieceEntity.create(this.level, this.suit, in.piece, in.spawn, start, yaw)
             .ghost(in.ghostTicks)
             .people(this.ownerId, this.wearerId);
-        if (this.suit.has(SuitTrait.RAPID_ASSEMBLY)) {
+        if (pace(this.suit) < 0.8F || AbilityTuning.passive(this.suit, "assembly_seconds", 0.0F) > 0.0F) {
             entity.tune(1.8, 0.26, 4.0F);
         }
 
@@ -169,6 +177,11 @@ public final class AssemblyDelivery extends Delivery {
         if (in.ghostTicks > 0) {
             this.level.playSound(null, in.spawn.x, in.spawn.y, in.spawn.z, ModSounds.METAL_CLANK.get(), SoundSource.BLOCKS, 0.6F, 1.3F);
         }
+    }
+
+    /** Pauses between the pieces: below 1 the suit is quicker than usual. */
+    private static float pace(SuitDefinition suit) {
+        return AbilityTuning.passive(suit, "assembly_time", suit.has(SuitTrait.RAPID_ASSEMBLY) ? 0.5F : 1.0F);
     }
 
     private void lockOn(LivingEntity wearer, AssemblyDelivery.Inbound in) {

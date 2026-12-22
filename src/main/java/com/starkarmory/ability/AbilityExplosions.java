@@ -37,7 +37,11 @@ public final class AbilityExplosions {
                 double distance = target.getBoundingBox().getCenter().distanceTo(pos) - target.getBbWidth() / 2.0F;
                 if (!(distance > radius)) {
                     float falloff = (float)Mth.clamp(1.0 - distance / radius, 0.25, 1.0);
-                    AbilityTargets.hurt(target, source, damage * falloff);
+                    if (target.getBoundingBox().inflate(0.6).contains(pos)) {
+                        falloff = 1.0F;
+                    }
+
+                    AbilityTargets.hurtRapid(target, source, damage * falloff);
                     Vec3 away = target.position().subtract(pos).multiply(1.0, 0.0, 1.0);
                     Vec3 push = (away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize()).scale(0.6 * falloff);
                     target.push(push.x, 0.25 + 0.2 * falloff, push.z);

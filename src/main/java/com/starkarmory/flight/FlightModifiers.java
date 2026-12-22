@@ -14,6 +14,7 @@ public final class FlightModifiers {
     private static final float AFTERBURNER_SPEED = 1.5F;
     private static final float AFTERBURNER_COST = 2.5F;
     private static final float END_SPEED = 0.6F;
+    private static final float WATER_SPEED = 0.5F;
     private static final float END_COST = 1.5F;
     private static final float AERODYNAMIC_SPEED = 1.1F;
     private static final float AERODYNAMIC_COST = 0.8F;
@@ -47,6 +48,10 @@ public final class FlightModifiers {
 
         if (player.hasEffect(ModEffects.OVERDRIVE.get())) {
             factor *= 1.3F;
+        }
+
+        if (player.isInWater() && !SuitTraits.has(player, SuitTrait.AQUATIC_FLIGHT)) {
+            factor *= WATER_SPEED;
         }
 
         return factor;

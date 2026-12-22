@@ -1,5 +1,7 @@
 package com.starkarmory.suit;
 
+import com.starkarmory.energy.SuitEnergy;
+import com.starkarmory.ability.AbilityTuning;
 import com.starkarmory.ability.Ability;
 import com.starkarmory.ability.AbilityToggles;
 import com.starkarmory.ability.Allegiance;
@@ -111,6 +113,10 @@ public final class SuitTraits {
                     selfRepair(player);
                 }
 
+                if (age % 20 == 0) {
+                    passives(player, suit, chest);
+                }
+
                 if (age % 4 == 0 && has(player, SuitTrait.ITEM_MAGNET)) {
                     magnet(player);
                 }
@@ -124,6 +130,29 @@ public final class SuitTraits {
                 }
             }
         }
+    }
+
+    private static void passives(ServerPlayer player, SuitDefinition suit, ItemStack chest) {
+        float solar = AbilityTuning.passive(suit, "solar", 0.0F);
+        if (solar > 0.0F && player.level().isDay() && !player.level().isRaining() && player.level().canSeeSky(BlockPos.containing(player.getEyePosition()))) {
+            SuitEnergy.receive(chest, Math.round(solar), false);
+        }
+
+        float repair = AbilityTuning.passive(suit, "repair", 0.0F);
+        if (repair > 0.0F && player.tickCount % 100 == 0 && outOfCombat(player, 200)) {
+            for (ItemStack piece : player.getInventory().armor) {
+                if (piece.getItem() instanceof SuitArmorItem && !SuitIntegrity.isDamaged(piece)) {
+                    int max = SuitIntegrity.max(piece);
+                    SuitIntegrity.set(piece, Math.min(max, SuitIntegrity.get(piece) + Math.max(1, Math.round(max * repair / 100.0F))));
+                }
+            }
+        }
+    }
+
+    /** Neither hit nor hitting for this long. */
+    public static boolean outOfCombat(ServerPlayer player, int ticks) {
+        return player.getLastHurtByMob() == null && player.getLastHurtMob() == null
+            || player.tickCount - Math.max(player.getLastHurtByMobTimestamp(), player.getLastHurtMobTimestamp()) > ticks;
     }
 
     private static void selfRepair(ServerPlayer player) {
@@ -288,8 +317,9 @@ public final class SuitTraits {
                     event.addModifier(ForgeMod.SWIM_SPEED.get(), new AttributeModifier(SWIM_ID, "Suit swim speed", 1.5, Operation.MULTIPLY_BASE));
                 }
 
-                if (var5 == EquipmentSlot.LEGS && suit.has(SuitTrait.HEAVY)) {
-                    event.addModifier(Attributes.MOVEMENT_SPEED, new AttributeModifier(HEAVY_ID, "Heavy suit", -0.15, Operation.MULTIPLY_TOTAL));
+                float walk = AbilityTuning.passive(suit, "walk_speed", suit.has(SuitTrait.HEAVY) ? -15.0F : 0.0F);
+                if (var5 == EquipmentSlot.LEGS && walk != 0.0F) {
+                    event.addModifier(Attributes.MOVEMENT_SPEED, new AttributeModifier(HEAVY_ID, "Suit weight", walk / 100.0F, Operation.MULTIPLY_TOTAL));
                 }
 
                 if (var5 == EquipmentSlot.CHEST && suit.modular() && SuitModule.of(stack) == SuitModule.HEAVY) {

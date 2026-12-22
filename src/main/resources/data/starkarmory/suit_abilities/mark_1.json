@@ -1,0 +1,22 @@
+{
+  "passive": {
+    "walk_speed": -25
+  },
+  "flamethrower": {
+    "damage": 3,
+    "range": 5,
+    "duration": 2,
+    "energy": 1500,
+    "cooldown": 3
+  },
+  "cave_rocket": {
+    "damage": 12,
+    "energy": 1500,
+    "cooldown": 10
+  },
+  "rocket_jump": {
+    "distance": 12,
+    "energy": 1200,
+    "cooldown": 15
+  }
+}

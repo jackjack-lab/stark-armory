@@ -50,7 +50,7 @@ public final class BeamEffects {
             LivingEntity entity = (LivingEntity)level.getEntity(e.getKey());
             BeamEffects.Beam beam = e.getValue();
             Vec3 start = origin(entity, beam.type, 1.0F);
-            Vec3 end = AbilityTargets.beamEnd(level, entity, start, entity.getViewVector(1.0F), beam.type.beamRange());
+            Vec3 end = AbilityTargets.beamEnd(level, entity, start, entity.getViewVector(1.0F), beam.range());
             if (beam.type == AbilityFx.UNIBEAM_BEAM) {
                 level.addParticle(
                     ParticleTypes.END_ROD, end.x, end.y, end.z, random.nextGaussian() * 0.08, random.nextDouble() * 0.1, random.nextGaussian() * 0.08
@@ -82,7 +82,7 @@ public final class BeamEffects {
                         float fade = Mth.clamp(Math.min(age / 2.0F, (beam.duration - age) / 3.0F), 0.0F, 1.0F);
                         if (!(fade <= 0.0F)) {
                             Vec3 start = origin(entity, beam.type, partialTick);
-                            Vec3 end = AbilityTargets.beamEnd(level, entity, start, entity.getViewVector(partialTick), beam.type.beamRange());
+                            Vec3 end = AbilityTargets.beamEnd(level, entity, start, entity.getViewVector(partialTick), beam.range());
                             if (beam.type == AbilityFx.UNIBEAM_BEAM) {
                                 float width = 0.35F + 0.45F * beam.power;
                                 ribbon(poseStack, consumer, camera, start, end, width * 2.4F, 0.3F, 0.7F, 1.0F, 0.35F * fade);
@@ -130,5 +130,8 @@ public final class BeamEffects {
     }
 
     private record Beam(AbilityFx type, long start, int duration, float power) {
+        double range() {
+            return this.type == AbilityFx.LASER_BEAM ? this.type.beamRange() * this.power : this.type.beamRange();
+        }
     }
 }

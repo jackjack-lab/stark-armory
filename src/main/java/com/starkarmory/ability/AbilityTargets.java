@@ -108,6 +108,38 @@ public final class AbilityTargets {
         return hit.getType() == Type.MISS ? end : hit.getLocation();
     }
 
+    /** Everything that can be hurt in a cone, in sight. spread is the cosine of its half angle. */
+    public static List<LivingEntity> inCone(LivingEntity shooter, Vec3 from, Vec3 dir, double range, double spread) {
+        List<LivingEntity> hits = new ArrayList<>();
+        for (Entity entity : shooter.level().getEntities(shooter, new AABB(from, from).inflate(range), e -> canHarm(shooter, e))) {
+            Vec3 to = entity.getBoundingBox().getCenter().subtract(from);
+            double reach = to.length() - entity.getBbWidth() / 2.0F;
+            if (reach <= range && (reach < 0.5 || to.normalize().dot(dir) >= spread) && shooter.hasLineOfSight(entity)) {
+                hits.add((LivingEntity)entity);
+            }
+        }
+
+        return hits;
+    }
+
+    /** Horizontal speed that makes a jump with this upward speed land the given blocks away on level ground. */
+    public static double leapSpeed(double distance, double up) {
+        double height = 0.0;
+        double reach = 0.0;
+        double share = 1.0;
+        for (int tick = 0; tick < 200; tick++) {
+            height += up;
+            reach += share;
+            up = (up - 0.08) * 0.98;
+            share *= 0.91;
+            if (height <= 0.0) {
+                break;
+            }
+        }
+
+        return distance / reach;
+    }
+
     public static List<LivingEntity> alongBeam(Level level, Entity shooter, Vec3 start, Vec3 end, double radius) {
         AABB box = new AABB(start, end).inflate(radius + 1.0);
         List<LivingEntity> hits = new ArrayList<>();

@@ -25,21 +25,27 @@ public final class WristLaserAbility extends Ability {
     @Override
     public boolean activate(AbilityContext ctx) {
         ServerPlayer player = ctx.player();
-        ctx.state().startChannel(this, 30, 1.0F);
-        showFx(player, AbilityFx.LASER_BEAM, 30, 1.0F);
-        showPose(player, ActionPose.LASER, 30, false);
+        int length = ctx.ticks(this, "duration", 30);
+        ctx.state().startChannel(this, length, 1.0F);
+        // The strength of a laser tells the clients its reach.
+        showFx(player, AbilityFx.LASER_BEAM, length, (float)(range(ctx) / AbilityFx.LASER_BEAM.beamRange()));
+        showPose(player, ActionPose.LASER, length, false);
         playSound(player, ModSounds.LASER.get(), 1.0F, 1.0F);
         return true;
     }
 
+    private double range(AbilityContext ctx) {
+        return ctx.value(this, "range", (float)AbilityFx.LASER_BEAM.beamRange());
+    }
+
     @Override
     public void channelTick(AbilityContext ctx, int tick) {
-        if (tick % 3 == 0) {
+        if (tick % 5 == 0) {
             ServerPlayer player = ctx.player();
             Vec3 start = AbilityTargets.handPos(player, true);
-            Vec3 end = AbilityTargets.beamEnd(ctx.level(), player, start, player.getLookAngle(), AbilityFx.LASER_BEAM.beamRange());
+            Vec3 end = AbilityTargets.beamEnd(ctx.level(), player, start, player.getLookAngle(), range(ctx));
             DamageSource source = ModDamageTypes.source(ctx.level(), ModDamageTypes.LASER, player, player);
-            float damage = 2.5F * ctx.damageScale();
+            float damage = ctx.damage(this, 10.0F) / 4.0F;
 
             for (LivingEntity target : AbilityTargets.alongBeam(ctx.level(), player, start, end, 0.2)) {
                 AbilityTargets.hurtRapid(target, source, damage);

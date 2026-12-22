@@ -1,5 +1,12 @@
 package com.starkarmory.gametest;
 
+import com.starkarmory.ability.AbilityManager;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Ravager;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.common.MinecraftForge;
 import com.mojang.authlib.GameProfile;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.item.SuitArmorItem;
@@ -43,6 +50,43 @@ final class TestSuits {
     static boolean areaTicking(GameTestHelper helper, Vec3 center) {
         ChunkPos middle = new ChunkPos(BlockPos.containing(center));
         return ChunkPos.rangeClosed(middle, 3).allMatch(pos -> helper.getLevel().isPositionEntityTicking(pos.getWorldPosition()));
+    }
+
+    /** Fake players do not tick by themselves. */
+    static void tick(ServerPlayer player) {
+        player.tickCount++;
+        MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, player));
+    }
+
+    /** A full suit, high above the test area and looking at a target that neither moves nor wears armor. */
+    static ServerPlayer duelist(GameTestHelper helper, String suit, double height) {
+        ServerPlayer player = player(helper);
+        player.setPos(helper.absoluteVec(new Vec3(0.5, height, 0.5)));
+        player.setYRot(0.0F);
+        player.setYHeadRot(0.0F);
+        player.setXRot(0.0F);
+        wear(player, suit(suit), SuitPiece.BODY.toArray(new SuitPiece[0]));
+        return player;
+    }
+
+    static Ravager target(ServerPlayer player, double ahead, double aside) {
+        Ravager target = EntityType.RAVAGER.create(player.level());
+        target.setNoAi(true);
+        target.setNoGravity(true);
+        target.setSilent(true);
+        target.setPos(player.getX() + aside, player.getY(), player.getZ() + ahead);
+        target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+        target.setHealth(1000.0F);
+        player.level().addFreshEntity(target);
+        return target;
+    }
+
+    static float lost(LivingEntity target) {
+        return target.getMaxHealth() - target.getHealth();
+    }
+
+    static void use(ServerPlayer player, String ability, int... targets) {
+        AbilityManager.onInput(player, new ResourceLocation("starkarmory", ability), true, targets);
     }
 
     static SuitDefinition suit(String id) {

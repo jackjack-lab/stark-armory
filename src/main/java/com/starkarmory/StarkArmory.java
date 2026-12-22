@@ -63,6 +63,7 @@ public final class StarkArmory {
 
     private static void addReloadListeners(AddReloadListenerEvent event) {
         event.addListener(new SuitStatsManager());
+        event.addListener(new com.starkarmory.ability.AbilityTuning());
     }
 
     public static ResourceLocation id(String path) {

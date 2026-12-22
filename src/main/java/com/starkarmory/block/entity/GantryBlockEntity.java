@@ -1,5 +1,6 @@
 package com.starkarmory.block.entity;
 
+import com.starkarmory.ability.AbilityTuning;
 import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.registry.ModBlockEntities;
@@ -119,7 +120,8 @@ public class GantryBlockEntity extends StarkBlockEntity implements DropsContents
         }
 
         this.step++;
-        this.stepTicks = 14;
+        SuitDefinition worn = SuitArmorItem.suitIn(player, slot);
+        this.stepTicks = worn == null ? STEP_TICKS : Math.round(STEP_TICKS * AbilityTuning.passive(worn, "assembly_time", 1.0F));
         if (this.step >= DRESS_ORDER.length) {
             this.served = this.occupant;
             this.stop();

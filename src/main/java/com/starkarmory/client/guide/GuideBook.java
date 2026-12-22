@@ -1,5 +1,6 @@
 package com.starkarmory.client.guide;
 
+import com.starkarmory.ability.AbilityTuning;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -375,10 +376,19 @@ final class GuideBook {
             }
 
             writer.detail(GuideText.colored(GuideText.tr(ability.translationKey() + ".desc"), 9416895));
+            Component numbers = numbers(suit, ability);
+            if (numbers != null) {
+                writer.detail(GuideText.colored(numbers, 14218495));
+            }
         }
 
         writer.heading(GuideText.tr("guide.starkarmory.traits"));
-        if (suit.traits().isEmpty()) {
+        AbilityTuning.sheet(suit).forEach((key, value) -> {
+            if (key.startsWith("passive.")) {
+                writer.bullet(GuideText.colored(GuideText.tr("passive.starkarmory." + key.substring(8), decimal(value)), 14218495));
+            }
+        });
+        if (suit.traits().isEmpty() && AbilityTuning.sheet(suit).keySet().stream().noneMatch(key -> key.startsWith("passive."))) {
             writer.paragraph(GuideText.colored(GuideText.tr("guide.starkarmory.no_traits"), 9416895));
         }
 
@@ -414,6 +424,18 @@ final class GuideBook {
 
         writer.heading(GuideText.tr("guide.starkarmory.research"));
         research(writer, ResearchProjects.forSuit(suit), suit.id());
+    }
+
+    /** Damage, energy and recharge of an ability on this very suit. */
+    @Nullable
+    private static Component numbers(SuitDefinition suit, Ability ability) {
+        MutableComponent line = Component.empty();
+        if (AbilityTuning.has(suit, ability, "damage")) {
+            line.append(GuideText.tr("guide.starkarmory.ability.damage", decimal(AbilityTuning.value(suit, ability, "damage", 0.0F)))).append(" · ");
+        }
+
+        float seconds = AbilityTuning.value(suit, ability, "cooldown", ability.cooldown(1.0F) / 20.0F);
+        return line.append(GuideText.tr("guide.starkarmory.ability.cost", number(ability.energyCost(suit, 1.0F)), decimal(seconds)));
     }
 
     private static void stat(GuideLayout.Writer writer, Component text) {
