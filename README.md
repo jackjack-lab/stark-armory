@@ -25,6 +25,7 @@ Il jar finisce in `build/libs/`.
 
 - [Abilità di ogni tuta](docs/ABILITIES.md)
 - [Note di progetto](docs/DESIGN.md)
+- [Versioni e novità](CHANGELOG.md)
 - [Stato dei lavori](docs/ROADMAP.md)
 
 ## Licenza
