@@ -120,6 +120,12 @@ public final class VisualCheck {
     }
 
     private static void strip(ServerPlayer player) {
+        net.minecraft.world.entity.Entity mech = player.getVehicle();
+        if (mech != null) {
+            player.stopRiding();
+            mech.discard();
+        }
+
         for (EquipmentSlot slot : com.starkarmory.block.entity.SuitRack.SLOTS) {
             player.setItemSlot(slot, ItemStack.EMPTY);
         }
@@ -225,10 +231,11 @@ public final class VisualCheck {
         server(311, p -> {
             strip(p);
             TestSuits.wear(p, TestSuits.suit("mark_3"), SuitPiece.BODY.toArray(new SuitPiece[0]));
-            String[] suits = {"mark_7", "mark_17", "mark_21", "mark_33", "mark_42", "mark_45", "mark_22", "mark_16"};
+            String[] suits = {"mark_7", "mark_17", "mark_21", "mark_33", "mark_42", "mark_45", "mark_22", "mark_16",
+                "mark_30", "mark_36", "mark_39", "mark_41", "mark_49", "iron_patriot", "space_armor", "thorbuster"};
             for (int i = 0; i < suits.length; i++) {
                 SuitDefinition suit = TestSuits.suit(suits[i]);
-                Vec3 at = p.position().add(i * 2 - 7, 6.0, -6.0);
+                Vec3 at = p.position().add(i % 8 * 2 - 7, 6.0, -6.0 - i / 8 * 3);
                 SuitShellEntity shell = SuitShellEntity.create(p.serverLevel(), suit, TestSuits.items(suit), at, 0.0F, null, p.getUUID());
                 p.serverLevel().addFreshEntity(shell);
                 shell.follow(i);
