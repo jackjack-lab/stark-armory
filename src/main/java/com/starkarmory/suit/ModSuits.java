@@ -6,9 +6,14 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public final class ModSuits {
     private static final Map<String, SuitDefinition> SUITS = new LinkedHashMap<>();
+    /** In the films the Mark 6 is the first suit used underwater: these come before it or from simpler workshops. */
+    private static final Set<String> NOT_WATERTIGHT = Set.of(
+        "mark_1", "mark_2", "mark_3", "mark_4", "mark_5", "war_machine_mk1", "iron_monger", "ironheart"
+    );
     public static final SuitDefinition MARK_3 = register(
         SuitDefinition.builder("mark_3")
             .tier(SuitTier.A)
@@ -139,7 +144,7 @@ public final class ModSuits {
             .family(ModelFamily.CLASSIC)
             .palette(10819355, 14202210, 2434603, 14874879)
             .deploy(DeployType.GANTRY)
-            .traits(SuitTrait.WATER_BREATHING, SuitTrait.AQUATIC_FLIGHT)
+            .traits(SuitTrait.AQUATIC_FLIGHT)
             .abilities("repulsor", "unibeam", "micro_missiles", "flares", "wrist_laser")
             .signature("wrist_laser")
             .requires("mark_4")
@@ -784,7 +789,7 @@ public final class ModSuits {
             .palette(3896417, 12625268, 1451039, 15794166)
             .deploy(DeployType.DRONE)
             .legion()
-            .traits(SuitTrait.WATER_BREATHING, SuitTrait.SWIM_SPEED, SuitTrait.AQUATIC_FLIGHT, SuitTrait.HYDRO_CONVERTER)
+            .traits(SuitTrait.SWIM_SPEED, SuitTrait.AQUATIC_FLIGHT, SuitTrait.HYDRO_CONVERTER)
             .abilities("repulsor", "unibeam", "torpedoes", "sonar", "flares", "electric_field")
             .signature("torpedoes")
             .requires("mark_8")
@@ -810,7 +815,7 @@ public final class ModSuits {
             .palette(15000284, 4868688, 2236967, 15135999)
             .deploy(DeployType.DRONE)
             .legion()
-            .traits(SuitTrait.SPACE_FLIGHT, SuitTrait.VOID_RESCUE, SuitTrait.FREEZE_IMMUNE, SuitTrait.WATER_BREATHING)
+            .traits(SuitTrait.SPACE_FLIGHT, SuitTrait.VOID_RESCUE, SuitTrait.FREEZE_IMMUNE)
             .abilities("repulsor", "unibeam", "flares", "starboost")
             .signature("starboost")
             .requires("mark_8")
@@ -905,7 +910,7 @@ public final class ModSuits {
             .family(ModelFamily.LEGION_HEAVY)
             .palette(11215648, 14065722, 2760220, 16774356)
             .deploy(DeployType.DRONE)
-            .traits(SuitTrait.SPACE_FLIGHT, SuitTrait.VOID_RESCUE, SuitTrait.FREEZE_IMMUNE, SuitTrait.WATER_BREATHING)
+            .traits(SuitTrait.SPACE_FLIGHT, SuitTrait.VOID_RESCUE, SuitTrait.FREEZE_IMMUNE)
             .abilities("repulsor", "unibeam", "flares", "starboost", "zero_g")
             .signature("zero_g")
             .requires("mark_42")
@@ -964,6 +969,10 @@ public final class ModSuits {
     }
 
     private static SuitDefinition register(SuitDefinition.Builder builder) {
+        if (!NOT_WATERTIGHT.contains(builder.id())) {
+            builder.traits(SuitTrait.WATER_BREATHING);
+        }
+
         SuitDefinition def = builder.build();
         if (SUITS.putIfAbsent(def.id(), def) != null) {
             throw new IllegalStateException("Duplicate suit id " + def.id());

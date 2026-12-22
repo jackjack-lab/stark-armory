@@ -1,12 +1,15 @@
 package com.starkarmory.registry;
 
 import com.starkarmory.item.BlueprintItem;
+import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.item.SuitcaseItem;
 import com.starkarmory.research.ResearchProject;
 import com.starkarmory.research.ResearchProjects;
 import com.starkarmory.suit.DeployType;
 import com.starkarmory.suit.ModSuits;
 import com.starkarmory.suit.SuitDefinition;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -58,6 +61,31 @@ public final class ModCreativeTabs {
     );
 
     private ModCreativeTabs() {
+    }
+
+    /** Two suits per row of nine: four pieces, an empty column, four pieces. What is not a suit starts on a row of its own. */
+    public static List<ItemStack> suitRows(Collection<ItemStack> items) {
+        List<ItemStack> rows = new ArrayList<>();
+        List<ItemStack> others = new ArrayList<>();
+
+        for (ItemStack stack : items) {
+            if (stack.getItem() instanceof SuitArmorItem) {
+                if (rows.size() % 9 == 4) {
+                    rows.add(ItemStack.EMPTY);
+                }
+
+                rows.add(stack);
+            } else {
+                others.add(stack);
+            }
+        }
+
+        while (!others.isEmpty() && rows.size() % 9 != 0) {
+            rows.add(ItemStack.EMPTY);
+        }
+
+        rows.addAll(others);
+        return rows;
     }
 
     private static List<RegistryObject<Item>> materials() {

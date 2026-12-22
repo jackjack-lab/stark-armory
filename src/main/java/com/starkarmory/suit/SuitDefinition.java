@@ -192,6 +192,10 @@ public final class SuitDefinition {
             this.id = Objects.requireNonNull(id);
         }
 
+        String id() {
+            return this.id;
+        }
+
         public SuitDefinition.Builder tier(SuitTier tier) {
             this.tier = tier;
             return this;

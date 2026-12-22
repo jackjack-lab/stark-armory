@@ -47,6 +47,7 @@ import net.minecraftforge.event.VanillaGameEvent;
 import net.minecraftforge.event.TickEvent.Phase;
 import net.minecraftforge.event.TickEvent.PlayerTickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingBreatheEvent;
 import net.minecraftforge.event.entity.living.LivingFallEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingEvent.LivingVisibilityEvent;
@@ -79,6 +80,20 @@ public final class SuitTraits {
         return suit == null ? false : suit.has(trait) || suit.modular() && SuitModule.of(entity.getItemBySlot(EquipmentSlot.CHEST)).grants(trait);
     }
 
+    /** Watertight: every piece on and the faceplate shut. */
+    public static boolean sealed(LivingEntity entity) {
+        return has(entity, SuitTrait.WATER_BREATHING) && !SuitArmorItem.isFaceplateOpen(entity.getItemBySlot(EquipmentSlot.HEAD));
+    }
+
+    /** A sealed suit brings the air back little by little; an open one leaves the wearer to the water. */
+    @SubscribeEvent
+    public static void onBreathe(LivingBreatheEvent event) {
+        if (sealed(event.getEntity())) {
+            event.setCanBreathe(true);
+            event.setCanRefillAir(true);
+        }
+    }
+
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent event) {
         if (event.phase == Phase.END && event.player instanceof ServerPlayer player && player.isAlive()) {
@@ -96,10 +111,6 @@ public final class SuitTraits {
 
                 if (has(player, SuitTrait.FIRE_IMMUNE) && player.isOnFire()) {
                     player.clearFire();
-                }
-
-                if (has(player, SuitTrait.WATER_BREATHING) && player.isEyeInFluid(FluidTags.WATER)) {
-                    player.setAirSupply(player.getMaxAirSupply());
                 }
 
                 if (age % 10 == 0 && has(player, SuitTrait.EFFECT_IMMUNE)) {

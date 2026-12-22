@@ -552,7 +552,7 @@
   "trait.starkarmory.luck": "Lucky",
   "trait.starkarmory.luck.desc": "You dig as if with Fortune I, unless the tool already has it. Better loot from chests and fishing too.",
   "trait.starkarmory.water_breathing": "Sealed Suit",
-  "trait.starkarmory.water_breathing.desc": "You never run out of air underwater.",
+  "trait.starkarmory.water_breathing.desc": "Closed and with every piece on, it keeps the water out: you breathe underwater. Open the faceplate or take off a piece and the water gets in.",
   "trait.starkarmory.swim_speed": "Hydrojets",
   "trait.starkarmory.swim_speed.desc": "You swim much faster and mine underwater at full speed.",
   "trait.starkarmory.fast_digging": "Fast Digging",

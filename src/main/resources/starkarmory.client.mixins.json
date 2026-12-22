@@ -6,6 +6,7 @@
   "refmap": "starkarmory.refmap.json",
   "mixins": [],
   "client": [
+    "CreativeScreenMixin",
     "HumanoidModelMixin",
     "LevelRendererMixin",
     "MinecraftMixin"

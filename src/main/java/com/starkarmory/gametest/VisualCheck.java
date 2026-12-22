@@ -71,7 +71,10 @@ public final class VisualCheck {
                 script();
             }
 
-            MC.setScreen(null);
+            if (!(MC.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen)) {
+                MC.setScreen(null);
+            }
+
             Runnable step = SCRIPT.get(++clock);
             if (step != null) {
                 step.run();
@@ -164,8 +167,31 @@ public final class VisualCheck {
         }
     }
 
+    /** The suit tab from top to bottom: STARK_GALLERY=creative. */
+    private static void creative() {
+        at(20, () -> {
+            net.minecraftforge.fml.util.ObfuscationReflectionHelper.setPrivateValue(
+                net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class, null,
+                com.starkarmory.registry.ModCreativeTabs.SUITS.get(), "f_98507_"
+            );
+            MC.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(MC.player, MC.player.connection.enabledFeatures(), false));
+        });
+        shoot(30, "creative_top");
+        at(32, () -> {
+            for (int i = 0; i < 100; i++) {
+                MC.screen.mouseScrolled(0, 0, -1);
+            }
+        });
+        shoot(38, "creative_bottom");
+    }
+
     private static void script() {
         String wanted = System.getenv("STARK_GALLERY");
+        if ("creative".equals(wanted)) {
+            creative();
+            return;
+        }
+
         if (wanted != null && !wanted.isBlank()) {
             gallery(wanted.trim().split("[ ,]+"));
             return;

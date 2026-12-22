@@ -89,6 +89,71 @@ public final class AbilityTests {
         });
     }
 
+    /** One breath with the head in the water: the air goes up by four or down by one. */
+    private static void breathe(ServerPlayer player, boolean dry, String what) {
+        player.setAirSupply(100);
+        player.baseTick();
+        check(player.getAirSupply() == (dry ? 104 : 99), what + ": air " + player.getAirSupply());
+    }
+
+    @GameTest(template = "empty")
+    public static void closedSuitsAreWatertightFromMark6(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.player(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos feet = new BlockPos(2, 1, 2);
+        player.setPos(helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
+        helper.setBlock(feet, Blocks.WATER);
+        helper.setBlock(feet.above(), Blocks.WATER);
+        java.util.Set<String> open = java.util.Set.of(
+            "mark_1", "mark_2", "mark_3", "mark_4", "mark_5", "war_machine_mk1", "iron_monger", "ironheart"
+        );
+        breathe(player, false, "no suit");
+        for (SuitDefinition suit : com.starkarmory.suit.ModSuits.all()) {
+            boolean dry = !open.contains(suit.id());
+            TestSuits.wear(player, suit, SuitPiece.BODY.toArray(new SuitPiece[0]));
+            breathe(player, dry, suit.id() + " closed");
+            com.starkarmory.item.SuitArmorItem.setFaceplateOpen(player.getItemBySlot(EquipmentSlot.HEAD), true);
+            breathe(player, false, suit.id() + " open");
+            com.starkarmory.item.SuitArmorItem.setFaceplateOpen(player.getItemBySlot(EquipmentSlot.HEAD), false);
+            breathe(player, dry, suit.id() + " closed again");
+            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.FEET}) {
+                ItemStack piece = player.getItemBySlot(slot);
+                player.setItemSlot(slot, ItemStack.EMPTY);
+                breathe(player, false, suit.id() + " without " + slot.getName());
+                player.setItemSlot(slot, piece);
+            }
+        }
+
+        helper.setBlock(feet, Blocks.AIR);
+        helper.setBlock(feet.above(), Blocks.AIR);
+        done(helper, player);
+    }
+
+    /** Mark 1 and Mark 2 on the first row, an empty column between them, and so on in order. */
+    @GameTest(template = "empty")
+    public static void creativeTabKeepsSuitsInRows(GameTestHelper helper) {
+        java.util.List<SuitDefinition> suits = com.starkarmory.suit.ModSuits.all();
+        java.util.List<ItemStack> flat = new java.util.ArrayList<>();
+        suits.forEach(suit -> flat.addAll(TestSuits.items(suit)));
+        flat.add(new ItemStack(Items.STICK));
+        java.util.List<ItemStack> rows = com.starkarmory.registry.ModCreativeTabs.suitRows(flat);
+        for (int i = 0; i < suits.size(); i++) {
+            int start = i / 2 * 9 + i % 2 * 5;
+            for (int k = 0; k < 4; k++) {
+                check(
+                    rows.get(start + k).getItem() instanceof com.starkarmory.item.SuitArmorItem armor && armor.definition() == suits.get(i),
+                    suits.get(i).id() + " is not at slot " + (start + k)
+                );
+            }
+
+            check(i % 2 == 1 || rows.get(start + 4).isEmpty(), "no gap after " + suits.get(i).id());
+        }
+
+        check(suits.get(0).id().equals("mark_1") && suits.get(1).id().equals("mark_2"), "wrong order");
+        check(rows.size() % 9 == 1 && rows.get(rows.size() - 1).is(Items.STICK), "the rest does not start a new row");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void everyListedSuitHasAbilities(GameTestHelper helper) {
         for (int i = 1; i <= 50; i++) {
