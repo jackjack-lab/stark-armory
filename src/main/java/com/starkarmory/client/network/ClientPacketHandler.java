@@ -1,5 +1,8 @@
 package com.starkarmory.client.network;
 
+import com.starkarmory.client.flight.LocalFlightController;
+import com.starkarmory.network.AttitudePacket;
+import com.starkarmory.network.BarrelRollPacket;
 import com.starkarmory.network.GadgetSyncPacket;
 import com.starkarmory.client.hud.ClientGadgets;
 import net.minecraft.world.entity.player.Player;
@@ -36,6 +39,15 @@ public final class ClientPacketHandler {
 
     public static void flightState(int entityId, FlightState state) {
         FlightVisuals.setState(entityId, state);
+    }
+
+    public static void barrelRoll(BarrelRollPacket packet) {
+        FlightVisuals.roll(packet.entityId(), packet.direction());
+        LocalFlightController.roll(packet);
+    }
+
+    public static void attitude(AttitudePacket packet) {
+        FlightVisuals.attitude(packet.entityId(), packet.free(), packet.attitude());
     }
 
     public static void hudMessage(Component message, boolean alert) {

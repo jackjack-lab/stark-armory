@@ -315,6 +315,66 @@ public final class VisualCheck {
     }
 
     /** Bench, repeaters, glasses, drone, glove and grenade. STARK_GALLERY=gadgets. */
+    private static void hold(int tick, net.minecraft.client.KeyMapping key, boolean down) {
+        at(tick, () -> key.setDown(down));
+    }
+
+    /** Turns, a barrel roll, upside down, from inside and outside. */
+    private static void flight() {
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.serverLevel().setDayTime(3000L);
+            p.teleportTo(p.serverLevel(), 0.5, -30.0, 300.5, 0.0F, 0.0F);
+            TestSuits.wear(p, TestSuits.suit("mark_7"), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0]));
+        });
+        server(8, p -> {
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        });
+        view(12, CameraType.THIRD_PERSON_BACK, 0.0F);
+        hold(14, MC.options.keyUp, true);
+        for (int t = 40; t < 56; t++) {
+            at(t, () -> MC.player.turn(50.0, 0.0));
+        }
+
+        shoot(54, "flight_turn");
+        at(55, () -> MC.options.setCameraType(CameraType.FIRST_PERSON));
+        for (int t = 56; t < 66; t++) {
+            at(t, () -> MC.player.turn(50.0, 0.0));
+        }
+
+        shoot(65, "flight_turn_inside");
+        at(66, () -> MC.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        hold(80, MC.options.keyRight, true);
+        hold(82, MC.options.keyRight, false);
+        hold(84, MC.options.keyRight, true);
+        hold(86, MC.options.keyRight, false);
+        for (int t : new int[]{87, 89, 91, 93, 96}) {
+            shoot(t, "flight_roll_" + t);
+        }
+
+        at(110, () -> com.starkarmory.client.flight.FreeFlight.toggle(MC.player));
+        for (int t = 111; t < 131; t++) {
+            at(t, () -> MC.player.turn(0.0, -60.0));
+        }
+
+        shoot(121, "flight_up");
+        shoot(131, "flight_inverted");
+        at(132, () -> MC.options.setCameraType(CameraType.FIRST_PERSON));
+        shoot(138, "flight_inverted_inside");
+        for (int t = 140; t < 150; t++) {
+            at(t, () -> MC.player.turn(40.0, 0.0));
+        }
+
+        shoot(150, "flight_bank_inside");
+        at(151, () -> MC.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        shoot(154, "flight_bank");
+        hold(155, MC.options.keyUp, false);
+        at(156, () -> com.starkarmory.client.flight.FreeFlight.toggle(MC.player));
+        shoot(161, "flight_exit");
+        shoot(172, "flight_level");
+    }
+
     private static void gadgets() {
         net.minecraft.core.BlockPos base = new net.minecraft.core.BlockPos(0, -60, 200);
         server(1, p -> {
@@ -494,6 +554,11 @@ public final class VisualCheck {
 
         if ("hall".equals(wanted)) {
             hall();
+            return;
+        }
+
+        if ("flight".equals(wanted)) {
+            flight();
             return;
         }
 

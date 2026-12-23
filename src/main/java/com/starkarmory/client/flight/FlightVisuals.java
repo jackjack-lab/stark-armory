@@ -1,5 +1,9 @@
 package com.starkarmory.client.flight;
 
+import net.minecraft.client.Minecraft;
+import org.joml.Quaternionf;
+import com.starkarmory.flight.FlightControl;
+import com.starkarmory.flight.Attitude;
 import com.starkarmory.entity.MechEntity;
 import com.starkarmory.entity.SuitShellEntity;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,6 +27,23 @@ public final class FlightVisuals {
 
     public static void setState(int entityId, FlightState state) {
         ENTRIES.computeIfAbsent(entityId, id -> new FlightVisuals.Entry()).state = state;
+    }
+
+    public static void roll(int entityId, int direction) {
+        FlightVisuals.Entry entry = ENTRIES.computeIfAbsent(entityId, id -> new FlightVisuals.Entry());
+        entry.rollTicks = 0;
+        entry.rollDirection = direction;
+    }
+
+    /** Free flight of somebody else. */
+    public static void attitude(int entityId, boolean free, Attitude attitude) {
+        FlightVisuals.Entry entry = ENTRIES.computeIfAbsent(entityId, id -> new FlightVisuals.Entry());
+        entry.free = free;
+        entry.wantedView = attitude.view();
+        entry.wantedLevel = !free && attitude.bank() == 0.0F;
+        if (entry.view == null && !entry.wantedLevel) {
+            entry.view = entry.prevView = entry.wantedView;
+        }
     }
 
     @Nullable
@@ -64,8 +85,11 @@ public final class FlightVisuals {
                 entry.prevPose = entry.pose;
                 entry.prevStretch = entry.stretch;
                 entry.prevLanding = entry.landing;
-                entry.tilt = entry.tilt + (targetTilt(living, entry.state) - entry.tilt) * SMOOTHING;
-                entry.roll = entry.roll + (targetRoll(living, entry.state) - entry.roll) * SMOOTHING;
+                boolean free = free(living, entry);
+                entry.turnView();
+                entry.tilt = entry.tilt + (targetTilt(living, entry.state, free) - entry.tilt) * SMOOTHING;
+                entry.roll = entry.roll + ((free ? 0.0F : targetRoll(living, entry.state)) - entry.roll) * SMOOTHING;
+                entry.rollTicks = Math.min(entry.rollTicks + 1, FlightControl.ROLL_TICKS);
                 entry.pose = entry.pose + ((entry.state.thrusting() ? 1.0F : 0.0F) - entry.pose) * SMOOTHING;
                 boolean stretched = entry.state == FlightState.FLY || entry.state == FlightState.BOOST;
                 entry.stretch = entry.stretch + ((stretched ? 1.0F : 0.0F) - entry.stretch) * SMOOTHING;
@@ -91,7 +115,28 @@ public final class FlightVisuals {
 
     public static BodyLean lean(LivingEntity entity, float partialTick) {
         FlightVisuals.Entry entry = get(entity);
-        return entry == null ? BodyLean.NONE : new BodyLean(entry.tilt(partialTick), entry.roll(partialTick));
+        if (entry == null) {
+            return BodyLean.NONE;
+        }
+
+        return new BodyLean(entry.tilt(partialTick), entry.roll(partialTick), attitude(entity, entry, partialTick));
+    }
+
+    /** Null while the usual two angles are enough. */
+    @Nullable
+    private static Attitude attitude(LivingEntity entity, FlightVisuals.Entry entry, float partialTick) {
+        float spin = entry.spin(partialTick);
+        if (entity == Minecraft.getInstance().player && FreeFlight.turned()) {
+            return FreeFlight.attitude(partialTick).rolled(spin);
+        } else if (entry.view != null) {
+            return Attitude.of(new Quaternionf(entry.prevView).slerp(entry.view, partialTick)).rolled(spin);
+        } else {
+            return spin == 0.0F ? null : new Attitude(Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot), entity.getViewXRot(partialTick), spin);
+        }
+    }
+
+    private static boolean free(LivingEntity entity, FlightVisuals.Entry entry) {
+        return entity == Minecraft.getInstance().player ? FreeFlight.active() : entry.free;
     }
 
     private static float landingTarget(FlightState state) {
@@ -103,13 +148,14 @@ public final class FlightVisuals {
         };
     }
 
-    private static float targetTilt(LivingEntity player, FlightState state) {
-        return BodyLean.targetTilt(state, player.getXRot(), forwardSpeed(player), player.tickCount);
+    private static float targetTilt(LivingEntity player, FlightState state, boolean free) {
+        return free
+            ? BodyLean.freeTilt(state, player.getXRot(), forwardSpeed(player))
+            : BodyLean.targetTilt(state, player.getXRot(), forwardSpeed(player), player.tickCount);
     }
 
     private static double forwardSpeed(LivingEntity player) {
-        double yaw = Math.toRadians(player.yBodyRot);
-        return -Math.sin(yaw) * (player.getX() - player.xo) + Math.cos(yaw) * (player.getZ() - player.zo);
+        return player.position().subtract(player.xo, player.yo, player.zo).dot(player.getLookAngle());
     }
 
     public static final class Entry {
@@ -124,6 +170,42 @@ public final class FlightVisuals {
         private float prevStretch;
         private float landing;
         private float prevLanding;
+        private boolean free;
+        private boolean wantedLevel;
+        @Nullable
+        private Quaternionf view;
+        private Quaternionf prevView;
+        private Quaternionf wantedView;
+        private int rollTicks = FlightControl.ROLL_TICKS;
+        private int rollDirection;
+
+        /** Follows the last orientation received; back to level it lets go. */
+        private void turnView() {
+            if (this.view != null) {
+                this.prevView = this.view;
+                this.view = new Quaternionf(this.view).slerp(this.wantedView, 0.6F);
+                if (this.wantedLevel && Math.abs(this.view.dot(this.wantedView)) > 0.9999F) {
+                    this.view = null;
+                }
+            }
+        }
+
+        public float spin(float partialTick) {
+            return this.rollTicks >= FlightControl.ROLL_TICKS ? 0.0F : Attitude.spin(this.rollTicks + partialTick, this.rollDirection);
+        }
+
+        /** A light nod of the camera to the side of the roll, back to level at its end. */
+        public float cameraRoll(float partialTick) {
+            float nod = this.rollTicks >= FlightControl.ROLL_TICKS
+                ? 0.0F
+                : Mth.sin(Mth.PI * (this.rollTicks + partialTick) / FlightControl.ROLL_TICKS) * 45.0F * this.rollDirection;
+            return this.roll(partialTick) + nod;
+        }
+
+        /** Head and body look the same way: the bank belongs to both. */
+        public boolean free(LivingEntity entity) {
+            return FlightVisuals.free(entity, this);
+        }
 
         public FlightState state() {
             return this.state;
@@ -150,7 +232,7 @@ public final class FlightVisuals {
         }
 
         private boolean settled() {
-            return this.state == FlightState.NONE && Math.abs(this.tilt) < 0.1F && Math.abs(this.roll) < 0.1F && this.pose < 0.01F && this.landing < 0.01F;
+            return this.state == FlightState.NONE && this.view == null && !this.free && this.rollTicks >= FlightControl.ROLL_TICKS && Math.abs(this.tilt) < 0.1F && Math.abs(this.roll) < 0.1F && this.pose < 0.01F && this.landing < 0.01F;
         }
     }
 }

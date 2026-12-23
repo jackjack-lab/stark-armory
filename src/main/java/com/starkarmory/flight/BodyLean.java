@@ -1,5 +1,7 @@
 package com.starkarmory.flight;
 
+import org.jetbrains.annotations.Nullable;
+import org.joml.Quaternionf;
 import com.starkarmory.data.StarkPlayerData;
 import java.util.function.BiFunction;
 import net.minecraft.util.Mth;
@@ -7,7 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 /** How far a flying body leans forward and rolls, in degrees. The same numbers on both sides, so shots leave from the drawn hand. */
-public record BodyLean(float tilt, float roll) {
+public record BodyLean(float tilt, float roll, @Nullable Attitude attitude) {
     public static final BodyLean NONE = new BodyLean(0.0F, 0.0F);
     /** Nine tenths of any change of pose happen within five ticks. */
     public static final float SMOOTHING = 0.38F;
@@ -31,11 +33,39 @@ public record BodyLean(float tilt, float roll) {
         return entity instanceof Player player ? StarkPlayerData.get(player).map(StarkPlayerData::lean).orElse(NONE) : NONE;
     }
 
-    public BodyLean towards(float targetTilt, float targetRoll) {
-        return new BodyLean(this.tilt + (targetTilt - this.tilt) * SMOOTHING, this.roll + (targetRoll - this.roll) * SMOOTHING);
+    public BodyLean(float tilt, float roll) {
+        this(tilt, roll, null);
     }
 
-    /** forwardSpeed: blocks per tick along the direction the body faces. */
+    public BodyLean towards(float targetTilt, float targetRoll, @Nullable Attitude attitude) {
+        return new BodyLean(this.tilt + (targetTilt - this.tilt) * SMOOTHING, this.roll + (targetRoll - this.roll) * SMOOTHING, attitude);
+    }
+
+    /** The body in the world, front towards +z and head towards +y before turning. */
+    public Quaternionf world(float bodyYaw) {
+        Quaternionf world = new Quaternionf();
+        if (this.attitude == null) {
+            world.rotateY(-bodyYaw * Mth.DEG_TO_RAD);
+        } else {
+            // The bank goes around the line of sight, on top of the usual lean.
+            world.set(this.attitude.view()).rotateX(-this.attitude.pitch() * Mth.DEG_TO_RAD);
+        }
+
+        return world.rotateZ(this.roll * Mth.DEG_TO_RAD).rotateX(this.tilt * Mth.DEG_TO_RAD);
+    }
+
+    /** The same as a turn to apply on top of a body already facing bodyYaw. */
+    public Quaternionf turned(float bodyYaw) {
+        return this.world(bodyYaw).rotateY(bodyYaw * Mth.DEG_TO_RAD);
+    }
+
+    /** Free flight: the body stretches along the line of sight whatever way is up. */
+    public static float freeTilt(FlightState state, float pitch, double forwardSpeed) {
+        double share = Mth.clamp(forwardSpeed / FULL_TILT_SPEED, -0.3, 1.0);
+        return pitch + (float)((state == FlightState.BOOST ? Math.max(share, 0.85) : share) * (share < 0.0 ? 50.0 : 85.0));
+    }
+
+    /** forwardSpeed: blocks per tick along the line of sight. */
     public static float targetTilt(FlightState state, float pitch, double forwardSpeed, int age) {
         double share = Mth.clamp(forwardSpeed / FULL_TILT_SPEED, -0.3, 1.0);
         return switch (state) {

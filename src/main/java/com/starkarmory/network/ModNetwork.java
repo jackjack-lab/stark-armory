@@ -9,7 +9,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL_VERSION = "9";
+    private static final String PROTOCOL_VERSION = "10";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(StarkArmory.id("main"), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
 
     private ModNetwork() {
@@ -137,6 +137,26 @@ public final class ModNetwork {
             .decoder(BuildGadgetPacket::decode)
             .consumerMainThread(BuildGadgetPacket::handle)
             .add();
+        CHANNEL.messageBuilder(FlightInputPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+            .encoder(FlightInputPacket::encode)
+            .decoder(FlightInputPacket::decode)
+            .consumerMainThread(FlightInputPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(RollRequestPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+            .encoder(RollRequestPacket::encode)
+            .decoder(RollRequestPacket::decode)
+            .consumerMainThread(RollRequestPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(BarrelRollPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(BarrelRollPacket::encode)
+            .decoder(BarrelRollPacket::decode)
+            .consumerMainThread(BarrelRollPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(AttitudePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(AttitudePacket::encode)
+            .decoder(AttitudePacket::decode)
+            .consumerMainThread(AttitudePacket::handle)
+            .add();
     }
 
     public static void sendToServer(Object packet) {
@@ -149,6 +169,10 @@ public final class ModNetwork {
 
     public static void sendToTrackingAndSelf(Entity entity, Object packet) {
         CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> entity), packet);
+    }
+
+    public static void sendToTracking(Entity entity, Object packet) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> entity), packet);
     }
 
     public static void sendToAll(Object packet) {

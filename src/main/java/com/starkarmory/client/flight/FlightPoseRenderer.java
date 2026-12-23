@@ -1,8 +1,8 @@
 package com.starkarmory.client.flight;
 
+import com.starkarmory.flight.BodyLean;
 import net.minecraft.world.entity.LivingEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import net.minecraft.util.Mth;
@@ -26,10 +26,9 @@ public final class FlightPoseRenderer {
     /** Tilts and rolls the whole body. True when it pushed a pose the caller has to pop. */
     public static boolean lean(PoseStack poseStack, LivingEntity entity, float partialTick) {
         FlightVisuals.Entry entry = FlightVisuals.get(entity);
-        float tilt = entry == null ? 0.0F : entry.tilt(partialTick);
-        float roll = entry == null ? 0.0F : entry.roll(partialTick);
+        BodyLean lean = FlightVisuals.lean(entity, partialTick);
         float landing = entry == null ? 0.0F : entry.landing(partialTick);
-        boolean turned = Math.abs(tilt) > 0.5F || Math.abs(roll) > 0.5F;
+        boolean turned = lean.attitude() != null || Math.abs(lean.tilt()) > 0.5F || Math.abs(lean.roll()) > 0.5F;
         if (!turned && landing <= 0.01F) {
             return false;
         }
@@ -39,10 +38,7 @@ public final class FlightPoseRenderer {
         if (turned) {
             float yaw = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
             poseStack.translate(0.0F, 0.9F, 0.0F);
-            poseStack.mulPose(Axis.YP.rotationDegrees(-yaw));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(roll));
-            poseStack.mulPose(Axis.XP.rotationDegrees(tilt));
-            poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
+            poseStack.mulPose(lean.turned(yaw));
             poseStack.translate(0.0F, -0.9F, 0.0F);
         }
 

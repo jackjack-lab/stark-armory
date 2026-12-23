@@ -882,5 +882,8 @@
   "hud.starkarmory.scan.nonsense.4": "Toaster, maybe",
   "hud.starkarmory.scan.nonsense.5": "Low cloud",
   "hud.starkarmory.scan.nonsense.6": "Tuesday",
-  "hud.starkarmory.scan.nonsense.7": "Flat-pack furniture"
+  "hud.starkarmory.scan.nonsense.7": "Flat-pack furniture",
+  "key.starkarmory.free_flight": "Free flight (on/off)",
+  "hud.starkarmory.free_flight.on": "Free flight: mouse to pitch and roll, A and D to turn",
+  "hud.starkarmory.free_flight.off": "Assisted flight"
 }

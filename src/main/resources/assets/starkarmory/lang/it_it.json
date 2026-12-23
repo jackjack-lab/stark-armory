@@ -882,5 +882,8 @@
   "hud.starkarmory.scan.nonsense.4": "Tostapane, forse",
   "hud.starkarmory.scan.nonsense.5": "Nuvola bassa",
   "hud.starkarmory.scan.nonsense.6": "Martedì",
-  "hud.starkarmory.scan.nonsense.7": "Mobile da montare"
+  "hud.starkarmory.scan.nonsense.7": "Mobile da montare",
+  "key.starkarmory.free_flight": "Volo libero (attiva/disattiva)",
+  "hud.starkarmory.free_flight.on": "Volo libero: mouse per beccheggio e rollio, A e D per virare",
+  "hud.starkarmory.free_flight.off": "Volo assistito"
 }

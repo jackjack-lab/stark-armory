@@ -1,5 +1,6 @@
 package com.starkarmory.ability;
 
+import com.starkarmory.flight.Attitude;
 import com.starkarmory.entity.SuitShellEntity;
 import com.starkarmory.flight.BodyLean;
 import com.starkarmory.suit.SuitPoints;
@@ -39,23 +40,21 @@ public final class ArmAim {
         return new Matrix3f(new Vector3f(sight).cross(back), sight, back);
     }
 
-    private static Quaternionf turned(float bodyYaw, BodyLean lean) {
-        return new Quaternionf()
-            .rotateY(-bodyYaw * Mth.DEG_TO_RAD)
-            .rotateZ(lean.roll() * Mth.DEG_TO_RAD)
-            .rotateX(lean.tilt() * Mth.DEG_TO_RAD)
-            .rotateY(bodyYaw * Mth.DEG_TO_RAD);
-    }
-
     /** Rotation of the arm in model space, for a body turned and leaning like this. */
     public static Quaternionf pose(LivingEntity entity, float partialTick) {
-        Quaternionf body = turned(bodyYaw(entity, partialTick), BodyLean.of(entity, partialTick))
+        Quaternionf body = BodyLean.of(entity, partialTick).turned(bodyYaw(entity, partialTick))
             .rotateY((180.0F - bodyYaw(entity, partialTick)) * Mth.DEG_TO_RAD)
             .rotateZ(Mth.PI);
         return body.conjugate().mul(new Quaternionf().setFromNormalized(axes(entity, partialTick)));
     }
 
     private static Matrix3f axes(LivingEntity entity, float partialTick) {
+        Attitude attitude = BodyLean.of(entity, partialTick).attitude();
+        if (attitude != null) {
+            Quaternionf view = attitude.view();
+            return stretched(view.transform(new Vector3f(0.0F, 0.0F, 1.0F)), view.transform(new Vector3f(0.0F, 1.0F, 0.0F)));
+        }
+
         float pitch = entity.getViewXRot(partialTick);
         float yaw = entity.getViewYRot(partialTick);
         return stretched(Vec3.directionFromRotation(pitch, yaw).toVector3f(), Vec3.directionFromRotation(pitch - 90.0F, yaw).toVector3f());
@@ -80,7 +79,7 @@ public final class ArmAim {
         );
         new Quaternionf().rotateY((180.0F - bodyYaw) * Mth.DEG_TO_RAD).transform(shoulder);
         shoulder.sub(0.0F, BodyLean.PIVOT, 0.0F);
-        turned(bodyYaw, BodyLean.of(entity, partialTick)).transform(shoulder);
+        BodyLean.of(entity, partialTick).turned(bodyYaw).transform(shoulder);
         shoulder.add(0.0F, BodyLean.PIVOT, 0.0F);
         Vec3 hand = points.hand();
         Vector3f reach = new Vector3f(

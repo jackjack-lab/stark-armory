@@ -60,6 +60,12 @@ Piano: il reattore vive nei dati del giocatore e ogni consumo passa da `SuitEner
 - [x] 7. Reattori multiblocco: 4 livelli, forme fino a 5x5x5 (`ReactorShapes` decide, `ReactorGroup` lavora, ogni blocco salva la sua parte).
 - [x] 8. Energia senza fili, ripetitore, banco prototipi e gadget.
 
+### Sessione C
+Piano: il client vola, il server decide (`FlightControl`: barrel roll, volo libero, boost) e controlla la velocita' (`SpeedGuard`). L'orientamento libero e' un quaternione da cui si leggono i due angoli vanilla piu' il rollio (`Attitude`), cosi' mira, slam e abilita' lo seguono senza altro. Piattaforma nuova al posto del gantry con bracci in cinematica inversa. Giostra con le stesse funzioni delle teche.
+- [x] 1. Volo: inerzia ad arco, camera che si inclina, barrel roll, volo libero.
+- [ ] 2. Boost e stabilizzatori
+- [ ] 5. Piattaforma di vestizione
+- [ ] 9c. Giostra
+
 ### Note per le sessioni dopo
-- C: il volo lo calcola il client, il server dovra' controllare velocita' e barrel roll.
 - E: la mod non ha mob ne' boss, vanno creati da zero.

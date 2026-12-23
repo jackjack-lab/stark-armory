@@ -1,5 +1,6 @@
 package com.starkarmory.client.hud;
 
+import com.starkarmory.client.flight.FreeFlight;
 import net.minecraft.world.entity.EquipmentSlot;
 import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.suit.NaniteReserve;
@@ -51,6 +52,10 @@ public final class SuitHudOverlay {
             int cx = w / 2;
             int cy = h / 2;
             HudWidgets.crosshair(graphics, cx, cy, color);
+            if (FreeFlight.turned()) {
+                HudWidgets.horizon(graphics, font, cx, cy, FreeFlight.attitude(partialTick), color);
+            }
+
             drawEnergy(graphics, font, player, w, cy, color);
             AbilityHud.render(graphics, font, player, w, h, cx, cy, color, partialTick);
             if (!minimal) {

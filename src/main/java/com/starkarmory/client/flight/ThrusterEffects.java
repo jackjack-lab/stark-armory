@@ -1,5 +1,6 @@
 package com.starkarmory.client.flight;
 
+import com.starkarmory.flight.BodyLean;
 import com.starkarmory.suit.SuitPoints;
 import com.starkarmory.entity.SuitShellEntity;
 import net.minecraft.world.entity.LivingEntity;
@@ -60,7 +61,7 @@ public final class ThrusterEffects {
         if (!reduced || player.tickCount % 2 == 0) {
             RandomSource random = level.random;
             FlightState state = entry.state();
-            Lean tilt = new Lean(entry.tilt(1.0F), entry.roll(1.0F));
+            BodyLean tilt = FlightVisuals.lean(player, 1.0F);
             float stretch = entry.stretch(1.0F);
             boolean boost = state == FlightState.BOOST;
             Vec3 previous = new Vec3(player.xo, player.yo, player.zo);
@@ -106,7 +107,7 @@ public final class ThrusterEffects {
     }
 
     private static void emit(
-        ClientLevel level, LivingEntity player, Lean tilt, Vec3 localPoint, Vec3 localDir, Vec3 motion, int steps, ParticleOptions particle, RandomSource random
+        ClientLevel level, LivingEntity player, BodyLean tilt, Vec3 localPoint, Vec3 localDir, Vec3 motion, int steps, ParticleOptions particle, RandomSource random
     ) {
         Vec3 origin = bodyPoint(player, tilt, localPoint);
         Vec3 velocity = bodyDirection(player, tilt, localDir.normalize()).scale(0.14);
@@ -143,30 +144,11 @@ public final class ThrusterEffects {
         }
     }
 
-    private static Vec3 bodyPoint(LivingEntity player, Lean tiltDegrees, Vec3 local) {
-        Vec3 tilted = tilt(new Vec3(local.x, local.y - 0.9F, local.z), tiltDegrees).add(0.0, 0.9F, 0.0);
-        return toWorld(player, tilted).add(player.position());
+    private static Vec3 bodyPoint(LivingEntity player, BodyLean tiltDegrees, Vec3 local) {
+        return bodyDirection(player, tiltDegrees, local.subtract(0.0, 0.9F, 0.0)).add(player.position()).add(0.0, 0.9F, 0.0);
     }
 
-    private static Vec3 bodyDirection(LivingEntity player, Lean tiltDegrees, Vec3 local) {
-        return toWorld(player, tilt(local, tiltDegrees));
-    }
-
-    private static Vec3 tilt(Vec3 v, Lean lean) {
-        double t = Math.toRadians(lean.tilt);
-        double y = v.y * Math.cos(t) - v.z * Math.sin(t);
-        double z = v.y * Math.sin(t) + v.z * Math.cos(t);
-        double r = Math.toRadians(lean.roll);
-        return new Vec3(v.x * Math.cos(r) - y * Math.sin(r), v.x * Math.sin(r) + y * Math.cos(r), z);
-    }
-
-    private record Lean(float tilt, float roll) {
-    }
-
-    private static Vec3 toWorld(LivingEntity player, Vec3 v) {
-        double yaw = Math.toRadians(player.yBodyRot);
-        double cos = Math.cos(yaw);
-        double sin = Math.sin(yaw);
-        return new Vec3(v.x * cos - v.z * sin, v.y, v.x * sin + v.z * cos);
+    private static Vec3 bodyDirection(LivingEntity player, BodyLean tiltDegrees, Vec3 local) {
+        return new Vec3(tiltDegrees.world(player.yBodyRot).transform(local.toVector3f()));
     }
 }

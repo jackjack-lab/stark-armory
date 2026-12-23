@@ -29,6 +29,10 @@ public final class FlightPoses {
 
                 float tilt = entry.tilt(partialTick);
                 if (Math.abs(tilt) > 0.5F) {
+                    if (entry.free(entity)) {
+                        model.head.yRot = 0.0F;
+                    }
+
                     model.head.xRot = Mth.clamp(headPitch - tilt, -80.0F, 60.0F) * (float) (Math.PI / 180.0);
                 }
 

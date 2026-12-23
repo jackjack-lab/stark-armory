@@ -1,5 +1,8 @@
 package com.starkarmory.client.hud;
 
+import com.starkarmory.flight.Attitude;
+import com.mojang.math.Axis;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.starkarmory.entity.MechEntity;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.suit.SuitAccess;
@@ -44,6 +47,35 @@ public final class HudWidgets {
                 graphics.fill(x, Math.min(y, y - sy * len), x + 1, Math.max(y, y - sy * len) + 1, faint);
             }
         }
+    }
+
+    /** The real horizon behind the crosshair, with a mark towards the ground: the only way to tell up from down when flying free. */
+    static void horizon(GuiGraphics graphics, Font font, int cx, int cy, Attitude attitude, int color) {
+        PoseStack pose = graphics.pose();
+        pose.pushPose();
+        pose.translate(cx + 0.5F, cy + 0.5F, 0.0F);
+        pose.mulPose(Axis.ZP.rotationDegrees(-attitude.bank()));
+        for (int degrees = -90; degrees <= 90; degrees += 15) {
+            float y = (degrees + attitude.pitch()) * -1.4F;
+            if (Math.abs(y) <= 48.0F) {
+                int line = Math.round(y);
+                boolean level = degrees == 0;
+                int alpha = level ? 208 : 112;
+                int inner = level ? 26 : 34;
+                int outer = level ? 62 : 46;
+                graphics.fill(-outer, line, -inner, line + 1, argb(color, alpha));
+                graphics.fill(inner, line, outer, line + 1, argb(color, alpha));
+                if (!level) {
+                    // The short ends point to the horizon.
+                    int end = degrees > 0 ? 3 : -3;
+                    graphics.fill(-outer, Math.min(line, line + end), -outer + 1, Math.max(line, line + end), argb(color, alpha));
+                    graphics.fill(outer - 1, Math.min(line, line + end), outer, Math.max(line, line + end), argb(color, alpha));
+                }
+            }
+        }
+
+        graphics.fill(-1, 54, 1, 58, argb(color, 208));
+        pose.popPose();
     }
 
     static void compass(GuiGraphics graphics, Font font, int cx, int y, float yaw, int color) {

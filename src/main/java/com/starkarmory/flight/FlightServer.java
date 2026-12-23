@@ -62,6 +62,7 @@ public final class FlightServer {
 
         DiveSlam.tick(player, data, caps, suitFlying);
         suitFlying = suitFlying && player.getAbilities().flying;
+        data.flight().tick(player, caps, suitFlying);
 
         if (motion.wasSuitFlying() && !suitFlying && player.onGround() && data.landingTicks() <= 0) {
             data.setTouchdownTicks(5);
@@ -165,13 +166,14 @@ public final class FlightServer {
             state = moving ? FlightState.FLY : FlightState.HOVER;
         }
 
-        double yaw = Math.toRadians(player.getYRot());
-        double forward = (-Math.sin(yaw) * motion.dirX() + Math.cos(yaw) * motion.dirZ()) * motion.speed();
+        double forward = motion.velocity().dot(player.getLookAngle());
+        boolean free = data.flight().free();
         data.setLean(
             data.lean()
                 .towards(
-                    BodyLean.targetTilt(state, player.getXRot(), forward, player.tickCount),
-                    BodyLean.targetRoll(state, Mth.wrapDegrees(player.yBodyRot - player.yBodyRotO), motion.speed())
+                    free ? BodyLean.freeTilt(state, player.getXRot(), forward) : BodyLean.targetTilt(state, player.getXRot(), forward, player.tickCount),
+                    free ? 0.0F : BodyLean.targetRoll(state, Mth.wrapDegrees(player.yBodyRot - player.yBodyRotO), motion.speed()),
+                    data.flight().attitude(player)
                 )
         );
         if (state != previous || !data.flightStateSent()) {

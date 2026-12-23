@@ -81,6 +81,11 @@ public final class CommonConfig {
     public static final IntValue REPULSOR_CHARGE_TICKS;
     public static final DoubleValue REPULSOR_MIN_POWER;
     public static final IntValue REPULSOR_SHOT_DELAY;
+    public static final IntValue ROLL_COOLDOWN;
+    public static final IntValue ROLL_DEFLECT_TICKS;
+    public static final IntValue ROLL_COST;
+    public static final DoubleValue ROLL_DISTANCE;
+    public static final BooleanValue SPEED_CHECK;
     public static final DoubleValue SLAM_PITCH;
     public static final DoubleValue SLAM_MIN_SPEED;
     public static final DoubleValue SLAM_FULL_SPEED;
@@ -170,6 +175,13 @@ public final class CommonConfig {
         NANO_FORM_TICKS = b.comment("Ticks a nanotech suit takes to form").defineInRange("formTicks", 32, 8, 200);
         NANO_MELT_TICKS = b.comment("Ticks a nanotech suit takes to flow back into the reactor").defineInRange("meltTicks", 20, 6, 200);
         NANO_WEAPON_TICKS = b.comment("Ticks a nanotech weapon takes to grow out of the hand").defineInRange("weaponTicks", 7, 2, 40);
+        b.pop();
+        b.push("flight");
+        ROLL_COOLDOWN = b.comment("Ticks between two barrel rolls").defineInRange("rollCooldown", 40, 12, 1200);
+        ROLL_DEFLECT_TICKS = b.comment("Ticks at the start of a barrel roll that throw projectiles aside").defineInRange("rollDeflectTicks", 6, 0, 12);
+        ROLL_COST = b.comment("FE used by a barrel roll").defineInRange("rollCost", 300, 0, 1000000);
+        ROLL_DISTANCE = b.comment("Blocks a barrel roll moves sideways").defineInRange("rollDistance", 5.0, 0.0, 16.0);
+        SPEED_CHECK = b.comment("Bring back pilots who fly faster than their suit can (never the owner of a single player world)").define("speedCheck", true);
         b.pop();
         b.push("diveSlam");
         SLAM_PITCH = b.comment("How far down, in degrees, the pilot must look for a dive to end in a slam").defineInRange("pitch", 50.0, 0.0, 90.0);

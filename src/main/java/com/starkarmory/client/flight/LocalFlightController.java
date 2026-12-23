@@ -1,5 +1,14 @@
 package com.starkarmory.client.flight;
 
+import org.joml.Vector3f;
+import net.minecraft.client.Minecraft;
+import com.starkarmory.network.RollRequestPacket;
+import com.starkarmory.network.ModNetwork;
+import com.starkarmory.network.BarrelRollPacket;
+import com.starkarmory.flight.FlightTuning;
+import com.starkarmory.flight.FlightModel;
+import com.starkarmory.flight.FlightControl;
+import com.starkarmory.flight.Attitude;
 import com.starkarmory.registry.ModEffects;
 import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.flight.FlightModifiers;
@@ -16,7 +25,15 @@ import net.minecraftforge.client.event.ComputeFovModifierEvent;
 public final class LocalFlightController {
     private static final float BOOST_FOV = 1.12F;
     private static final double TELEPORT_DISTANCE_SQR = 100.0;
+    private static final int DOUBLE_TAP = 7;
     private static Vec3 lastPosition;
+    private static int rollTicks = FlightControl.ROLL_TICKS;
+    private static Vec3 rollStep = Vec3.ZERO;
+    private static Vec3 rollMoved = Vec3.ZERO;
+    private static boolean leftDown;
+    private static boolean rightDown;
+    private static int lastTap;
+    private static int sinceTap = 100;
 
     private LocalFlightController() {
     }
@@ -24,6 +41,8 @@ public final class LocalFlightController {
     public static void tick(LocalPlayer player) {
         SuitCapabilities caps = SuitCapabilities.of(player);
         SuitDefinition suit = caps.suit();
+        taps(player, caps);
+        FreeFlight.tick(player);
         if (suitFlightActive(player) && !caps.canFly()) {
             stagger(player);
         } else if (caps.unstableHover() && caps.energy(player) > 0 && !player.onGround() && !player.isPassenger() && !player.isFallFlying()) {
@@ -37,14 +56,56 @@ public final class LocalFlightController {
             }
 
             lastPosition = player.position();
-            SuitStats stats = suit.stats();
+            // The sidestep of a roll lies on top of the flight: it leaves no speed behind.
+            current = current.subtract(rollMoved);
             Vec3 target = targetVelocity(player, caps);
-            boolean braking = target.lengthSqr() < current.lengthSqr();
-            double rate = player.hasEffect(ModEffects.BOOST_RUN.get()) ? 1.0 : Math.min(1.0, stats.acceleration() * (braking ? 1.5F : 1.0F));
-            player.setDeltaMovement(current.add(target.subtract(current).scale(rate)));
+            Vec3 next = player.hasEffect(ModEffects.BOOST_RUN.get()) ? target : FlightModel.step(current, target, suit.stats().acceleration(), 1.0);
+            rollMoved = rollStep();
+            player.setDeltaMovement(next.add(rollMoved));
         } else {
             lastPosition = null;
+            rollMoved = Vec3.ZERO;
+            rollTicks = FlightControl.ROLL_TICKS;
         }
+    }
+
+    /** Two quick taps to the same side ask the server for a barrel roll. */
+    private static void taps(LocalPlayer player, SuitCapabilities caps) {
+        boolean left = player.input.left && !player.input.right;
+        boolean right = player.input.right && !player.input.left;
+        int tap = left && !leftDown ? -1 : (right && !rightDown ? 1 : 0);
+        sinceTap++;
+        if (tap != 0) {
+            if (tap == lastTap && sinceTap <= DOUBLE_TAP && suitFlightActive(player) && caps.canFly()) {
+                ModNetwork.sendToServer(new RollRequestPacket(tap < 0));
+                tap = 0;
+            }
+
+            lastTap = tap;
+            sinceTap = 0;
+        }
+
+        leftDown = left;
+        rightDown = right;
+    }
+
+    /** The server agreed. */
+    public static void roll(BarrelRollPacket packet) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null && player.getId() == packet.entityId()) {
+            Vector3f side = new Attitude(player.getYRot(), player.getXRot(), FreeFlight.bank()).view().transform(new Vector3f(-packet.direction(), 0.0F, 0.0F));
+            rollStep = new Vec3(side).scale(packet.distance() / FlightControl.ROLL_TICKS);
+            rollTicks = 0;
+        }
+    }
+
+    private static Vec3 rollStep() {
+        if (rollTicks >= FlightControl.ROLL_TICKS) {
+            return Vec3.ZERO;
+        }
+
+        double t = (rollTicks++ + 0.5) / FlightControl.ROLL_TICKS;
+        return rollStep.scale(Math.sin(t * Math.PI) * Math.PI / 2.0);
     }
 
     /** Flying without the pieces to do it: the server is about to cut the thrusters. */
@@ -63,14 +124,14 @@ public final class LocalFlightController {
         }
     }
 
-    private static boolean suitFlightActive(LocalPlayer player) {
+    static boolean suitFlightActive(LocalPlayer player) {
         Abilities abilities = player.getAbilities();
         return abilities.flying && abilities.getFlyingSpeed() == 0.0F && !player.isSpectator() && !player.isPassenger();
     }
 
     private static Vec3 targetVelocity(LocalPlayer player, SuitCapabilities caps) {
         SuitStats stats = caps.suit().stats();
-        float speed = stats.flightSpeed() * 0.75F * FlightModifiers.speed(player) * caps.flightFactor();
+        float speed = FlightModel.speed(player, caps);
         if (player.isSprinting() && caps.canBoost()) {
             speed *= 1.6F;
         }
@@ -80,7 +141,14 @@ public final class LocalFlightController {
         Vec3 left = new Vec3(Math.cos(yaw), 0.0, Math.sin(yaw));
         double vertical = (input.jumping ? 1 : 0) - (input.shiftKeyDown ? 1 : 0);
         float forward = (FlightModifiers.cruise(player) || player.hasEffect(ModEffects.BOOST_RUN.get())) && input.forwardImpulse >= 0.0F ? 1.0F : input.forwardImpulse;
-        Vec3 direction = player.getLookAngle().scale(forward).add(left.scale(input.leftImpulse * 0.7F)).add(0.0, vertical * 0.5, 0.0);
+        Vec3 up = new Vec3(0.0, 1.0, 0.0);
+        if (FreeFlight.active()) {
+            // A and D turn the pilot, and up is where the head is.
+            left = Vec3.ZERO;
+            up = new Vec3(FreeFlight.attitude(1.0F).up());
+        }
+
+        Vec3 direction = player.getLookAngle().scale(forward).add(left.scale(input.leftImpulse * FlightTuning.STRAFE)).add(up.scale(vertical * FlightTuning.VERTICAL));
         if (direction.lengthSqr() > 1.0) {
             direction = direction.normalize();
         }
@@ -105,5 +173,8 @@ public final class LocalFlightController {
 
     public static void reset() {
         lastPosition = null;
+        rollMoved = Vec3.ZERO;
+        rollTicks = FlightControl.ROLL_TICKS;
+        FreeFlight.reset();
     }
 }

@@ -1,5 +1,6 @@
 package com.starkarmory.client.input;
 
+import com.starkarmory.client.flight.FreeFlight;
 import com.mojang.blaze3d.platform.InputConstants.Type;
 import com.starkarmory.client.hud.HudState;
 import com.starkarmory.item.SuitArmorItem;
@@ -27,6 +28,8 @@ public final class SuitKeys {
     public static final KeyMapping RECALL = key("recall", 66);
     public static final KeyMapping LEAVE_SUIT = key("leave_suit", 78);
 
+    public static final KeyMapping FREE_FLIGHT = key("free_flight", 342);
+
     private SuitKeys() {
     }
 
@@ -44,12 +47,17 @@ public final class SuitKeys {
         event.register(WHEEL);
         event.register(RECALL);
         event.register(LEAVE_SUIT);
+        event.register(FREE_FLIGHT);
     }
 
     public static void tick(Minecraft mc) {
         LocalPlayer player = mc.player;
         if (player != null) {
             boolean suitHelmet = player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof SuitArmorItem;
+
+            while (FREE_FLIGHT.consumeClick()) {
+                FreeFlight.toggle(player);
+            }
 
             while (FACEPLATE.consumeClick()) {
                 if (suitHelmet) {

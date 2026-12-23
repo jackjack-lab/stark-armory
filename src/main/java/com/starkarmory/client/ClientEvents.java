@@ -1,5 +1,8 @@
 package com.starkarmory.client;
 
+import net.minecraftforge.event.TickEvent.RenderTickEvent;
+import com.starkarmory.client.flight.FreeFlight;
+import com.starkarmory.client.flight.FlightCamera;
 import net.minecraftforge.client.event.RenderArmEvent;
 import com.starkarmory.client.render.FirstPersonArm;
 import com.starkarmory.client.render.NanoFormation;
@@ -87,6 +90,13 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent
+    public static void onRenderTick(RenderTickEvent event) {
+        if (event.phase == Phase.START) {
+            FreeFlight.frame(Minecraft.getInstance(), Minecraft.getInstance().getDeltaFrameTime());
+        }
+    }
+
+    @SubscribeEvent
     public static void onFov(ComputeFovModifierEvent event) {
         LocalFlightController.adjustFov(event);
     }
@@ -155,6 +165,7 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onCameraAngles(ComputeCameraAngles event) {
         RemoteView.angles(event);
+        FlightCamera.apply(event);
         CameraShake.apply(event);
     }
 
