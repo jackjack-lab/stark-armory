@@ -29,7 +29,8 @@ public record SuitFit(float scale, float armShift, Vector3f offset, Vector3f siz
 
     /** Room between floor and ceiling, glass and glass, front and back. */
     public enum Room {
-        SLIM(15.6F, 29.8F, 13.8F, 1.0F),
+        /** One scale for all: side by side, the heads must be the same size and at the same height. */
+        SLIM(15.6F, 29.8F, 13.8F, MIN_SCALE),
         BIG(43.0F, 44.0F, 42.0F, 1.5F);
 
         final float width;

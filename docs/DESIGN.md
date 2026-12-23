@@ -79,6 +79,29 @@
 - Mk44: ogni braccio ha una sua resistenza (`arm_health`); rotto o lanciato non si usa e non si disegna.
 - Mk50 (`suit/NaniteReserve`): le forme attive prendono in prestito i naniti, martello, cannone e riparazioni li consumano.
 
+## Sparo dal palmo (`ability/ArmAim`, `flight/BodyLean`)
+
+- La posa del braccio si calcola nello spazio del corpo, con inclinazione e rollio: vale da fermi, in corsa e in volo.
+- `ArmAim.palm` e' l'unico punto da cui partono luce e colpo; se un muro copre il palmo si spara dagli occhi.
+
+## Suoni di volo (`flight/FlightMix`, `client/flight/FlightSoundController`)
+
+- Un solo controllore per tuta. I tre strati (spinta, turbina, vento) partono una volta e poi cambiano solo volume e tono.
+- `FlightMix` lavora su velocita' e spinta smorzate; una virata piega il tono al massimo del 2%.
+- Al massimo 4 tute vicine oltre alla propria. File da `tools/gen_sounds.py`, controllati da `tools/check_loops.py`.
+
+## Ritorno delle tute (`armory/Homecoming`, `DeathReturn`, `SuitDeposit`)
+
+- Unica strada per una tuta senza nessuno dentro: teca di casa, altra teca libera del proprietario, deposito. Mai a terra.
+- `ArmorySavedData` conosce tutte le teche, anche nei chunk scarichi: la tuta viene prenotata e compare quando il chunk si carica.
+- Decide sempre il registro: una tuta schierata rimasta indietro si toglie da sola quando il suo chunk si carica.
+- Il server controlla proprietario e tablet a ogni richiesta (`protocol/DepositTerminal`).
+
+## Teche (`client/render/block/SuitFit`, `block/MechCaseBlock`)
+
+- `SuitFit` misura i vertici del modello, centra, riduce a 0,85 (uguale per tutte, cosi' le teste combaciano) e accosta le braccia al corpo.
+- La teca per mech e' di 27 blocchi: la tuta sta nel blocco centrale del pavimento, l'energia entra da qualunque lato.
+
 ## Verifiche
 - `sh tools/check_visual.sh`: apre il gioco muto, recita le scene di `gametest/VisualCheck` e salva le schermate in `run-visual/screenshots`.
 - `sh tools/check_gametest.sh`: GameTest. `sh tools/check_server.sh`: avvio del server fino a "Done".

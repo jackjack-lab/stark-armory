@@ -314,6 +314,37 @@ public final class VisualCheck {
         }));
     }
 
+    /** Each suit in its case and, beside it, the same suit standing free: same head, same body? STARK_GALLERY=heads. */
+    private static void heads() {
+        String[] ids = {"mark_1", "mark_3", "mark_7", "mark_25", "mark_42", "mark_50", "war_machine_mk1", "mark_85"};
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.setGameMode(GameType.SPECTATOR);
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(6000L);
+            level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+            for (int i = 0; i < ids.length; i++) {
+                net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(i * 12, -60, 100);
+                var state = com.starkarmory.registry.ModBlocks.HALL_OF_ARMOR.get().defaultBlockState();
+                level.setBlock(pos, state, 2);
+                level.setBlock(pos.above(), state.setValue(com.starkarmory.block.HallOfArmorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 3);
+                SuitDefinition suit = TestSuits.suit(ids[i]);
+                fill(level, pos, suit);
+                level.addFreshEntity(com.starkarmory.entity.SuitShellEntity.create(
+                    level, suit, TestSuits.items(suit), new net.minecraft.world.phys.Vec3(i * 12 + 2.0, -60.0, 100.5), 180.0F, null, p.getUUID()
+                ));
+            }
+        });
+        at(3, () -> {
+            MC.options.hideGui = true;
+            MC.options.setCameraType(CameraType.FIRST_PERSON);
+        });
+        for (int i = 0; i < ids.length; i++) {
+            stand(30 + i * 20, i * 12 + 1.25, 97.6, 0.0F);
+            shoot(48 + i * 20, "heads_" + ids[i]);
+        }
+    }
+
     private static void fill(ServerLevel level, net.minecraft.core.BlockPos pos, SuitDefinition suit) {
         var hall = (com.starkarmory.block.entity.HallOfArmorBlockEntity)level.getBlockEntity(pos);
         NonNullList<ItemStack> items = TestSuits.items(suit);
@@ -335,6 +366,11 @@ public final class VisualCheck {
 
         if ("hall".equals(wanted)) {
             hall();
+            return;
+        }
+
+        if ("heads".equals(wanted)) {
+            heads();
             return;
         }
 
