@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "starkarmory:gold_titanium_alloy"
+    },
+    "X": {
+      "item": "starkarmory:ai_core"
+    },
+    "R": {
+      "tag": "forge:storage_blocks/redstone"
+    },
+    "U": {
+      "item": "starkarmory:reactor_efficiency_1"
+    }
+  },
+  "pattern": [
+    "AXA",
+    "RUR",
+    "AXA"
+  ],
+  "result": {
+    "item": "starkarmory:reactor_efficiency_2"
+  },
+  "show_notification": true
+}

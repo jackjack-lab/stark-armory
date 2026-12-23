@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "starkarmory:alloy_plate"
+    },
+    "X": {
+      "item": "starkarmory:new_element"
+    },
+    "S": {
+      "item": "minecraft:echo_shard"
+    },
+    "U": {
+      "item": "starkarmory:reactor_generation_2"
+    }
+  },
+  "pattern": [
+    "PXP",
+    "SUS",
+    "PXP"
+  ],
+  "result": {
+    "item": "starkarmory:reactor_generation_3"
+  },
+  "show_notification": true
+}

@@ -644,7 +644,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
 
     /** Somebody already in a suit changes suits; everybody else is closed in. */
     protected void stepIn(LivingEntity target) {
-        if (target instanceof ServerPlayer player && SuitCapabilities.fullSuit(player) != null) {
+        if (target instanceof ServerPlayer player && SuitCapabilities.wornSuit(player) != null) {
             RecallService.suitJump(player, this);
             if (!this.isRemoved()) {
                 this.modeTicks = 0;
@@ -752,7 +752,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
             return InteractionResult.CONSUME;
         }
 
-        if (player instanceof ServerPlayer server && SuitCapabilities.fullSuit(player) != null) {
+        if (player instanceof ServerPlayer server && SuitCapabilities.wornSuit(player) != null) {
             RecallService.suitJump(server, this);
         } else {
             this.enter(player);

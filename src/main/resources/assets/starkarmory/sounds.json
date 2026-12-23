@@ -369,5 +369,21 @@
       }
     ],
     "subtitle": "subtitles.starkarmory.boost_launch"
+  },
+  "suit_power_down": {
+    "sounds": [
+      {
+        "name": "starkarmory:suit_power_down"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.suit_power_down"
+  },
+  "suit_power_up": {
+    "sounds": [
+      {
+        "name": "starkarmory:suit_power_up"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.suit_power_up"
   }
 }

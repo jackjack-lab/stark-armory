@@ -3,7 +3,11 @@ package com.starkarmory.registry;
 import com.starkarmory.item.ArmoryTabletItem;
 import com.starkarmory.item.BlueprintItem;
 import com.starkarmory.item.NanoHousingItem;
-import com.starkarmory.item.NewElementReactorItem;
+import com.starkarmory.item.ChestReactorItem;
+import com.starkarmory.item.ReactorUpgradeItem;
+import com.starkarmory.energy.ChestReactor;
+import java.util.ArrayList;
+import java.util.List;
 import com.starkarmory.item.RecallBraceletsItem;
 import com.starkarmory.item.RecallImplantItem;
 import com.starkarmory.item.StarkManualItem;
@@ -28,6 +32,9 @@ public final class ModItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, "starkarmory");
     private static final Map<String, EnumMap<Type, RegistryObject<SuitArmorItem>>> SUIT_PIECES = new LinkedHashMap<>();
     public static final RegistryObject<Item> NEW_ELEMENT_REACTOR;
+    /** By level; the third is the reactor with the new element, which keeps its old name. */
+    public static final Map<Integer, RegistryObject<Item>> CHEST_REACTORS = new LinkedHashMap<>();
+    public static final List<RegistryObject<Item>> REACTOR_UPGRADES = new ArrayList<>();
     public static final RegistryObject<Item> RECALL_IMPLANT;
     public static final RegistryObject<Item> RECALL_BRACELETS;
     public static final RegistryObject<Item> NANO_HOUSING;
@@ -84,7 +91,25 @@ public final class ModItems {
             SUIT_PIECES.put(def.id(), pieces);
         }
 
-        NEW_ELEMENT_REACTOR = ITEMS.register("new_element_reactor", () -> new NewElementReactorItem(new Properties().stacksTo(1).rarity(Rarity.EPIC)));
+        NEW_ELEMENT_REACTOR = ITEMS.register("new_element_reactor", () -> new ChestReactorItem(ChestReactor.CLEAN_LEVEL, new Properties().rarity(Rarity.EPIC)));
+        for (int level : new int[]{1, 2, 4}) {
+            CHEST_REACTORS.put(
+                level, ITEMS.register("chest_reactor_" + level, () -> new ChestReactorItem(level, new Properties().rarity(level == 4 ? Rarity.EPIC : Rarity.UNCOMMON)))
+            );
+        }
+
+        for (ChestReactor.Upgrade kind : ChestReactor.Upgrade.values()) {
+            for (int tier = 1; tier <= ChestReactor.UPGRADE_TIERS; tier++) {
+                int step = tier;
+                REACTOR_UPGRADES.add(
+                    ITEMS.register(
+                        "reactor_" + kind.name().toLowerCase(java.util.Locale.ROOT) + "_" + tier,
+                        () -> new ReactorUpgradeItem(kind, step, new Properties().rarity(Rarity.values()[step - 1]))
+                    )
+                );
+            }
+        }
+
         RECALL_IMPLANT = ITEMS.register("recall_implant", () -> new RecallImplantItem(new Properties().rarity(Rarity.RARE)));
         RECALL_BRACELETS = ITEMS.register("recall_bracelets", () -> new RecallBraceletsItem(new Properties().rarity(Rarity.RARE)));
         NANO_HOUSING = ITEMS.register("nano_housing", () -> new NanoHousingItem(new Properties().rarity(Rarity.EPIC)));

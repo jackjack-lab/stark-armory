@@ -1,5 +1,6 @@
 package com.starkarmory.client.render;
 
+import com.starkarmory.client.hud.SuitBlackout;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import com.starkarmory.recall.SuitPiece;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -46,7 +47,16 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
 
     public SuitArmorRenderer() {
         super(new SuitArmorModel());
-        this.addRenderLayer(new AutoGlowingGeoLayer<>(this));
+        this.addRenderLayer(new AutoGlowingGeoLayer<>(this) {
+            @Override
+            public void render(
+                PoseStack pose, SuitArmorItem item, BakedGeoModel model, RenderType type, MultiBufferSource buffers, VertexConsumer buffer, float partialTick, int light, int overlay
+            ) {
+                if (SuitBlackout.lit(SuitArmorRenderer.this.getCurrentEntity())) {
+                    super.render(pose, item, model, type, buffers, buffer, partialTick, light, overlay);
+                }
+            }
+        });
         this.addRenderLayer(new SuitDamageLayer(this));
     }
 

@@ -42,11 +42,11 @@ public final class NanoCombat {
                     if (from != null && inFront(player, from)) {
                         int cost = Math.round(event.getAmount() * 120.0F * CommonConfig.ENERGY_MULTIPLIER.get().floatValue());
                         if (!player.getAbilities().instabuild) {
-                            if (SuitEnergy.extract(chest, cost, true) < cost) {
+                            if (SuitEnergy.extract(player, cost, true) < cost) {
                                 return;
                             }
 
-                            SuitEnergy.extract(chest, cost, false);
+                            SuitEnergy.extract(player, cost, false);
                         }
 
                         event.setCanceled(true);
@@ -97,7 +97,7 @@ public final class NanoCombat {
                     }
 
                     if (!player.getAbilities().instabuild) {
-                        SuitEnergy.extract(chest, 40, false);
+                        SuitEnergy.extract(player, 40, false);
                     }
 
                     LivingEntity victim = event.getEntity();

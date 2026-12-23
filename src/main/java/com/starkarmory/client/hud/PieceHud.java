@@ -21,7 +21,7 @@ public final class PieceHud {
     }
 
     public static void draw(GuiGraphics graphics, int x, int y, Player player) {
-        SuitCapabilities caps = SuitCapabilities.of(player);
+        SuitCapabilities caps = SuitCapabilities.mounted(player);
 
         for (SuitPiece piece : SuitPiece.BODY) {
             int color = color(player, caps, piece);
@@ -52,7 +52,7 @@ public final class PieceHud {
 
     /** Without a helmet there is no visor: only the outline and the energy next to the hotbar. */
     public static void minimal(GuiGraphics graphics, Minecraft mc, Player player, int width, int height) {
-        SuitCapabilities caps = SuitCapabilities.of(player);
+        SuitCapabilities caps = SuitCapabilities.mounted(player);
         if (!mc.options.hideGui && !player.isSpectator() && !caps.helmet() && SuitAccess.drivenMech(player) == null && (caps.any() || incoming != 0)) {
             int x = width / 2 + 124;
             int y = height - 34;

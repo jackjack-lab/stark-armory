@@ -89,7 +89,7 @@ public final class ClientAbilities {
             } else if (down && AbilityCooldowns.ticksLeft(ability) <= 0 && SuitAccess.allows(mc.player, ability)) {
                 // Between two shots the key simply waits, so holding it never goes to waste.
                 HANDLED.add(slot);
-                if (mc.player.getAbilities().instabuild || SuitEnergy.get(SuitAccess.reactor(mc.player)) >= ability.energyCost(suit, 0.0F)) {
+                if (mc.player.getAbilities().instabuild || SuitEnergy.get(mc.player) >= ability.energyCost(suit, 0.0F)) {
                     press(mc, suit, slot);
                 } else {
                     deny(mc);

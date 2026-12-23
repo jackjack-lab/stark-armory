@@ -25,7 +25,7 @@ public final class AutoCatch {
             if (!player.isSpectator()
                 && !player.getAbilities().flying
                 && !player.isFallFlying()
-                && SuitCapabilities.fullSuit(player) == null
+                && SuitCapabilities.wornSuit(player) == null
                 && RecallBraceletsItem.carries(player)) {
                 long now = player.level().getGameTime();
                 Long last = LAST_TRIGGER.get(player.getUUID());

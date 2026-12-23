@@ -330,16 +330,57 @@
           ]
         },
         {
+          "id": "chest_reactor",
+          "title": "The Chest Reactor",
+          "icon": "starkarmory:chest_reactor_1",
+          "content": [
+            "It powers the suits you wear. Hold right click to install it: it shows on your chest and stays after death.",
+            {
+              "recipe": "starkarmory:chest_reactor_1"
+            },
+            "---",
+            "# The four levels",
+            "- **I Ember**: 100k FE, +20 FE/t",
+            "- **II Honeycomb**: 250k FE, +60 FE/t",
+            "- **III Corolla**: 600k FE, +150 FE/t. Made at the workbench with the new element research, it cures palladium and **nanotech suits** need it.",
+            "- **IV Prism**: 1.5M FE, +400 FE/t",
+            "When you swap reactors the energy moves to the new one and the old one comes back to you. Upgrades stay.",
+            {
+              "recipe": "starkarmory:chest_reactor_2"
+            },
+            {
+              "recipe": "starkarmory:chest_reactor_4"
+            },
+            "---",
+            "# Upgrades",
+            "Three kinds, three levels each, fitted in order with a right click: **capacity**, **generation** and **efficiency**.",
+            {
+              "recipe": "starkarmory:reactor_capacity_1"
+            },
+            {
+              "recipe": "starkarmory:reactor_generation_1"
+            },
+            {
+              "recipe": "starkarmory:reactor_efficiency_1"
+            },
+            "---",
+            "# When it runs out",
+            "The visor warns you at 20% and 10%. At 3% the suit **switches off**: no flight, weapons, shields, air or night vision. What is left is a shell that protects half as well and that you can take off. It restarts by itself at 10%, in two seconds.",
+            "A completely empty reactor weighs on you even without a suit: you are slow and weak until it recovers. It never kills."
+          ]
+        },
+        {
           "id": "suit_energy",
           "title": "Suit Energy",
           "icon": "starkarmory:mark_3_chestplate",
           "content": [
-            "The energy is stored in the **chestplate**: you see it in the piece's tooltip and on the HUD.",
-            "Flight, hovering, boosting and every weapon use energy. When it runs low the visor warns you; at zero flight cuts out and the suit becomes dead weight.",
-            "# To recharge it",
-            "- stand near an Arc Reactor, or put the chestplate on it;",
-            "- store the suit in a powered Hall of Armor case;",
-            "- some suits recharge by themselves: see the Reactor Array, Heat Sink and Hydrogen Converter traits.",
+            "A worn suit draws from the {entry:energy/chest_reactor|chest reactor}. Its own **battery** is small: it is there for standing guard, for flying home, and for those who have no reactor yet.",
+            "# To recharge",
+            "- wait: the chest reactor makes energy by itself;",
+            "- stay near an {entry:energy/reactor|Arc Reactor};",
+            "- put the suit in a powered Hall of Armor case, which charges its battery;",
+            "- some suits make energy: see the Reactor Array, Heat Sink and Hydrogen Converter traits.",
+            "Mechs have a reactor of their own, a very large one.",
             "In the End, suits without space flight fly slower and use more energy."
           ]
         },

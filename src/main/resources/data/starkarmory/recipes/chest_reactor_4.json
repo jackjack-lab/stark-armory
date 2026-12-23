@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "item": "starkarmory:nanites"
+    },
+    "E": {
+      "item": "starkarmory:new_element"
+    },
+    "W": {
+      "tag": "forge:nether_stars"
+    },
+    "C": {
+      "item": "starkarmory:new_element_reactor"
+    }
+  },
+  "pattern": [
+    "NEN",
+    "WCW",
+    "NEN"
+  ],
+  "result": {
+    "item": "starkarmory:chest_reactor_4"
+  },
+  "show_notification": true
+}

@@ -87,7 +87,7 @@ public final class SuitDigging {
                     continue;
                 }
 
-                if (!player.getAbilities().instabuild && SuitEnergy.extract(chest, BLOCK_COST, false) < BLOCK_COST) {
+                if (!player.getAbilities().instabuild && SuitEnergy.extract(player, BLOCK_COST, false) < BLOCK_COST) {
                     return;
                 }
 

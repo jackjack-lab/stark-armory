@@ -45,7 +45,15 @@ public final class PalladiumHandler {
     }
 
     public static void cure(ServerPlayer player, StarkPlayerData data) {
-        data.setNewElementReactor(true);
+        if (!data.newElementReactor()) {
+            data.reactor().install(ChestReactor.CLEAN_LEVEL, Integer.MAX_VALUE);
+        }
+
+        cleanse(player, data);
+    }
+
+    /** With no palladium left in the chest the blood clears. */
+    public static void cleanse(ServerPlayer player, StarkPlayerData data) {
         data.setPalladiumExposure(0);
         player.removeEffect(ModEffects.PALLADIUM_POISONING.get());
     }

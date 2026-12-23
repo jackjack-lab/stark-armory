@@ -1,5 +1,8 @@
 package com.starkarmory.energy;
 
+import net.minecraft.world.entity.player.Player;
+import com.starkarmory.suit.SuitAccess;
+import com.starkarmory.data.StarkPlayerData;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.item.SuitArmorItem;
 import net.minecraft.nbt.CompoundTag;
@@ -16,6 +19,60 @@ public final class SuitEnergy {
     public static ItemStack reactor(LivingEntity entity) {
         ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
         return chest.getItem() instanceof SuitArmorItem ? chest : ItemStack.EMPTY;
+    }
+
+    // What a wearer draws on: the mech they drive, the reactor in their chest, or else the battery of the suit.
+
+    @org.jetbrains.annotations.Nullable
+    private static ChestReactor chestReactor(LivingEntity entity) {
+        if (entity instanceof Player player && SuitAccess.drivenMech(entity) == null) {
+            ChestReactor reactor = StarkPlayerData.get(player).map(StarkPlayerData::reactor).orElse(null);
+            return reactor != null && reactor.installed() ? reactor : null;
+        }
+
+        return null;
+    }
+
+    public static int get(LivingEntity entity) {
+        ChestReactor reactor = chestReactor(entity);
+        return reactor != null ? reactor.energy() : get(SuitAccess.reactor(entity));
+    }
+
+    public static float ratio(LivingEntity entity) {
+        ChestReactor reactor = chestReactor(entity);
+        return reactor != null ? reactor.ratio() : ratio(SuitAccess.reactor(entity));
+    }
+
+    public static boolean powered(LivingEntity entity) {
+        return chestReactor(entity) != null || !SuitAccess.reactor(entity).isEmpty();
+    }
+
+    public static boolean hasChestReactor(LivingEntity entity) {
+        return chestReactor(entity) != null;
+    }
+
+    public static int extract(LivingEntity entity, int amount, boolean simulate) {
+        ChestReactor reactor = chestReactor(entity);
+        return reactor != null ? reactor.extract(amount, simulate) : extract(SuitAccess.reactor(entity), amount, simulate);
+    }
+
+    public static int receive(LivingEntity entity, int amount, boolean simulate) {
+        ChestReactor reactor = chestReactor(entity);
+        return reactor != null ? reactor.receive(amount, simulate) : receive(SuitAccess.reactor(entity), amount, simulate);
+    }
+
+    public static boolean setRatio(LivingEntity entity, float share) {
+        ChestReactor reactor = chestReactor(entity);
+        ItemStack battery = SuitAccess.reactor(entity);
+        if (reactor != null) {
+            reactor.setEnergy(Math.round(reactor.capacity() * share));
+        } else if (battery.isEmpty()) {
+            return false;
+        } else {
+            set(battery, Math.round(capacity(battery) * share));
+        }
+
+        return true;
     }
 
     /** Small battery inside every piece, used only while there is no chest to feed it. */
@@ -41,7 +98,13 @@ public final class SuitEnergy {
     }
 
     public static int capacity(ItemStack stack) {
-        return stack.getItem() instanceof SuitArmorItem item ? item.definition().stats().energyCapacity() : 0;
+        if (!(stack.getItem() instanceof SuitArmorItem item)) {
+            return 0;
+        }
+
+        // Mechs carry their own reactor; a suit only a battery, for standing guard and for flying home.
+        int full = item.definition().stats().energyCapacity();
+        return item.definition().mech() ? full : (int)Math.round(full * CommonConfig.SUIT_BATTERY_SHARE.get());
     }
 
     public static int get(ItemStack stack) {

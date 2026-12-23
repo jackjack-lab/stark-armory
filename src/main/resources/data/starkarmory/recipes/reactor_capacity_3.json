@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "starkarmory:alloy_plate"
+    },
+    "X": {
+      "tag": "forge:ingots/netherite"
+    },
+    "S": {
+      "item": "minecraft:echo_shard"
+    },
+    "U": {
+      "item": "starkarmory:reactor_capacity_2"
+    }
+  },
+  "pattern": [
+    "PXP",
+    "SUS",
+    "PXP"
+  ],
+  "result": {
+    "item": "starkarmory:reactor_capacity_3"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": {
+      "tag": "forge:ingots/titanium"
+    },
+    "X": {
+      "tag": "forge:ingots/palladium"
+    },
+    "R": {
+      "tag": "forge:storage_blocks/redstone"
+    }
+  },
+  "pattern": [
+    "TXT",
+    "XRX",
+    "TXT"
+  ],
+  "result": {
+    "item": "starkarmory:reactor_capacity_1"
+  },
+  "show_notification": true
+}

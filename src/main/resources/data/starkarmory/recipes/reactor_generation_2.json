@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "starkarmory:gold_titanium_alloy"
+    },
+    "X": {
+      "item": "minecraft:blaze_rod"
+    },
+    "R": {
+      "tag": "forge:storage_blocks/redstone"
+    },
+    "U": {
+      "item": "starkarmory:reactor_generation_1"
+    }
+  },
+  "pattern": [
+    "AXA",
+    "RUR",
+    "AXA"
+  ],
+  "result": {
+    "item": "starkarmory:reactor_generation_2"
+  },
+  "show_notification": true
+}

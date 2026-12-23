@@ -54,7 +54,12 @@ Sessioni: A = 3, 11, 4, Hall. B = 6, 7, 8. C = 1, 2, 5, giostra. D = 10, 12. E =
 - [x] 4. Morte. Teca di casa, poi altra teca libera, poi deposito (`DEPOSIT` in fondo all'enum). Indice delle teche in SavedData. Vale anche con keepInventory.
 - [x] 9b. Hall. Causa: pavimento 2 + tuta 30,9 pixel su 32. Ingombro reale, posa propria, scala minima 0,85, teca 3x3 per i mech, galleria di controllo.
 
+### Sessione B
+Piano: il reattore vive nei dati del giocatore e ogni consumo passa da `SuitEnergy.xxx(LivingEntity)`; `SuitCapabilities.of` risponde "niente" a tuta spenta, `mounted` dice cosa c'e' addosso. I blocchi reattore si raggruppano con un principale; l'energia arriva a tutto per raggio.
+- [x] 6. Reattore nel petto, 4 livelli, 3 potenziamenti, spegnimento al 3% e riavvio al 10%.
+- [ ] 7. Reattori multiblocco.
+- [ ] 8. Energia senza fili, ripetitore, banco prototipi e gadget.
+
 ### Note per le sessioni dopo
-- B: l'energia passa gia' tutta da `SuitEnergy.reactor`; i livelli dei blocchi reattore sono 2 e vanno portati a 4 convertendo quelli esistenti.
 - C: il volo lo calcola il client, il server dovra' controllare velocita' e barrel roll.
 - E: la mod non ha mob ne' boss, vanno creati da zero.

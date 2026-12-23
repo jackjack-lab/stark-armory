@@ -22,7 +22,7 @@ public final class ModItemModelProvider extends ItemModelProvider {
         }));
 
         for (RegistryObject<Item> item : List.of(
-            ModItems.NEW_ELEMENT_REACTOR,
+
             ModItems.RAW_TITANIUM,
             ModItems.TITANIUM_INGOT,
             ModItems.RAW_PALLADIUM,

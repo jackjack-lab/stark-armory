@@ -1,5 +1,6 @@
 package com.starkarmory.suit;
 
+import com.starkarmory.energy.SuitPowerHandler;
 import com.starkarmory.ability.Ability;
 import com.starkarmory.ability.AbilitySlot;
 import com.starkarmory.config.CommonConfig;
@@ -31,7 +32,13 @@ public final class SuitCapabilities {
         this.mask = mask;
     }
 
+    /** What the wearer can do: nothing at all while the suit is switched off. */
     public static SuitCapabilities of(LivingEntity entity) {
+        return SuitPowerHandler.online(entity) ? mounted(entity) : NONE;
+    }
+
+    /** What is on the body, powered or not. */
+    public static SuitCapabilities mounted(LivingEntity entity) {
         SuitDefinition suit = null;
         int mask = 0;
 
@@ -53,6 +60,13 @@ public final class SuitCapabilities {
     @Nullable
     public static SuitDefinition fullSuit(LivingEntity entity) {
         SuitCapabilities caps = of(entity);
+        return caps.full() ? caps.suit : null;
+    }
+
+    /** The suit worn whole, even if it is switched off. */
+    @Nullable
+    public static SuitDefinition wornSuit(LivingEntity entity) {
+        SuitCapabilities caps = mounted(entity);
         return caps.full() ? caps.suit : null;
     }
 
@@ -174,8 +188,8 @@ public final class SuitCapabilities {
 
     /** Energy the mounted pieces can draw on: the reactor, or their small reserves while there is no chest. */
     public int energy(LivingEntity entity) {
-        if (this.chest()) {
-            return SuitEnergy.get(entity.getItemBySlot(EquipmentSlot.CHEST));
+        if (this.any() && (this.chest() || SuitEnergy.hasChestReactor(entity))) {
+            return SuitEnergy.get(entity);
         }
 
         int total = 0;
@@ -190,8 +204,8 @@ public final class SuitCapabilities {
     }
 
     public void drain(LivingEntity entity, int amount) {
-        if (this.chest()) {
-            SuitEnergy.extract(entity.getItemBySlot(EquipmentSlot.CHEST), amount, false);
+        if (this.chest() || SuitEnergy.hasChestReactor(entity)) {
+            SuitEnergy.extract(entity, amount, false);
             return;
         }
 
@@ -208,14 +222,12 @@ public final class SuitCapabilities {
     /** With the reactor online the pieces fill their reserves again from it. */
     public void refillReserves(LivingEntity entity) {
         if (this.chest()) {
-            ItemStack reactor = entity.getItemBySlot(EquipmentSlot.CHEST);
-
             for (EquipmentSlot slot : PRIORITY) {
                 if (this.powered(entity, slot)) {
                     ItemStack stack = entity.getItemBySlot(slot);
                     int missing = SuitEnergy.reserveCapacity() - SuitEnergy.reserve(stack);
                     if (missing > 0) {
-                        int moved = SuitEnergy.extract(reactor, Math.min(missing, 200), false);
+                        int moved = SuitEnergy.extract(entity, Math.min(missing, 200), false);
                         SuitEnergy.setReserve(stack, SuitEnergy.reserve(stack) + moved);
                     }
                 }

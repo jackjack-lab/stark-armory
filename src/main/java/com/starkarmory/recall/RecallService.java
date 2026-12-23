@@ -1,5 +1,6 @@
 package com.starkarmory.recall;
 
+import com.starkarmory.energy.SuitPowerHandler;
 import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
@@ -74,6 +75,8 @@ public final class RecallService {
                 RecallFx.say(player, "message.starkarmory.suit_on_its_way");
             } else if (SuitAccess.drivenMech(player) != null) {
                 RecallFx.say(player, "message.starkarmory.leave_mech_first");
+            } else if (!SuitPowerHandler.strongEnough(player, suit)) {
+                RecallFx.say(player, "message.starkarmory.reactor_too_weak", CommonConfig.NANOTECH_LEVEL.get());
             } else if (!formNano(player, player, record, suit, player.serverLevel())) {
                 RecallFx.say(player, "message.starkarmory.suit_unreachable_loose");
             } else {
@@ -106,6 +109,8 @@ public final class RecallService {
                 RecallFx.say(caller, "message.starkarmory.suit_unreachable_stowed");
             } else if (SuitAccess.drivenMech(wearer) != null) {
                 RecallFx.say(caller, "message.starkarmory.leave_mech_first");
+            } else if (wearer instanceof Player body && !SuitPowerHandler.strongEnough(body, suit)) {
+                RecallFx.say(caller, "message.starkarmory.reactor_too_weak", CommonConfig.NANOTECH_LEVEL.get());
             } else {
                 ServerLevel level = (ServerLevel)wearer.level();
                 boolean ok;
@@ -357,7 +362,7 @@ public final class RecallService {
         if (SuitAccess.drivenMech(player) != null) {
             player.stopRiding();
         } else {
-            SuitDefinition suit = SuitCapabilities.fullSuit(player);
+            SuitDefinition suit = SuitCapabilities.wornSuit(player);
             if (suit == null) {
                 RecallFx.say(player, "message.starkarmory.no_full_suit");
             } else if (suit.deployType() == DeployType.SUITCASE) {
@@ -416,7 +421,7 @@ public final class RecallService {
 
     @Nullable
     private static SuitShellEntity stepOut(ServerPlayer player) {
-        SuitDefinition suit = SuitCapabilities.fullSuit(player);
+        SuitDefinition suit = SuitCapabilities.wornSuit(player);
         if (suit != null && !suit.mech()) {
             UUID id = SuitIds.wornWhole(player);
             if (DeliveryManager.isBusy(id)) {

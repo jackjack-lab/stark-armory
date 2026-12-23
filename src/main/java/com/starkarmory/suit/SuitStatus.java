@@ -1,5 +1,6 @@
 package com.starkarmory.suit;
 
+import com.starkarmory.energy.SuitPowerHandler;
 import com.starkarmory.data.StarkPlayerData;
 import com.starkarmory.energy.SuitEnergy;
 import com.starkarmory.item.SuitArmorItem;
@@ -13,7 +14,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 public final class SuitStatus {
-    private static final float[] WARNING_LEVELS = new float[]{0.2F, 0.1F, 0.05F};
+    private static final float[] WARNING_LEVELS = new float[]{0.2F, 0.1F};
     private static final int NIGHT_VISION_DURATION = 300;
     private static final int NIGHT_VISION_REFRESH = 220;
 
@@ -23,13 +24,12 @@ public final class SuitStatus {
     public static void tick(ServerPlayer player, StarkPlayerData data) {
         SuitDamage.ejectDamaged(player);
         SuitDefinition suit = SuitCapabilities.fullSuit(player);
-        ItemStack reactor = SuitEnergy.reactor(player);
-        if (suit != null && SuitEnergy.get(reactor) <= 0 && player.tickCount % 20 == 0) {
-            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1, false, false, true));
+        if (!SuitPowerHandler.online(player) && SuitCapabilities.wornSuit(player) != null && player.tickCount % 20 == 0) {
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 0, false, false, true));
         }
 
         updateNightVision(player, data);
-        updateEnergyWarnings(player, data, suit, reactor);
+        updateEnergyWarnings(player, data, suit);
     }
 
     private static void updateNightVision(ServerPlayer player, StarkPlayerData data) {
@@ -53,12 +53,12 @@ public final class SuitStatus {
         }
     }
 
-    private static void updateEnergyWarnings(ServerPlayer player, StarkPlayerData data, SuitDefinition suit, ItemStack reactor) {
+    private static void updateEnergyWarnings(ServerPlayer player, StarkPlayerData data, SuitDefinition suit) {
         if (suit == null) {
             data.setEnergyWarningBand(0);
         } else {
-            float ratio = SuitEnergy.ratio(reactor);
-            int band = ratio <= 0.0F ? WARNING_LEVELS.length + 1 : 0;
+            float ratio = SuitEnergy.ratio(player);
+            int band = 0;
 
             for (int i = 0; i < WARNING_LEVELS.length && band == 0; i++) {
                 if (ratio <= WARNING_LEVELS[WARNING_LEVELS.length - 1 - i]) {
@@ -67,9 +67,7 @@ public final class SuitStatus {
             }
 
             if (band > data.energyWarningBand()) {
-                Component message = band > WARNING_LEVELS.length
-                    ? Component.translatable("hud.starkarmory.energy_depleted")
-                    : Component.translatable("hud.starkarmory.energy_low", Math.round(ratio * 100.0F));
+                Component message = Component.translatable("hud.starkarmory.energy_low", Math.round(ratio * 100.0F));
                 ModNetwork.sendToPlayer(player, new HudMessagePacket(message, true));
             }
 

@@ -1,5 +1,6 @@
 package com.starkarmory.suit;
 
+import com.starkarmory.energy.SuitPowerHandler;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.network.HudMessagePacket;
@@ -45,6 +46,10 @@ public final class SuitDamage {
 
             if (!(coverage <= 0.0F)) {
                 float absorbed = event.getAmount() * coverage * CommonConfig.SUIT_ABSORPTION.get().floatValue();
+                if (!SuitPowerHandler.online(player)) {
+                    absorbed *= CommonConfig.SUIT_OFF_PROTECTION.get().floatValue();
+                }
+
                 event.setAmount(event.getAmount() - absorbed);
                 float wear = absorbed * 30.0F * CommonConfig.SUIT_WEAR_MULTIPLIER.get().floatValue();
 

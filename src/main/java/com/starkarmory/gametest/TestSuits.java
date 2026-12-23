@@ -1,5 +1,7 @@
 package com.starkarmory.gametest;
 
+import com.starkarmory.energy.ChestReactor;
+import com.starkarmory.data.StarkPlayerData;
 import com.starkarmory.ability.AbilityManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -134,6 +136,10 @@ final class TestSuits {
 
     /** Puts on exactly the given pieces. */
     static void wear(LivingEntity wearer, SuitDefinition suit, SuitPiece... pieces) {
+        if (suit.nanotech() && wearer instanceof ServerPlayer player) {
+            StarkPlayerData.get(player).ifPresent(data -> data.reactor().install(ChestReactor.CLEAN_LEVEL, Integer.MAX_VALUE));
+        }
+
         NonNullList<ItemStack> items = items(suit);
 
         for (EquipmentSlot slot : SuitRack.SLOTS) {

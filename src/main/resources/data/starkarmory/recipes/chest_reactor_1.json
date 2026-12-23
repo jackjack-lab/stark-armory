@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": {
+      "tag": "forge:ingots/titanium"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "G": {
+      "tag": "forge:glass"
+    },
+    "C": {
+      "item": "starkarmory:arc_reactor_core"
+    },
+    "R": {
+      "tag": "forge:dusts/redstone"
+    }
+  },
+  "pattern": [
+    "TLT",
+    "GCG",
+    "TRT"
+  ],
+  "result": {
+    "item": "starkarmory:chest_reactor_1"
+  },
+  "show_notification": true
+}

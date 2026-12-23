@@ -78,8 +78,8 @@ public final class SuitHudOverlay {
     }
 
     private static void drawEnergy(GuiGraphics graphics, Font font, LocalPlayer player, int w, int cy, int color) {
-        ItemStack reactor = SuitAccess.reactor(player);
-        float ratio = reactor.isEmpty() ? 0.0F : SuitEnergy.ratio(reactor);
+        boolean powered = SuitEnergy.powered(player);
+        float ratio = SuitEnergy.ratio(player);
         int rgb = HudWidgets.levelColor(ratio, color);
         boolean blinkOff = ratio < 0.1F && player.tickCount / 5 % 2 == 0;
         int barX = w - 14;
@@ -88,7 +88,7 @@ public final class SuitHudOverlay {
             HudWidgets.verticalBar(graphics, barX, barY, 5, 80, ratio, rgb);
         }
 
-        Component label = reactor.isEmpty()
+        Component label = !powered
             ? Component.translatable("hud.starkarmory.energy_none")
             : Component.translatable("hud.starkarmory.energy", Math.round(ratio * 100.0F));
         graphics.drawString(font, label, w - 8 - font.width(label), barY - 12, HudWidgets.argb(rgb, 255), true);

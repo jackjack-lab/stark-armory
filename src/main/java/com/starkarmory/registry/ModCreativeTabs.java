@@ -54,6 +54,11 @@ public final class ModCreativeTabs {
                     output.accept(item.get());
                 }
 
+                for (int level = 1; level <= com.starkarmory.energy.ChestReactor.LEVELS; level++) {
+                    output.accept(com.starkarmory.item.ChestReactorItem.stack(level));
+                }
+
+                ModItems.REACTOR_UPGRADES.forEach(item -> output.accept(item.get()));
                 for (ResearchProject project : ResearchProjects.all()) {
                     output.accept(BlueprintItem.of(project));
                 }
@@ -105,7 +110,6 @@ public final class ModCreativeTabs {
             ModItems.ARC_REACTOR_CORE,
             ModItems.NEW_ELEMENT,
             ModItems.NANITES,
-            ModItems.NEW_ELEMENT_REACTOR,
             ModItems.RECALL_IMPLANT,
             ModItems.RECALL_BRACELETS
         );

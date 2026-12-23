@@ -314,6 +314,45 @@ public final class VisualCheck {
         }));
     }
 
+    /** The four chest reactors on the body, then a suit that goes dark and restarts, then the empty reactor. STARK_GALLERY=reactor. */
+    private static void reactor() {
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.setGameMode(GameType.SURVIVAL);
+            p.serverLevel().setDayTime(6000L);
+            p.teleportTo(p.serverLevel(), 0.5, -60.0, 100.5, 0.0F, 0.0F);
+        });
+        at(3, () -> MC.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        for (int level = 1; level <= 4; level++) {
+            int l = level;
+            server(level * 12, p -> com.starkarmory.data.StarkPlayerData.get(p).ifPresent(d -> d.reactor().install(l, com.starkarmory.energy.ChestReactor.capacity(l, 0) / 2)));
+            shoot(level * 12 + 10, "reactor_" + level);
+        }
+
+        server(60, p -> {
+            TestSuits.wear(p, TestSuits.suit("mark_7"), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0]));
+            com.starkarmory.data.StarkPlayerData.get(p).ifPresent(d -> d.reactor().install(1, 90000));
+        });
+        shoot(80, "reactor_suit_on");
+        server(82, p -> com.starkarmory.data.StarkPlayerData.get(p).ifPresent(d -> d.reactor().setEnergy(2500)));
+        shoot(112, "reactor_suit_off");
+        at(113, () -> MC.options.setCameraType(CameraType.FIRST_PERSON));
+        shoot(118, "reactor_visor_off");
+        server(120, p -> com.starkarmory.data.StarkPlayerData.get(p).ifPresent(d -> d.reactor().setEnergy(15000)));
+        shoot(140, "reactor_boot");
+        shoot(175, "reactor_visor_on");
+        server(177, p -> {
+            for (EquipmentSlot slot : com.starkarmory.block.entity.SuitRack.SLOTS) {
+                p.setItemSlot(slot, ItemStack.EMPTY);
+            }
+        });
+        for (int i = 0; i < 80; i++) {
+            server(180 + i, p -> com.starkarmory.data.StarkPlayerData.get(p).ifPresent(d -> d.reactor().setEnergy(0)));
+        }
+
+        shoot(258, "reactor_empty");
+    }
+
     /** Each suit in its case and, beside it, the same suit standing free: same head, same body? STARK_GALLERY=heads. */
     private static void heads() {
         String[] ids = {"mark_1", "mark_3", "mark_7", "mark_25", "mark_42", "mark_50", "war_machine_mk1", "mark_85"};
@@ -366,6 +405,11 @@ public final class VisualCheck {
 
         if ("hall".equals(wanted)) {
             hall();
+            return;
+        }
+
+        if ("reactor".equals(wanted)) {
+            reactor();
             return;
         }
 

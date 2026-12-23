@@ -330,16 +330,57 @@
           ]
         },
         {
+          "id": "chest_reactor",
+          "title": "Il reattore nel petto",
+          "icon": "starkarmory:chest_reactor_1",
+          "content": [
+            "È la fonte di energia delle tute che indossi. Si installa tenendo premuto il tasto destro, si vede sul petto e resta anche dopo la morte.",
+            {
+              "recipe": "starkarmory:chest_reactor_1"
+            },
+            "---",
+            "# I quattro livelli",
+            "- **I Brace**: 100k FE, +20 FE/t",
+            "- **II Alveo**: 250k FE, +60 FE/t",
+            "- **III Corolla**: 600k FE, +150 FE/t. Si fabbrica al banco con la ricerca sul nuovo elemento, cura il palladio e serve alle **tute nanotech**.",
+            "- **IV Prisma**: 1,5M FE, +400 FE/t",
+            "Cambiando reattore l'energia passa nel nuovo e il vecchio ti torna in mano. I potenziamenti restano.",
+            {
+              "recipe": "starkarmory:chest_reactor_2"
+            },
+            {
+              "recipe": "starkarmory:chest_reactor_4"
+            },
+            "---",
+            "# Potenziamenti",
+            "Tre tipi, tre livelli ciascuno, da montare in ordine con un clic destro: **capacità**, **generazione** ed **efficienza**.",
+            {
+              "recipe": "starkarmory:reactor_capacity_1"
+            },
+            {
+              "recipe": "starkarmory:reactor_generation_1"
+            },
+            {
+              "recipe": "starkarmory:reactor_efficiency_1"
+            },
+            "---",
+            "# Quando finisce",
+            "Il visore avvisa al 20% e al 10%. Al 3% la tuta **si spegne**: niente volo, armi, scudi, aria o visione notturna. Resta un guscio che protegge a metà e che puoi togliere. Riparte da sola al 10%, in due secondi.",
+            "Un reattore del tutto vuoto pesa anche senza tuta: sei lento e debole finché non si riprende. Non uccide."
+          ]
+        },
+        {
           "id": "suit_energy",
           "title": "L'energia della tuta",
           "icon": "starkarmory:mark_3_chestplate",
           "content": [
-            "L'energia sta nella **corazza**: la vedi nel suggerimento del pezzo e nell'HUD.",
-            "Volo, stazionamento, spinta e ogni arma consumano energia. Quando scende il visore ti avvisa; a zero il volo si spegne e la tuta diventa un peso morto.",
-            "# Per ricaricarla",
-            "- stai vicino a un reattore Arc, o appoggiaci sopra la corazza;",
-            "- riponi l'armatura in una teca della Hall of Armor alimentata;",
-            "- alcune armature si ricaricano da sole: vedi i tratti Reattori multipli, Dissipatore e Convertitore a idrogeno.",
+            "Una tuta indossata prende energia dal {entry:energy/chest_reactor|reattore nel petto}. La sua **batteria** è piccola: serve quando sta di guardia da sola, quando torna a casa, o a chi non ha ancora un reattore.",
+            "# Per ricaricare",
+            "- aspetta: il reattore nel petto produce da solo;",
+            "- stai vicino a un {entry:energy/reactor|reattore Arc};",
+            "- riponi l'armatura in una teca della Hall of Armor alimentata: ne ricarica la batteria;",
+            "- alcune armature producono energia: vedi i tratti Reattori multipli, Dissipatore e Convertitore a idrogeno.",
+            "I mech hanno un reattore proprio, molto grande.",
             "Nell'End le armature senza volo spaziale vanno più piano e consumano di più."
           ]
         },

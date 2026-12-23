@@ -33,7 +33,7 @@ public final class HudState {
         }
 
         ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
-        return SuitCapabilities.of(player).helmet() && !SuitArmorItem.isFaceplateOpen(helmet);
+        return SuitCapabilities.mounted(player).helmet() && SuitBlackout.lit(player) && !SuitArmorItem.isFaceplateOpen(helmet);
     }
 
     @Nullable

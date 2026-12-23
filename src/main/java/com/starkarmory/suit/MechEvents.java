@@ -44,7 +44,7 @@ public final class MechEvents {
 
     public static void tick(ServerPlayer player) {
         if (!player.isPassenger() && !player.isSpectator() && player.isAlive()) {
-            SuitDefinition suit = SuitCapabilities.fullSuit(player);
+            SuitDefinition suit = SuitCapabilities.wornSuit(player);
             if (suit != null && suit.mech()) {
                 UUID id = SuitIds.wornWhole(player);
                 if (!DeliveryManager.isBusy(id)) {

@@ -4,6 +4,7 @@ import com.starkarmory.flight.BodyLean;
 import com.starkarmory.flight.SuitMotion;
 import com.starkarmory.ability.AbilityState;
 import com.starkarmory.config.CommonConfig;
+import com.starkarmory.energy.ChestReactor;
 import com.starkarmory.flight.FlightState;
 import java.util.Optional;
 import java.util.UUID;
@@ -24,7 +25,7 @@ public final class StarkPlayerData {
     private boolean flightSpeedOverridden;
     private boolean nightVision;
     private int palladiumExposure;
-    private boolean newElementReactor;
+    private final ChestReactor reactor = new ChestReactor();
     private boolean implant;
     @Nullable
     private UUID lastSuit;
@@ -89,11 +90,11 @@ public final class StarkPlayerData {
     }
 
     public boolean newElementReactor() {
-        return this.newElementReactor;
+        return this.reactor.level() >= ChestReactor.CLEAN_LEVEL;
     }
 
-    public void setNewElementReactor(boolean v) {
-        this.newElementReactor = v;
+    public ChestReactor reactor() {
+        return this.reactor;
     }
 
     public boolean implant() {
@@ -213,7 +214,7 @@ public final class StarkPlayerData {
 
     public void copyFrom(StarkPlayerData other, boolean death) {
         this.nightVision = other.nightVision;
-        this.newElementReactor = other.newElementReactor;
+        this.reactor.copyFrom(other.reactor);
         this.palladiumExposure = other.palladiumExposure;
         this.abilities.copyFrom(other.abilities);
         this.implant = other.implant && (!death || CommonConfig.IMPLANT_KEPT_ON_DEATH.get());
@@ -228,7 +229,7 @@ public final class StarkPlayerData {
         tag.putBoolean("FlightSpeedOverridden", this.flightSpeedOverridden);
         tag.putBoolean("NightVision", this.nightVision);
         tag.putInt("PalladiumExposure", this.palladiumExposure);
-        tag.putBoolean("NewElementReactor", this.newElementReactor);
+        tag.put("ChestReactor", this.reactor.save());
         tag.put("Cooldowns", this.abilities.save());
         tag.putBoolean("Implant", this.implant);
         if (this.lastSuit != null) {
@@ -243,7 +244,13 @@ public final class StarkPlayerData {
         this.flightSpeedOverridden = tag.getBoolean("FlightSpeedOverridden");
         this.nightVision = tag.getBoolean("NightVision");
         this.palladiumExposure = tag.getInt("PalladiumExposure");
-        this.newElementReactor = tag.getBoolean("NewElementReactor");
+        if (tag.contains("ChestReactor")) {
+            this.reactor.load(tag.getCompound("ChestReactor"));
+        } else if (tag.getBoolean("NewElementReactor")) {
+            // Worlds from before the levels: that reactor is now the third one.
+            this.reactor.install(ChestReactor.CLEAN_LEVEL, Integer.MAX_VALUE);
+        }
+
         this.abilities.load(tag.getCompound("Cooldowns"));
         this.implant = tag.getBoolean("Implant");
         this.lastSuit = tag.hasUUID("LastSuit") ? tag.getUUID("LastSuit") : null;

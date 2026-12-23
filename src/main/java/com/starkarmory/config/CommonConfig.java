@@ -10,6 +10,17 @@ public final class CommonConfig {
     public static final ForgeConfigSpec SPEC;
     public static final DoubleValue ENERGY_MULTIPLIER;
     public static final DoubleValue SUIT_WEAR_MULTIPLIER;
+    public static final IntValue[] CHEST_CAPACITY = new IntValue[4];
+    public static final IntValue[] CHEST_GENERATION = new IntValue[4];
+    public static final DoubleValue CHEST_CAPACITY_UPGRADE;
+    public static final DoubleValue CHEST_GENERATION_UPGRADE;
+    public static final DoubleValue CHEST_EFFICIENCY_UPGRADE;
+    public static final IntValue NANOTECH_LEVEL;
+    public static final DoubleValue SUIT_BATTERY_SHARE;
+    public static final DoubleValue SUIT_OFF_AT;
+    public static final DoubleValue SUIT_ON_AT;
+    public static final DoubleValue SUIT_OFF_PROTECTION;
+    public static final DoubleValue SUIT_OFF_FALL;
     public static final DoubleValue SUIT_ABSORPTION;
     public static final DoubleValue LANDING_DAMAGE_MULTIPLIER;
     public static final DoubleValue PVP_MULTIPLIER;
@@ -84,6 +95,25 @@ public final class CommonConfig {
         Builder b = new Builder();
         b.push("energy");
         ENERGY_MULTIPLIER = b.comment("Multiplier on every suit energy cost (flight, hover, boost, weapons)").defineInRange("costMultiplier", 1.0, 0.0, 10.0);
+        b.pop();
+        b.push("chestReactor");
+        int[] capacity = {100000, 250000, 600000, 1500000};
+        int[] generation = {20, 60, 150, 400};
+        for (int i = 0; i < 4; i++) {
+            CHEST_CAPACITY[i] = b.comment("FE held by the chest reactor of level " + (i + 1)).defineInRange("capacity" + (i + 1), capacity[i], 1000, 100000000);
+            CHEST_GENERATION[i] = b.comment("FE per tick made by the chest reactor of level " + (i + 1)).defineInRange("generation" + (i + 1), generation[i], 0, 1000000);
+        }
+
+        CHEST_CAPACITY_UPGRADE = b.comment("Capacity added by each capacity upgrade (0.25 = +25%)").defineInRange("capacityUpgrade", 0.25, 0.0, 10.0);
+        CHEST_GENERATION_UPGRADE = b.comment("Generation added by each generation upgrade").defineInRange("generationUpgrade", 0.25, 0.0, 10.0);
+        CHEST_EFFICIENCY_UPGRADE = b.comment("Energy saved by each efficiency upgrade").defineInRange("efficiencyUpgrade", 0.1, 0.0, 0.3);
+        NANOTECH_LEVEL = b.comment("Chest reactor level nanotech suits need (0 = none)").defineInRange("nanotechLevel", 3, 0, 4);
+        SUIT_BATTERY_SHARE = b.comment("Share of its rated energy a suit keeps in its own battery, for standing guard and flying home")
+            .defineInRange("suitBatteryShare", 0.25, 0.01, 1.0);
+        SUIT_OFF_AT = b.comment("Share of energy at which a worn suit switches off").defineInRange("suitOffAt", 0.03, 0.0, 0.5);
+        SUIT_ON_AT = b.comment("Share of energy at which it starts again").defineInRange("suitOnAt", 0.1, 0.0, 1.0);
+        SUIT_OFF_PROTECTION = b.comment("Share of its damage absorption a switched off suit keeps").defineInRange("offProtection", 0.5, 0.0, 1.0);
+        SUIT_OFF_FALL = b.comment("Share of fall damage that goes through a switched off suit").defineInRange("offFallDamage", 0.4, 0.0, 1.0);
         b.pop();
         b.push("damage");
         SUIT_ABSORPTION = b.comment("Share of incoming damage a brand-new full suit absorbs before vanilla armor (0..0.9)")

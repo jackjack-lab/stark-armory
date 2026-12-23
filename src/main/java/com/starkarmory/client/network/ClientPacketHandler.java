@@ -1,5 +1,9 @@
 package com.starkarmory.client.network;
 
+import net.minecraft.world.entity.player.Player;
+import com.starkarmory.network.ChestReactorPacket;
+import com.starkarmory.data.StarkPlayerData;
+import com.starkarmory.client.hud.SuitBlackout;
 import com.starkarmory.ability.AbilityFx;
 import com.starkarmory.ability.ActionPose;
 import com.starkarmory.armory.ArmoryEntry;
@@ -69,6 +73,16 @@ public final class ClientPacketHandler {
 
     public static void incomingPieces(int mask) {
         PieceHud.setIncoming(mask);
+    }
+
+    public static void chestReactor(ChestReactorPacket packet) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && mc.level.getEntity(packet.entityId()) instanceof Player player) {
+            StarkPlayerData.get(player).ifPresent(data -> {
+                SuitBlackout.changed(player, data.reactor().power(), packet.power());
+                data.reactor().accept(packet.level(), packet.energy(), packet.capacity(), packet.upgrades(), packet.power(), packet.exhausted());
+            });
+        }
     }
 
     public static void remoteView(int shellId) {

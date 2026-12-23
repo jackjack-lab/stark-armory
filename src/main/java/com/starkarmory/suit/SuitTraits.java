@@ -149,7 +149,7 @@ public final class SuitTraits {
     private static void passives(ServerPlayer player, SuitDefinition suit, ItemStack chest) {
         float solar = AbilityTuning.passive(suit, "solar", 0.0F);
         if (solar > 0.0F && player.level().isDay() && !player.level().isRaining() && player.level().canSeeSky(BlockPos.containing(player.getEyePosition()))) {
-            SuitEnergy.receive(chest, Math.round(solar), false);
+            SuitEnergy.receive(player, Math.round(solar), false);
         }
 
         float repair = AbilityTuning.passive(suit, "repair", 0.0F);

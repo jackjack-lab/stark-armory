@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "starkarmory:gold_titanium_alloy"
+    },
+    "D": {
+      "tag": "forge:gems/diamond"
+    },
+    "G": {
+      "tag": "forge:glass"
+    },
+    "C": {
+      "item": "starkarmory:chest_reactor_1"
+    },
+    "N": {
+      "item": "starkarmory:repulsor_node"
+    }
+  },
+  "pattern": [
+    "ADA",
+    "GCG",
+    "ANA"
+  ],
+  "result": {
+    "item": "starkarmory:chest_reactor_2"
+  },
+  "show_notification": true
+}

@@ -1,5 +1,7 @@
 package com.starkarmory.suit;
 
+import com.starkarmory.energy.SuitPowerHandler;
+import com.starkarmory.config.CommonConfig;
 import com.starkarmory.ability.AbilityTuning;
 import com.starkarmory.network.SyncAbilityTuningPacket;
 import com.starkarmory.ability.AbilityExplosions;
@@ -41,6 +43,7 @@ public final class SuitServerEvents {
     public static void onPlayerTick(PlayerTickEvent event) {
         if (event.phase == Phase.END && event.player instanceof ServerPlayer player) {
             StarkPlayerData.get(player).ifPresent(data -> {
+                SuitPowerHandler.tick(player, data);
                 FlightServer.tick(player, data);
                 SuitStatus.tick(player, data);
                 PalladiumHandler.tick(player, data);
@@ -80,7 +83,10 @@ public final class SuitServerEvents {
 
     @SubscribeEvent
     public static void onFall(LivingFallEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && SuitCapabilities.of(player).absorbsFall()) {
+        if (event.getEntity() instanceof ServerPlayer player && !SuitPowerHandler.online(player) && SuitCapabilities.mounted(player).absorbsFall()) {
+            // A dark suit still is a shell of metal: it takes part of the blow, the thrusters none.
+            event.setDamageMultiplier(event.getDamageMultiplier() * CommonConfig.SUIT_OFF_FALL.get().floatValue());
+        } else if (event.getEntity() instanceof ServerPlayer player && SuitCapabilities.of(player).absorbsFall()) {
             if (SuitCapabilities.of(player).full()) {
                 landFromFall(player, event.getDistance());
             }

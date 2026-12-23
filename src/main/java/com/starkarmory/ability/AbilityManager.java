@@ -248,7 +248,7 @@ public final class AbilityManager {
 
             int owed = state.addUpkeep(upkeep * CommonConfig.ENERGY_MULTIPLIER.get().floatValue() * costScale(suit), now % 10L == 0L);
             if (owed > 0 && !player.getAbilities().instabuild) {
-                if (SuitEnergy.extract(chest, owed, false) < owed) {
+                if (SuitEnergy.extract(player, owed, false) < owed) {
                     AbilityToggles.clear(chest);
                     ModNetwork.sendToPlayer(player, new HudMessagePacket(Component.translatable("hud.starkarmory.ability.power_lost"), true));
                 }
@@ -300,12 +300,12 @@ public final class AbilityManager {
     }
 
     private static boolean hasEnergy(ServerPlayer player, ItemStack chest, int cost) {
-        return player.getAbilities().instabuild || SuitEnergy.extract(chest, cost, true) >= cost;
+        return player.getAbilities().instabuild || SuitEnergy.extract(player, cost, true) >= cost;
     }
 
     private static void spend(ServerPlayer player, ItemStack chest, int cost) {
         if (!player.getAbilities().instabuild) {
-            SuitEnergy.extract(chest, cost, false);
+            SuitEnergy.extract(player, cost, false);
         }
     }
 

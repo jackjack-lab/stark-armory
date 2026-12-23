@@ -71,9 +71,8 @@ public class ArcReactorBlockEntity extends StarkBlockEntity implements DropsCont
 
     private void chargeWearers(Level level, BlockPos pos) {
         for (Player player : level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(2.5))) {
-            ItemStack chest = SuitEnergy.reactor(player);
-            if (!chest.isEmpty() && this.energy.getEnergyStored() > 0) {
-                int moved = SuitEnergy.receive(chest, Math.min(5000, this.energy.getEnergyStored()), false);
+            if (this.energy.getEnergyStored() > 0) {
+                int moved = SuitEnergy.receive(player, Math.min(5000, this.energy.getEnergyStored()), false);
                 if (moved > 0) {
                     this.energy.take(moved);
                 }

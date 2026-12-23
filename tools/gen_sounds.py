@@ -284,7 +284,28 @@ def boost_launch(buf, rng):
     pulse(buf, 0.03, 420, 95, 0.35, 0.3)
 
 
-SINGLE = ((flight_ignite, 0.8), (flight_shutdown, 1.0), (boost_charge, 3.0), (boost_launch, 1.2), (cloak, 0.85), (uncloak, 0.6), (dash_burst, 0.45), (heavy_punch, 0.4), (claw_slash, 0.45), (boost_run, 1.4), (sonic_wave, 1.0),
+def suit_power_down(buf, rng):
+    """Everything that hummed runs down at once; three relays let go behind it."""
+    pulse(buf, 0.0, 330, 28, 1.5, 0.8)
+    pulse(buf, 0.05, 495, 40, 1.2, 0.35)
+    hiss(buf, rng, 0.0, 1.2, 0.22, 1700, 120)
+    for k, at in enumerate((0.22, 0.55, 1.0)):
+        click(buf, rng, at, 0.5 - 0.1 * k)
+        ping(buf, at, 520 - 120 * k, 0.2, 0.14, bend=-0.4)
+
+
+def suit_power_up(buf, rng):
+    """Two seconds, like the start-up: relays, a coil that climbs, a clear note at the end."""
+    for k in range(5):
+        click(buf, rng, 0.12 + 0.24 * k, 0.4)
+        ping(buf, 0.12 + 0.24 * k, 380 * 1.19 ** k, 0.16, 0.12)
+    pulse(buf, 0.1, 34, 300, 2.6, 0.75)
+    hiss(buf, rng, 0.3, 1.9, 0.2, 200, 2600)
+    for f in (440, 660, 880):
+        ping(buf, 1.72, f, 0.45, 0.22)
+
+
+SINGLE = ((suit_power_down, 1.6), (suit_power_up, 2.2), (flight_ignite, 0.8), (flight_shutdown, 1.0), (boost_charge, 3.0), (boost_launch, 1.2), (cloak, 0.85), (uncloak, 0.6), (dash_burst, 0.45), (heavy_punch, 0.4), (claw_slash, 0.45), (boost_run, 1.4), (sonic_wave, 1.0),
           (sonar, 1.4), (torpedo, 0.95), (energy_blade, 0.75), (grapple, 0.6), (capture, 0.95), (drone_link, 0.95), (split, 0.7))
 JOBS = [(name, make, length, i) for name, make, length in (("nano_dress", dress, 1.75), ("nano_undress", undress, 1.1), ("nano_weapon", weapon, 0.7))
         for i in (1, 2, 3)] + [(make.__name__, make, length, 0) for make, length in SINGLE] + [

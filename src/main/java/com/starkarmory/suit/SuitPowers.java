@@ -166,7 +166,7 @@ public final class SuitPowers {
             updateClamps(player, clamped);
             SuitDefinition active = SuitAccess.active(player);
             if (active != null && active.has(SuitTrait.REACTOR_ARRAY)) {
-                SuitEnergy.receive(SuitAccess.reactor(player), 40, false);
+                SuitEnergy.receive(player, 40, false);
             }
 
             if (worn == null) {
@@ -295,10 +295,10 @@ public final class SuitPowers {
         boolean burning = player.level().getBlockStatesIfLoaded(player.getBoundingBox()).anyMatch(state -> state.is(BlockTags.FIRE))
             || player.level().getBlockState(player.blockPosition().below()).is(Blocks.MAGMA_BLOCK);
         if (player.isInLava()) {
-            SuitEnergy.receive(chest, 300, false);
+            SuitEnergy.receive(player, 300, false);
             heat += 2;
         } else if (burning) {
-            SuitEnergy.receive(chest, 60, false);
+            SuitEnergy.receive(player, 60, false);
             heat++;
         } else if (player.tickCount % 20 == 0) {
             heat--;
@@ -316,7 +316,7 @@ public final class SuitPowers {
 
     private static void hydrogen(ServerPlayer player, ItemStack chest) {
         if (player.isInWater()) {
-            SuitEnergy.receive(chest, 100, false);
+            SuitEnergy.receive(player, 100, false);
         }
 
         if (player.tickCount % 40 == 0 && player.isEyeInFluid(FluidTags.WATER)) {

@@ -111,9 +111,7 @@ public final class StarkCommand {
         int changed = 0;
 
         for (ServerPlayer player : targets) {
-            ItemStack reactor = SuitEnergy.reactor(player);
-            if (!reactor.isEmpty()) {
-                SuitEnergy.set(reactor, (int)((long)SuitEnergy.capacity(reactor) * percent / 100L));
+            if (SuitEnergy.setRatio(player, percent / 100.0F)) {
                 changed++;
             }
         }
@@ -193,7 +191,10 @@ public final class StarkCommand {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         int ticks = IntegerArgumentType.getInteger(ctx, "ticks");
         StarkPlayerData.get(player).ifPresent(data -> {
-            data.setNewElementReactor(false);
+            if (data.newElementReactor()) {
+                data.reactor().install(1, Integer.MAX_VALUE);
+            }
+
             data.setPalladiumExposure(ticks);
         });
         ctx.getSource().sendSuccess(() -> Component.translatable("commands.starkarmory.palladium.set", ticks), true);

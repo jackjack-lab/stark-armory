@@ -122,6 +122,11 @@ public final class ModNetwork {
             .decoder(DepositActionPacket::decode)
             .consumerMainThread(DepositActionPacket::handle)
             .add();
+        CHANNEL.messageBuilder(ChestReactorPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(ChestReactorPacket::encode)
+            .decoder(ChestReactorPacket::decode)
+            .consumerMainThread(ChestReactorPacket::handle)
+            .add();
     }
 
     public static void sendToServer(Object packet) {

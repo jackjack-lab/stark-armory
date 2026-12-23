@@ -1,5 +1,7 @@
 package com.starkarmory.client;
 
+import com.starkarmory.client.render.ChestReactorLayer;
+import com.starkarmory.client.hud.ReactorOverlay;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import com.starkarmory.client.flight.FlightVisuals;
@@ -79,6 +81,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void registerOverlays(RegisterGuiOverlaysEvent event) {
         event.registerBelowAll("palladium_veins", PalladiumOverlay::render);
+        event.registerBelowAll("chest_reactor", ReactorOverlay::render);
         event.registerBelowAll("visor", VisorOverlay::render);
         event.registerAboveAll("suit_hud", SuitHudOverlay::render);
         event.registerAboveAll("remote_pilot", RemoteView::render);
@@ -110,6 +113,7 @@ public final class ClientSetup {
     public static void addLayers(AddLayers event) {
         for (String skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
+                renderer.addLayer(new ChestReactorLayer(renderer));
                 renderer.addLayer(new NanoWeaponLayer(renderer, event.getEntityModels()));
             }
         }
