@@ -1,5 +1,29 @@
 # Versioni
 
+## 0.9 (23/12/2026)
+
+**Volo**
+- Due modi distinti: sospeso, sempre dritto, e volo in avanti, con inerzia, planata e aerofreno.
+- Volo capovolto e schivate laterali solo durante il volo in avanti.
+
+**Nanotecnologia** (Mk50, Mk85, Bleeding Edge)
+- Ogni tuta è un solo oggetto, il suo reattore: contiene armatura, naniti, energia, danni e potenziamenti. I pezzi che hai già si trasformano da soli.
+- Si installa nel petto tenendo premuto il tasto destro. B forma e comprime l'armatura, anche a energia zero. Shift + B toglie il reattore, solo ad armatura compressa.
+- I pezzi formati non si possono sfilare. Alla morte l'armatura torna nel reattore, che resta nel petto.
+- Il casco si ritira nel colletto e ricresce a celle, insieme all'HUD.
+
+**Reattore nel petto**
+- Tutti i reattori ora aderiscono al corpo o alla giacca della skin. Sotto un'altra corazza resta solo un leggero bagliore.
+
+**Pezzi sparsi**
+- I pezzi lasciati a terra dopo 5 secondi si radunano e tornano da soli nella teca o nel deposito, o completano l'armatura che indossi.
+- Non scadono più e non si perdono in lava, fuoco o vuoto. Un pezzo distrutto torna da riparare.
+- Il tablet mostra dove sono i pezzi messi in una cassa o presi da altri giocatori e li richiama.
+
+**Giostra**
+- Ora è di 7x7 blocchi, alta 4, con le armature a grandezza naturale e quella davanti illuminata.
+- Le giostre già piazzate si ingrandiscono da sole. Se non c'è spazio diventano un oggetto e le armature vanno nel deposito.
+
 ## 0.8 (23/12/2026)
 
 **Consorzio Acheron, la nuova fazione nemica**

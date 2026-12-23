@@ -541,9 +541,9 @@
           "content": [
             "Premi {key:key.jump} due volte per decollare, come nel volo creativo, e di nuovo due volte per atterrare.",
             "- {key:key.jump}: sali. {key:key.sneak}: scendi.",
-            "- Due tocchi veloci su {key:key.left} o {key:key.right}: **giro completo** di lato. I proiettili in arrivo vengono deviati.",
-            "- {key:key.starkarmory.free_flight}: **volo libero**, anche a testa in giù. Il mouse dà beccheggio e rollio, {key:key.left} e {key:key.right} virano.",
-            "- Senza tasti premuti resti fermo a mezz'aria.",
+            "- In volo, due tocchi veloci su {key:key.left} o {key:key.right}: **giro completo** di lato. I proiettili in arrivo vengono deviati.",
+            "- {key:key.starkarmory.free_flight}: **volo libero**, anche a testa in giù, solo mentre voli in avanti. Il mouse dà beccheggio e rollio, {key:key.left} e {key:key.right} virano.",
+            "- Da lento resti sospeso e sempre dritto. Prendendo velocità in avanti passi al **volo**: la tuta si distende e hai inerzia.",
             "---",
             "**Boost**: tieni premuto {key:key.sprint} per tre secondi. Un anello si chiude attorno al mirino, poi parti e resti in boost finché tieni il tasto. È da 2,2 a 3,5 volte più veloce e consuma molto.",
             "La Mk7, la Mk22, la Mk30, la Mk39, la Mk40 e quelle dalla Mk42 in su hanno gli **stabilizzatori**: più velocità, virate più strette e giri completi senza attesa. Su quelle di nanotecnologia si vedono: crescono dalla schiena.",

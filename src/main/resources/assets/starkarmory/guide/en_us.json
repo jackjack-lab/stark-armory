@@ -541,9 +541,9 @@
           "content": [
             "Press {key:key.jump} twice to take off, as in creative flight, and twice again to land.",
             "- {key:key.jump}: go up. {key:key.sneak}: go down.",
-            "- Two quick taps on {key:key.left} or {key:key.right}: a **barrel roll** to that side. Incoming projectiles are thrown aside.",
-            "- {key:key.starkarmory.free_flight}: **free flight**, upside down too. The mouse pitches and rolls, {key:key.left} and {key:key.right} turn.",
-            "- With no key pressed you hover.",
+            "- In flight, two quick taps on {key:key.left} or {key:key.right}: a **barrel roll** to that side. Incoming projectiles are thrown aside.",
+            "- {key:key.starkarmory.free_flight}: **free flight**, upside down too, only while you fly forward. The mouse pitches and rolls, {key:key.left} and {key:key.right} turn.",
+            "- While slow you hover, always upright. Gain speed forward and you switch to **flight**: the suit stretches out and keeps its momentum.",
             "---",
             "**Boost**: hold {key:key.sprint} for three seconds. A ring closes around the crosshair, then off you go for as long as the key stays down. It is 2.2 to 3.5 times faster and uses a lot of energy.",
             "The Mk7, Mk22, Mk30, Mk39, Mk40 and those from the Mk42 on have **stabilizers**: more speed, tighter turns and barrel rolls without waiting. On nanotech suits you can see them grow out of the back.",
