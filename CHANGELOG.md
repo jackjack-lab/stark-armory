@@ -1,5 +1,19 @@
 # Versioni
 
+## 0.6 (23/12/2026)
+
+- Volo più morbido: le virate seguono un arco e la camera si inclina con la tuta (regolabile o disattivabile).
+- Giro completo di lato con due tocchi su A o D: devia i proiettili in arrivo.
+- Volo libero con Alt sinistro, anche a testa in giù.
+- Boost: si tiene premuto CTRL per tre secondi, con un anello attorno al mirino. Da 2,2 a 3,5 volte la velocità normale, secondo la tuta.
+- Stabilizzatori su 13 tute avanzate: più velocità nel boost, virate più strette, giri senza attesa. Sulle tute nanotech crescono dalla schiena.
+- Dai propulsori esce fuoco, con una scia di scintille bianche dietro.
+- Nuova Piattaforma di vestizione 3x3 nel pavimento: sei bracci articolati montano la tuta in circa otto secondi e la smontano. Più piattaforme in fila la tolgono mentre ci cammini sopra.
+- Mk1, Mk2, Mk3, Mk4, Mk6 e War Machine Mk1 si mettono e si tolgono solo sulla piattaforma. Se chiamate, volano a quella libera più vicina. Si può disattivare in config.
+- Nuovo Telaio rudimentale: economico, a manovella, solo per la Mk1.
+- Nuova Giostra delle armature: sei tute su un piatto che gira con un clic o con la redstone.
+- Il vecchio Gantry non si fabbrica più. Quelli già piazzati funzionano ancora e diventano una piattaforma con due lingotti di titanio.
+
 ## 0.5 (23/12/2026)
 
 - Reattore nel petto: quattro livelli con un disegno proprio, visibile sul corpo, più nove potenziamenti per capacità, produzione ed efficienza. È la fonte di energia delle tute indossate; alla tuta resta una piccola batteria.

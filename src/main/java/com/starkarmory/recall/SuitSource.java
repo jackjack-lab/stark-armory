@@ -30,8 +30,8 @@ public record SuitSource(@Nullable NonNullList<ItemStack> items, @Nullable Vec3 
                 if (hall != null) {
                     BlockPos pos = record.pos();
                     BlockState state = there.getBlockState(pos);
-                    float yaw = SuitCase.yaw(state);
-                    Vec3 feet = new Vec3(pos.getX() + 0.5, pos.getY() + 0.0625, pos.getZ() + 0.5);
+                    float yaw = SuitCase.yaw(there, pos);
+                    Vec3 feet = SuitCase.feet(there, pos);
                     boolean near = sameDim && feet.distanceTo(wearer.position()) <= far;
                     NonNullList<ItemStack> items = NonNullList.withSize(4, ItemStack.EMPTY);
 

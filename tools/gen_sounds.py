@@ -326,7 +326,16 @@ def platform_screw(buf, rng):
     ping(buf, 0.62, 1900, 0.16, 0.3)
 
 
-SINGLE = ((platform_open, 0.8), (platform_screw, 0.8), (suit_power_down, 1.6), (suit_power_up, 2.2), (flight_ignite, 0.8), (flight_shutdown, 1.0), (boost_charge, 3.0), (boost_launch, 1.2), (cloak, 0.85), (uncloak, 0.6), (dash_burst, 0.45), (heavy_punch, 0.4), (claw_slash, 0.45), (boost_run, 1.4), (sonic_wave, 1.0),
+def carousel_turn(buf, rng):
+    """A heavy plate on bearings: it starts, runs, and drops into its notch."""
+    pulse(buf, 0.0, 55, 92, 0.9, 0.55)
+    hiss(buf, rng, 0.0, 1.05, 0.22, 320, 900)
+    for k in range(14):
+        ping(buf, 0.07 * k + 0.02, 1400 + 40 * k, 0.04, 0.05)
+    thud(buf, rng, 1.05, 0.6)
+
+
+SINGLE = ((carousel_turn, 1.25), (platform_open, 0.8), (platform_screw, 0.8), (suit_power_down, 1.6), (suit_power_up, 2.2), (flight_ignite, 0.8), (flight_shutdown, 1.0), (boost_charge, 3.0), (boost_launch, 1.2), (cloak, 0.85), (uncloak, 0.6), (dash_burst, 0.45), (heavy_punch, 0.4), (claw_slash, 0.45), (boost_run, 1.4), (sonic_wave, 1.0),
           (sonar, 1.4), (torpedo, 0.95), (energy_blade, 0.75), (grapple, 0.6), (capture, 0.95), (drone_link, 0.95), (split, 0.7))
 JOBS = [(name, make, length, i) for name, make, length in (("nano_dress", dress, 1.75), ("nano_undress", undress, 1.1), ("nano_weapon", weapon, 0.7))
         for i in (1, 2, 3)] + [(make.__name__, make, length, 0) for make, length in SINGLE] + [

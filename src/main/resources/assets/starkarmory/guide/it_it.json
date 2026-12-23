@@ -497,6 +497,23 @@
               "recipe": "starkarmory:armory_tablet"
             }
           ]
+        },
+        {
+          "id": "carousel",
+          "title": "Giostra delle armature",
+          "icon": "starkarmory:carousel",
+          "content": [
+            {
+              "recipe": "starkarmory:carousel"
+            },
+            "Sei armature su un piatto che gira, in 3x3 blocchi alti due. I mech non ci stanno.",
+            "- Clic destro con un pezzo in mano: va con il resto della sua armatura o nel primo posto libero.",
+            "- Clic destro a mano vuota, o un impulso di redstone: gira di un posto.",
+            "- Accovacciato, clic destro a mano vuota: scegli quale portare davanti, indossare o registrare.",
+            "---",
+            "Ogni posto vale come una teca della {entry:energy/hall|Hall of Armor}: ricarica l'armatura, la fa partire quando la chiami e la riprende quando torna.",
+            "Un comparatore legge quale posto è davanti, da 1 a 6."
+          ]
         }
       ]
     },

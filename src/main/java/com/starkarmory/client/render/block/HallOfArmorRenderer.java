@@ -1,5 +1,6 @@
 package com.starkarmory.client.render.block;
 
+import com.starkarmory.block.CarouselBlock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.starkarmory.block.SuitCase;
 import com.starkarmory.block.entity.HallOfArmorBlockEntity;
@@ -13,7 +14,7 @@ public class HallOfArmorRenderer implements BlockEntityRenderer<HallOfArmorBlock
     }
 
     public void render(HallOfArmorBlockEntity hall, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (hall.getLevel() != null && !hall.rack().isEmpty()) {
+        if (hall.getLevel() != null && !hall.rack().isEmpty() && !(hall.getBlockState().getBlock() instanceof CarouselBlock)) {
             pose.pushPose();
             pose.translate(0.5, 0.0625, 0.5);
             SuitDefinition suit = hall.rack().suit();

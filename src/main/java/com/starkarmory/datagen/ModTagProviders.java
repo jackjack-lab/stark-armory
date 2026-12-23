@@ -43,6 +43,7 @@ public final class ModTagProviders {
                     ModBlocks.PROTOTYPE_BENCH.get(),
                     ModBlocks.HALL_OF_ARMOR.get(),
                     ModBlocks.MECH_CASE.get(),
+                    ModBlocks.CAROUSEL.get(),
                     ModBlocks.REPAIR_STATION.get(),
                     ModBlocks.GANTRY.get(),
                     ModBlocks.CRUDE_FRAME.get(),

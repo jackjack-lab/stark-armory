@@ -65,7 +65,7 @@ Piano: il client vola, il server decide (`FlightControl`: barrel roll, volo libe
 - [x] 1. Volo: inerzia ad arco, camera che si inclina, barrel roll, volo libero.
 - [x] 2. Boost e stabilizzatori. In piu' (richiesta): getto di fuoco ai propulsori, scia bianca dietro.
 - [x] 5. Piattaforma di vestizione 3x3, telaio per la Mk1, niente vestizione a mano per le prime sei tute. Il vecchio gantry resta nei mondi dove c'era, senza ricetta. Alette solo sulle tute nanotech (richiesta).
-- [ ] 9c. Giostra
+- [x] 9c. Giostra: sei posti che sono teche vere, 3x3 alta due blocchi.
 
 ### Note per le sessioni dopo
 - E: la mod non ha mob ne' boss, vanno creati da zero.

@@ -48,6 +48,11 @@
 - Piattaforme affiancate = fila (`Platforms.row`): la tuta tolta finisce tutta nella stessa rastrelliera.
 - Una tuta che ha bisogno della piattaforma, se chiamata, vola a quella libera più vicina.
 
+## Giostra (`block/CarouselBlock`, `CarouselBlockEntity`)
+- Sei blocchi del pavimento sono `HallOfArmorBlockEntity` come le teche: richiamo, ricarica, registrazione e ritorno funzionano senza codice in più. Il blocco centrale tiene solo la rotazione.
+- `SuitCase.feet` e `yaw` dicono dove sta davvero la tuta, così parte e torna dal punto giusto anche a piatto girato.
+- `SquareBlock`: base comune delle macchine 3x3 (piattaforma, giostra).
+
 ## Slam in picchiata (`flight/DiveSlam`)
 - Scatta con tuta completa, in volo, sguardo oltre 50° in basso e discesa sopra la soglia (`diveSlam` in config).
 - Conta la velocità dell'ultimo tick intero in aria (`MotionTracker.airVelocity`): quello dell'impatto è tronco.

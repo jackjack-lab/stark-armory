@@ -37,6 +37,7 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> NANO_FORM = register("nano_form");
     public static final RegistryObject<SoundEvent> NANO_DRESS = register("nano_dress");
     public static final RegistryObject<SoundEvent> PLATFORM_OPEN = register("platform_open");
+    public static final RegistryObject<SoundEvent> CAROUSEL_TURN = register("carousel_turn");
     public static final RegistryObject<SoundEvent> PLATFORM_SCREW = register("platform_screw");
     public static final RegistryObject<SoundEvent> NANO_UNDRESS = register("nano_undress");
     public static final RegistryObject<SoundEvent> NANO_WEAPON = register("nano_weapon");

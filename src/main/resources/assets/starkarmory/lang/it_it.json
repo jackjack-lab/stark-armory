@@ -902,5 +902,12 @@
   "message.starkarmory.frame_step_in": "Qualcuno deve stare in piedi nel telaio",
   "message.starkarmory.frame_load": "Appendi i quattro pezzi della Mk1",
   "subtitles.starkarmory.platform_open": "Una piattaforma si muove",
-  "subtitles.starkarmory.platform_screw": "Un braccio avvita"
+  "subtitles.starkarmory.platform_screw": "Un braccio avvita",
+  "block.starkarmory.carousel": "Giostra delle armature",
+  "message.starkarmory.carousel_full": "Non c'è posto per questo pezzo",
+  "screen.starkarmory.carousel.front": "Davanti",
+  "screen.starkarmory.carousel.wear": "Indossa",
+  "screen.starkarmory.carousel.store": "Registra",
+  "screen.starkarmory.carousel.empty": "Posto libero",
+  "subtitles.starkarmory.carousel_turn": "Una giostra gira"
 }

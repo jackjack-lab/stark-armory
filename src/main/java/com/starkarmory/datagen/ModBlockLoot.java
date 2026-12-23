@@ -35,6 +35,7 @@ public final class ModBlockLoot extends BlockLootSubProvider {
             ModBlocks.CRUDE_FRAME.get(),
             ModBlocks.DRESSING_PLATFORM.get(),
             ModBlocks.MECH_CASE.get(),
+            ModBlocks.CAROUSEL.get(),
             ModBlocks.JARVIS_CORE.get()
         }) {
             this.dropSelf(block);

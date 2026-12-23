@@ -45,3 +45,4 @@ recipe("prototype_bench", "PCP/TWT/T T", {"P": S + "alloy_plate", "C": S + "hud_
 recipe("crude_frame", "ICI/I L/PPP", {"I": F + "ingots/iron", "C": M + "chain", "L": M + "lever", "P": "#minecraft:planks"}, F + "ingots/iron", folder="decorations")
 recipe("dressing_platform", "SPS/TBT/TRT", {"S": S + "servo_motor", "P": M + "piston", "T": F + "ingots/titanium", "B": F + "storage_blocks/titanium", "R": F + "storage_blocks/redstone"}, S + "servo_motor", folder="decorations")
 recipe("dressing_platform_from_gantry", "TGT", {"T": F + "ingots/titanium", "G": S + "gantry"}, S + "gantry", folder="decorations", gives="dressing_platform")
+recipe("carousel", "HSH/HTH/HRH", {"H": S + "hall_of_armor", "S": S + "servo_motor", "T": F + "storage_blocks/titanium", "R": F + "storage_blocks/redstone"}, S + "hall_of_armor", folder="decorations")

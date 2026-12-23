@@ -902,5 +902,12 @@
   "message.starkarmory.frame_step_in": "Somebody has to stand in the frame",
   "message.starkarmory.frame_load": "Hang up the four pieces of the Mk1",
   "subtitles.starkarmory.platform_open": "A platform moves",
-  "subtitles.starkarmory.platform_screw": "An arm drives a screw"
+  "subtitles.starkarmory.platform_screw": "An arm drives a screw",
+  "block.starkarmory.carousel": "Armor Carousel",
+  "message.starkarmory.carousel_full": "There is no room for this piece",
+  "screen.starkarmory.carousel.front": "To front",
+  "screen.starkarmory.carousel.wear": "Wear",
+  "screen.starkarmory.carousel.store": "Register",
+  "screen.starkarmory.carousel.empty": "Free seat",
+  "subtitles.starkarmory.carousel_turn": "A carousel turns"
 }

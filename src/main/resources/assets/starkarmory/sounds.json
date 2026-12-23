@@ -401,5 +401,13 @@
       }
     ],
     "subtitle": "subtitles.starkarmory.platform_screw"
+  },
+  "carousel_turn": {
+    "sounds": [
+      {
+        "name": "starkarmory:carousel_turn"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.carousel_turn"
   }
 }

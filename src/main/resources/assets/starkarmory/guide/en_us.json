@@ -497,6 +497,23 @@
               "recipe": "starkarmory:armory_tablet"
             }
           ]
+        },
+        {
+          "id": "carousel",
+          "title": "Armor carousel",
+          "icon": "starkarmory:carousel",
+          "content": [
+            {
+              "recipe": "starkarmory:carousel"
+            },
+            "Six suits on a turning plate, 3x3 blocks and two high. Mechs do not fit.",
+            "- Right-click with a piece in hand: it goes with the rest of its suit or on the first free seat.",
+            "- Right-click with an empty hand, or a redstone pulse: it turns by one seat.",
+            "- Crouching, right-click with an empty hand: choose which one to bring to the front, wear or register.",
+            "---",
+            "Each seat works like a case of the {entry:energy/hall|Hall of Armor}: it charges the suit, lets it go when you call and takes it back when it returns.",
+            "A comparator reads which seat is in front, from 1 to 6."
+          ]
         }
       ]
     },

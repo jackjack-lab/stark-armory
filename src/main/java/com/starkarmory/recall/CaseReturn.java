@@ -46,7 +46,7 @@ public final class CaseReturn {
                 return null;
             }
 
-            Vec3 feet = new Vec3(home.pos().getX() + 0.5, home.pos().getY() + 0.0625, home.pos().getZ() + 0.5);
+            Vec3 feet = SuitCase.feet(level, home.pos());
             return feet.distanceTo(from) < maxDistance ? feet : null;
         } else {
             return null;
@@ -54,8 +54,7 @@ public final class CaseReturn {
     }
 
     public static float displayYaw(ServerLevel level, GlobalPos home) {
-        BlockState state = level.getBlockState(home.pos());
-        return SuitCase.yaw(state);
+        return SuitCase.yaw(level, home.pos());
     }
 
     public static Vec3 offTowards(ServerLevel level, GlobalPos home, Vec3 from, double distance) {

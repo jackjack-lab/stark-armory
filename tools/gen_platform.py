@@ -1,4 +1,4 @@
-"""Draws the dressing platform, its arms and the crude frame."""
+"""Draws the dressing platform, its arms, the crude frame and the carousel."""
 import math, random
 from png import mix, save
 
@@ -82,3 +82,43 @@ save("block/dressing_platform_side.png", 16, 16, side)
 save("entity/platform_arm.png", 32, 32, arm)
 save("block/crude_frame.png", 16, 16, rust)
 save("item/dressing_platform.png", 16, 16, icon)
+
+
+def carousel(x, y):
+    u, v = x % 16, y % 16
+    if y < 16 and x < 16:  # base and crown
+        return (*(mix(STEEL, DARK, 0.3) if v in (0, 15) else mix((52, 56, 66), DARK, 0.5 + 0.3 * grain(x, y))), 255)
+    if y < 16:  # plate, with a grip
+        return (*mix(STEEL, DARK, 0.62 if (u // 2 + v // 2) % 2 else 0.36), 255)
+    if x < 16:  # lamps, off and on
+        on = x >= 8
+        return (*((255, 226, 170) if on else (74, 66, 58)), 255) if y < 24 else (*DARK, 255)
+    if u in (5, 10):  # column
+        return (120, 208, 240, 255)
+    return (*mix((226, 230, 236), (150, 156, 168), abs(u - 7.5) / 8 + 0.1 * grain(x, y)), 255)
+
+
+def carousel_icon(x, y):
+    rows = """
+................
+..GGGGGGGGGGGG..
+.LGGLGGLGGLGGGL.
+..D..........D..
+....RR.WW.BB....
+....RR.WW.BB....
+...RRRR.WBBBB...
+...RYYR.WBYYB...
+...RRRR.WBBBB...
+....RR.WW.BB....
+....RR.WW.BB....
+....RR.WW.BB....
+.GGGGGGGGGGGGGG.
+.GLGGLGGLGGLGGG.
+..DDDDDDDDDDDD..
+................""".split()
+    ink = {".": (0, 0, 0, 0), "G": (*STEEL, 255), "D": (*DARK, 255), "L": (255, 226, 170, 255), "R": (176, 34, 34, 255), "Y": (232, 190, 90, 255), "B": (70, 82, 104, 255), "W": (206, 212, 220, 255)}
+    return ink[rows[y][x]]
+
+
+save("entity/carousel.png", 32, 32, carousel)
+save("item/carousel.png", 16, 16, carousel_icon)

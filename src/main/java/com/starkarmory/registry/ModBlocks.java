@@ -1,5 +1,6 @@
 package com.starkarmory.registry;
 
+import com.starkarmory.block.CarouselBlock;
 import com.starkarmory.block.DressingPlatformBlock;
 import com.starkarmory.block.CrudeFrameBlock;
 import com.starkarmory.block.DroneLightBlock;
@@ -79,6 +80,9 @@ public final class ModBlocks {
     public static final RegistryObject<HallOfArmorBlock> HALL_OF_ARMOR = registerHall();
     public static final RegistryObject<MechCaseBlock> MECH_CASE = block(
         "mech_case", () -> new MechCaseBlock(machine().noOcclusion().lightLevel(s -> 8).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
+    );
+    public static final RegistryObject<CarouselBlock> CAROUSEL = block(
+        "carousel", () -> new CarouselBlock(machine().noOcclusion().lightLevel(s -> 8).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
     );
     public static final RegistryObject<ContainmentBarsBlock> CONTAINMENT_BARS = BLOCKS.register(
         "containment_bars", () -> new ContainmentBarsBlock(Properties.copy(Blocks.IRON_BARS).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion())

@@ -128,38 +128,48 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
             }
 
             if (player.isShiftKeyDown()) {
-                if (this.rack.isComplete() && player instanceof ServerPlayer serverPlayer && SuitRegistration.fromCase(serverPlayer, this)) {
-                    return InteractionResult.SUCCESS;
-                } else {
-                    if (this.rack.isEmpty()) {
-                        if (PlatformSuits.worn(player)) {
-                            PlatformSuits.refuse(player, true);
-                        } else if (!this.big() && this.rack.undress(player) > 0) {
-                            this.clank();
-                        } else {
-                            player.displayClientMessage(Component.translatable("message.starkarmory.case_nothing_to_store"), true);
-                        }
-                    } else {
-                        this.showStatus(player);
-                    }
-
-                    return InteractionResult.SUCCESS;
-                }
+                this.putAway(player);
             } else {
-                if (this.rack.isEmpty()) {
-                    player.displayClientMessage(Component.translatable("message.starkarmory.case_empty"), true);
-                } else if (PlatformSuits.needs(this.rack.suit())) {
-                    this.rack.takeAll().forEach(piece -> SuitDamage.giveOrDrop(player, piece));
-                    PlatformSuits.refuse(player, false);
-                    this.clank();
-                } else {
-                    this.rack.dress(player);
-                    this.clank();
-                }
-
-                return InteractionResult.SUCCESS;
+                this.takeOut(player);
             }
+
+            return InteractionResult.SUCCESS;
         }
+    }
+
+    /** Registers the suit in the case, or puts the one the player wears in an empty case. */
+    public void putAway(Player player) {
+        this.ensureValidated();
+        if (this.rack.isComplete() && player instanceof ServerPlayer serverPlayer && SuitRegistration.fromCase(serverPlayer, this)) {
+            return;
+        }
+
+        if (!this.rack.isEmpty()) {
+            this.showStatus(player);
+        } else if (PlatformSuits.worn(player)) {
+            PlatformSuits.refuse(player, true);
+        } else if (!this.big() && this.rack.undress(player) > 0) {
+            this.clank();
+        } else {
+            player.displayClientMessage(Component.translatable("message.starkarmory.case_nothing_to_store"), true);
+        }
+    }
+
+    public void takeOut(Player player) {
+        this.ensureValidated();
+        if (this.rack.isEmpty()) {
+            player.displayClientMessage(Component.translatable("message.starkarmory.case_empty"), true);
+            return;
+        }
+
+        if (PlatformSuits.needs(this.rack.suit())) {
+            this.rack.takeAll().forEach(piece -> SuitDamage.giveOrDrop(player, piece));
+            PlatformSuits.refuse(player, false);
+        } else {
+            this.rack.dress(player);
+        }
+
+        this.clank();
     }
 
     private void showStatus(Player player) {

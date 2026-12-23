@@ -319,6 +319,42 @@ public final class VisualCheck {
         at(tick, () -> key.setDown(down));
     }
 
+    /** At rest, turning, by night, and its screen. */
+    private static void carousel() {
+        net.minecraft.core.BlockPos middle = new net.minecraft.core.BlockPos(0, -60, 0);
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.setGameMode(GameType.SPECTATOR);
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(6000L);
+            level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+            com.starkarmory.registry.ModBlocks.CAROUSEL.get().build(level, middle, net.minecraft.core.Direction.SOUTH);
+            String[] suits = {"mark_3", "mark_42", "war_machine_mk1", "mark_50", "mark_17", "mark_5"};
+            for (int i = 0; i < suits.length; i++) {
+                fill(level, com.starkarmory.block.CarouselBlock.seat(middle, net.minecraft.core.Direction.SOUTH, i), TestSuits.suit(suits[i]));
+            }
+        });
+        at(3, () -> {
+            MC.options.hideGui = true;
+            MC.options.setCameraType(CameraType.FIRST_PERSON);
+        });
+        java.util.function.Consumer<Integer> turn = t -> server(t, p -> ((com.starkarmory.block.entity.CarouselBlockEntity)p.serverLevel().getBlockEntity(middle)).turn(1));
+        server(10, p -> p.teleportTo(p.serverLevel(), 0.5, -60.2, 4.2, 180.0F, 8.0F));
+        shoot(40, "carousel_front");
+        turn.accept(42);
+        shoot(52, "carousel_turning");
+        shoot(75, "carousel_second");
+        server(76, p -> p.teleportTo(p.serverLevel(), 3.6, -59.0, 3.6, 135.0F, 22.0F));
+        shoot(90, "carousel_corner");
+        server(91, p -> p.serverLevel().setDayTime(18000L));
+        turn.accept(100);
+        shoot(110, "carousel_night");
+        at(130, () -> {
+            com.starkarmory.client.screen.CarouselScreen.open(middle);
+            shot = "carousel_screen";
+        });
+    }
+
     /** The arms at work, a walk over a row and the crude frame. */
     private static void platform() {
         net.minecraft.core.BlockPos middle = new net.minecraft.core.BlockPos(0, -61, 0);
@@ -686,6 +722,11 @@ public final class VisualCheck {
 
         if ("hall".equals(wanted)) {
             hall();
+            return;
+        }
+
+        if ("carousel".equals(wanted)) {
+            carousel();
             return;
         }
 

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": {
+      "item": "starkarmory:hall_of_armor"
+    },
+    "S": {
+      "item": "starkarmory:servo_motor"
+    },
+    "T": {
+      "tag": "forge:storage_blocks/titanium"
+    },
+    "R": {
+      "tag": "forge:storage_blocks/redstone"
+    }
+  },
+  "pattern": [
+    "HSH",
+    "HTH",
+    "HRH"
+  ],
+  "result": {
+    "item": "starkarmory:carousel"
+  },
+  "show_notification": true
+}
