@@ -1,5 +1,15 @@
 # Versioni
 
+## 0.10 (23/12/2026)
+
+**JARVIS**
+- L'assistente ora si chiama JARVIS. Chi gli aveva dato un altro nome lo conserva.
+- Prende ordini dalla chat, in italiano e in inglese: "Jarvis house party", "Jarvis chiamami la mark 42", "Jarvis tutte a casa". Riconosce le armature per numero, nome e soprannome.
+- In chat ci sono tutti i comandi del tablet, che non serve avere con sé: chiama, a casa, segui, difendi, presta a un giocatore, autodistruggi, deposito, pezzi sparsi, missioni, nome. In più House Party, Clean Slate, pilotaggio e stato delle armature. "Jarvis aiuto" mostra l'elenco.
+- Autodistruzione e Clean Slate dalla chat chiedono conferma.
+- Ogni giocatore ha il suo JARVIS: messaggio e risposta li vede solo chi scrive, e gli ordini valgono solo per le sue armature.
+- Nuovo comando /jarvis seguito dall'ordine; /vesper funziona ancora. Opzione chatOrders per spegnere gli ordini in chat.
+
 ## 0.9 (23/12/2026)
 
 **Volo**

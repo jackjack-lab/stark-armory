@@ -9,7 +9,7 @@ public final class ClientArmory {
     private static boolean implant;
     @Nullable
     private static UUID last;
-    private static String assistant = "VESPER";
+    private static String assistant = "JARVIS";
     private static List<ArmoryEntry> suits = List.of();
 
     private ClientArmory() {
@@ -54,7 +54,7 @@ public final class ClientArmory {
     public static void clear() {
         implant = false;
         last = null;
-        assistant = "VESPER";
+        assistant = "JARVIS";
         suits = List.of();
     }
 }

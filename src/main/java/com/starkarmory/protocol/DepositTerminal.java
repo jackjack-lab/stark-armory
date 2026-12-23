@@ -47,13 +47,13 @@ public final class DepositTerminal {
         ArmoryRecord record = data.get(entry.record());
         if (toCase) {
             if (record == null || !entry.line().whole() || !Homecoming.toCase(player.server, record, entry.pieces())) {
-                player.displayClientMessage(Component.translatable("message.starkarmory.deposit_no_case"), true);
+                com.starkarmory.recall.RecallFx.say(player, "message.starkarmory.deposit_no_case");
                 return false;
             }
         } else {
             List<ItemStack> items = NanoReactors.asItems(entry.pieces().stream().map(ItemStack::copy).toList());
             if (player.getInventory().items.stream().filter(ItemStack::isEmpty).count() < items.size()) {
-                player.displayClientMessage(Component.translatable("message.starkarmory.deposit_no_room", items.size()), true);
+                com.starkarmory.recall.RecallFx.say(player, "message.starkarmory.deposit_no_room", items.size());
                 return false;
             }
 

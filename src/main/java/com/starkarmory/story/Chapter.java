@@ -3,7 +3,7 @@ package com.starkarmory.story;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
 
-/** The six jobs VESPER gives, in order. What a player has done early counts when its chapter comes. */
+/** The six jobs JARVIS gives, in order. What a player has done early counts when its chapter comes. */
 public enum Chapter {
     REACTOR,
     THEFT,
@@ -28,7 +28,7 @@ public enum Chapter {
         return Component.translatable("story.starkarmory." + this.id() + "." + what);
     }
 
-    /** Whether VESPER can look for a trail. */
+    /** Whether JARVIS can look for a trail. */
     public boolean traceable() {
         return this != REACTOR;
     }

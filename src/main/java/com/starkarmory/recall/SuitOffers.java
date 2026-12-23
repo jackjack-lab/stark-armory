@@ -67,9 +67,14 @@ public final class SuitOffers {
         return Component.translatable("vesper.starkarmory.answer." + answer)
             .withStyle(
                 style -> style.withColor(color)
-                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/vesper " + answer))
+                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/jarvis " + answer))
                     .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("vesper.starkarmory.answer." + answer + ".tooltip")))
             );
+    }
+
+    public static boolean waiting(ServerPlayer friend) {
+        Offer offer = PENDING.get(friend.getUUID());
+        return offer != null && offer.expires >= friend.server.getTickCount();
     }
 
     /** False if there was nothing to answer. */

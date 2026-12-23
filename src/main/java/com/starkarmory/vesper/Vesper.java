@@ -18,7 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** The assistant's voice: one name for each player and a handful of remarks for each occasion. */
 public final class Vesper {
-    public static final String DEFAULT_NAME = "VESPER";
+    public static final String DEFAULT_NAME = "JARVIS";
     public static final int NAME_LENGTH = 16;
     private static final int REACH = 6;
 
@@ -81,7 +81,18 @@ public final class Vesper {
         }
     }
 
+    public static java.util.List<ServerPlayer> everyone(MinecraftServer server) {
+        java.util.List<ServerPlayer> players = new java.util.ArrayList<>();
+        server.getAllLevels().forEach(level -> players.addAll(level.players()));
+        return players;
+    }
+
     public static void say(ServerPlayer player, Component text, boolean alert) {
+        if (VesperChat.speaking(player)) {
+            VesperChat.reply(player, text);
+            return;
+        }
+
         RecallFx.hud(player, Component.translatable("vesper.starkarmory.says", name(player), text), alert);
     }
 
@@ -92,8 +103,12 @@ public final class Vesper {
         }
     }
 
-    /** Orders need a tablet in the inventory, or a core or holographic table close by. */
+    /** Orders need a tablet in the inventory, or a core or holographic table close by, or to be written in the chat. */
     public static boolean linked(ServerPlayer player) {
+        if (VesperChat.speaking(player)) {
+            return true;
+        }
+
         if (player.getInventory().hasAnyMatching(stack -> stack.is(ModItems.ARMORY_TABLET.get()))) {
             return true;
         }

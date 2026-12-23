@@ -1,0 +1,248 @@
+package com.starkarmory.gametest;
+
+import static com.starkarmory.gametest.TestSuits.check;
+
+import com.mojang.authlib.GameProfile;
+import com.starkarmory.armory.ArmoryRecord;
+import com.starkarmory.armory.ArmorySavedData;
+import com.starkarmory.armory.ArmoryState;
+import com.starkarmory.block.entity.HallOfArmorBlockEntity;
+import com.starkarmory.block.entity.SuitRack;
+import com.starkarmory.armory.SuitIds;
+import com.starkarmory.config.CommonConfig;
+import com.starkarmory.entity.ShellMode;
+import com.starkarmory.entity.SuitShellEntity;
+import com.starkarmory.protocol.Deploy;
+import com.starkarmory.registry.ModBlocks;
+import com.starkarmory.suit.SuitDefinition;
+import com.starkarmory.vesper.SuitNames;
+import com.starkarmory.vesper.Vesper;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.NonNullList;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.event.ServerChatEvent;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+/** Orders written in the chat. Nobody here has a tablet. */
+@GameTestHolder("starkarmory")
+@PrefixGameTestTemplate(false)
+public final class ChatTests {
+    /** Remembers what it was told. */
+    private static final class Listener extends ServerPlayer {
+        private final List<String> heard = new ArrayList<>();
+
+        private Listener(GameTestHelper helper, GameProfile profile) {
+            super(helper.getLevel().getServer(), helper.getLevel(), profile);
+            this.connection = new FakePlayer(helper.getLevel(), profile).connection;
+        }
+
+        @Override
+        public void sendSystemMessage(Component text, boolean overlay) {
+            // On the test server texts are not translated: the keys and the names are there.
+            this.heard.add(text.toString());
+        }
+
+        boolean heard(String words) {
+            return this.heard.stream().anyMatch(line -> line.contains(words));
+        }
+    }
+
+    private static Listener listener(GameTestHelper helper, String name) {
+        Listener player = new Listener(helper, new GameProfile(UUID.randomUUID(), name));
+        player.setPos(helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
+        helper.getLevel().addNewPlayer(player);
+        return player;
+    }
+
+    private static ArmoryRecord stored(GameTestHelper helper, ServerPlayer owner, String suit, int x, int z) {
+        BlockPos pos = helper.absolutePos(new BlockPos(x, 1, z));
+        helper.getLevel().setBlock(pos, ModBlocks.HALL_OF_ARMOR.get().defaultBlockState(), 3);
+        HallOfArmorBlockEntity hall = (HallOfArmorBlockEntity)helper.getLevel().getBlockEntity(pos);
+        ArmorySavedData data = ArmorySavedData.get(owner.server);
+        data.hallOwner(GlobalPos.of(helper.getLevel().dimension(), pos), owner.getUUID(), false);
+        ArmoryRecord record = data.create(UUID.randomUUID(), owner.getUUID(), TestSuits.suit(suit));
+        NonNullList<ItemStack> items = TestSuits.items(TestSuits.suit(suit));
+        for (EquipmentSlot slot : SuitRack.SLOTS) {
+            ItemStack stack = items.get(SuitRack.index(slot));
+            SuitIds.stamp(stack, record.id());
+            hall.rack().set(slot, stack);
+        }
+
+        record.setHall(helper.getLevel().dimension(), pos, hall.rack().stacks());
+        return record;
+    }
+
+    /** True if the message was kept from the other players. */
+    private static boolean write(Listener player, String message) {
+        player.heard.clear();
+        return MinecraftForge.EVENT_BUS.post(new ServerChatEvent(player, message, Component.literal(message)));
+    }
+
+    private static ShellMode mode(ServerPlayer player, ArmoryRecord record) {
+        SuitShellEntity shell = Deploy.find(player, record);
+        return shell == null ? null : shell.mode();
+    }
+
+    private static void end(GameTestHelper helper, ServerPlayer... players) {
+        for (ServerPlayer player : players) {
+            for (ArmoryRecord record : ArmorySavedData.get(player.server).owned(player.getUUID())) {
+                SuitShellEntity shell = Deploy.find(player, record);
+                if (shell != null) {
+                    shell.takeItems();
+                    shell.discard();
+                }
+            }
+
+            player.discard();
+        }
+
+        helper.succeed();
+    }
+
+    private static void named(String text, String... ids) {
+        Set<SuitDefinition> found = SuitNames.find(SuitNames.plain(text)).suits();
+        check(found.size() == ids.length, text + " gave " + found.stream().map(SuitDefinition::id).toList());
+        for (String id : ids) {
+            check(found.contains(TestSuits.suit(id)), text + " did not give " + id);
+        }
+    }
+
+    @GameTest(template = "empty")
+    public static void suitsAreFoundByNumberAndName(GameTestHelper helper) {
+        named("chiamami la Mark 42", "mark_42");
+        named("call mk42 please", "mark_42");
+        named("la Mark XLII!", "mark_42");
+        named("mark vii e mark l", "mark_7", "mark_50");
+        named("chiama la 85", "mark_85");
+        named("voglio il mosaico", "mark_42");
+        named("bring me the Tuning Fork", "mark_26");
+        named("War Machine Mk II", "war_machine_mk2");
+        named("war machine mark 1", "war_machine_mk1");
+        named("hulkbuster", "mark_44");
+        named("bleeding edge", "bleeding_edge");
+        named("mark 99");
+        named("house party");
+        for (SuitDefinition suit : com.starkarmory.suit.ModSuits.all()) {
+            named(suit.id().replace('_', ' '), suit.id());
+        }
+
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void eachPlayerHasTheirOwnAssistant(GameTestHelper helper) {
+        Listener one = listener(helper, "chat_one");
+        Listener two = listener(helper, "chat_two");
+        ArmoryRecord first = stored(helper, one, "mark_7", 0, 0);
+        ArmoryRecord second = stored(helper, two, "mark_7", 4, 0);
+        Vesper.rename(two, "Friday");
+        two.heard.clear();
+        check(!write(one, "ciao a tutti") && one.heard.isEmpty(), "an ordinary message was taken");
+        check(!write(one, "jarvisone vieni qui") && !write(one, "chiedi a Jarvis"), "a message to somebody else was taken");
+        check(!write(one, "Friday, seguimi con la mark 7"), "answered to the name another player chose");
+        two.heard.clear();
+        check(write(one, "Jarvis, la mark 7 mi segue"), "the others can read the order");
+        check(one.heard("JARVIS") && one.heard("vesper.starkarmory.follow."), "no answer: " + one.heard);
+        check(two.heard.isEmpty(), "the other player heard " + two.heard);
+        check(mode(one, first) == ShellMode.LEGION, "does not follow: " + first.state());
+        check(second.state() == ArmoryState.HALL, "the suit of another player left");
+        check(write(two, "friday difendi con la mark 7") && mode(two, second) == ShellMode.SENTRY, "the chosen name does not work: " + two.heard);
+        check(two.heard("Friday") && !two.heard("JARVIS"), "wrong name in the answer: " + two.heard);
+        check(write(one, "vesper tutte a casa") && mode(one, first) == ShellMode.RETURNING, "does not go home: " + one.heard);
+        check(mode(two, second) == ShellMode.SENTRY, "the suit of another player went home");
+        end(helper, one, two);
+    }
+
+    @GameTest(template = "empty")
+    public static void aSuitComesWhenCalled(GameTestHelper helper) {
+        Listener player = listener(helper, "chat_call");
+        ArmoryRecord first = stored(helper, player, "mark_7", 0, 0);
+        ArmoryRecord second = stored(helper, player, "mark_42", 4, 0);
+        write(player, "jarvis chiamami l'armatura Mark 42");
+        check(second.state() == ArmoryState.SHELL && first.state() == ArmoryState.HALL, "not called: " + player.heard);
+        write(player, "jarvis chiamami l'armatura pippo");
+        check(player.heard("no_such_suit") && player.heard("pippo") && first.state() == ArmoryState.HALL, "a suit that does not exist: " + player.heard);
+        write(player, "jarvis chiamami la mark 85");
+        check(player.heard("not_yours"), "a suit of nobody: " + player.heard);
+        write(player, "jarvis manda la mark 7 a Mario");
+        check(player.heard("to_whom") && first.state() == ArmoryState.HALL, "sent to somebody who is not there: " + player.heard);
+        write(player, "jarvis, call the hive");
+        check(first.state() == ArmoryState.SHELL, "not called by nickname: " + player.heard);
+        for (String text : List.of("stato", "deposito", "pezzi", "missione", "aiuto", "", "bla bla bla", "conferma", "smetti di pilotare", "togli il reattore", "fammi uscire")) {
+            check(write(player, "jarvis " + text) && player.heard.size() >= 2, "no answer to " + text);
+        }
+
+        end(helper, player);
+    }
+
+    @GameTest(template = "empty")
+    public static void theHousePartyStartsFromTheChat(GameTestHelper helper) {
+        Listener player = listener(helper, "chat_party");
+        List<ArmoryRecord> suits = new ArrayList<>();
+        int needed = CommonConfig.LEGION_MIN_FOR_HOUSE_PARTY.get();
+        for (int i = 0; i < needed; i++) {
+            suits.add(stored(helper, player, "mark_" + (8 + i), i % 3 * 2, i / 3 * 2));
+        }
+
+        write(player, "Jarvis house party");
+        check(player.heard("house_party_no_core") && suits.get(0).state() == ArmoryState.HALL, "started without a core: " + player.heard);
+        BlockPos core = helper.absolutePos(new BlockPos(1, 1, 0));
+        helper.getLevel().setBlock(core, ModBlocks.VESPER_CORE.get().defaultBlockState(), 3);
+        ArmorySavedData.get(player.server).linkCore(player.getUUID(), GlobalPos.of(helper.getLevel().dimension(), core));
+        write(player, "Jarvis house party");
+        check(suits.stream().allMatch(record -> mode(player, record) == ShellMode.LEGION), "not everybody came: " + player.heard);
+        end(helper, player);
+    }
+
+    @GameTest(template = "empty")
+    public static void destructionHasToBeConfirmed(GameTestHelper helper) {
+        Listener player = listener(helper, "chat_boom");
+        ArmoryRecord record = stored(helper, player, "mark_7", 0, 0);
+        write(player, "jarvis conferma");
+        check(record.state() == ArmoryState.HALL, "confirmed nothing");
+        write(player, "jarvis autodistruggi la mark 7");
+        check(player.heard("chat.confirm") && record.state() == ArmoryState.HALL, "no question: " + player.heard);
+        write(player, "jarvis no");
+        write(player, "jarvis conferma");
+        check(record.state() == ArmoryState.HALL, "destroyed after a no");
+        write(player, "jarvis self-destruct the mark 7");
+        write(player, "jarvis stato");
+        write(player, "jarvis conferma");
+        check(record.state() == ArmoryState.HALL, "an old question was still open");
+        write(player, "jarvis autodistruggi la mark 7");
+        write(player, "jarvis conferma");
+        check(record.state() == ArmoryState.DESTROYED, "not destroyed: " + player.heard);
+        end(helper, player);
+    }
+
+    @GameTest(template = "empty")
+    public static void aFriendAnswersInTheChat(GameTestHelper helper) {
+        Listener owner = listener(helper, "chat_owner");
+        Listener friend = listener(helper, "chat_friend7");
+        ArmoryRecord record = stored(helper, owner, "mark_42", 0, 0);
+        ArmoryRecord other = stored(helper, owner, "mark_7", 4, 0);
+        write(owner, "jarvis presta la mark 42 a chat_friend7");
+        check(friend.heard("vesper.starkarmory.offer") && record.state() == ArmoryState.HALL, "no offer: " + owner.heard);
+        write(friend, "jarvis no grazie");
+        check(record.state() == ArmoryState.HALL && record.lentTo() == null, "left after a no");
+        write(owner, "jarvis lend the mark 42 to chat_friend7");
+        write(friend, "jarvis difendimi");
+        check(friend.getUUID().equals(record.lentTo()) && record.state() == ArmoryState.SHELL, "not lent: " + friend.heard);
+        check(other.state() == ArmoryState.HALL, "a suit nobody asked for left");
+        end(helper, owner, friend);
+    }
+}

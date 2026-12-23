@@ -175,7 +175,7 @@
               "recipe": "starkarmory:hud_chip"
             },
             "# AI core",
-            "The brain of the Legion suits, the modular suits and the VESPER core.",
+            "The brain of the Legion suits, the modular suits and the JARVIS core.",
             {
               "recipe": "starkarmory:ai_core"
             },
@@ -491,8 +491,8 @@
             "---",
             "Every case has an energy store that charges the chestplate on display. Side-by-side cases share their energy: one Arc Reactor next to one of them powers the whole gallery.",
             "A registered suit leaves its case when you call it and flies back there when you send it home.",
-            "Place a {item:starkarmory:jarvis_core} against a case to oversee the whole gallery, see {entry:protocols/core|VESPER Core}.",
-            "If you die, the suit you wear and every deployed one go back to your cases with the damage and energy they had, even from another dimension. With no free case they go to the **deposit**: take them back with the {item:starkarmory:armory_tablet} or from the VESPER Core.",
+            "Place a {item:starkarmory:jarvis_core} against a case to oversee the whole gallery, see {entry:protocols/core|JARVIS Core}.",
+            "If you die, the suit you wear and every deployed one go back to your cases with the damage and energy they had, even from another dimension. With no free case they go to the **deposit**: take them back with the {item:starkarmory:armory_tablet} or from the JARVIS Core.",
             {
               "recipe": "starkarmory:armory_tablet"
             }
@@ -560,7 +560,7 @@
           "title": "HUD and Visor",
           "icon": "starkarmory:hud_chip",
           "content": [
-            "With the helmet closed, in first person, the visor shows altitude, speed, energy, piece integrity, a compass and the messages of VESPER, your assistant.",
+            "With the helmet closed, in first person, the visor shows altitude, speed, energy, piece integrity, a compass and the messages of JARVIS, your assistant.",
             "- {key:key.starkarmory.toggle_hud} hides or shows it.",
             "- {key:key.starkarmory.faceplate} opens the faceplate, which lifts forward and bares the face. With it open the visor is off. Nanotech suits pull back the whole helmet.",
             "- From the Mk6 on, a closed suit is watertight. Underwater, opening the faceplate or losing a piece lets the water in and your air runs out; close it and the air comes back.",
@@ -670,7 +670,7 @@
           "title": "Registering a Suit",
           "icon": "starkarmory:mark_42_chestplate",
           "content": [
-            "A registered suit is **yours**: you call it, send it to others, give it orders and find it in the VESPER terminal.",
+            "A registered suit is **yours**: you call it, send it to others, give it orders and find it in the JARVIS terminal.",
             "There are two ways, both with the implants installed:",
             "- with a piece in hand, {key:key.sneak} + right-click: registers the four pieces of that suit you wear or carry;",
             "- {key:key.sneak} + right-click with an empty hand on a Hall of Armor case holding the complete suit.",
@@ -770,7 +770,7 @@
           "icon": "starkarmory:hall_of_armor",
           "content": [
             "Every registered suit has a state: in its case, worn, in flight, standing alone, stowed (nanotech), loose or destroyed.",
-            "- You see it on the suit wheel and in the **My suits** tab of the VESPER terminal.",
+            "- You see it on the suit wheel and in the **My suits** tab of the JARVIS terminal.",
             "- **Loose** means it is in an inventory or a chest. The deposit in the {item:starkarmory:armory_tablet} shows where the pieces put in a chest or taken by others are, and **Recall** brings them back.",
             "- **Destroyed** means it was reduced to scrap: repair the pieces at the station and wear it again."
           ]
@@ -784,7 +784,7 @@
       "entries": [
         {
           "id": "core",
-          "title": "VESPER Core",
+          "title": "JARVIS Core",
           "icon": "starkarmory:jarvis_core",
           "content": [
             {
@@ -800,10 +800,10 @@
         },
         {
           "id": "vesper",
-          "title": "VESPER, the assistant",
+          "title": "JARVIS, the assistant",
           "icon": "starkarmory:armory_tablet",
           "content": [
-            "VESPER greets you, comments and has your orders carried out. You choose the name: click it at the top left of the {item:starkarmory:armory_tablet}, or type /vesper name followed by the new one.",
+            "JARVIS greets you, comments and has your orders carried out. You choose the name: click it at the top left of the {item:starkarmory:armory_tablet}, or type /jarvis name followed by the new one.",
             "The tablet lists your registered suits with state, charge and position. Click the ones you want, even several, and drag the model to turn it.",
             "---",
             "# Orders",
@@ -814,6 +814,23 @@
             "- **Self-destruct**: hold for 2 seconds. After a countdown the suit blows up and hits only hostile mobs nearby: no damage to blocks, players or animals. The suit is lost, its blueprint stays unlocked.",
             "---",
             "The same orders work from the {item:starkarmory:holo_table}, and only for suits of yours."
+          ]
+        },
+        {
+          "id": "chat_orders",
+          "title": "Orders in chat",
+          "icon": "minecraft:writable_book",
+          "content": [
+            "Whatever you ask from the tablet you can also write in the chat, without having it with you. Start the message with **JARVIS**, or with the name you gave it.",
+            "- *Jarvis, call the mark 42*. Numbers, names and nicknames all work.",
+            "- *Jarvis, all go home*; *follow me*; *defend me*.",
+            "- *Jarvis, house party*.",
+            "- *Jarvis, lend the mark 5 to Name*.",
+            "- *Jarvis, status*; *deposit*; *mission*.",
+            "- *Jarvis, help*: the whole list.",
+            "---",
+            "For self-destruction and Clean Slate it asks you to confirm: answer *Jarvis, confirm*.",
+            "Every player has an assistant of their own. Only you see the message and the answer, and orders only reach your own suits. If the server has a special chat, use /jarvis followed by the order."
           ]
         },
         {
@@ -828,7 +845,7 @@
             "- **Suits**: your suits at full size, one at a time, with the others around;",
             "- **Map**: the ground in relief within 32 blocks and where the suits are;",
             "- **Energy**: the reactors that reach it, how full they are, how much they make and how much they send through the air;",
-            "- **Missions**: what VESPER has entrusted to you.",
+            "- **Missions**: what JARVIS has entrusted to you.",
             "Every player looking at it sees their own suits."
           ]
         },
@@ -904,7 +921,7 @@
             "---",
             "# How to start it",
             "- hold {key:key.starkarmory.recall}, leave the cursor in the middle of the wheel and wait for the bar to fill, about 3 seconds;",
-            "- or press **House Party** in the VESPER terminal.",
+            "- or press **House Party** in the JARVIS terminal.",
             "At most 16 take off at once."
           ]
         },
@@ -915,7 +932,7 @@
           "content": [
             "Dismisses the deployed Legion suits for good: they climb high and burst into fireworks. They break no blocks and hurt no one, but **you lose them**.",
             "- Hold {key:key.sneak} + {key:key.starkarmory.recall} for 3 seconds, then confirm;",
-            "- or press **Clean Slate** in the VESPER terminal, which asks for confirmation."
+            "- or press **Clean Slate** in the JARVIS terminal, which asks for confirmation."
           ]
         }
       ]
@@ -930,7 +947,7 @@
           "title": "The story",
           "icon": "starkarmory:armory_tablet",
           "content": [
-            "VESPER gives you six jobs, one after the other. You find them on the **Missions** tab of the tablet or the holographic table.",
+            "JARVIS gives you six jobs, one after the other. You find them on the **Missions** tab of the tablet or the holographic table.",
             "The **Search for the trail** button draws out the thief of your sketches, or finds the nearest base and gives you its coordinates.",
             "- Progress belongs to each player, but what you do together counts for everybody around;",
             "- what you do early counts when its chapter comes;",
@@ -1138,8 +1155,8 @@
     "mark_42": "The first suit that flies to you piece by piece wherever you are, and that you can pilot from afar. Its rocket punch flies out, strikes and returns to the wrist.",
     "mark_43": "The Mk42 perfected: it locks on almost instantly. Its armor-piercing missiles go straight through any protection.",
     "mark_44": "A colossal mech that comes down from the sky in a pod. Besides punching and grabbing, it can shut an enemy inside a cage of bars.",
-    "mark_45": "The first with VESPER in the helmet. Its threat scan makes every hostile nearby glow, even through walls.",
-    "mark_46": "Made for duels: VESPER studies whoever attacks you and after a few blows shows you how to beat them. It also carries a wrist shield.",
+    "mark_45": "The first with JARVIS in the helmet. Its threat scan makes every hostile nearby glow, even through walls.",
+    "mark_46": "Made for duels: JARVIS studies whoever attacks you and after a few blows shows you how to beat them. It also carries a wrist shield.",
     "mark_47": "It can be piloted from afar like the Mk42. Its welding drones rebuild blocks destroyed by explosions.",
     "mark_48": "The second Hulkbuster: nimbler than the first, with a reactor array that recharges by itself. From its whole body it fires a 360° repulsor nova.",
     "mark_49": "A rescue suit: rather than fight, it protects. Its dome heals allies and stops projectiles.",

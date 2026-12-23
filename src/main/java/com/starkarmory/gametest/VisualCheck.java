@@ -1243,6 +1243,35 @@ public final class VisualCheck {
             return;
         }
 
+        if ("chat".equals(wanted)) {
+            // Through the real chat, from the client to the server and back.
+            at(5, () -> MC.options.hideGui = false);
+            server(10, p -> {
+                net.minecraft.core.BlockPos pos = p.blockPosition().offset(3, 0, 6);
+                p.serverLevel().setBlock(pos, com.starkarmory.registry.ModBlocks.HALL_OF_ARMOR.get().defaultBlockState(), 3);
+                var hall = (com.starkarmory.block.entity.HallOfArmorBlockEntity)p.level().getBlockEntity(pos);
+                var data = com.starkarmory.armory.ArmorySavedData.get(p.server);
+                data.hallOwner(net.minecraft.core.GlobalPos.of(p.level().dimension(), pos), p.getUUID(), false);
+                var record = data.create(UUID.randomUUID(), p.getUUID(), com.starkarmory.suit.ModSuits.MARK_42);
+                var items = TestSuits.items(com.starkarmory.suit.ModSuits.MARK_42);
+                for (var slot : com.starkarmory.block.entity.SuitRack.SLOTS) {
+                    ItemStack stack = items.get(com.starkarmory.block.entity.SuitRack.index(slot));
+                    com.starkarmory.armory.SuitIds.stamp(stack, record.id());
+                    hall.rack().set(slot, stack);
+                }
+
+                record.setHall(p.level().dimension(), pos, hall.rack().stacks());
+            });
+            at(30, () -> MC.player.connection.sendChat("Ciao a tutti"));
+            at(35, () -> MC.player.connection.sendChat("Jarvis, stato"));
+            at(40, () -> MC.player.connection.sendChat("vesper chiamami l'armatura mark 42"));
+            at(45, () -> MC.player.connection.sendChat("jarvis house party"));
+            shoot(60, "chat_answer");
+            at(130, () -> MC.player.connection.sendChat("jarvis aiuto"));
+            shoot(140, "chat_help");
+            return;
+        }
+
         if ("deposit".equals(wanted)) {
             at(20, () -> MC.setScreen(new com.starkarmory.client.screen.DepositScreen(java.util.List.of(
                 new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_3", 4, 620, 400, true, net.minecraft.network.chat.Component.empty()),

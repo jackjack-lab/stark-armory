@@ -158,6 +158,17 @@ public final class VesperOrders {
         return done;
     }
 
+    /** Written in the chat and confirmed there: as good as a button held down. */
+    public static int destructConfirmed(ServerPlayer player, List<UUID> suits) {
+        give(player, Order.ARM, suits, null);
+        Armed armed = ARMED.get(player.getUUID());
+        if (armed != null) {
+            ARMED.put(player.getUUID(), new Armed(armed.suits, armed.tick - HOLD_TICKS));
+        }
+
+        return give(player, Order.DESTRUCT, suits, null);
+    }
+
     private static Set<UUID> idsOf(List<ArmoryRecord> suits) {
         Set<UUID> ids = new LinkedHashSet<>();
         suits.forEach(record -> ids.add(record.id()));

@@ -159,12 +159,16 @@
 - `ReactorShapes` taglia il mucchio guardando solo le posizioni: prima il volume piu' grande, poi il piu' compatto, poi l'angolo piu' basso.
 - Per ricevere energia senza fili basta implementare `WirelessReceiver` e iscriversi a `WirelessGrid`.
 
-## VESPER (`vesper/VesperOrders`, `recall/SuitOffers`, `recall/Lending`)
+## JARVIS (`vesper/VesperOrders`, `vesper/VesperChat`, `recall/SuitOffers`, `recall/Lending`)
 - Tablet e tavolo mandano solo `VesperOrderPacket`. `VesperOrders.give` e' l'unico punto che decide: ricontrolla dispositivo, proprietario e stato di ogni tuta.
 - `protocol/Deploy.near` porta fuori una tuta sulle sue gambe, da teca, copia o altra dimensione; lo usa anche la House Party.
 - `ArmoryRecord.lentTo` dice a chi e' prestata: la tuta segue lui (`leaderId`), ma resta alleata del proprietario. Tornare a casa, finire in deposito o distruggersi chiude il prestito.
 - `Lending` impedisce di tenersi una tuta prestata: pezzo tolto, buttato, morte e uscita la rimandano a casa. Chi esce la lascia prima del salvataggio, quindi nessuna tuta resta con un giocatore assente.
 - Autodistruzione: ARM alla pressione, DESTRUCT dopo 2 s; il tempo lo misura il server. Il registro si chiude subito, l'esplosione non passa da `Level.explode`.
+- Il nome mostrato e' JARVIS (`Vesper.DEFAULT_NAME`); classi, chiavi di lingua e `/vesper` tengono il nome vecchio. Chi aveva il nome predefinito "VESPER" passa a JARVIS al caricamento.
+- Chat (`VesperChat`): un messaggio che comincia con il nome scelto dal giocatore, "jarvis" o "vesper" viene annullato per gli altri e letto come ordine. Passa dagli stessi servizi del tablet; mentre risponde (`speaking`), `RecallFx`, `NanoReactors.say` e `Vesper.say` scrivono nella chat di chi ha parlato invece che nell'HUD. Il tablet non serve.
+- `SuitNames` riconosce le tute per numero, numero romano, nome e soprannome nelle due lingue, letti dai file lingua del jar.
+- Autodistruzione e Clean Slate dalla chat chiedono conferma entro 15 s; ogni altro ordine chiude la domanda.
 - Le battute stanno solo nei file lingua (`vesper.starkarmory.*`); `Vesper.Line` dice quante ce ne sono.
 - ID, NBT e ricetta del nucleo restano `jarvis_core` / `Jarvis`: servono ai mondi esistenti.
 - Tavolo: le tute proiettate sono quelle di chi guarda (`ClientArmory`), i reattori glieli racconta `WirelessReceiver.reactorNear`, la mappa la legge il client (`ZoneMap`).

@@ -175,7 +175,7 @@
               "recipe": "starkarmory:hud_chip"
             },
             "# Nucleo IA",
-            "Il cervello delle armature della Legione, di quelle componibili e del nucleo VESPER.",
+            "Il cervello delle armature della Legione, di quelle componibili e del nucleo JARVIS.",
             {
               "recipe": "starkarmory:ai_core"
             },
@@ -491,8 +491,8 @@
             "---",
             "Ogni teca ha una riserva di energia che ricarica la corazza esposta. Le teche affiancate si dividono l'energia: basta un reattore Arc accanto a una di loro per alimentare tutta la galleria.",
             "Un'armatura registrata parte dalla sua teca quando la chiami e ci torna in volo quando la rimandi alla Hall.",
-            "Appoggia un {item:starkarmory:jarvis_core} a una teca per controllare tutta la galleria, vedi {entry:protocols/core|Nucleo VESPER}.",
-            "Se muori, l'armatura che indossi e tutte quelle schierate tornano nelle tue teche con i danni e l'energia che avevano, anche da un'altra dimensione. Senza teche libere finiscono nel **deposito**: riprendile con il {item:starkarmory:armory_tablet} o dal Nucleo VESPER.",
+            "Appoggia un {item:starkarmory:jarvis_core} a una teca per controllare tutta la galleria, vedi {entry:protocols/core|Nucleo JARVIS}.",
+            "Se muori, l'armatura che indossi e tutte quelle schierate tornano nelle tue teche con i danni e l'energia che avevano, anche da un'altra dimensione. Senza teche libere finiscono nel **deposito**: riprendile con il {item:starkarmory:armory_tablet} o dal Nucleo JARVIS.",
             {
               "recipe": "starkarmory:armory_tablet"
             }
@@ -560,7 +560,7 @@
           "title": "HUD e visore",
           "icon": "starkarmory:hud_chip",
           "content": [
-            "Con il casco chiuso, in prima persona, il visore mostra quota, velocità, energia, integrità dei pezzi, bussola e i messaggi di VESPER, il tuo assistente.",
+            "Con il casco chiuso, in prima persona, il visore mostra quota, velocità, energia, integrità dei pezzi, bussola e i messaggi di JARVIS, il tuo assistente.",
             "- {key:key.starkarmory.toggle_hud} lo nasconde o lo mostra.",
             "- {key:key.starkarmory.faceplate} apre la visiera, che si alza in avanti e scopre il viso. A visiera aperta il visore è spento. Le nanotech ritirano tutto il casco.",
             "- Dalla Mk6 in poi la tuta chiusa è stagna. Sott'acqua, se apri la visiera o perdi un pezzo, l'acqua entra e l'aria cala; se la richiudi, l'aria torna.",
@@ -670,7 +670,7 @@
           "title": "Registrare un'armatura",
           "icon": "starkarmory:mark_42_chestplate",
           "content": [
-            "Un'armatura registrata è **tua**: la chiami, la mandi ad altri, le dai ordini e la trovi nel terminale VESPER.",
+            "Un'armatura registrata è **tua**: la chiami, la mandi ad altri, le dai ordini e la trovi nel terminale JARVIS.",
             "Ci sono due modi, entrambi con gli impianti installati:",
             "- con un pezzo in mano, {key:key.sneak} + clic destro: registra i quattro pezzi di quell'armatura che indossi o porti nell'inventario;",
             "- {key:key.sneak} + clic destro a mano vuota su una teca della Hall of Armor che la contiene completa.",
@@ -770,7 +770,7 @@
           "icon": "starkarmory:hall_of_armor",
           "content": [
             "Ogni armatura registrata ha uno stato: nella teca, indossata, in volo, in piedi da sola, riposta (nanotech), sparsa o distrutta.",
-            "- Lo vedi nella ruota delle armature e nella scheda **Le mie armature** del terminale VESPER.",
+            "- Lo vedi nella ruota delle armature e nella scheda **Le mie armature** del terminale JARVIS.",
             "- **Sparsa** vuol dire che è in un inventario o in una cassa. Nel deposito del {item:starkarmory:armory_tablet} vedi dove sono i pezzi messi in una cassa o presi da altri, e li richiami con **Richiama**.",
             "- **Distrutta** vuol dire ridotta a rottami: ripara i pezzi alla stazione e indossala di nuovo."
           ]
@@ -784,7 +784,7 @@
       "entries": [
         {
           "id": "core",
-          "title": "Nucleo VESPER",
+          "title": "Nucleo JARVIS",
           "icon": "starkarmory:jarvis_core",
           "content": [
             {
@@ -800,10 +800,10 @@
         },
         {
           "id": "vesper",
-          "title": "VESPER, l'assistente",
+          "title": "JARVIS, l'assistente",
           "icon": "starkarmory:armory_tablet",
           "content": [
-            "VESPER ti accoglie, commenta e fa eseguire gli ordini. Il nome lo decidi tu: cliccalo in alto a sinistra nel {item:starkarmory:armory_tablet}, oppure scrivi /vesper name seguito dal nuovo nome.",
+            "JARVIS ti accoglie, commenta e fa eseguire gli ordini. Il nome lo decidi tu: cliccalo in alto a sinistra nel {item:starkarmory:armory_tablet}, oppure scrivi /jarvis name seguito dal nuovo nome.",
             "Il tablet elenca le tue armature registrate con stato, carica e posizione. Clicca quelle che vuoi, anche più di una, e trascina il modello per girarlo.",
             "---",
             "# Gli ordini",
@@ -814,6 +814,23 @@
             "- **Autodistruggi**: tieni premuto 2 secondi. Dopo un conto alla rovescia l'armatura esplode e colpisce solo i mob ostili vicini: niente danni a blocchi, giocatori e animali. L'armatura è persa, il progetto resta sbloccato.",
             "---",
             "Gli stessi ordini funzionano dal {item:starkarmory:holo_table} e valgono solo per le armature tue."
+          ]
+        },
+        {
+          "id": "chat_orders",
+          "title": "Ordini in chat",
+          "icon": "minecraft:writable_book",
+          "content": [
+            "Tutto quello che chiedi dal tablet lo puoi anche scrivere in chat, senza averlo con te. Comincia il messaggio con **JARVIS**, o con il nome che gli hai dato.",
+            "- *Jarvis, chiamami la mark 42*. Vanno bene numeri, nomi e soprannomi.",
+            "- *Jarvis, tutte a casa*; *seguitemi*; *difendetemi*.",
+            "- *Jarvis, house party*.",
+            "- *Jarvis, presta la mark 5 a Nome*.",
+            "- *Jarvis, stato*; *deposito*; *missione*.",
+            "- *Jarvis, aiuto*: l'elenco completo.",
+            "---",
+            "Per l'autodistruzione e il Clean Slate chiede conferma: rispondi *Jarvis, conferma*.",
+            "Ogni giocatore ha il suo assistente. Il messaggio e la risposta li vedi solo tu, e gli ordini valgono solo per le tue armature. Se la chat del server è particolare, usa /jarvis seguito dall'ordine."
           ]
         },
         {
@@ -828,7 +845,7 @@
             "- **Tute**: le tue armature in grande, una alla volta, con le altre attorno;",
             "- **Mappa**: il terreno in rilievo entro 32 blocchi e dove si trovano le armature;",
             "- **Energia**: i reattori che arrivano fin lì, quanto sono pieni, quanto producono e quanto inviano senza fili;",
-            "- **Missioni**: quello che VESPER ti ha affidato.",
+            "- **Missioni**: quello che JARVIS ti ha affidato.",
             "Ogni giocatore che lo guarda ci vede le proprie armature."
           ]
         },
@@ -904,7 +921,7 @@
             "---",
             "# Come si avvia",
             "- tieni premuto {key:key.starkarmory.recall}, lascia il cursore al centro della ruota e aspetta che la barra si riempia, circa 3 secondi;",
-            "- oppure premi **House Party** nel terminale VESPER.",
+            "- oppure premi **House Party** nel terminale JARVIS.",
             "Ne partono al massimo 16 alla volta."
           ]
         },
@@ -915,7 +932,7 @@
           "content": [
             "Congeda per sempre le armature della Legione schierate: volano in alto ed esplodono in fuochi d'artificio. Non rompono blocchi e non feriscono nessuno, ma **le perdi**.",
             "- Tieni premuti {key:key.sneak} + {key:key.starkarmory.recall} per 3 secondi, poi conferma;",
-            "- oppure premi **Clean Slate** nel terminale VESPER, che chiede conferma."
+            "- oppure premi **Clean Slate** nel terminale JARVIS, che chiede conferma."
           ]
         }
       ]
@@ -930,7 +947,7 @@
           "title": "La storia",
           "icon": "starkarmory:armory_tablet",
           "content": [
-            "VESPER ti affida sei incarichi, uno dopo l'altro. Li trovi nella scheda **Missioni** del tablet o del tavolo olografico.",
+            "JARVIS ti affida sei incarichi, uno dopo l'altro. Li trovi nella scheda **Missioni** del tablet o del tavolo olografico.",
             "Il pulsante **Cerca la traccia** fa uscire allo scoperto il ladro dei tuoi schizzi, o trova la base più vicina e ti dà le coordinate.",
             "- I progressi sono di ogni giocatore, ma quello che si fa insieme vale per tutti quelli nei dintorni;",
             "- quello che fai in anticipo conta quando arriva il suo capitolo;",
@@ -1138,8 +1155,8 @@
     "mark_42": "La prima armatura che arriva pezzo per pezzo ovunque tu sia, e che puoi pilotare a distanza. Il suo pugno-razzo vola, colpisce e torna al polso.",
     "mark_43": "La Mk42 perfezionata: si aggancia quasi all'istante. I suoi missili anticorazza passano attraverso qualunque protezione.",
     "mark_44": "Un mech colossale che scende dal cielo in una capsula. Oltre a pugni e prese, sa chiudere un nemico in una gabbia di sbarre.",
-    "mark_45": "La prima con VESPER nel casco. La scansione delle minacce fa brillare ogni ostile nei dintorni, anche dietro i muri.",
-    "mark_46": "Pensata per i duelli: VESPER studia chi ti attacca e dopo pochi colpi ti mostra come batterlo. Ha anche uno scudo da polso.",
+    "mark_45": "La prima con JARVIS nel casco. La scansione delle minacce fa brillare ogni ostile nei dintorni, anche dietro i muri.",
+    "mark_46": "Pensata per i duelli: JARVIS studia chi ti attacca e dopo pochi colpi ti mostra come batterlo. Ha anche uno scudo da polso.",
     "mark_47": "Si pilota a distanza come la Mk42. I suoi droni saldatori ricostruiscono i blocchi distrutti dalle esplosioni.",
     "mark_48": "La seconda Hulkbuster: più agile della prima, con reattori multipli che si ricaricano da soli. Da tutto il corpo spara una nova di repulsori a 360°.",
     "mark_49": "Un'armatura da soccorso: invece di combattere protegge. La sua cupola cura gli alleati e ferma i proiettili.",

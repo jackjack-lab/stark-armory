@@ -1,5 +1,6 @@
 package com.starkarmory.recall;
 
+import com.starkarmory.vesper.VesperChat;
 import com.starkarmory.ability.AbilityFx;
 import com.starkarmory.network.AbilityFxPacket;
 import com.starkarmory.network.HudMessagePacket;
@@ -45,10 +46,19 @@ public final class RecallFx {
     }
 
     public static void hud(ServerPlayer player, Component message, boolean alert) {
+        if (VesperChat.speaking(player)) {
+            VesperChat.reply(player, message);
+            return;
+        }
+
         ModNetwork.sendToPlayer(player, new HudMessagePacket(message, alert));
     }
 
     public static void say(ServerPlayer player, String key, Object... args) {
-        player.displayClientMessage(Component.translatable(key, args), true);
+        if (VesperChat.speaking(player)) {
+            VesperChat.reply(player, Component.translatable(key, args));
+        } else {
+            player.displayClientMessage(Component.translatable(key, args), true);
+        }
     }
 }

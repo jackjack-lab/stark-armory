@@ -8,6 +8,7 @@ import net.minecraftforge.common.ForgeConfigSpec.IntValue;
 
 public final class CommonConfig {
     public static final ForgeConfigSpec SPEC;
+    public static final BooleanValue CHAT_ORDERS;
     public static final BooleanValue PIECES_RETURN;
     public static final IntValue PIECES_RETURN_SECONDS;
     public static final BooleanValue PLATFORM_REQUIRED;
@@ -323,7 +324,7 @@ public final class CommonConfig {
         b.pop();
         b.push("protocols");
         LEGION_MAX = b.comment("Most Legion suits the House Party protocol deploys at once").defineInRange("legionMax", 16, 1, 64);
-        LEGION_MIN_FOR_HOUSE_PARTY = b.comment("Registered Legion suits needed before VESPER starts the House Party protocol")
+        LEGION_MIN_FOR_HOUSE_PARTY = b.comment("Registered Legion suits needed before JARVIS starts the House Party protocol")
             .defineInRange("legionMinimum", 6, 1, 64);
         DESTROYED_SUITS_LEAVE_SCRAP = b.comment(
                 "A suit destroyed while fighting on its own drops its pieces as scrap to repair;", "when false the suit is lost"
@@ -339,14 +340,15 @@ public final class CommonConfig {
             .defineInRange("remotePilotRange", 96, 16, 256);
         b.pop();
         b.push("assistant");
-        VESPER_REMARKS = b.comment("Whether VESPER comments on what happens to the suits").define("remarks", true);
+        VESPER_REMARKS = b.comment("Whether JARVIS comments on what happens to the suits").define("remarks", true);
+        CHAT_ORDERS = b.comment("Whether chat messages that start with the name of the assistant are orders, seen by nobody else").define("chatOrders", true);
         OFFER_SECONDS = b.comment("Seconds a player has to accept a suit sent by a friend").defineInRange("offerSeconds", 45, 5, 600);
         SELF_DESTRUCT_DAMAGE = b.comment("Damage a suit that blows itself up does to hostile mobs at its center; it never touches blocks, players or pets")
             .defineInRange("selfDestructDamage", 24, 0, 1000);
         SELF_DESTRUCT_RADIUS = b.comment("Blocks its blast reaches").defineInRange("selfDestructRadius", 5, 1, 16);
         b.pop();
         b.push("acheron");
-        STORY = b.comment("Whether VESPER gives the six jobs of the story").define("story", true);
+        STORY = b.comment("Whether JARVIS gives the six jobs of the story").define("story", true);
         ACHERON_BASES = b.comment("Whether bases of the Acheron Consortium appear in new chunks").define("bases", true);
         ACHERON_HEALTH = b.comment("Multiplier on the health of its troops and machines").defineInRange("healthMultiplier", 1.0, 0.1, 20.0);
         ACHERON_DAMAGE = b.comment("Multiplier on the damage they do, bosses included").defineInRange("damageMultiplier", 1.0, 0.0, 20.0);

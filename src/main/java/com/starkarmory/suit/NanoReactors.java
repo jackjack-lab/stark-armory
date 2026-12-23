@@ -82,7 +82,11 @@ public final class NanoReactors {
     }
 
     public static void say(Player player, String key, Object... args) {
-        player.displayClientMessage(Component.translatable("message.starkarmory." + key, args), true);
+        if (player instanceof ServerPlayer asked && com.starkarmory.vesper.VesperChat.speaking(asked)) {
+            com.starkarmory.vesper.VesperChat.reply(asked, Component.translatable("message.starkarmory." + key, args));
+        } else {
+            player.displayClientMessage(Component.translatable("message.starkarmory." + key, args), true);
+        }
     }
 
     @Nullable

@@ -7,7 +7,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent.Context;
 
-/** Asks VESPER to look for the next trail. */
+/** Asks JARVIS to look for the next trail. */
 public record StoryTracePacket() {
     public static void encode(StoryTracePacket packet, FriendlyByteBuf buf) {
     }

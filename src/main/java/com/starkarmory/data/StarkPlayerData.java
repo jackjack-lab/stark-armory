@@ -276,6 +276,7 @@ public final class StarkPlayerData {
         tag.put("Cooldowns", this.abilities.save());
         tag.putBoolean("Implant", this.implant);
         tag.putString("Assistant", this.assistant);
+        tag.putBoolean("AssistantChosen", true);
         tag.put("Story", this.story.save());
         if (this.lastSuit != null) {
             tag.putUUID("LastSuit", this.lastSuit);
@@ -301,6 +302,11 @@ public final class StarkPlayerData {
         this.abilities.load(tag.getCompound("Cooldowns"));
         this.implant = tag.getBoolean("Implant");
         this.assistant = Vesper.clean(tag.getString("Assistant"));
+        if (!tag.getBoolean("AssistantChosen") && this.assistant.equals("VESPER")) {
+            // The default until 0.9.
+            this.assistant = Vesper.DEFAULT_NAME;
+        }
+
         this.story.load(tag.getCompound("Story"));
         this.lastSuit = tag.hasUUID("LastSuit") ? tag.getUUID("LastSuit") : null;
     }

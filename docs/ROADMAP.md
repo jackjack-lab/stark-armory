@@ -86,3 +86,6 @@ Piano, nell'ordine 1, 2, 3, 5, 4: 1 = due regimi di volo con modello da aereo. 2
 - [x] 3. Tute nanotech solo come reattore; reattore aderente al petto (3-bis).
 - [x] 5. Recupero dei pezzi: registro con versioni, ritorno da soli, richiamo dal tablet.
 - [x] 4. Giostra 7x7 a grandezza naturale, conversione delle vecchie.
+
+### Ordini in chat (0.10)
+- [x] L'assistente si chiama JARVIS e ascolta la chat, in italiano e in inglese, con tutti gli ordini del tablet. Ogni giocatore ha il suo.

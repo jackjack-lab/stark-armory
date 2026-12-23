@@ -14,11 +14,24 @@ public final class VesperCommand {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        var root = Commands.literal("vesper");
+        // The old name still works.
+        for (String name : new String[]{"jarvis", "vesper"}) {
+            register(dispatcher, name);
+        }
+    }
+
+    private static void register(CommandDispatcher<CommandSourceStack> dispatcher, String command) {
+        var root = Commands.literal(command);
         for (SuitOffers.Answer answer : SuitOffers.Answer.values()) {
             root.then(
                 Commands.literal(answer.name().toLowerCase(Locale.ROOT))
                     .executes(ctx -> SuitOffers.answer(ctx.getSource().getPlayerOrException(), answer) ? 1 : 0)
+                    .then(Commands.argument("rest", StringArgumentType.greedyString()).executes(ctx -> {
+                        com.starkarmory.vesper.VesperChat.order(
+                            ctx.getSource().getPlayerOrException(), answer.name().toLowerCase(Locale.ROOT) + " " + StringArgumentType.getString(ctx, "rest")
+                        );
+                        return 1;
+                    }))
             );
         }
 
@@ -26,6 +39,10 @@ public final class VesperCommand {
             Vesper.rename(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "name"));
             return 1;
         })));
+        root.then(Commands.argument("order", StringArgumentType.greedyString()).executes(ctx -> {
+            com.starkarmory.vesper.VesperChat.order(ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "order"));
+            return 1;
+        }));
         dispatcher.register(root);
     }
 }

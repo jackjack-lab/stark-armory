@@ -4,7 +4,7 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="starkarmory"
-version="0.9"
+version="0.10"
 displayName="Stark Armory"
 authors="jackjack-lab"
 description='''Iron Man armors with cinematic deploy animations, recall implants, protocols and a full progression.

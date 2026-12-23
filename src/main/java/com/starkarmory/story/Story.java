@@ -33,7 +33,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 
-/** The jobs VESPER gives. Nothing here ever happens by itself near a base: every fight starts because a player asked for it. */
+/** The jobs JARVIS gives. Nothing here ever happens by itself near a base: every fight starts because a player asked for it. */
 @EventBusSubscriber(modid = "starkarmory")
 public final class Story {
     static final int TRACE_TICKS = 100;

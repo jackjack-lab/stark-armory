@@ -230,7 +230,7 @@ public final class VesperTests {
     @GameTest(template = "empty")
     public static void theNameIsCleanAndKept(GameTestHelper helper) {
         ServerPlayer player = owner(helper);
-        check(Vesper.name(player).equals("VESPER"), "wrong first name");
+        check(Vesper.name(player).equals("JARVIS"), "wrong first name");
         Vesper.rename(player, "  \u00a7cGiorgio\n  il   calmo e saggio ");
         String name = Vesper.name(player);
         check(name.length() <= Vesper.NAME_LENGTH && name.contains("Giorgio il") && !name.contains("\u00a7") && !name.contains("\n"), "not clean: " + name);
@@ -239,9 +239,16 @@ public final class VesperTests {
         copy.load(data.save());
         check(copy.assistant().equals(name), "not saved: " + copy.assistant());
         copy.load(new CompoundTag());
-        check(copy.assistant().equals("VESPER"), "old worlds have no name: " + copy.assistant());
+        check(copy.assistant().equals("JARVIS"), "old worlds have no name: " + copy.assistant());
+        CompoundTag old = new CompoundTag();
+        old.putString("Assistant", "VESPER");
+        copy.load(old);
+        check(copy.assistant().equals("JARVIS"), "the old default is still there: " + copy.assistant());
+        old.putString("Assistant", "Friday");
+        copy.load(old);
+        check(copy.assistant().equals("Friday"), "a chosen name was lost: " + copy.assistant());
         Vesper.rename(player, "   ");
-        check(Vesper.name(player).equals("VESPER"), "an empty name was accepted");
+        check(Vesper.name(player).equals("JARVIS"), "an empty name was accepted");
         end(helper, player);
     }
 
