@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "tag": "forge:glass"
+    },
+    "C": {
+      "item": "starkarmory:hud_chip"
+    },
+    "A": {
+      "item": "starkarmory:ai_core"
+    },
+    "T": {
+      "tag": "forge:storage_blocks/titanium"
+    },
+    "R": {
+      "tag": "forge:storage_blocks/redstone"
+    }
+  },
+  "pattern": [
+    "GGG",
+    "CAC",
+    "TRT"
+  ],
+  "result": {
+    "item": "starkarmory:holo_table"
+  },
+  "show_notification": true
+}

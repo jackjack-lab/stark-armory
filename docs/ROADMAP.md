@@ -70,7 +70,7 @@ Piano: il client vola, il server decide (`FlightControl`: barrel roll, volo libe
 ### Sessione D
 Piano: 10 = nuove abilita' `nano_*` sul sistema che c'e' (costi in `suit_abilities`), ruota propria sul tasto X, forme disegnate con `Boxes` e la stessa maschera di formazione delle armi. 12 = VESPER prende il posto dei vecchi assistenti: un solo servizio lato server per i comandi, usato da tablet e tavolo olografico; inviti fra giocatori e autodistruzione passano da li'.
 - [x] 10. Nanotecnologia: mega propulsore, scudo blu, pannelli dorsali, assorbi fulmini, arieti, morsa, droni-lama, ruota con i costi.
-- [ ] 12. VESPER
+- [x] 12. VESPER: nome a scelta, battute, tablet con modello girevole e selezione multipla, tavolo olografico 2x2, prestito a un amico, autodistruzione.
 
 ### Note per le sessioni dopo
 - E: la mod non ha mob ne' boss, vanno creati da zero.

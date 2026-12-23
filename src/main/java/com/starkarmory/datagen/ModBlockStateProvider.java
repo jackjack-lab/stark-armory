@@ -34,7 +34,7 @@ public final class ModBlockStateProvider extends BlockStateProvider {
         this.horizontalBlock(
             ModBlocks.CRUDE_WORKBENCH.get(), this.orientable("crude_workbench", "crude_workbench_top", "crude_workbench_front", "crude_workbench_side")
         );
-        this.horizontalBlock(ModBlocks.JARVIS_CORE.get(), this.orientable("jarvis_core", "jarvis_core_top", "jarvis_core_front", "jarvis_core_side"));
+        this.horizontalBlock(ModBlocks.VESPER_CORE.get(), this.orientable("jarvis_core", "jarvis_core_top", "jarvis_core_front", "jarvis_core_side"));
         ModelFile panel = this.models().cubeAll("arc_reactor_panel", this.modLoc("block/arc_reactor_panel"));
         this.getVariantBuilder(ModBlocks.ARC_REACTOR.get())
             .forAllStatesExcept(

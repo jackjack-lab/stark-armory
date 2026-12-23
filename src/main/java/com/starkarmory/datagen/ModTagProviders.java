@@ -44,11 +44,12 @@ public final class ModTagProviders {
                     ModBlocks.HALL_OF_ARMOR.get(),
                     ModBlocks.MECH_CASE.get(),
                     ModBlocks.CAROUSEL.get(),
+                    ModBlocks.HOLO_TABLE.get(),
                     ModBlocks.REPAIR_STATION.get(),
                     ModBlocks.GANTRY.get(),
                     ModBlocks.CRUDE_FRAME.get(),
                     ModBlocks.DRESSING_PLATFORM.get(),
-                    ModBlocks.JARVIS_CORE.get()
+                    ModBlocks.VESPER_CORE.get()
                 );
             this.tag(BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.CRUDE_WORKBENCH.get());
             this.tag(BlockTags.NEEDS_IRON_TOOL)

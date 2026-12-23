@@ -5,8 +5,8 @@ import com.starkarmory.client.armory.ClientArmory;
 import com.starkarmory.client.protocol.ProtocolScreens;
 import com.starkarmory.network.DepositActionPacket;
 import com.starkarmory.network.ModNetwork;
-import com.starkarmory.network.OpenJarvisPacket;
-import com.starkarmory.protocol.JarvisEntry;
+import com.starkarmory.network.OpenCorePacket;
+import com.starkarmory.protocol.CoreEntry;
 import com.starkarmory.suit.ModSuits;
 import com.starkarmory.suit.SuitDefinition;
 import java.util.ArrayList;
@@ -19,19 +19,19 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
-public class JarvisScreen extends Screen {
+public class CoreScreen extends Screen {
     private static final int WIDTH = 260;
     private static final int HEIGHT = 200;
     private static final int ROW_HEIGHT = 20;
     private static final int ROWS = 7;
-    private final OpenJarvisPacket data;
+    private final OpenCorePacket data;
     private boolean registered;
     private int scroll;
     private int left;
     private int top;
 
-    public JarvisScreen(OpenJarvisPacket data) {
-        super(Component.translatable("screen.starkarmory.jarvis"));
+    public CoreScreen(OpenCorePacket data) {
+        super(Component.translatable("screen.starkarmory.core"));
         this.data = data;
     }
 
@@ -41,21 +41,21 @@ public class JarvisScreen extends Screen {
         this.top = (this.height - 200) / 2;
         int y = this.top + 200 - 22;
         int half = 121;
-        Button party = Button.builder(Component.translatable("screen.starkarmory.jarvis.house_party"), button -> {
+        Button party = Button.builder(Component.translatable("screen.starkarmory.core.house_party"), button -> {
             ProtocolScreens.houseParty();
             this.onClose();
         }).bounds(this.left + 6, y, half, 18).build();
         party.active = this.data.linked();
         party.setTooltip(
             Tooltip.create(
-                Component.translatable(this.data.linked() ? "screen.starkarmory.jarvis.house_party.tooltip" : "screen.starkarmory.jarvis.house_party.unlinked")
+                Component.translatable(this.data.linked() ? "screen.starkarmory.core.house_party.tooltip" : "screen.starkarmory.core.house_party.unlinked")
             )
         );
         this.addRenderableWidget(party);
-        Button slate = Button.builder(Component.translatable("screen.starkarmory.jarvis.clean_slate"), button -> ProtocolScreens.confirmCleanSlate(this))
+        Button slate = Button.builder(Component.translatable("screen.starkarmory.core.clean_slate"), button -> ProtocolScreens.confirmCleanSlate(this))
             .bounds(this.left + 260 - 6 - half, y, half, 18)
             .build();
-        slate.setTooltip(Tooltip.create(Component.translatable("screen.starkarmory.jarvis.clean_slate.tooltip")));
+        slate.setTooltip(Tooltip.create(Component.translatable("screen.starkarmory.core.clean_slate.tooltip")));
         this.addRenderableWidget(slate);
         this.addRenderableWidget(
             Button.builder(Component.translatable("screen.starkarmory.deposit"), button -> ModNetwork.sendToServer(new DepositActionPacket(null, false)))
@@ -97,23 +97,23 @@ public class JarvisScreen extends Screen {
     }
 
     private Component tabLabel(boolean page) {
-        return Component.translatable(page ? "screen.starkarmory.jarvis.tab.registered" : "screen.starkarmory.jarvis.tab.gallery");
+        return Component.translatable(page ? "screen.starkarmory.core.tab.registered" : "screen.starkarmory.core.tab.gallery");
     }
 
-    private List<JarvisScreen.Row> rows() {
-        List<JarvisScreen.Row> rows = new ArrayList<>();
+    private List<CoreScreen.Row> rows() {
+        List<CoreScreen.Row> rows = new ArrayList<>();
         if (this.registered) {
             for (ArmoryEntry entry : ClientArmory.suits()) {
                 Component state = Component.translatable("armory.starkarmory.state." + entry.state().name().toLowerCase(Locale.ROOT));
                 String where = entry.pos().getX() + " " + entry.pos().getY() + " " + entry.pos().getZ() + "  " + entry.dimension().getPath();
-                rows.add(new JarvisScreen.Row(entry.suitId(), state, entry.energy(), where));
+                rows.add(new CoreScreen.Row(entry.suitId(), state, entry.energy(), where));
             }
         } else {
-            for (JarvisEntry entry : this.data.entries()) {
+            for (CoreEntry entry : this.data.entries()) {
                 rows.add(
-                    new JarvisScreen.Row(
+                    new CoreScreen.Row(
                         entry.suitId(),
-                        Component.translatable("screen.starkarmory.jarvis.state." + entry.state()),
+                        Component.translatable("screen.starkarmory.core.state." + entry.state()),
                         entry.energy(),
                         entry.pos().getX() + " " + entry.pos().getY() + " " + entry.pos().getZ()
                     )
@@ -141,22 +141,22 @@ public class JarvisScreen extends Screen {
         Component header;
         int headerColor;
         if (this.registered) {
-            header = Component.translatable(ClientArmory.implant() ? "screen.starkarmory.jarvis.implant_on" : "screen.starkarmory.jarvis.implant_off");
+            header = Component.translatable(ClientArmory.implant() ? "screen.starkarmory.core.implant_on" : "screen.starkarmory.core.implant_off");
             headerColor = ClientArmory.implant() ? -10682486 : -10929;
         } else {
             header = this.data.linked()
-                ? Component.translatable("screen.starkarmory.jarvis.linked", this.data.cases())
-                : Component.translatable("screen.starkarmory.jarvis.unlinked");
+                ? Component.translatable("screen.starkarmory.core.linked", this.data.cases())
+                : Component.translatable("screen.starkarmory.core.unlinked");
             headerColor = this.data.linked() ? -10682486 : -10929;
         }
 
         graphics.drawString(this.font, header, this.left + 8, this.top + 19, headerColor, false);
         HoloStyle.panel(graphics, this.left + 6, this.top + 32, 248, 144);
-        List<JarvisScreen.Row> rows = this.rows();
+        List<CoreScreen.Row> rows = this.rows();
         if (rows.isEmpty()) {
             graphics.drawString(
                 this.font,
-                Component.translatable(this.registered ? "screen.starkarmory.jarvis.none_registered" : "screen.starkarmory.jarvis.empty"),
+                Component.translatable(this.registered ? "screen.starkarmory.core.none_registered" : "screen.starkarmory.core.empty"),
                 this.left + 12,
                 this.top + 40,
                 -8743260,
@@ -171,7 +171,7 @@ public class JarvisScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
-    private void renderRow(GuiGraphics graphics, JarvisScreen.Row row, int x, int y) {
+    private void renderRow(GuiGraphics graphics, CoreScreen.Row row, int x, int y) {
         SuitDefinition suit = ModSuits.byId(row.suitId());
         Component name = suit == null ? Component.literal(row.suitId()) : Component.translatable(suit.translationKey());
         graphics.drawString(this.font, this.font.plainSubstrByWidth(name.getString(), 110), x, y + 2, -2558721, false);

@@ -1,5 +1,6 @@
 package com.starkarmory.data;
 
+import com.starkarmory.vesper.Vesper;
 import com.starkarmory.flight.FlightControl;
 import com.starkarmory.gadget.Gadget;
 import com.starkarmory.flight.BodyLean;
@@ -32,6 +33,7 @@ public final class StarkPlayerData {
     private final int[] trials = new int[Gadget.values().length];
     private int glassesTicks;
     private boolean implant;
+    private String assistant = Vesper.DEFAULT_NAME;
     @Nullable
     private UUID lastSuit;
     private final AbilityState abilities = new AbilityState();
@@ -113,6 +115,15 @@ public final class StarkPlayerData {
 
     public void setGlassesTicks(int v) {
         this.glassesTicks = v;
+    }
+
+    /** The name the player gave to the assistant. */
+    public String assistant() {
+        return this.assistant;
+    }
+
+    public void setAssistant(String name) {
+        this.assistant = name;
     }
 
     public boolean implant() {
@@ -242,6 +253,7 @@ public final class StarkPlayerData {
         this.abilities.copyFrom(other.abilities);
         this.implant = other.implant && (!death || CommonConfig.IMPLANT_KEPT_ON_DEATH.get());
         this.lastSuit = other.lastSuit;
+        this.assistant = other.assistant;
         this.flightGranted = !death && other.flightGranted;
         this.flightSpeedOverridden = !death && other.flightSpeedOverridden;
     }
@@ -256,6 +268,7 @@ public final class StarkPlayerData {
         tag.putIntArray("GadgetTrials", this.trials.clone());
         tag.put("Cooldowns", this.abilities.save());
         tag.putBoolean("Implant", this.implant);
+        tag.putString("Assistant", this.assistant);
         if (this.lastSuit != null) {
             tag.putUUID("LastSuit", this.lastSuit);
         }
@@ -279,6 +292,7 @@ public final class StarkPlayerData {
 
         this.abilities.load(tag.getCompound("Cooldowns"));
         this.implant = tag.getBoolean("Implant");
+        this.assistant = Vesper.clean(tag.getString("Assistant"));
         this.lastSuit = tag.hasUUID("LastSuit") ? tag.getUUID("LastSuit") : null;
     }
 

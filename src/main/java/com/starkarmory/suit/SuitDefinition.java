@@ -171,7 +171,7 @@ public final class SuitDefinition {
         private ModelFamily family = ModelFamily.LEGION_STANDARD;
         private Palette palette = Palette.of(10820636, 13936954, 5921376, 10479871);
         private DeployType deployType = DeployType.DRONE;
-        private HudStyle hudStyle = HudStyle.JARVIS;
+        private HudStyle hudStyle = HudStyle.CYAN;
         private final List<ResourceLocation> abilities = new ArrayList<>();
         private ResourceLocation signature;
         private boolean modular;

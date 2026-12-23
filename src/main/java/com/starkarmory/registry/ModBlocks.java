@@ -1,5 +1,6 @@
 package com.starkarmory.registry;
 
+import com.starkarmory.block.HoloTableBlock;
 import com.starkarmory.block.CarouselBlock;
 import com.starkarmory.block.DressingPlatformBlock;
 import com.starkarmory.block.CrudeFrameBlock;
@@ -11,7 +12,7 @@ import com.starkarmory.block.ContainmentBarsBlock;
 import com.starkarmory.block.GantryBlock;
 import com.starkarmory.block.HallOfArmorBlock;
 import com.starkarmory.block.MechCaseBlock;
-import com.starkarmory.block.JarvisCoreBlock;
+import com.starkarmory.block.CoreBlock;
 import com.starkarmory.block.RepairStationBlock;
 import com.starkarmory.block.StarkWorkbenchBlock;
 import java.util.ArrayList;
@@ -76,13 +77,16 @@ public final class ModBlocks {
     public static final RegistryObject<DressingPlatformBlock> DRESSING_PLATFORM = block(
         "dressing_platform", () -> new DressingPlatformBlock(machine().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
     );
-    public static final RegistryObject<JarvisCoreBlock> JARVIS_CORE = block("jarvis_core", () -> new JarvisCoreBlock(machine().lightLevel(s -> 9)));
+    public static final RegistryObject<CoreBlock> VESPER_CORE = block("jarvis_core", () -> new CoreBlock(machine().lightLevel(s -> 9)));
     public static final RegistryObject<HallOfArmorBlock> HALL_OF_ARMOR = registerHall();
     public static final RegistryObject<MechCaseBlock> MECH_CASE = block(
         "mech_case", () -> new MechCaseBlock(machine().noOcclusion().lightLevel(s -> 8).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
     );
     public static final RegistryObject<CarouselBlock> CAROUSEL = block(
         "carousel", () -> new CarouselBlock(machine().noOcclusion().lightLevel(s -> 8).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
+    );
+    public static final RegistryObject<HoloTableBlock> HOLO_TABLE = block(
+        "holo_table", () -> new HoloTableBlock(machine().noOcclusion().lightLevel(s -> 9).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
     );
     public static final RegistryObject<ContainmentBarsBlock> CONTAINMENT_BARS = BLOCKS.register(
         "containment_bars", () -> new ContainmentBarsBlock(Properties.copy(Blocks.IRON_BARS).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion())

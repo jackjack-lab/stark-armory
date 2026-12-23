@@ -171,7 +171,7 @@ public final class ModRecipeProvider extends RecipeProvider {
             .define('T', ModTags.Items.INGOTS_TITANIUM)
             .unlockedBy("has_servo", has(ModItems.SERVO_MOTOR.get()))
             .save(out);
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.JARVIS_CORE.get())
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.VESPER_CORE.get())
             .pattern("THT")
             .pattern("HAH")
             .pattern("THT")

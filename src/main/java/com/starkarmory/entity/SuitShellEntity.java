@@ -1,5 +1,9 @@
 package com.starkarmory.entity;
 
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.monster.Enemy;
+import com.starkarmory.ability.Allegiance;
+import com.starkarmory.vesper.Vesper;
 import com.starkarmory.suit.PlatformSuits;
 import com.starkarmory.entity.ai.Spacing;
 import java.util.Set;
@@ -93,6 +97,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     private static final int TURNING_TICKS = 6;
     private static final int OPENING_TICKS = 18;
     private static final int CLOSING_TICKS = 9;
+    private static final int COUNTDOWN = 60;
     private static final int FLIGHT_TIMEOUT = 900;
     private static final int STUCK_TICKS = 60;
     private static final double LANDING_DISTANCE = 2.5;
@@ -235,6 +240,13 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         return this.ownerId;
     }
 
+    /** Whom it follows and defends: the friend it was sent to, else its owner. */
+    @Nullable
+    public UUID leaderId() {
+        ArmoryRecord record = this.recordId != null && this.level() instanceof ServerLevel level ? ArmorySavedData.get(level.getServer()).get(this.recordId) : null;
+        return record != null && record.lentTo() != null ? record.lentTo() : this.ownerId;
+    }
+
     @Nullable
     public UUID targetId() {
         return this.targetId;
@@ -288,10 +300,11 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
 
     /** Joins the Legion in the first free place. */
     public void follow() {
+        UUID leader = this.leaderId();
         Set<Integer> taken = new HashSet<>();
 
         for (SuitShellEntity other : this.level().getEntitiesOfClass(SuitShellEntity.class, this.getBoundingBox().inflate(96.0))) {
-            if (other != this && other.mode() == ShellMode.LEGION && Objects.equals(other.ownerId, this.ownerId)) {
+            if (other != this && other.mode() == ShellMode.LEGION && Objects.equals(other.leaderId(), leader)) {
                 taken.add(other.formationSlot);
             }
         }
@@ -317,6 +330,15 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         this.setMode(ShellMode.CLEAN_SLATE);
     }
 
+    /** Stays where it is, beeps faster and faster and goes off after three seconds, or a little later in a row of many. */
+    public void selfDestruct(int delay) {
+        // Its record is already closed: only one that comes back from a saved chunk has to vanish for that.
+        this.validated = true;
+        this.cleanSlateDelay = COUNTDOWN + delay;
+        this.setMode(ShellMode.SELF_DESTRUCT);
+        this.setNoGravity(true);
+    }
+
     public void ghost(int ticks) {
         this.noclipTicks = Math.max(this.noclipTicks, ticks);
     }
@@ -339,11 +361,12 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
 
     @Nullable
     public Player ownerNearby(ServerLevel level) {
-        if (this.ownerId == null) {
+        UUID leader = this.leaderId();
+        if (leader == null) {
             return null;
         }
 
-        Player owner = level.getPlayerByUUID(this.ownerId);
+        Player owner = level.getPlayerByUUID(leader);
         return owner != null && owner.isAlive() && !owner.isSpectator() && owner.distanceToSqr(this) < 65536.0 ? owner : null;
     }
 
@@ -479,6 +502,9 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
                 break;
             case CLEAN_SLATE:
                 this.cleanSlateStep((ServerLevel)this.level());
+                break;
+            case SELF_DESTRUCT:
+                this.selfDestructStep((ServerLevel)this.level());
         }
     }
 
@@ -574,6 +600,37 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
                 this.burst(level);
             }
         }
+    }
+
+    private void selfDestructStep(ServerLevel level) {
+        this.setDeltaMovement(Vec3.ZERO);
+        int left = this.cleanSlateDelay - this.modeTicks;
+        if (left > 0) {
+            if (left % Math.max(2, left / 5) == 0) {
+                level.playSound(null, this.blockPosition(), ModSounds.HUD_ALERT.get(), SoundSource.NEUTRAL, 1.0F, 2.0F - Math.min(1.0F, left / 60.0F));
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, this.getX(), this.getY() + this.getBbHeight() * 0.6, this.getZ(), 8, 0.3, 0.5, 0.3, 0.2);
+                level.sendParticles(ParticleTypes.SMOKE, this.getX(), this.getY() + this.getBbHeight() * 0.7, this.getZ(), 4, 0.2, 0.4, 0.2, 0.02);
+            }
+
+            return;
+        }
+
+        // Not an explosion of the world: no block, item or friend is ever touched.
+        Vec3 heart = this.position().add(0.0, this.getBbHeight() / 2.0F, 0.0);
+        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, heart.x, heart.y, heart.z, 1, 0.0, 0.0, 0.0, 0.0);
+        level.sendParticles(ParticleTypes.FLASH, heart.x, heart.y, heart.z, 1, 0.0, 0.0, 0.0, 0.0);
+        level.sendParticles(ParticleTypes.LAVA, heart.x, heart.y, heart.z, 24, 0.4, 0.6, 0.4, 0.0);
+        level.playSound(null, this.blockPosition(), SoundEvents.GENERIC_EXPLODE, SoundSource.NEUTRAL, 2.0F, 0.9F);
+        double radius = CommonConfig.SELF_DESTRUCT_RADIUS.get();
+        for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(radius), e -> e instanceof Enemy && !Allegiance.allies(this, e))) {
+            double part = 1.0 - near.distanceTo(this) / (radius + 1.0);
+            if (part > 0.0) {
+                near.hurt(level.damageSources().explosion(this, this.ownerId == null ? null : level.getPlayerByUUID(this.ownerId)), (float)(CommonConfig.SELF_DESTRUCT_DAMAGE.get() * part));
+            }
+        }
+
+        this.takeItems();
+        this.discard();
     }
 
     private void burst(ServerLevel level) {
@@ -773,7 +830,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     }
 
     protected boolean mayEnter(Player player) {
-        return this.ownerId == null || this.ownerId.equals(player.getUUID()) || player.getUUID().equals(this.targetId);
+        return this.ownerId == null || this.ownerId.equals(player.getUUID()) || player.getUUID().equals(this.leaderId()) || player.getUUID().equals(this.targetId);
     }
 
     public void enter(LivingEntity wearer) {
@@ -898,6 +955,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
                     RecallFx.say(
                         player, scrap ? "message.starkarmory.suit_wrecked" : "message.starkarmory.suit_lost", Component.translatable(suit.translationKey())
                     );
+                    Vesper.remark(player, Vesper.Line.WRECKED, Component.translatable(suit.translationKey()));
                 }
             }
         }

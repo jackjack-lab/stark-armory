@@ -5,7 +5,7 @@ import com.starkarmory.block.HallGallery;
 import com.starkarmory.block.entity.HallOfArmorBlockEntity;
 import com.starkarmory.energy.SuitEnergy;
 import com.starkarmory.network.ModNetwork;
-import com.starkarmory.network.OpenJarvisPacket;
+import com.starkarmory.network.OpenCorePacket;
 import com.starkarmory.suit.SuitDefinition;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,8 +17,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
-public final class JarvisTerminal {
-    private JarvisTerminal() {
+public final class CoreTerminal {
+    private CoreTerminal() {
     }
 
     @Nullable
@@ -31,10 +31,10 @@ public final class JarvisTerminal {
         BlockPos linked = linkedCase(level, core);
         List<HallOfArmorBlockEntity> cases = linked == null ? List.of() : HallGallery.cases(level, linked);
         if (linked != null) {
-            ArmorySavedData.get(player.server).linkJarvis(player.getUUID(), GlobalPos.of(level.dimension(), core));
+            ArmorySavedData.get(player.server).linkCore(player.getUUID(), GlobalPos.of(level.dimension(), core));
         }
 
-        List<JarvisEntry> entries = new ArrayList<>();
+        List<CoreEntry> entries = new ArrayList<>();
         String dimension = level.dimension().location().toString();
 
         for (HallOfArmorBlockEntity hall : cases) {
@@ -42,10 +42,10 @@ public final class JarvisTerminal {
             if (suit != null) {
                 ItemStack chest = hall.rack().get(EquipmentSlot.CHEST);
                 int energy = chest.isEmpty() ? 0 : Math.round(SuitEnergy.ratio(chest) * 1000.0F);
-                entries.add(new JarvisEntry(suit.id(), "hall", energy, dimension, hall.getBlockPos()));
+                entries.add(new CoreEntry(suit.id(), "hall", energy, dimension, hall.getBlockPos()));
             }
         }
 
-        ModNetwork.sendToPlayer(player, new OpenJarvisPacket(core, linked != null, cases.size(), entries));
+        ModNetwork.sendToPlayer(player, new OpenCorePacket(core, linked != null, cases.size(), entries));
     }
 }

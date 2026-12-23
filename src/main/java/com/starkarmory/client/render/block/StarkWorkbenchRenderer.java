@@ -19,21 +19,8 @@ import net.minecraft.world.level.Level;
 
 public class StarkWorkbenchRenderer implements BlockEntityRenderer<StarkWorkbenchBlockEntity> {
     private static final int HOLOGRAM_RGB = 5232895;
-    private static final Map<String, Map<EquipmentSlot, ItemStack>> SUITS = new HashMap<>();
 
     public StarkWorkbenchRenderer(Context context) {
-    }
-
-    private static Map<EquipmentSlot, ItemStack> pieces(SuitDefinition suit) {
-        return SUITS.computeIfAbsent(suit.id(), id -> {
-            Map<EquipmentSlot, ItemStack> pieces = new EnumMap<>(EquipmentSlot.class);
-
-            for (Type type : Type.values()) {
-                pieces.put(type.getSlot(), new ItemStack(ModItems.piece(suit, type)));
-            }
-
-            return pieces;
-        });
     }
 
     public void render(StarkWorkbenchBlockEntity bench, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
@@ -43,7 +30,7 @@ public class StarkWorkbenchRenderer implements BlockEntityRenderer<StarkWorkbenc
             if (suit != null) {
                 float time = (float)level.getGameTime() + partialTick;
                 int alpha = bench.researching() ? 110 + Math.round(60.0F * Mth.sin(time * 0.35F)) : 150;
-                Map<EquipmentSlot, ItemStack> pieces = pieces(suit);
+                Map<EquipmentSlot, ItemStack> pieces = SuitDisplay.pieces(suit);
                 pose.pushPose();
                 pose.translate(0.5, 1.02, 0.5);
                 pose.scale(0.42F, 0.42F, 0.42F);

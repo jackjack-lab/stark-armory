@@ -32,6 +32,9 @@ public final class ArmoryRecord {
     private UUID holder;
     private final NonNullList<ItemStack> snapshot = NonNullList.withSize(4, ItemStack.EMPTY);
     private int energy;
+    /** The friend it was sent to, until it is home again. */
+    @Nullable
+    private UUID lentTo;
 
     public ArmoryRecord(UUID id, UUID owner, String suitId) {
         this.id = id;
@@ -76,6 +79,15 @@ public final class ArmoryRecord {
     @Nullable
     public UUID holder() {
         return this.holder;
+    }
+
+    @Nullable
+    public UUID lentTo() {
+        return this.lentTo;
+    }
+
+    public void lend(@Nullable UUID friend) {
+        this.lentTo = friend;
     }
 
     public int energy() {
@@ -157,6 +169,9 @@ public final class ArmoryRecord {
         this.dimension = dim;
         this.pos = at.immutable();
         this.holder = newHolder;
+        if (newState == ArmoryState.HALL || newState == ArmoryState.DEPOSIT || newState == ArmoryState.DESTROYED) {
+            this.lentTo = null;
+        }
     }
 
     public NonNullList<ItemStack> copySnapshot() {
@@ -202,6 +217,10 @@ public final class ArmoryRecord {
             tag.putUUID("Holder", this.holder);
         }
 
+        if (this.lentTo != null) {
+            tag.putUUID("LentTo", this.lentTo);
+        }
+
         ListTag pieces = new ListTag();
 
         for (ItemStack stack : this.snapshot) {
@@ -226,6 +245,10 @@ public final class ArmoryRecord {
 
             if (tag.hasUUID("Holder")) {
                 record.holder = tag.getUUID("Holder");
+            }
+
+            if (tag.hasUUID("LentTo")) {
+                record.lentTo = tag.getUUID("LentTo");
             }
 
             ListTag pieces = tag.getList("Snapshot", 10);

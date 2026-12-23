@@ -1,5 +1,6 @@
 package com.starkarmory.suit;
 
+import com.starkarmory.command.VesperCommand;
 import com.starkarmory.flight.BoostPhase;
 import com.starkarmory.energy.SuitPowerHandler;
 import com.starkarmory.config.CommonConfig;
@@ -144,5 +145,6 @@ public final class SuitServerEvents {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         StarkCommand.register(event.getDispatcher());
+        VesperCommand.register(event.getDispatcher());
     }
 }

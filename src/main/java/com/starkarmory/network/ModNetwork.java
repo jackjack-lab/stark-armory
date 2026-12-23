@@ -9,7 +9,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL_VERSION = "12";
+    private static final String PROTOCOL_VERSION = "13";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(StarkArmory.id("main"), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
 
     private ModNetwork() {
@@ -67,10 +67,10 @@ public final class ModNetwork {
             .decoder(SyncResearchPacket::decode)
             .consumerMainThread(SyncResearchPacket::handle)
             .add();
-        CHANNEL.messageBuilder(OpenJarvisPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-            .encoder(OpenJarvisPacket::encode)
-            .decoder(OpenJarvisPacket::decode)
-            .consumerMainThread(OpenJarvisPacket::handle)
+        CHANNEL.messageBuilder(OpenCorePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(OpenCorePacket::encode)
+            .decoder(OpenCorePacket::decode)
+            .consumerMainThread(OpenCorePacket::handle)
             .add();
         CHANNEL.messageBuilder(WorkbenchActionPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
             .encoder(WorkbenchActionPacket::encode)
@@ -176,6 +176,21 @@ public final class ModNetwork {
             .encoder(BoostInputPacket::encode)
             .decoder(BoostInputPacket::decode)
             .consumerMainThread(BoostInputPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(VesperOrderPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+            .encoder(VesperOrderPacket::encode)
+            .decoder(VesperOrderPacket::decode)
+            .consumerMainThread(VesperOrderPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(AssistantNamePacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+            .encoder(AssistantNamePacket::encode)
+            .decoder(AssistantNamePacket::decode)
+            .consumerMainThread(AssistantNamePacket::handle)
+            .add();
+        CHANNEL.messageBuilder(TablePagePacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+            .encoder(TablePagePacket::encode)
+            .decoder(TablePagePacket::decode)
+            .consumerMainThread(TablePagePacket::handle)
             .add();
     }
 

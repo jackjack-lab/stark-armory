@@ -1,5 +1,6 @@
 package com.starkarmory.client.hud;
 
+import com.starkarmory.client.armory.ClientArmory;
 import com.starkarmory.client.flight.FreeFlight;
 import net.minecraft.world.entity.EquipmentSlot;
 import com.starkarmory.suit.SuitCapabilities;
@@ -66,7 +67,7 @@ public final class SuitHudOverlay {
                 if (suit != null) {
                     graphics.drawString(
                         font,
-                        Component.translatable("hud.starkarmory.assistant." + suit.hudStyle().name().toLowerCase(Locale.ROOT)),
+                        Component.literal(ClientArmory.assistant()),
                         10,
                         8,
                         HudWidgets.argb(color, 255),

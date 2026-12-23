@@ -1,4 +1,4 @@
-"""Draws the dressing platform, its arms, the crude frame and the carousel."""
+"""Draws the dressing platform, its arms, the crude frame, the carousel and the holographic table."""
 import math, random
 from png import mix, save
 
@@ -122,3 +122,41 @@ def carousel_icon(x, y):
 
 save("entity/carousel.png", 32, 32, carousel)
 save("item/carousel.png", 16, 16, carousel_icon)
+
+
+def holo_table(x, y):
+    u, v = x % 16, y % 16
+    if y < 16 and x < 16:  # casing, a panel with a thin seam
+        return (*(mix((62, 68, 80), DARK, 0.2) if u in (0, 15) or v in (0, 15) else mix((44, 48, 58), DARK, 0.4 + 0.25 * grain(x, y))), 255)
+    if y < 16:  # trim
+        return (*mix((168, 176, 188), STEEL, 0.4 + 0.3 * grain(x, y) + 0.3 * v / 15), 255)
+    if x < 16:  # glass with a grid
+        far = math.hypot(u - 7.5, v - 7.5) / 10.6
+        return (*mix((30, 116, 156) if u % 4 == 0 or v % 4 == 0 else (12, 52, 80), (96, 214, 250), max(0, 0.55 - far) * 0.9), 255)
+    return (*mix((150, 234, 255), (224, 250, 255), 0.5 + 0.5 * grain(x, y)), 255)
+
+
+def holo_table_icon(x, y):
+    rows = """
+................
+......BB........
+.....BBBB.......
+.....BWWB.......
+......BB........
+....B.BB.B......
+...B..BB..B.....
+......BB........
+.....B..B.......
+.SSSSSSSSSSSSSS.
+.SCCCCCCCCCCCCS.
+.DLLLLLLLLLLLLD.
+.DDDDDDDDDDDDDD.
+....DDSSSSDD....
+....DDDDDDDD....
+...SSSSSSSSSS...""".split()
+    ink = {".": (0, 0, 0, 0), "S": (*STEEL, 255), "D": (*DARK, 255), "C": (40, 130, 170, 255), "L": (150, 234, 255, 255), "B": (95, 217, 255, 220), "W": (224, 250, 255, 255)}
+    return ink[rows[y][x]]
+
+
+save("entity/holo_table.png", 32, 32, holo_table)
+save("item/holo_table.png", 16, 16, holo_table_icon)

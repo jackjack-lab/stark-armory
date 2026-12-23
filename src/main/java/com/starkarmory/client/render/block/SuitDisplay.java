@@ -1,5 +1,10 @@
 package com.starkarmory.client.render.block;
 
+import com.starkarmory.registry.ModItems;
+import net.minecraft.world.item.ArmorItem.Type;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.Map;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.starkarmory.block.entity.SuitRack;
@@ -19,7 +24,39 @@ public final class SuitDisplay {
     @Nullable
     private static ArmorStand stand;
 
+    private static final Map<String, Map<EquipmentSlot, ItemStack>> SUITS = new HashMap<>();
+
     private SuitDisplay() {
+    }
+
+    /** A new suit of the kind, only to be looked at. */
+    public static Map<EquipmentSlot, ItemStack> pieces(SuitDefinition suit) {
+        return SUITS.computeIfAbsent(suit.id(), id -> {
+            Map<EquipmentSlot, ItemStack> pieces = new EnumMap<>(EquipmentSlot.class);
+            for (Type type : Type.values()) {
+                pieces.put(type.getSlot(), new ItemStack(ModItems.piece(suit, type)));
+            }
+
+            return pieces;
+        });
+    }
+
+    /** The whole suit in the room of a case, feet at the origin, turned by yaw; see-through when argb is not zero. */
+    public static void model(Level level, SuitDefinition suit, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int argb) {
+        Map<EquipmentSlot, ItemStack> pieces = pieces(suit);
+        if (argb != 0) {
+            SuitArmorRenderer.beginHologram(argb);
+        }
+
+        try {
+            renderInCase(
+                level, suit, suit.mech() ? SuitFit.Room.BIG : SuitFit.Room.SLIM, slot -> pieces.getOrDefault(slot, ItemStack.EMPTY), yaw, partialTick, pose, buffers, 15728880
+            );
+        } finally {
+            if (argb != 0) {
+                SuitArmorRenderer.endHologram();
+            }
+        }
     }
 
     private static ArmorStand stand(Level level) {

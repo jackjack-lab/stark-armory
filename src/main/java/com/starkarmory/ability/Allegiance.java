@@ -16,7 +16,7 @@ public final class Allegiance {
         if (entity instanceof Player player) {
             return player.getUUID();
         } else if (entity instanceof SuitShellEntity shell) {
-            return shell.ownerId();
+            return shell.leaderId();
         } else {
             return entity instanceof OwnableEntity pet ? pet.getOwnerUUID() : null;
         }
@@ -34,6 +34,12 @@ public final class Allegiance {
 
     public static boolean allies(@Nullable Entity a, @Nullable Entity b) {
         UUID side = side(a);
-        return side != null && side.equals(side(b));
+        return side != null && side.equals(side(b)) || lent(a, b) || lent(b, a);
+    }
+
+    /** A suit sent to a friend still knows its owner. */
+    private static boolean lent(@Nullable Entity suit, @Nullable Entity other) {
+        UUID owner = suit instanceof SuitShellEntity shell ? shell.ownerId() : null;
+        return owner != null && (owner.equals(side(other)) || other instanceof SuitShellEntity shell && owner.equals(shell.ownerId()));
     }
 }

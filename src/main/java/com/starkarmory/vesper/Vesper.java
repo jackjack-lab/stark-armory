@@ -1,0 +1,108 @@
+package com.starkarmory.vesper;
+
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.MinecraftServer;
+import java.util.UUID;
+import com.starkarmory.armory.ArmorySync;
+import com.starkarmory.config.CommonConfig;
+import com.starkarmory.data.StarkPlayerData;
+import com.starkarmory.recall.RecallFx;
+import com.starkarmory.registry.ModBlocks;
+import com.starkarmory.registry.ModItems;
+import java.util.Locale;
+import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+
+/** The assistant's voice: one name for each player and a handful of remarks for each occasion. */
+public final class Vesper {
+    public static final String DEFAULT_NAME = "VESPER";
+    public static final int NAME_LENGTH = 16;
+    private static final int REACH = 6;
+
+    /** An occasion and how many remarks there are for it: vesper.starkarmory.[line].[from 1]. */
+    public enum Line {
+        HELLO(4),
+        CALLED(3),
+        HOME(3),
+        FOLLOW(3),
+        DEFEND(3),
+        OFFERED(2),
+        SENT(2),
+        DECLINED(2),
+        TAKEN_BACK(2),
+        DESTRUCT(3),
+        WRECKED(3),
+        RENAMED(3);
+
+        private final int count;
+
+        Line(int count) {
+            this.count = count;
+        }
+    }
+
+    private Vesper() {
+    }
+
+    /** Fit to be shown: no formatting codes, no line breaks, never empty. */
+    public static String clean(String name) {
+        String plain = SharedConstants.filterText(name).strip().replaceAll("\\s+", " ");
+        plain = plain.length() > NAME_LENGTH ? plain.substring(0, NAME_LENGTH).strip() : plain;
+        return plain.isEmpty() ? DEFAULT_NAME : plain;
+    }
+
+    public static String name(ServerPlayer player) {
+        return StarkPlayerData.get(player).map(StarkPlayerData::assistant).orElse(DEFAULT_NAME);
+    }
+
+    /** Somebody in the game right now, in any dimension. */
+    @Nullable
+    public static ServerPlayer online(MinecraftServer server, @Nullable UUID id) {
+        if (id != null) {
+            for (ServerLevel level : server.getAllLevels()) {
+                if (level.getPlayerByUUID(id) instanceof ServerPlayer player) {
+                    return player;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public static void rename(ServerPlayer player, String name) {
+        String clean = clean(name);
+        if (!clean.equals(name(player))) {
+            StarkPlayerData.get(player).ifPresent(stark -> stark.setAssistant(clean));
+            ArmorySync.markDirty(player.getUUID());
+            remark(player, Line.RENAMED, clean);
+        }
+    }
+
+    public static void say(ServerPlayer player, Component text, boolean alert) {
+        RecallFx.hud(player, Component.translatable("vesper.starkarmory.says", name(player), text), alert);
+    }
+
+    public static void remark(ServerPlayer player, Line line, Object... args) {
+        if (CommonConfig.VESPER_REMARKS.get()) {
+            int pick = 1 + player.getRandom().nextInt(line.count);
+            say(player, Component.translatable("vesper.starkarmory." + line.name().toLowerCase(Locale.ROOT) + "." + pick, args), false);
+        }
+    }
+
+    /** Orders need a tablet in the inventory, or a core or holographic table close by. */
+    public static boolean linked(ServerPlayer player) {
+        if (player.getInventory().hasAnyMatching(stack -> stack.is(ModItems.ARMORY_TABLET.get()))) {
+            return true;
+        }
+
+        BlockPos at = player.blockPosition();
+        return BlockPos.betweenClosedStream(at.offset(-REACH, -REACH, -REACH), at.offset(REACH, REACH, REACH))
+            .anyMatch(
+                pos -> player.level().isLoaded(pos)
+                    && (player.level().getBlockState(pos).is(ModBlocks.VESPER_CORE.get()) || player.level().getBlockState(pos).is(ModBlocks.HOLO_TABLE.get()))
+            );
+    }
+}

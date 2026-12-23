@@ -1,5 +1,19 @@
 # Versioni
 
+## 0.7 (23/12/2026)
+
+**Nanotecnologia** (Mk50, Mk85, Bleeding Edge)
+- Nuova ruota delle forme con i costi in naniti, sul tasto X.
+- Mega propulsore, scudo di energia blu che si incrina, pannelli dorsali con raggi, assorbi fulmini, arieti, morsa e droni-lama.
+
+**VESPER, il nuovo assistente**
+- Prende il posto dei vecchi assistenti. Il nome lo scegli tu, dal tablet o con /vesper name.
+- Tablet dell'Armeria rifatto: elenco delle tute con stato, carica e posizione, modello 3D da girare, selezione multipla.
+- Ordini: chiama, a casa, segui, difendi, invia a un giocatore, autodistruggi (tenendo premuto 2 secondi, senza danni ai blocchi; il progetto resta).
+- Prestito a un amico: riceve l'offerta in chat e sceglie se indossarla, farsi difendere o rifiutare. Puoi richiamarla sempre, e se la toglie o esce torna a casa da sola.
+- Shift + B su un altro giocatore ora chiede sempre il suo consenso.
+- Nuovo Tavolo olografico 2x2: tute in grande, mappa in rilievo della zona, energia dei reattori, missioni.
+
 ## 0.6 (23/12/2026)
 
 - Volo più morbido: le virate seguono un arco e la camera si inclina con la tuta (regolabile o disattivabile).

@@ -175,7 +175,7 @@
               "recipe": "starkarmory:hud_chip"
             },
             "# AI core",
-            "The brain of the Legion suits, the modular suits and the JARVIS core.",
+            "The brain of the Legion suits, the modular suits and the VESPER core.",
             {
               "recipe": "starkarmory:ai_core"
             },
@@ -491,8 +491,8 @@
             "---",
             "Every case has an energy store that charges the chestplate on display. Side-by-side cases share their energy: one Arc Reactor next to one of them powers the whole gallery.",
             "A registered suit leaves its case when you call it and flies back there when you send it home.",
-            "Place a {item:starkarmory:jarvis_core} against a case to oversee the whole gallery, see {entry:protocols/jarvis|JARVIS Core}.",
-            "If you die, the suit you wear and every deployed one go back to your cases with the damage and energy they had, even from another dimension. With no free case they go to the **deposit**: take them back with the {item:starkarmory:armory_tablet} or from the JARVIS Core.",
+            "Place a {item:starkarmory:jarvis_core} against a case to oversee the whole gallery, see {entry:protocols/core|VESPER Core}.",
+            "If you die, the suit you wear and every deployed one go back to your cases with the damage and energy they had, even from another dimension. With no free case they go to the **deposit**: take them back with the {item:starkarmory:armory_tablet} or from the VESPER Core.",
             {
               "recipe": "starkarmory:armory_tablet"
             }
@@ -560,7 +560,7 @@
           "title": "HUD and Visor",
           "icon": "starkarmory:hud_chip",
           "content": [
-            "With the helmet closed, in first person, the visor shows altitude, speed, energy, piece integrity, a compass and the assistant's messages, from JARVIS or FRIDAY.",
+            "With the helmet closed, in first person, the visor shows altitude, speed, energy, piece integrity, a compass and the messages of VESPER, your assistant.",
             "- {key:key.starkarmory.toggle_hud} hides or shows it.",
             "- {key:key.starkarmory.faceplate} opens the faceplate, which lifts forward and bares the face. With it open the visor is off. Nanotech suits pull back the whole helmet.",
             "- From the Mk6 on, a closed suit is watertight. Underwater, opening the faceplate or losing a piece lets the water in and your air runs out; close it and the air comes back.",
@@ -670,7 +670,7 @@
           "title": "Registering a Suit",
           "icon": "starkarmory:mark_42_chestplate",
           "content": [
-            "A registered suit is **yours**: you call it, send it to others, give it orders and find it in the JARVIS terminal.",
+            "A registered suit is **yours**: you call it, send it to others, give it orders and find it in the VESPER terminal.",
             "There are two ways, both with the implants installed:",
             "- with a piece in hand, {key:key.sneak} + right-click: registers the four pieces of that suit you wear or carry;",
             "- {key:key.sneak} + right-click with an empty hand on a Hall of Armor case holding the complete suit.",
@@ -685,7 +685,7 @@
             "With the implants and a registered suit:",
             "- tap {key:key.starkarmory.recall}: the last suit you used comes to you;",
             "- hold {key:key.starkarmory.recall}: the **suit wheel** opens; pick the one to call and release;",
-            "- {key:key.sneak} + {key:key.starkarmory.recall} while looking at another player within 32 blocks: the suit flies onto them. The server may ask them to accept by crouching.",
+            "- {key:key.sneak} + {key:key.starkarmory.recall} looking at another player within 32 blocks: you offer it to them, see {entry:protocols/lending|Lending a suit}.",
             "---",
             "A suit only answers if it is in a case, standing somewhere or folded into the nanotech reactor. In your inventory, in a chest or on the ground it is **loose** and cannot fly to you.",
             "If it is very far away, it appears in the air a few dozen blocks from you and flies over.",
@@ -767,7 +767,7 @@
           "icon": "starkarmory:hall_of_armor",
           "content": [
             "Every registered suit has a state: in its case, worn, in flight, standing alone, stowed (nanotech), loose or destroyed.",
-            "- You see it on the suit wheel and in the **My suits** tab of the JARVIS terminal.",
+            "- You see it on the suit wheel and in the **My suits** tab of the VESPER terminal.",
             "- **Loose** means it is in an inventory, a chest or on the ground: put it back in a case or wear it and it can be reached again.",
             "- **Destroyed** means it was reduced to scrap: repair the pieces at the station and wear it again."
           ]
@@ -780,8 +780,8 @@
       "icon": "starkarmory:jarvis_core",
       "entries": [
         {
-          "id": "jarvis",
-          "title": "JARVIS Core",
+          "id": "core",
+          "title": "VESPER Core",
           "icon": "starkarmory:jarvis_core",
           "content": [
             {
@@ -793,6 +793,40 @@
             "- **Gallery**: the suits on display in the linked cases, with their charge;",
             "- **My suits**: every registered suit, where it is and how it is doing, and whether you have the implants.",
             "It also has the buttons for the **House Party** and **Clean Slate** protocols."
+          ]
+        },
+        {
+          "id": "vesper",
+          "title": "VESPER, the assistant",
+          "icon": "starkarmory:armory_tablet",
+          "content": [
+            "VESPER greets you, comments and has your orders carried out. You choose the name: click it at the top left of the {item:starkarmory:armory_tablet}, or type /vesper name followed by the new one.",
+            "The tablet lists your registered suits with state, charge and position. Click the ones you want, even several, and drag the model to turn it.",
+            "---",
+            "# Orders",
+            "- **Call**: just one, with the implants, assembles on your body; without implants it lands in front of you and opens. If you pick more, they land around you.",
+            "- **Go home**: back to its case, even if it is scattered in your inventory, in the deposit or on a friend.",
+            "- **Follow** and **Defend**: only for suits that can move on their own, see {entry:protocols/sentry|Sentry mode}.",
+            "- **Send to...**: offers it to another player, see {entry:protocols/lending|Lending a suit}.",
+            "- **Self-destruct**: hold for 2 seconds. After a countdown the suit blows up and hits only hostile mobs nearby: no damage to blocks, players or animals. The suit is lost, its blueprint stays unlocked.",
+            "---",
+            "The same orders work from the {item:starkarmory:holo_table}, and only for suits of yours."
+          ]
+        },
+        {
+          "id": "holo_table",
+          "title": "Holographic Table",
+          "icon": "starkarmory:holo_table",
+          "content": [
+            {
+              "recipe": "starkarmory:holo_table"
+            },
+            "It takes 2x2 blocks. Right click opens the screen, crouching changes the page shown above it:",
+            "- **Suits**: your suits at full size, one at a time, with the others around;",
+            "- **Map**: the ground in relief within 32 blocks and where the suits are;",
+            "- **Energy**: the reactors that reach it, how full they are, how much they make and how much they send through the air;",
+            "- **Missions**: what VESPER has entrusted to you.",
+            "Every player looking at it sees their own suits."
           ]
         },
         {
@@ -815,6 +849,20 @@
             "- **Follow me**: they follow you in flight and fight at your side.",
             "- **Guard this area**: they stand guard around you.",
             "- **Return to the Hall**: they fly back to their cases."
+          ]
+        },
+        {
+          "id": "lending",
+          "title": "Lending a suit",
+          "icon": "minecraft:player_head",
+          "content": [
+            "Pick **Send to...** on the tablet, or press {key:key.sneak} + {key:key.starkarmory.recall} looking at a player within 32 blocks. They get the offer in chat and choose:",
+            "- **Wear it**: the suit comes and lets them in;",
+            "- **Defend me**: it follows and protects them; they can still step in with a right click;",
+            "- **No, thanks**.",
+            "Nothing leaves before they accept. The offer runs out after 45 seconds.",
+            "---",
+            "The suit stays yours: **Go home** calls it back whenever you want, even while they are wearing it. A borrower cannot keep it: if they take off a piece, throw it away, die or leave the game, it goes back to your case on its own."
           ]
         },
         {
@@ -853,7 +901,7 @@
             "---",
             "# How to start it",
             "- hold {key:key.starkarmory.recall}, leave the cursor in the middle of the wheel and wait for the bar to fill, about 3 seconds;",
-            "- or press **House Party** in the JARVIS terminal.",
+            "- or press **House Party** in the VESPER terminal.",
             "At most 16 take off at once."
           ]
         },
@@ -864,7 +912,7 @@
           "content": [
             "Dismisses the deployed Legion suits for good: they climb high and burst into fireworks. They break no blocks and hurt no one, but **you lose them**.",
             "- Hold {key:key.sneak} + {key:key.starkarmory.recall} for 3 seconds, then confirm;",
-            "- or press **Clean Slate** in the JARVIS terminal, which asks for confirmation."
+            "- or press **Clean Slate** in the VESPER terminal, which asks for confirmation."
           ]
         }
       ]
@@ -1034,8 +1082,8 @@
     "mark_42": "The first suit that flies to you piece by piece wherever you are, and that you can pilot from afar. Its rocket punch flies out, strikes and returns to the wrist.",
     "mark_43": "The Mk42 perfected: it locks on almost instantly. Its armor-piercing missiles go straight through any protection.",
     "mark_44": "A colossal mech that comes down from the sky in a pod. Besides punching and grabbing, it can shut an enemy inside a cage of bars.",
-    "mark_45": "The first with FRIDAY in the helmet. Its threat scan makes every hostile nearby glow, even through walls.",
-    "mark_46": "Made for duels: FRIDAY studies whoever attacks you and after a few blows shows you how to beat them. It also carries a wrist shield.",
+    "mark_45": "The first with VESPER in the helmet. Its threat scan makes every hostile nearby glow, even through walls.",
+    "mark_46": "Made for duels: VESPER studies whoever attacks you and after a few blows shows you how to beat them. It also carries a wrist shield.",
     "mark_47": "It can be piloted from afar like the Mk42. Its welding drones rebuild blocks destroyed by explosions.",
     "mark_48": "The second Hulkbuster: nimbler than the first, with a reactor array that recharges by itself. From its whole body it fires a 360° repulsor nova.",
     "mark_49": "A rescue suit: rather than fight, it protects. Its dome heals allies and stops projectiles.",

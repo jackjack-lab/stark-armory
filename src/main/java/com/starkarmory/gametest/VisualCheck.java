@@ -385,6 +385,87 @@ public final class VisualCheck {
         });
     }
 
+    /** The table on each of its pages, the screens and a self-destruct. */
+    private static void vesper() {
+        net.minecraft.core.BlockPos main = new net.minecraft.core.BlockPos(0, -60, 0);
+        String[] suits = {"mark_7", "mark_42", "war_machine_mk1", "mark_50", "mark_17", "mark_5", "mark_3", "mark_85", "mark_1"};
+        UUID[] ids = new UUID[suits.length];
+        server(1, p -> {
+            p.getInventory().clearContent();
+            strip(p);
+            p.setGameMode(GameType.SPECTATOR);
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(6000L);
+            level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+            com.starkarmory.registry.ModBlocks.HOLO_TABLE.get().build(level, main, net.minecraft.core.Direction.SOUTH);
+            for (int i = 0; i < 3; i++) {
+                level.setBlockAndUpdate(new net.minecraft.core.BlockPos(-6 - i, -60, -4), com.starkarmory.registry.ModBlocks.ARC_REACTOR.get().defaultBlockState());
+            }
+
+            level.setBlockAndUpdate(new net.minecraft.core.BlockPos(7, -60, -5), com.starkarmory.registry.ModBlocks.ARC_REACTOR.get().defaultBlockState());
+            for (int i = 0; i < 12; i++) {
+                for (int h = 0; h < 6 - i / 2; h++) {
+                    level.setBlockAndUpdate(new net.minecraft.core.BlockPos(-20 + i, -60 + h, -18 + i % 5), net.minecraft.world.level.block.Blocks.MOSSY_COBBLESTONE.defaultBlockState());
+                    level.setBlockAndUpdate(new net.minecraft.core.BlockPos(12 + i % 6, -60 + h, -14 + i), net.minecraft.world.level.block.Blocks.RED_TERRACOTTA.defaultBlockState());
+                }
+            }
+
+            com.starkarmory.armory.ArmorySavedData data = com.starkarmory.armory.ArmorySavedData.get(p.server);
+            for (int i = 0; i < suits.length; i++) {
+                var suit = TestSuits.suit(suits[i]);
+                ids[i] = UUID.randomUUID();
+                var record = data.create(ids[i], p.getUUID(), suit);
+                var items = TestSuits.items(suit);
+                com.starkarmory.energy.SuitEnergy.set(items.get(1), com.starkarmory.energy.SuitEnergy.capacity(items.get(1)) * (i + 1) / 9);
+                record.setHall(level.dimension(), new net.minecraft.core.BlockPos(-24 + i * 6, -60, 12 - i * 4), items);
+                if (i == 6) {
+                    record.setDestroyed(level.dimension(), record.pos(), java.util.List.of());
+                } else if (i == 4) {
+                    record.setLoose(level.dimension(), record.pos());
+                    record.lend(p.getUUID());
+                }
+
+                data.changed(record);
+            }
+        });
+        at(3, () -> {
+            MC.options.hideGui = true;
+            MC.options.setCameraType(CameraType.FIRST_PERSON);
+        });
+        server(10, p -> p.teleportTo(p.serverLevel(), 1.9, -59.9, 4.0, 164.0F, 10.0F));
+        shoot(60, "vesper_table_suits");
+        for (int page = 1; page < 4; page++) {
+            int shown = page;
+            server(40 + page * 25, p -> ((com.starkarmory.block.entity.HoloTableBlockEntity)p.serverLevel().getBlockEntity(main)).show(shown));
+            shoot(62 + page * 25, "vesper_table_" + new String[]{"", "map", "energy", "missions"}[page]);
+        }
+
+        server(140, p -> ((com.starkarmory.block.entity.HoloTableBlockEntity)p.serverLevel().getBlockEntity(main)).show(0));
+        for (int page = 0; page < 5; page++) {
+            int shown = page;
+            at(150 + page * 12, () -> {
+                var screen = new com.starkarmory.client.screen.VesperScreen(shown == 4 ? null : main);
+                MC.setScreen(screen);
+                if (shown < 4) {
+                    screen.turnTo(shown);
+                }
+
+                screen.choose(ids[2]);
+                screen.choose(ids[shown == 4 ? 3 : 0]);
+                shot = "vesper_screen_" + shown;
+            });
+        }
+
+        server(215, p -> {
+            ServerLevel level = p.serverLevel();
+            var shell = com.starkarmory.entity.SuitShellEntity.create(level, TestSuits.suit("mark_7"), TestSuits.items(TestSuits.suit("mark_7")), new Vec3(4.5, -60.0, 1.0), 0.0F, null, p.getUUID());
+            level.addFreshEntity(shell);
+            shell.selfDestruct(0);
+        });
+        shoot(262, "vesper_countdown");
+        shoot(278, "vesper_boom");
+    }
+
     /** At rest, turning, by night, and its screen. */
     private static void carousel() {
         net.minecraft.core.BlockPos middle = new net.minecraft.core.BlockPos(0, -60, 0);
@@ -796,6 +877,11 @@ public final class VisualCheck {
             return;
         }
 
+        if ("vesper".equals(wanted)) {
+            vesper();
+            return;
+        }
+
         if ("carousel".equals(wanted)) {
             carousel();
             return;
@@ -842,8 +928,6 @@ public final class VisualCheck {
                 new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_42", 2, 0, 900, false)
             ))));
             shoot(20, "deposit");
-            server(22, p -> p.getInventory().setItem(0, new ItemStack(com.starkarmory.registry.ModItems.ARMORY_TABLET.get())));
-            shoot(40, "deposit_tablet");
             return;
         }
 

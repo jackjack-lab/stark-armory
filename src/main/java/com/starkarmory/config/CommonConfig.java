@@ -52,7 +52,10 @@ public final class CommonConfig {
     public static final IntValue NANITE_REPAIR_PER_ITEM;
     public static final IntValue RECALL_FAR_DISTANCE;
     public static final IntValue RECALL_SPAWN_DISTANCE;
-    public static final BooleanValue ALLY_RECALL_CONFIRM;
+    public static final IntValue OFFER_SECONDS;
+    public static final BooleanValue VESPER_REMARKS;
+    public static final IntValue SELF_DESTRUCT_DAMAGE;
+    public static final IntValue SELF_DESTRUCT_RADIUS;
     public static final BooleanValue IMPLANT_KEPT_ON_DEATH;
     public static final BooleanValue SUITS_RETURN_ON_DEATH;
     public static final IntValue AUTOCATCH_FALL_DISTANCE;
@@ -255,7 +258,6 @@ public final class CommonConfig {
             .defineInRange("farDistance", 256, 16, 100000);
         RECALL_SPAWN_DISTANCE = b.comment("How far away pieces of a distant suit appear (capped by the server view distance)")
             .defineInRange("spawnDistance", 64, 16, 256);
-        ALLY_RECALL_CONFIRM = b.comment("Sending a suit onto another player (Shift+B) needs them to crouch to accept").define("allyRecallConfirm", false);
         SUITS_RETURN_ON_DEATH = b.comment(
                 "When a player dies the worn suit and all deployed ones go back to the Hall of Armor, or to the deposit if no case is free;",
                 "this also happens with keepInventory"
@@ -287,7 +289,7 @@ public final class CommonConfig {
         b.pop();
         b.push("protocols");
         LEGION_MAX = b.comment("Most Legion suits the House Party protocol deploys at once").defineInRange("legionMax", 16, 1, 64);
-        LEGION_MIN_FOR_HOUSE_PARTY = b.comment("Registered Legion suits needed before JARVIS starts the House Party protocol")
+        LEGION_MIN_FOR_HOUSE_PARTY = b.comment("Registered Legion suits needed before VESPER starts the House Party protocol")
             .defineInRange("legionMinimum", 6, 1, 64);
         DESTROYED_SUITS_LEAVE_SCRAP = b.comment(
                 "A suit destroyed while fighting on its own drops its pieces as scrap to repair;", "when false the suit is lost"
@@ -301,6 +303,13 @@ public final class CommonConfig {
         SENTRY_RANGE = b.comment("Radius in blocks a sentry suit guards").defineInRange("sentryRange", 16, 4, 64);
         REMOTE_PILOT_RANGE = b.comment("Farthest a suit can be piloted from a distance (also capped by the view distance)")
             .defineInRange("remotePilotRange", 96, 16, 256);
+        b.pop();
+        b.push("assistant");
+        VESPER_REMARKS = b.comment("Whether VESPER comments on what happens to the suits").define("remarks", true);
+        OFFER_SECONDS = b.comment("Seconds a player has to accept a suit sent by a friend").defineInRange("offerSeconds", 45, 5, 600);
+        SELF_DESTRUCT_DAMAGE = b.comment("Damage a suit that blows itself up does to hostile mobs at its center; it never touches blocks, players or pets")
+            .defineInRange("selfDestructDamage", 24, 0, 1000);
+        SELF_DESTRUCT_RADIUS = b.comment("Blocks its blast reaches").defineInRange("selfDestructRadius", 5, 1, 16);
         b.pop();
         b.push("suits");
         NANO_GAUNTLET_ENABLED = b.comment("Whether the Mk85 Nano Gauntlet (wipes out hostile mobs in a wide radius) can be used")

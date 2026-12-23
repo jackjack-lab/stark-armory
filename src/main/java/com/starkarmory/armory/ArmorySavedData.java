@@ -1,7 +1,7 @@
 package com.starkarmory.armory;
 
 import com.starkarmory.block.entity.SuitRack;
-import com.starkarmory.protocol.JarvisTerminal;
+import com.starkarmory.protocol.CoreTerminal;
 import com.starkarmory.registry.ModBlocks;
 import com.starkarmory.suit.SuitDefinition;
 import java.util.ArrayList;
@@ -29,7 +29,7 @@ import org.jetbrains.annotations.Nullable;
 public final class ArmorySavedData extends SavedData {
     private static final String NAME = "starkarmory_armory";
     private final Map<UUID, ArmoryRecord> records = new LinkedHashMap<>();
-    private final Map<UUID, GlobalPos> jarvis = new HashMap<>();
+    private final Map<UUID, GlobalPos> cores = new HashMap<>();
     /** Every known case, also in chunks that are not loaded. */
     private final Map<GlobalPos, Hall> halls = new LinkedHashMap<>();
     private final Map<UUID, SuitDeposit> deposit = new LinkedHashMap<>();
@@ -72,23 +72,23 @@ public final class ArmorySavedData extends SavedData {
         return record;
     }
 
-    public void linkJarvis(UUID owner, GlobalPos core) {
-        if (!core.equals(this.jarvis.put(owner, core))) {
+    public void linkCore(UUID owner, GlobalPos core) {
+        if (!core.equals(this.cores.put(owner, core))) {
             this.setDirty();
         }
     }
 
-    public boolean jarvisLinked(UUID owner, MinecraftServer server) {
-        GlobalPos core = this.jarvis.get(owner);
+    public boolean coreLinked(UUID owner, MinecraftServer server) {
+        GlobalPos core = this.cores.get(owner);
         if (core == null) {
             return false;
         }
 
         ServerLevel level = server.getLevel(core.dimension());
         if (level != null && level.isLoaded(core.pos())) {
-            boolean linked = level.getBlockState(core.pos()).is(ModBlocks.JARVIS_CORE.get()) && JarvisTerminal.linkedCase(level, core.pos()) != null;
+            boolean linked = level.getBlockState(core.pos()).is(ModBlocks.VESPER_CORE.get()) && CoreTerminal.linkedCase(level, core.pos()) != null;
             if (!linked) {
-                this.jarvis.remove(owner);
+                this.cores.remove(owner);
                 this.setDirty();
             }
 
@@ -193,7 +193,7 @@ public final class ArmorySavedData extends SavedData {
 
         tag.put("Suits", list);
         ListTag cores = new ListTag();
-        this.jarvis.forEach((owner, core) -> GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, core).result().ifPresent(pos -> {
+        this.cores.forEach((owner, core) -> GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, core).result().ifPresent(pos -> {
             CompoundTag entry = new CompoundTag();
             entry.putUUID("Owner", owner);
             entry.put("Core", pos);
@@ -235,7 +235,7 @@ public final class ArmorySavedData extends SavedData {
         for (int i = 0; i < cores.size(); i++) {
             CompoundTag entry = cores.getCompound(i);
             if (entry.hasUUID("Owner")) {
-                GlobalPos.CODEC.parse(NbtOps.INSTANCE, entry.get("Core")).result().ifPresent(core -> data.jarvis.put(entry.getUUID("Owner"), core));
+                GlobalPos.CODEC.parse(NbtOps.INSTANCE, entry.get("Core")).result().ifPresent(core -> data.cores.put(entry.getUUID("Owner"), core));
             }
         }
 

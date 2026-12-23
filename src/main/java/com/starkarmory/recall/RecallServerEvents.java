@@ -1,5 +1,7 @@
 package com.starkarmory.recall;
 
+import com.starkarmory.vesper.VesperOrders;
+import com.starkarmory.vesper.Vesper;
 import com.starkarmory.armory.ArmoryHalls;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.ArmorySync;
@@ -56,9 +58,6 @@ public final class RecallServerEvents {
             }
 
             ArmorySync.flush(event.getServer());
-            if (event.getServer().getTickCount() % 200 == 0) {
-                AllyRequests.prune(event.getServer().overworld().getGameTime());
-            }
         }
     }
 
@@ -71,7 +70,7 @@ public final class RecallServerEvents {
             }
 
             StarkPlayerData.get(player).ifPresent(stark -> ArmoryTracker.tick(player, stark));
-            AllyRequests.tick(player);
+            Lending.tick(player);
             AutoCatch.tick(player);
         }
     }
@@ -80,6 +79,9 @@ public final class RecallServerEvents {
     public static void onLogin(PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             ArmorySync.send(player);
+            if (!ArmorySavedData.get(player.server).owned(player.getUUID()).isEmpty()) {
+                Vesper.remark(player, Vesper.Line.HELLO, player.getDisplayName());
+            }
         }
     }
 
@@ -120,7 +122,8 @@ public final class RecallServerEvents {
         LOADED.clear();
         ArmorySync.clear();
         RemotePilot.clear();
-        AllyRequests.clear();
+        SuitOffers.clear();
+        VesperOrders.clear();
         AutoCatch.clear();
     }
 }

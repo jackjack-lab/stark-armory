@@ -1,5 +1,6 @@
 package com.starkarmory.client;
 
+import com.starkarmory.client.render.block.HoloTableRenderer;
 import com.starkarmory.client.render.NanoShapesLayer;
 import com.starkarmory.client.render.block.CarouselRenderer;
 import com.starkarmory.client.render.block.DressingPlatformRenderer;
@@ -120,6 +121,7 @@ public final class ClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.GANTRY.get(), GantryRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CRUDE_FRAME.get(), CrudeFrameRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.DRESSING_PLATFORM.get(), DressingPlatformRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.HOLO_TABLE.get(), HoloTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CAROUSEL.get(), CarouselRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ARC_REACTOR.get(), ArcReactorRenderer::new);
     }

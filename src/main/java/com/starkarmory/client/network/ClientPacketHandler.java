@@ -24,9 +24,9 @@ import com.starkarmory.client.hud.HudMessages;
 import com.starkarmory.client.hud.PieceHud;
 import com.starkarmory.client.protocol.RemoteView;
 import com.starkarmory.client.research.ClientResearch;
-import com.starkarmory.client.screen.JarvisScreen;
+import com.starkarmory.client.screen.CoreScreen;
 import com.starkarmory.flight.FlightState;
-import com.starkarmory.network.OpenJarvisPacket;
+import com.starkarmory.network.OpenCorePacket;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
@@ -67,8 +67,8 @@ public final class ClientPacketHandler {
         ActionPoses.set(entityId, pose, ticks, charging, aimYaw, aimPitch);
     }
 
-    public static void armory(boolean implant, @Nullable UUID last, List<ArmoryEntry> suits) {
-        ClientArmory.set(implant, last, suits);
+    public static void armory(boolean implant, @Nullable UUID last, String assistant, List<ArmoryEntry> suits) {
+        ClientArmory.set(implant, last, assistant, suits);
     }
 
     public static void abilityFx(int entityId, AbilityFx fx, int duration, float power) {
@@ -82,8 +82,8 @@ public final class ClientPacketHandler {
         ClientResearch.set(unlocked);
     }
 
-    public static void openJarvis(OpenJarvisPacket packet) {
-        Minecraft.getInstance().setScreen(new JarvisScreen(packet));
+    public static void openCore(OpenCorePacket packet) {
+        Minecraft.getInstance().setScreen(new CoreScreen(packet));
     }
 
     public static void openDeposit(List<SuitDeposit.Line> lines) {

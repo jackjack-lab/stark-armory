@@ -25,6 +25,7 @@ public final class SentryOrders {
 
         for (ArmoryRecord record : data.owned(player.getUUID())) {
             if (record.state() == ArmoryState.SHELL
+                && (record.lentTo() == null || order == SentryOrders.Order.RETURN)
                 && record.holder() != null
                 && record.dimension().equals(level.dimension())
                 && level.getEntity(record.holder()) instanceof SuitShellEntity shell

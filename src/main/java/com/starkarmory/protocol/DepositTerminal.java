@@ -1,5 +1,6 @@
 package com.starkarmory.protocol;
 
+import com.starkarmory.vesper.Vesper;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.Homecoming;
@@ -18,34 +19,22 @@ import net.minecraft.world.item.ItemStack;
 
 /** Server side of the deposit screen: every request is checked again here. */
 public final class DepositTerminal {
-    private static final int CORE_REACH = 6;
-
     private DepositTerminal() {
     }
 
     public static void open(ServerPlayer player) {
-        if (mayUse(player)) {
+        if (Vesper.linked(player)) {
             ModNetwork.sendToPlayer(
                 player, new OpenDepositPacket(ArmorySavedData.get(player.server).depositOf(player.getUUID()).stream().map(SuitDeposit::line).toList())
             );
         }
     }
 
-    private static boolean mayUse(ServerPlayer player) {
-        if (player.getInventory().hasAnyMatching(stack -> stack.is(ModItems.ARMORY_TABLET.get()))) {
-            return true;
-        }
-
-        BlockPos at = player.blockPosition();
-        return BlockPos.betweenClosedStream(at.offset(-CORE_REACH, -CORE_REACH, -CORE_REACH), at.offset(CORE_REACH, CORE_REACH, CORE_REACH))
-            .anyMatch(pos -> player.level().isLoaded(pos) && player.level().getBlockState(pos).is(ModBlocks.JARVIS_CORE.get()));
-    }
-
     /** True if the suit left the deposit. */
     public static boolean claim(ServerPlayer player, UUID id, boolean toCase) {
         ArmorySavedData data = ArmorySavedData.get(player.server);
         SuitDeposit entry = data.deposited(id);
-        if (entry == null || !entry.owner().equals(player.getUUID()) || !mayUse(player)) {
+        if (entry == null || !entry.owner().equals(player.getUUID()) || !Vesper.linked(player)) {
             return false;
         }
 

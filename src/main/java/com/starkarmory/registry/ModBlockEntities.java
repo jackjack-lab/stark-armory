@@ -1,5 +1,6 @@
 package com.starkarmory.registry;
 
+import com.starkarmory.block.entity.HoloTableBlockEntity;
 import com.starkarmory.block.entity.CarouselBlockEntity;
 import com.starkarmory.block.entity.DressingPlatformBlockEntity;
 import com.starkarmory.block.entity.CrudeFrameBlockEntity;
@@ -51,6 +52,10 @@ public final class ModBlockEntities {
     );
     public static final RegistryObject<BlockEntityType<CarouselBlockEntity>> CAROUSEL = BLOCK_ENTITIES.register(
         "carousel", () -> Builder.of(CarouselBlockEntity::new, ModBlocks.CAROUSEL.get()).build(null)
+    );
+
+    public static final RegistryObject<BlockEntityType<HoloTableBlockEntity>> HOLO_TABLE = BLOCK_ENTITIES.register(
+        "holo_table", () -> Builder.of(HoloTableBlockEntity::new, ModBlocks.HOLO_TABLE.get()).build(null)
     );
 
     private ModBlockEntities() {

@@ -1,5 +1,6 @@
 package com.starkarmory.recall;
 
+import java.util.List;
 import net.minecraft.core.GlobalPos;
 import com.starkarmory.suit.PlatformSuits;
 import com.starkarmory.dressing.Platforms;
@@ -146,6 +147,7 @@ public final class RecallService {
                 if (!ok) {
                     RecallFx.say(caller, "message.starkarmory.suit_unreachable_loose");
                 } else {
+                    record.lend(ally == null ? null : ally.getUUID());
                     data.changed(record);
                     if (ally == null) {
                         StarkPlayerData.get(caller).ifPresent(stark -> stark.setLastSuit(recordId));
@@ -177,10 +179,8 @@ public final class RecallService {
             UUID last = lastSuit(caller, ArmorySavedData.get(caller.server));
             if (last == null) {
                 RecallFx.say(caller, "message.starkarmory.no_registered_suits");
-            } else if (CommonConfig.ALLY_RECALL_CONFIRM.get()) {
-                AllyRequests.ask(caller, ally, last);
             } else {
-                call(caller, last, ally);
+                SuitOffers.ask(caller, ally, List.of(last));
             }
         } else {
             RecallFx.say(caller, "message.starkarmory.ally_not_found");
@@ -448,7 +448,7 @@ public final class RecallService {
     }
 
     @Nullable
-    private static SuitShellEntity stepOut(ServerPlayer player) {
+    public static SuitShellEntity stepOut(ServerPlayer player) {
         SuitDefinition suit = SuitCapabilities.wornSuit(player);
         if (suit != null && !suit.mech()) {
             UUID id = SuitIds.wornWhole(player);
@@ -497,7 +497,7 @@ public final class RecallService {
     }
 
     @Nullable
-    static HallOfArmorBlockEntity loadedCase(ServerLevel level, ArmoryRecord record) {
+    public static HallOfArmorBlockEntity loadedCase(ServerLevel level, ArmoryRecord record) {
         BlockPos pos = record.pos();
         if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof HallOfArmorBlockEntity hall) {
             return record.id().equals(SuitIds.common(hall.rack().stacks())) ? hall : null;

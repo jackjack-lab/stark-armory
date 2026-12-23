@@ -36,7 +36,8 @@ public final class ModBlockLoot extends BlockLootSubProvider {
             ModBlocks.DRESSING_PLATFORM.get(),
             ModBlocks.MECH_CASE.get(),
             ModBlocks.CAROUSEL.get(),
-            ModBlocks.JARVIS_CORE.get()
+            ModBlocks.HOLO_TABLE.get(),
+            ModBlocks.VESPER_CORE.get()
         }) {
             this.dropSelf(block);
         }

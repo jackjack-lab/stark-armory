@@ -9,6 +9,10 @@ public interface WirelessReceiver {
     /** Returns how much of it was taken. */
     int receiveWireless(int amount);
 
+    /** Told once a second by each reactor whose energy gets here, with what it has just given away. */
+    default void reactorNear(ReactorGroup reactor, int spent) {
+    }
+
     default Vec3 wirelessPosition() {
         return this instanceof BlockEntity block ? Vec3.atCenterOf(block.getBlockPos()) : ((Entity)this).position();
     }

@@ -134,6 +134,16 @@
 - `ReactorShapes` taglia il mucchio guardando solo le posizioni: prima il volume piu' grande, poi il piu' compatto, poi l'angolo piu' basso.
 - Per ricevere energia senza fili basta implementare `WirelessReceiver` e iscriversi a `WirelessGrid`.
 
+## VESPER (`vesper/VesperOrders`, `recall/SuitOffers`, `recall/Lending`)
+- Tablet e tavolo mandano solo `VesperOrderPacket`. `VesperOrders.give` e' l'unico punto che decide: ricontrolla dispositivo, proprietario e stato di ogni tuta.
+- `protocol/Deploy.near` porta fuori una tuta sulle sue gambe, da teca, copia o altra dimensione; lo usa anche la House Party.
+- `ArmoryRecord.lentTo` dice a chi e' prestata: la tuta segue lui (`leaderId`), ma resta alleata del proprietario. Tornare a casa, finire in deposito o distruggersi chiude il prestito.
+- `Lending` impedisce di tenersi una tuta prestata: pezzo tolto, buttato, morte e uscita la rimandano a casa. Chi esce la lascia prima del salvataggio, quindi nessuna tuta resta con un giocatore assente.
+- Autodistruzione: ARM alla pressione, DESTRUCT dopo 2 s; il tempo lo misura il server. Il registro si chiude subito, l'esplosione non passa da `Level.explode`.
+- Le battute stanno solo nei file lingua (`vesper.starkarmory.*`); `Vesper.Line` dice quante ce ne sono.
+- ID, NBT e ricetta del nucleo restano `jarvis_core` / `Jarvis`: servono ai mondi esistenti.
+- Tavolo: le tute proiettate sono quelle di chi guarda (`ClientArmory`), i reattori glieli racconta `WirelessReceiver.reactorNear`, la mappa la legge il client (`ZoneMap`).
+
 ## Gadget (`gadget/Gadget`, `GadgetTrials`)
 - I collaudi contano per giocatore e per progetto, non per oggetto. `attempt` decide se l'uso riesce; i guasti non fanno mai danno.
 - La granata a impulso spegne tutto cio' che implementa `Disruptable`.

@@ -9,19 +9,26 @@ public final class ClientArmory {
     private static boolean implant;
     @Nullable
     private static UUID last;
+    private static String assistant = "VESPER";
     private static List<ArmoryEntry> suits = List.of();
 
     private ClientArmory() {
     }
 
-    public static void set(boolean hasImplant, @Nullable UUID lastSuit, List<ArmoryEntry> entries) {
+    public static void set(boolean hasImplant, @Nullable UUID lastSuit, String name, List<ArmoryEntry> entries) {
         implant = hasImplant;
         last = lastSuit;
+        assistant = name;
         suits = List.copyOf(entries);
     }
 
     public static boolean implant() {
         return implant;
+    }
+
+    /** What the player calls the assistant. */
+    public static String assistant() {
+        return assistant;
     }
 
     @Nullable
@@ -47,6 +54,7 @@ public final class ClientArmory {
     public static void clear() {
         implant = false;
         last = null;
+        assistant = "VESPER";
         suits = List.of();
     }
 }

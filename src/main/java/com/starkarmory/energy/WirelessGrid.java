@@ -92,6 +92,7 @@ public final class WirelessGrid {
     public void feed(Level level, ReactorGroup reactor) {
         List<Node> nodes = this.reach(reactor);
         BlockEnergy energy = reactor.energy();
+        int before = energy.getEnergyStored();
         int machineShare = CommonConfig.WIRELESS_MACHINE_RATE.get() * INTERVAL;
         for (WirelessReceiver receiver : List.copyOf(this.receivers)) {
             if (energy.getEnergyStored() > 0 && nodes.stream().anyMatch(node -> node.reaches(receiver.wirelessPosition()))) {
@@ -109,6 +110,12 @@ public final class WirelessGrid {
                         energy.take(GadgetItem.receive(stack, Math.min(playerShare, energy.getEnergyStored())));
                     }
                 }
+            }
+        }
+
+        for (WirelessReceiver receiver : List.copyOf(this.receivers)) {
+            if (nodes.stream().anyMatch(node -> node.reaches(receiver.wirelessPosition()))) {
+                receiver.reactorNear(reactor, before - energy.getEnergyStored());
             }
         }
     }

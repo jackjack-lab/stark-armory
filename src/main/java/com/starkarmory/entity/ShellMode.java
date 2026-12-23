@@ -11,7 +11,9 @@ public enum ShellMode {
     REMOTE,
     CLEAN_SLATE,
     /** The pilot is inside, the plates are shutting. */
-    CLOSING;
+    CLOSING,
+    /** Counting down on the spot. */
+    SELF_DESTRUCT;
 
     private static final ShellMode[] VALUES = values();
 

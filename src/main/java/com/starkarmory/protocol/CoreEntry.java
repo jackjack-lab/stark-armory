@@ -3,7 +3,7 @@ package com.starkarmory.protocol;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 
-public record JarvisEntry(String suitId, String state, int energy, String dimension, BlockPos pos) {
+public record CoreEntry(String suitId, String state, int energy, String dimension, BlockPos pos) {
     public void write(FriendlyByteBuf buf) {
         buf.writeUtf(this.suitId);
         buf.writeUtf(this.state);
@@ -12,7 +12,7 @@ public record JarvisEntry(String suitId, String state, int energy, String dimens
         buf.writeBlockPos(this.pos);
     }
 
-    public static JarvisEntry read(FriendlyByteBuf buf) {
-        return new JarvisEntry(buf.readUtf(), buf.readUtf(), buf.readVarInt(), buf.readUtf(), buf.readBlockPos());
+    public static CoreEntry read(FriendlyByteBuf buf) {
+        return new CoreEntry(buf.readUtf(), buf.readUtf(), buf.readVarInt(), buf.readUtf(), buf.readBlockPos());
     }
 }

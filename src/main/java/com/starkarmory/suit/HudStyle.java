@@ -1,8 +1,8 @@
 package com.starkarmory.suit;
 
 public enum HudStyle {
-    JARVIS(5232895),
-    FRIDAY(16751164);
+    CYAN(5232895),
+    AMBER(16751164);
 
     private final int color;
 
