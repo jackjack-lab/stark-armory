@@ -1,5 +1,6 @@
 package com.starkarmory.suit;
 
+import net.minecraft.util.Mth;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import net.minecraft.network.FriendlyByteBuf;
@@ -21,11 +22,12 @@ public record SuitStats(
     int hoverCost,
     int flightCost,
     float boostFactor,
+    float boostSpeed,
     float damageMultiplier,
     int integrity
 ) {
     public static final int NO_ALTITUDE_LIMIT = Integer.MAX_VALUE;
-    public static final SuitStats DEFAULT = new SuitStats(3, 8, 6, 3, 2.0F, 0.0F, true, 1.2F, 0.08F, Integer.MAX_VALUE, 200000, 4, 10, 3.0F, 1.0F, 1000);
+    public static final SuitStats DEFAULT = new SuitStats(3, 8, 6, 3, 2.0F, 0.0F, true, 1.2F, 0.08F, Integer.MAX_VALUE, 200000, 4, 10, 3.0F, 2.8F, 1.0F, 1000);
 
     public int armorFor(Type type) {
         return switch (type) {
@@ -53,6 +55,7 @@ public record SuitStats(
             GsonHelper.getAsInt(json, "hover_cost", this.hoverCost),
             GsonHelper.getAsInt(json, "flight_cost", this.flightCost),
             GsonHelper.getAsFloat(json, "boost_factor", this.boostFactor),
+            GsonHelper.getAsFloat(json, "boost_speed", this.boostSpeed),
             GsonHelper.getAsFloat(json, "damage_multiplier", this.damageMultiplier),
             GsonHelper.getAsInt(json, "integrity", this.integrity)
         );
@@ -81,6 +84,7 @@ public record SuitStats(
         json.addProperty("hover_cost", this.hoverCost);
         json.addProperty("flight_cost", this.flightCost);
         json.addProperty("boost_factor", this.boostFactor);
+        json.addProperty("boost_speed", this.boostSpeed);
         json.addProperty("damage_multiplier", this.damageMultiplier);
         json.addProperty("integrity", this.integrity);
         return json;
@@ -101,6 +105,7 @@ public record SuitStats(
         buf.writeVarInt(this.hoverCost);
         buf.writeVarInt(this.flightCost);
         buf.writeFloat(this.boostFactor);
+        buf.writeFloat(this.boostSpeed);
         buf.writeFloat(this.damageMultiplier);
         buf.writeVarInt(this.integrity);
     }
@@ -122,8 +127,14 @@ public record SuitStats(
             buf.readVarInt(),
             buf.readFloat(),
             buf.readFloat(),
+            buf.readFloat(),
             buf.readVarInt()
         );
+    }
+
+    /** How many times faster than its normal flight a suit gets in a boost, unless its data say otherwise: the quicker, the more. */
+    public static float boostFor(float flightSpeed) {
+        return Math.round((2.2F + (Mth.clamp(flightSpeed, 0.8F, 2.0F) - 0.8F) / 1.2F * 1.3F) * 20.0F) / 20.0F;
     }
 
     public SuitStats.Builder toBuilder() {
@@ -247,6 +258,7 @@ public record SuitStats(
                 this.hoverCost,
                 this.flightCost,
                 this.boostFactor,
+                boostFor(this.flightSpeed),
                 this.damageMultiplier,
                 this.integrity
             );

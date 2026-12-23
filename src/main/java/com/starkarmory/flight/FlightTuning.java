@@ -2,7 +2,9 @@ package com.starkarmory.flight;
 
 public final class FlightTuning {
     public static final float CRUISE = 0.75F;
-    public static final float BOOST = 1.6F;
+    /** At boost speed turns are wide. */
+    public static final float BOOST_GRIP = 0.6F;
+    public static final float BOOST_ACCELERATION = 1.4F;
     public static final float VERTICAL = 0.5F;
     public static final float STRAFE = 0.7F;
     public static final float BRAKE_FACTOR = 1.5F;

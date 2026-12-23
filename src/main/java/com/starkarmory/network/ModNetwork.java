@@ -157,6 +157,16 @@ public final class ModNetwork {
             .decoder(AttitudePacket::decode)
             .consumerMainThread(AttitudePacket::handle)
             .add();
+        CHANNEL.messageBuilder(BoostPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(BoostPacket::encode)
+            .decoder(BoostPacket::decode)
+            .consumerMainThread(BoostPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(BoostInputPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+            .encoder(BoostInputPacket::encode)
+            .decoder(BoostInputPacket::decode)
+            .consumerMainThread(BoostInputPacket::handle)
+            .add();
     }
 
     public static void sendToServer(Object packet) {

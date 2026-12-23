@@ -1,5 +1,6 @@
 package com.starkarmory.client.network;
 
+import com.starkarmory.network.BoostPacket;
 import com.starkarmory.client.flight.LocalFlightController;
 import com.starkarmory.network.AttitudePacket;
 import com.starkarmory.network.BarrelRollPacket;
@@ -44,6 +45,10 @@ public final class ClientPacketHandler {
     public static void barrelRoll(BarrelRollPacket packet) {
         FlightVisuals.roll(packet.entityId(), packet.direction());
         LocalFlightController.roll(packet);
+    }
+
+    public static void boost(BoostPacket packet) {
+        FlightVisuals.boost(packet);
     }
 
     public static void attitude(AttitudePacket packet) {

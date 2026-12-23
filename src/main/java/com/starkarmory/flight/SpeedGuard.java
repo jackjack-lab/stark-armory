@@ -2,7 +2,6 @@ package com.starkarmory.flight;
 
 import com.starkarmory.StarkArmory;
 import com.starkarmory.config.CommonConfig;
-import com.starkarmory.suit.SuitCapabilities;
 import net.minecraft.Util;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -21,7 +20,7 @@ final class SpeedGuard {
     private double allowed;
     private double before;
 
-    void tick(ServerPlayer player, SuitCapabilities caps, boolean flying, boolean rolling) {
+    void tick(ServerPlayer player, float speed, boolean flying, boolean rolling) {
         boolean checked = flying && CommonConfig.SPEED_CHECK.get() && !player.isPassenger() && !player.server.isSingleplayerOwner(player.getGameProfile());
         long now = Util.getMillis();
         Vec3 at = player.position();
@@ -32,7 +31,7 @@ final class SpeedGuard {
 
         this.travelled += at.distanceTo(this.last);
         this.last = at;
-        this.allowed = Math.max(this.allowed, FlightModel.speed(player, caps) + (rolling ? 1.0 : 0.0));
+        this.allowed = Math.max(this.allowed, speed + (rolling ? 1.0 : 0.0));
         if (now - this.since >= WINDOW) {
             double most = Math.max(this.allowed, this.before) * 20.0 * (now - this.since) / 1000.0 * TOLERANCE + SLACK;
             if (this.travelled > most) {

@@ -33,6 +33,14 @@
 - Con la mano in mira i clic non arrivano a Minecraft (`ClientAbilities.takeClicks` e `blockVanillaClicks`).
 - Se è montato solo il braccio sinistro si usa quello.
 
+## Controlli di volo (`flight/FlightControl`, `FlightModel`, `client/flight/FreeFlight`)
+- Il client muove la tuta con `FlightModel.step`; il server usa le stesse velocità in `SpeedGuard` e riporta indietro chi va oltre (mai il proprietario di un mondo singolo).
+- `Attitude` = imbardata, beccheggio, rollio. Nel volo libero l'orientamento vero è un quaternione, i tre angoli si leggono da lì: `getLookAngle` resta giusto e mira, slam e abilità non sanno nulla del volo libero.
+- `BodyLean.world` è l'unica formula per l'assetto del corpo: la usano modello, propulsori e `ArmAim`.
+- Boost: `BoostPhase` OFF, CHARGING, ON, decisa dal server. Velocità in `boost_speed` di ogni tuta, tetto in config.
+- Alette: `suit/Stabilizers`, una serie di lame per tuta, disegnate da `StabilizerLayer`.
+- Fiamme (`thruster_flame`): viaggiano con la tuta e nascono un tick avanti, perché il motore mostra le particelle nuove un tick dopo.
+
 ## Slam in picchiata (`flight/DiveSlam`)
 - Scatta con tuta completa, in volo, sguardo oltre 50° in basso e discesa sopra la soglia (`diveSlam` in config).
 - Conta la velocità dell'ultimo tick intero in aria (`MotionTracker.airVelocity`): quello dell'impatto è tronco.

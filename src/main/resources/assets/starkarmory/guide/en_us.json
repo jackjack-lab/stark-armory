@@ -523,15 +523,19 @@
           "icon": "starkarmory:thruster",
           "content": [
             "Press {key:key.jump} twice to take off, as in creative flight, and twice again to land.",
-            "- {key:key.jump}: climb.",
-            "- {key:key.sneak}: descend.",
-            "- {key:key.sprint}: boost, faster but more costly.",
-            "- With no key pressed you hover in place.",
-            "The {suit:mark_1} and the mechs cannot fly.",
+            "- {key:key.jump}: go up. {key:key.sneak}: go down.",
+            "- Two quick taps on {key:key.left} or {key:key.right}: a **barrel roll** to that side. Incoming projectiles are thrown aside.",
+            "- {key:key.starkarmory.free_flight}: **free flight**, upside down too. The mouse pitches and rolls, {key:key.left} and {key:key.right} turn.",
+            "- With no key pressed you hover.",
             "---",
-            "Some suits, such as the Mk2 and the Legion, have a **ceiling**: above it the thrusters ice up and you sink slowly.",
-            "Touching down at high speed is a **superhero landing**: a shockwave hurts nearby hostiles and pushes the rest away, without breaking blocks.",
-            "Crashing into a wall, on the other hand, damages the suit."
+            "**Boost**: hold {key:key.sprint} for three seconds. A ring closes around the crosshair, then off you go for as long as the key stays down. It is 2.2 to 3.5 times faster and uses a lot of energy.",
+            "The Mk7, Mk22, Mk30, Mk39, Mk40 and those from the Mk42 on open **stabilizers** on their back: more speed, tighter turns and barrel rolls without waiting.",
+            "The {suit:mark_1} and the mechs do not fly.",
+            "---",
+            "Some suits, like the Mk2 and those of the Legion, have a **maximum altitude**: above it the thrusters freeze and you sink slowly.",
+            "Dive into the ground for a **superhero landing**: a shockwave hurts nearby hostiles and pushes the rest away.",
+            "If you crash into a wall instead, the suit takes damage.",
+            "How far the camera leans is set in `starkarmory-client.toml`, entry `cameraRoll`."
           ]
         },
         {

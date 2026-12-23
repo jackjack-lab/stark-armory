@@ -66,30 +66,30 @@ public final class ThrusterEffects {
             boolean boost = state == FlightState.BOOST;
             Vec3 previous = new Vec3(player.xo, player.yo, player.zo);
             Vec3 motion = player.position().subtract(previous);
-            int steps = boost ? 3 : (motion.lengthSqr() > 0.25 ? 2 : 1);
+            int steps = (boost ? 4 : (motion.lengthSqr() > 0.25 ? 2 : 1)) + (boost ? 0 : Math.round(entry.charge(1.0F) * 4.0F));
 
+            // Fire at the nozzle, white sparks behind it as a trail.
             SuitPoints points = SuitPoints.of(player);
+            float push = boost ? 1.0F : 0.35F + 0.65F * entry.charge(1.0F);
             Vec3 down = new Vec3(0.0, -1.0, 0.0);
             for (Vec3 at : points.boots()) {
-                Vec3 foot = local(at);
-                emit(level, player, tilt, foot, down, motion, steps, ModParticles.THRUSTER.get(), random);
-                if (!reduced && random.nextInt(3) == 0) {
-                    emit(level, player, tilt, foot, down, motion, 1, ParticleTypes.SMALL_FLAME, random);
-                }
+                jet(level, player, tilt, local(at), down, motion, reduced ? 1 : Math.round(2.0F + 3.0F * push), 0.13 + 0.17 * push, random);
+                emit(level, player, tilt, local(at).add(0.0, -0.45 - 0.6 * push, 0.0), down, motion, steps, ModParticles.THRUSTER.get(), random);
             }
 
             if (!reduced) {
+                Vec3 behind = new Vec3(0.0, -1.0, -0.25);
                 for (Vec3 at : points.back()) {
-                    emit(level, player, tilt, local(at), new Vec3(0.0, -1.0, -0.25), motion, boost ? 2 : 1, ModParticles.THRUSTER.get(), random);
+                    jet(level, player, tilt, local(at), behind, motion, boost ? 2 : 1, 0.1 + 0.14 * push, random);
+                    emit(level, player, tilt, local(at).add(behind.scale(0.4 + 0.4 * push)), behind, motion, boost ? 2 : 1, ModParticles.THRUSTER.get(), random);
                 }
-            }
 
-            for (int side = -1; side <= 1; side += 2) {
-                if (!reduced) {
+                for (int side = -1; side <= 1; side += 2) {
                     Vec3 hand = new Vec3(side * Mth.lerp(stretch, 0.62, 0.39), Mth.lerp(stretch, 0.69, 0.65), Mth.lerp(stretch, 0.0, -0.18));
-                    Vec3 handDir = new Vec3(side * Mth.lerp(stretch, 0.35, 0.05), -1.0, Mth.lerp(stretch, 0.0, -0.2));
-                    if (stretch < 0.5F || random.nextBoolean()) {
-                        emit(level, player, tilt, hand, handDir, motion, 1, ModParticles.THRUSTER.get(), random);
+                    Vec3 handDir = new Vec3(side * Mth.lerp(stretch, 0.35, 0.05), -1.0, Mth.lerp(stretch, 0.0, -0.2)).normalize();
+                    jet(level, player, tilt, hand, handDir, motion, 1, 0.1 + 0.08 * push, random);
+                    if (random.nextBoolean()) {
+                        emit(level, player, tilt, hand.add(handDir.scale(0.4)), handDir, motion, 1, ModParticles.THRUSTER.get(), random);
                     }
                 }
             }
@@ -122,6 +122,23 @@ public final class ThrusterEffects {
                 velocity.x + random.nextGaussian() * 0.015,
                 velocity.y + random.nextGaussian() * 0.015,
                 velocity.z + random.nextGaussian() * 0.015
+            );
+        }
+    }
+
+    /** Flames travel with the suit, a little slower than the push: they stretch out behind the nozzle instead of staying in the air. */
+    private static void jet(
+        ClientLevel level, LivingEntity player, BodyLean tilt, Vec3 localPoint, Vec3 localDir, Vec3 motion, int count, double force, RandomSource random
+    ) {
+        // The engine shows a new particle one tick later: by then the nozzle has moved on.
+        Vec3 origin = bodyPoint(player, tilt, localPoint).add(motion);
+        Vec3 out = bodyDirection(player, tilt, localDir.normalize());
+        for (int i = 0; i < count; i++) {
+            Vec3 at = origin.add(out.scale(force * (i + random.nextDouble()) / count));
+            Vec3 velocity = motion.add(out.scale(force * (0.8 + random.nextDouble() * 0.4)));
+            level.addParticle(
+                ModParticles.THRUSTER_FLAME.get(), at.x + random.nextGaussian() * 0.015, at.y + random.nextGaussian() * 0.015, at.z + random.nextGaussian() * 0.015,
+                velocity.x + random.nextGaussian() * 0.012, velocity.y + random.nextGaussian() * 0.012, velocity.z + random.nextGaussian() * 0.012
             );
         }
     }

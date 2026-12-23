@@ -7,6 +7,7 @@
     "legs": 8
   },
   "boost_factor": 3,
+  "boost_speed": 2.4,
   "can_fly": false,
   "damage_multiplier": 1.6,
   "energy_capacity": 600000,

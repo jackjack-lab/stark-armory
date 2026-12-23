@@ -86,6 +86,9 @@ public final class CommonConfig {
     public static final IntValue ROLL_COST;
     public static final DoubleValue ROLL_DISTANCE;
     public static final BooleanValue SPEED_CHECK;
+    public static final IntValue BOOST_CHARGE_TICKS;
+    public static final DoubleValue BOOST_COST;
+    public static final DoubleValue BOOST_MAX_SPEED;
     public static final DoubleValue SLAM_PITCH;
     public static final DoubleValue SLAM_MIN_SPEED;
     public static final DoubleValue SLAM_FULL_SPEED;
@@ -181,6 +184,9 @@ public final class CommonConfig {
         ROLL_DEFLECT_TICKS = b.comment("Ticks at the start of a barrel roll that throw projectiles aside").defineInRange("rollDeflectTicks", 6, 0, 12);
         ROLL_COST = b.comment("FE used by a barrel roll").defineInRange("rollCost", 300, 0, 1000000);
         ROLL_DISTANCE = b.comment("Blocks a barrel roll moves sideways").defineInRange("rollDistance", 5.0, 0.0, 16.0);
+        BOOST_CHARGE_TICKS = b.comment("Ticks the sprint key has to be held in flight before the boost starts").defineInRange("boostChargeTicks", 60, 1, 600);
+        BOOST_COST = b.comment("Energy multiplier of the boost, on top of the boost_factor of the suit").defineInRange("boostCost", 2.0, 0.0, 100.0);
+        BOOST_MAX_SPEED = b.comment("Blocks per second no boost goes beyond").defineInRange("boostMaxSpeed", 90.0, 5.0, 180.0);
         SPEED_CHECK = b.comment("Bring back pilots who fly faster than their suit can (never the owner of a single player world)").define("speedCheck", true);
         b.pop();
         b.push("diveSlam");

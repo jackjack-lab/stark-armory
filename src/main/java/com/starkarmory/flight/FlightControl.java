@@ -1,5 +1,7 @@
 package com.starkarmory.flight;
 
+import com.starkarmory.suit.Stabilizers;
+import com.starkarmory.network.BoostPacket;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.network.AttitudePacket;
 import com.starkarmory.network.BarrelRollPacket;
@@ -22,6 +24,10 @@ public final class FlightControl {
     private int rollDirection;
     private int rollCooldown;
     private Attitude sent;
+    private boolean boostHeld;
+    private int boostTicks;
+    private BoostPhase phase = BoostPhase.OFF;
+    private boolean stabilized;
 
     /** The pilot asks for a roll: -1 left, 1 right. */
     public boolean roll(ServerPlayer player, int direction) {
@@ -42,6 +48,39 @@ public final class FlightControl {
         return true;
     }
 
+    public void holdBoost(boolean held) {
+        this.boostHeld = held;
+    }
+
+    /** Three seconds with the key down, then the boost lasts as long as the key stays down. */
+    private void tickBoost(ServerPlayer player, SuitCapabilities caps, boolean flying) {
+        boolean held = this.boostHeld && flying && caps.canBoost() && caps.energy(player) > 0;
+        this.boostTicks = held ? this.boostTicks + 1 : 0;
+        BoostPhase now = !held ? BoostPhase.OFF : (this.boostTicks > CommonConfig.BOOST_CHARGE_TICKS.get() ? BoostPhase.ON : BoostPhase.CHARGING);
+        boolean fins = now == BoostPhase.ON && caps.full() && Stabilizers.has(caps.suit());
+        if (now != this.phase || fins != this.stabilized) {
+            this.phase = now;
+            this.stabilized = fins;
+            ModNetwork.sendToTrackingAndSelf(player, this.boostPacket(player));
+        }
+    }
+
+    public BoostPacket boostPacket(ServerPlayer player) {
+        return new BoostPacket(player.getId(), this.phase, this.stabilized, CommonConfig.BOOST_CHARGE_TICKS.get());
+    }
+
+    public BoostPhase boost() {
+        return this.phase;
+    }
+
+    public boolean boosting() {
+        return this.phase == BoostPhase.ON;
+    }
+
+    public boolean stabilized() {
+        return this.stabilized;
+    }
+
     public void steer(boolean free, float bank) {
         this.free = free;
         this.bank = Float.isFinite(bank) ? Mth.wrapDegrees(bank) : 0.0F;
@@ -59,7 +98,14 @@ public final class FlightControl {
             this.rollTicks = ROLL_TICKS;
         }
 
-        this.guard.tick(player, caps, flying, this.rolling());
+        if (this.stabilized) {
+            this.rollCooldown = 0;
+        }
+
+        this.tickBoost(player, caps, flying);
+        this.guard.tick(
+            player, this.boosting() ? FlightModel.boostSpeed(player, caps, this.stabilized) : FlightModel.speed(player, caps), flying, this.rolling()
+        );
         Attitude now = this.free || this.bank != 0.0F ? new Attitude(player.getYRot(), player.getXRot(), this.bank) : null;
         if (now == null ? this.sent != null : !now.equals(this.sent) || player.tickCount % REFRESH == 0) {
             this.sent = now;

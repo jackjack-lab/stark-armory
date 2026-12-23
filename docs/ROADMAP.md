@@ -63,7 +63,7 @@ Piano: il reattore vive nei dati del giocatore e ogni consumo passa da `SuitEner
 ### Sessione C
 Piano: il client vola, il server decide (`FlightControl`: barrel roll, volo libero, boost) e controlla la velocita' (`SpeedGuard`). L'orientamento libero e' un quaternione da cui si leggono i due angoli vanilla piu' il rollio (`Attitude`), cosi' mira, slam e abilita' lo seguono senza altro. Piattaforma nuova al posto del gantry con bracci in cinematica inversa. Giostra con le stesse funzioni delle teche.
 - [x] 1. Volo: inerzia ad arco, camera che si inclina, barrel roll, volo libero.
-- [ ] 2. Boost e stabilizzatori
+- [x] 2. Boost e stabilizzatori. In piu' (richiesta): getto di fuoco ai propulsori, scia bianca dietro.
 - [ ] 5. Piattaforma di vestizione
 - [ ] 9c. Giostra
 

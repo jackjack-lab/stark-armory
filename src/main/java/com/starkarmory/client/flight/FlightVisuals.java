@@ -1,5 +1,8 @@
 package com.starkarmory.client.flight;
 
+import com.starkarmory.suit.Stabilizers;
+import com.starkarmory.network.BoostPacket;
+import com.starkarmory.flight.BoostPhase;
 import net.minecraft.client.Minecraft;
 import org.joml.Quaternionf;
 import com.starkarmory.flight.FlightControl;
@@ -33,6 +36,20 @@ public final class FlightVisuals {
         FlightVisuals.Entry entry = ENTRIES.computeIfAbsent(entityId, id -> new FlightVisuals.Entry());
         entry.rollTicks = 0;
         entry.rollDirection = direction;
+    }
+
+    public static void boost(BoostPacket packet) {
+        FlightVisuals.Entry entry = ENTRIES.computeIfAbsent(packet.entityId(), id -> new FlightVisuals.Entry());
+        if (packet.phase() == BoostPhase.CHARGING && entry.boost != BoostPhase.CHARGING) {
+            entry.boostTicks = 0;
+            entry.boostCharge = Math.max(1, packet.chargeTicks());
+            if (Minecraft.getInstance().level != null && Minecraft.getInstance().level.getEntity(packet.entityId()) instanceof LivingEntity living) {
+                Minecraft.getInstance().getSoundManager().play(new BoostChargeSound(living));
+            }
+        }
+
+        entry.boost = packet.phase();
+        entry.stabilized = packet.stabilized();
     }
 
     /** Free flight of somebody else. */
@@ -89,6 +106,9 @@ public final class FlightVisuals {
                 entry.turnView();
                 entry.tilt = entry.tilt + (targetTilt(living, entry.state, free) - entry.tilt) * SMOOTHING;
                 entry.roll = entry.roll + ((free ? 0.0F : targetRoll(living, entry.state)) - entry.roll) * SMOOTHING;
+                entry.boostTicks++;
+                entry.prevFins = entry.fins;
+                entry.fins = Mth.approach(entry.fins, entry.stabilized ? 1.0F : 0.0F, 1.0F / Stabilizers.OPEN_TICKS);
                 entry.rollTicks = Math.min(entry.rollTicks + 1, FlightControl.ROLL_TICKS);
                 entry.pose = entry.pose + ((entry.state.thrusting() ? 1.0F : 0.0F) - entry.pose) * SMOOTHING;
                 boolean stretched = entry.state == FlightState.FLY || entry.state == FlightState.BOOST;
@@ -178,6 +198,34 @@ public final class FlightVisuals {
         private Quaternionf wantedView;
         private int rollTicks = FlightControl.ROLL_TICKS;
         private int rollDirection;
+        private BoostPhase boost = BoostPhase.OFF;
+        private int boostTicks;
+        private int boostCharge = 60;
+        private boolean stabilized;
+        private float fins;
+        private float prevFins;
+
+        public BoostPhase boost() {
+            return this.boost;
+        }
+
+        public boolean stabilized() {
+            return this.stabilized;
+        }
+
+        /** 0 = the key just went down, 1 = off it goes. */
+        public float charge(float partialTick) {
+            return this.boost == BoostPhase.CHARGING ? Mth.clamp((this.boostTicks + partialTick) / this.boostCharge, 0.0F, 1.0F) : (this.boost == BoostPhase.ON ? 1.0F : 0.0F);
+        }
+
+        public int chargeTicks() {
+            return this.boostCharge;
+        }
+
+        /** 0 = folded into the back, 1 = wide open. */
+        public float fins(float partialTick) {
+            return Mth.lerp(partialTick, this.prevFins, this.fins);
+        }
 
         /** Follows the last orientation received; back to level it lets go. */
         private void turnView() {
@@ -232,7 +280,7 @@ public final class FlightVisuals {
         }
 
         private boolean settled() {
-            return this.state == FlightState.NONE && this.view == null && !this.free && this.rollTicks >= FlightControl.ROLL_TICKS && Math.abs(this.tilt) < 0.1F && Math.abs(this.roll) < 0.1F && this.pose < 0.01F && this.landing < 0.01F;
+            return this.state == FlightState.NONE && this.view == null && this.boost == BoostPhase.OFF && this.fins == 0.0F && !this.free && this.rollTicks >= FlightControl.ROLL_TICKS && Math.abs(this.tilt) < 0.1F && Math.abs(this.roll) < 0.1F && this.pose < 0.01F && this.landing < 0.01F;
         }
     }
 }

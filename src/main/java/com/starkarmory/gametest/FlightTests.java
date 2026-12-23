@@ -1,5 +1,11 @@
 package com.starkarmory.gametest;
 
+import com.starkarmory.suit.SuitDefinition;
+import com.starkarmory.suit.SuitCapabilities;
+import com.starkarmory.suit.Stabilizers;
+import com.starkarmory.suit.ModSuits;
+import com.starkarmory.flight.FlightState;
+import com.starkarmory.flight.BoostPhase;
 import static com.starkarmory.gametest.TestSuits.check;
 import static com.starkarmory.gametest.TestSuits.near;
 
@@ -155,6 +161,67 @@ public final class FlightTests {
         }
 
         check(velocity.length() < 0.01, "the suit never stops");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void boostNeedsThreeSeconds(GameTestHelper helper) {
+        Pilot pilot = new Pilot(helper, "mark_7");
+        FlightControl flight = pilot.data.flight();
+        int charge = CommonConfig.BOOST_CHARGE_TICKS.get();
+        flight.holdBoost(true);
+        pilot.tick(charge, Vec3.ZERO);
+        check(flight.boost() == BoostPhase.CHARGING, "no charge after " + charge + " ticks: " + flight.boost());
+        flight.holdBoost(false);
+        pilot.tick(1, Vec3.ZERO);
+        check(flight.boost() == BoostPhase.OFF, "letting go did not call the boost off");
+        flight.holdBoost(true);
+        pilot.tick(charge, Vec3.ZERO);
+        check(flight.boost() == BoostPhase.CHARGING, "the charge did not start again from zero");
+        pilot.tick(1, Vec3.ZERO);
+        check(flight.boosting() && flight.stabilized(), "no boost, or no fins on the Mark VII");
+        check(flight.roll(pilot.player, 1), "no roll in a boost");
+        pilot.tick(FlightControl.ROLL_TICKS, new Vec3(0.0, 0.0, 1.0));
+        check(flight.roll(pilot.player, 1), "with the fins out the roll still has to wait");
+        check(pilot.data.lastFlightState() == FlightState.BOOST, "state " + pilot.data.lastFlightState());
+        flight.holdBoost(false);
+        pilot.tick(1, Vec3.ZERO);
+        check(!flight.boosting() && !flight.stabilized(), "the boost outlived the key");
+        flight.holdBoost(true);
+        pilot.tick(charge + 1, Vec3.ZERO);
+        pilot.player.getAbilities().flying = false;
+        pilot.tick(1, Vec3.ZERO);
+        check(!flight.boosting(), "a boost on foot");
+        pilot.player.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void boostSpeedsAndFins(GameTestHelper helper) {
+        java.util.Set<String> fins = new java.util.TreeSet<>();
+        for (SuitDefinition suit : ModSuits.all()) {
+            float boost = suit.stats().boostSpeed();
+            check(boost >= 2.2F && boost <= 3.5F, suit.id() + " boosts by " + boost);
+            if (Stabilizers.has(suit)) {
+                fins.add(suit.id());
+                check(!suit.mech() && !Stabilizers.of(suit).isEmpty(), suit.id() + " should have no fins");
+            }
+        }
+
+        check(
+            fins.equals(new java.util.TreeSet<>(java.util.List.of(
+                "mark_7", "mark_22", "mark_30", "mark_39", "mark_40", "mark_42", "mark_43", "mark_45", "mark_46", "mark_47", "mark_49", "mark_50", "mark_85"
+            ))), "suits with fins: " + fins
+        );
+        Pilot pilot = new Pilot(helper, "mark_4");
+        SuitCapabilities caps = SuitCapabilities.of(pilot.player);
+        float ratio = FlightModel.boostSpeed(pilot.player, caps, false) / FlightModel.speed(pilot.player, caps);
+        near(caps.suit().stats().boostSpeed(), ratio, "boost of the Mark IV");
+        near(ratio * Stabilizers.SPEED, FlightModel.boostSpeed(pilot.player, caps, true) / FlightModel.speed(pilot.player, caps), "boost with fins");
+        pilot.data.flight().holdBoost(true);
+        pilot.tick(CommonConfig.BOOST_CHARGE_TICKS.get() + 1, Vec3.ZERO);
+        check(pilot.data.flight().boosting() && !pilot.data.flight().stabilized(), "the Mark IV has no fins");
+        pilot.player.discard();
         helper.succeed();
     }
 

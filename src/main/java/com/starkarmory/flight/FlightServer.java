@@ -117,8 +117,8 @@ public final class FlightServer {
         SuitStats stats = caps.suit().stats();
         boolean moving = motion.speed() > 0.15 || Math.abs(motion.verticalSpeed()) > 0.15;
         float cost = moving ? stats.flightCost() : stats.hoverCost();
-        if (player.isSprinting() && caps.canBoost()) {
-            cost *= stats.boostFactor();
+        if (data.flight().boosting()) {
+            cost *= stats.boostFactor() * CommonConfig.BOOST_COST.get().floatValue();
         }
 
         cost *= CommonConfig.ENERGY_MULTIPLIER.get().floatValue() * FlightModifiers.cost(player);
@@ -157,7 +157,7 @@ public final class FlightServer {
             state = FlightState.NONE;
         } else if (player.getY() > FlightModifiers.maxAltitude(player, caps.suit().stats())) {
             state = FlightState.ICED;
-        } else if (player.isSprinting() && caps.canBoost() && motion.speed() > 0.3) {
+        } else if (data.flight().boosting() && motion.velocity().length() > BOOST_SPEED) {
             state = FlightState.BOOST;
         } else {
             boolean wasMoving = previous == FlightState.FLY || previous == FlightState.BOOST;

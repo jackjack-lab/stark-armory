@@ -523,15 +523,19 @@
           "icon": "starkarmory:thruster",
           "content": [
             "Premi {key:key.jump} due volte per decollare, come nel volo creativo, e di nuovo due volte per atterrare.",
-            "- {key:key.jump}: sali.",
-            "- {key:key.sneak}: scendi.",
-            "- {key:key.sprint}: spinta, più veloce ma consuma di più.",
+            "- {key:key.jump}: sali. {key:key.sneak}: scendi.",
+            "- Due tocchi veloci su {key:key.left} o {key:key.right}: **giro completo** di lato. I proiettili in arrivo vengono deviati.",
+            "- {key:key.starkarmory.free_flight}: **volo libero**, anche a testa in giù. Il mouse dà beccheggio e rollio, {key:key.left} e {key:key.right} virano.",
             "- Senza tasti premuti resti fermo a mezz'aria.",
+            "---",
+            "**Boost**: tieni premuto {key:key.sprint} per tre secondi. Un anello si chiude attorno al mirino, poi parti e resti in boost finché tieni il tasto. È da 2,2 a 3,5 volte più veloce e consuma molto.",
+            "La Mk7, la Mk22, la Mk30, la Mk39, la Mk40 e quelle dalla Mk42 in su aprono gli **stabilizzatori** sulla schiena: più velocità, virate più strette e giri completi senza attesa.",
             "La {suit:mark_1} e i mech non volano.",
             "---",
             "Alcune armature, come la Mk2 e quelle della Legione, hanno una **quota massima**: sopra, i propulsori ghiacciano e scendi lentamente.",
-            "Se tocchi terra a grande velocità fai un **atterraggio da supereroe**: un'onda d'urto ferisce gli ostili vicini e spinge via il resto, senza rompere blocchi.",
-            "Se invece ti schianti contro un muro, la tuta si danneggia."
+            "Se ti lanci in picchiata contro il terreno fai un **atterraggio da supereroe**: un'onda d'urto ferisce gli ostili vicini e spinge via il resto.",
+            "Se invece ti schianti contro un muro, la tuta si danneggia.",
+            "Quanto si inclina la camera si regola in `starkarmory-client.toml`, voce `cameraRoll`."
           ]
         },
         {

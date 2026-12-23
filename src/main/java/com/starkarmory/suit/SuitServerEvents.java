@@ -1,5 +1,6 @@
 package com.starkarmory.suit;
 
+import com.starkarmory.flight.BoostPhase;
 import com.starkarmory.energy.SuitPowerHandler;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.ability.AbilityTuning;
@@ -116,6 +117,10 @@ public final class SuitServerEvents {
     public static void onStartTracking(StartTracking event) {
         if (event.getTarget() instanceof ServerPlayer target && event.getEntity() instanceof ServerPlayer viewer) {
             StarkPlayerData.get(target).ifPresent(data -> {
+                if (data.flight().boost() != BoostPhase.OFF) {
+                    ModNetwork.sendToPlayer(viewer, data.flight().boostPacket(target));
+                }
+
                 if (data.lastFlightState() != FlightState.NONE) {
                     ModNetwork.sendToPlayer(viewer, new FlightStatePacket(target.getId(), data.lastFlightState()));
                 }

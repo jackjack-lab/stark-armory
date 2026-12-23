@@ -319,6 +319,66 @@ public final class VisualCheck {
         at(tick, () -> key.setDown(down));
     }
 
+    /** The count, the launch and the fins of every suit that has them. */
+    private static void boost() {
+        String[] ids = {"mark_7", "mark_22", "mark_30", "mark_39", "mark_40", "mark_42", "mark_43", "mark_45", "mark_46", "mark_47", "mark_49", "mark_50", "mark_85"};
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.serverLevel().setDayTime(3000L);
+            p.teleportTo(p.serverLevel(), 0.5, 0.0, 300.5, 0.0F, 0.0F);
+            TestSuits.wear(p, TestSuits.suit("mark_7"), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0]));
+        });
+        server(8, p -> {
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        });
+        view(12, CameraType.FIRST_PERSON, 0.0F);
+        hold(14, MC.options.keySprint, true);
+        shoot(50, "boost_count");
+        shoot(77, "boost_launch");
+        shoot(100, "boost_inside");
+        view(102, CameraType.THIRD_PERSON_BACK, 35.0F);
+        for (int i = 0; i < ids.length; i++) {
+            String id = ids[i];
+            server(105 + i * 14, p -> {
+                TestSuits.wear(p, TestSuits.suit(id), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0]));
+                p.teleportTo(p.serverLevel(), p.getX(), 200.0, p.getZ(), 0.0F, 35.0F);
+            });
+            shoot(117 + i * 14, "boost_" + id);
+        }
+
+        hold(292, MC.options.keySprint, false);
+        // On the ground, only to look at the fins from behind.
+        server(300, p -> {
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            p.teleportTo(p.serverLevel(), p.getX(), -60.0, p.getZ(), 0.0F, 8.0F);
+        });
+        for (int i = 0; i < ids.length; i++) {
+            String id = ids[i];
+            server(305 + i * 10, p -> TestSuits.wear(p, TestSuits.suit(id), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0])));
+            at(306 + i * 10, () -> com.starkarmory.client.flight.FlightVisuals.boost(
+                new com.starkarmory.network.BoostPacket(MC.player.getId(), com.starkarmory.flight.BoostPhase.ON, true, 60)));
+            shoot(313 + i * 10, "fins_" + id);
+        }
+
+        // The jets, hovering and flying past.
+        server(440, p -> {
+            p.teleportTo(p.serverLevel(), p.getX(), -52.0, p.getZ(), 0.0F, 0.0F);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        });
+        at(442, () -> com.starkarmory.client.flight.FlightVisuals.boost(
+            new com.starkarmory.network.BoostPacket(MC.player.getId(), com.starkarmory.flight.BoostPhase.OFF, false, 60)));
+        shoot(455, "jet_hover");
+        hold(456, MC.options.keyUp, true);
+        shoot(480, "jet_fly");
+        hold(481, MC.options.keySprint, true);
+        shoot(560, "jet_boost");
+        at(561, () -> MC.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        shoot(566, "jet_boost_front");
+    }
+
     /** Turns, a barrel roll, upside down, from inside and outside. */
     private static void flight() {
         server(1, p -> {
@@ -554,6 +614,11 @@ public final class VisualCheck {
 
         if ("hall".equals(wanted)) {
             hall();
+            return;
+        }
+
+        if ("boost".equals(wanted)) {
+            boost();
             return;
         }
 

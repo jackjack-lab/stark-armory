@@ -20,6 +20,10 @@ public final class GlowParticle extends TextureSheetParticle {
         this.xd = vx;
         this.yd = vy;
         this.zd = vz;
+        // As if it had already been moving in this tick: what leaves a fast suit stays at its nozzle.
+        this.xo = x - vx;
+        this.yo = y - vy;
+        this.zo = z - vz;
         this.sprites = sprites;
         this.lifetime = lifetime + this.random.nextInt(4);
         this.startSize = size * (0.8F + this.random.nextFloat() * 0.4F);

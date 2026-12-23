@@ -1,5 +1,7 @@
 package com.starkarmory.client;
 
+import com.starkarmory.client.render.StabilizerLayer;
+import com.starkarmory.client.hud.BoostRing;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import com.starkarmory.client.render.HelperDroneRenderer;
 import com.starkarmory.client.hud.ClientGadgets;
@@ -70,6 +72,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.THRUSTER.get(), sprites -> new GlowParticle.Provider(sprites, 6, 0.09F, 0.9F));
+        event.registerSpriteSet(ModParticles.THRUSTER_FLAME.get(), sprites -> new GlowParticle.Provider(sprites, 4, 0.105F, 0.98F));
         event.registerSpriteSet(ModParticles.REPULSOR_SPARK.get(), sprites -> new GlowParticle.Provider(sprites, 8, 0.06F, 1.0F));
     }
 
@@ -93,6 +96,7 @@ public final class ClientSetup {
         event.registerBelowAll("scan_glasses", ClientGadgets::render);
         event.registerBelowAll("visor", VisorOverlay::render);
         event.registerAboveAll("suit_hud", SuitHudOverlay::render);
+        event.registerAboveAll("boost_ring", BoostRing::render);
         event.registerAboveAll("remote_pilot", RemoteView::render);
     }
 
@@ -126,6 +130,7 @@ public final class ClientSetup {
         for (String skin : event.getSkins()) {
             if (event.getSkin(skin) instanceof PlayerRenderer renderer) {
                 renderer.addLayer(new ChestReactorLayer(renderer));
+                renderer.addLayer(new StabilizerLayer(renderer));
                 renderer.addLayer(new NanoWeaponLayer(renderer, event.getEntityModels()));
             }
         }
