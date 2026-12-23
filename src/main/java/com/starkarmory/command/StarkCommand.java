@@ -81,6 +81,8 @@ public final class StarkCommand {
                         .then(Commands.literal("cure").executes(StarkCommand::palladiumCure))
                         .then(Commands.argument("ticks", IntegerArgumentType.integer(0)).executes(StarkCommand::palladiumSet))
                 )
+                .then(StoryCommands.base())
+                .then(StoryCommands.story())
                 .then(RecallCommands.implant())
                 .then(RecallCommands.armory())
         );

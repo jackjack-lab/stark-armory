@@ -1,5 +1,7 @@
 package com.starkarmory.client;
 
+import com.starkarmory.client.render.acheron.AcheronRenderer;
+import com.starkarmory.acheron.AcheronKind;
 import com.starkarmory.client.render.block.HoloTableRenderer;
 import com.starkarmory.client.render.NanoShapesLayer;
 import com.starkarmory.client.render.block.CarouselRenderer;
@@ -116,6 +118,10 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.SUITCASE.get(), context -> new PropRenderer<>(context, "suitcase", 0.3F));
         event.registerEntityRenderer(ModEntities.HELPER_DRONE.get(), HelperDroneRenderer::new);
         event.registerEntityRenderer(ModEntities.PULSE_GRENADE.get(), ThrownItemRenderer::new);
+        for (AcheronKind kind : AcheronKind.values()) {
+            event.registerEntityRenderer(ModEntities.acheron(kind), context -> new AcheronRenderer<>(context, kind));
+        }
+
         event.registerBlockEntityRenderer(ModBlockEntities.STARK_WORKBENCH.get(), StarkWorkbenchRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.HALL_OF_ARMOR.get(), HallOfArmorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.GANTRY.get(), GantryRenderer::new);
@@ -129,6 +135,7 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void registerLayerDefinitions(RegisterLayerDefinitions event) {
         event.registerLayerDefinition(HelperDroneRenderer.LAYER, HelperDroneRenderer::createLayer);
+        AcheronRenderer.registerLayers(event);
         event.registerLayerDefinition(MicroMissileModel.LAYER, MicroMissileModel::createLayer);
         event.registerLayerDefinition(NanoWeaponLayer.LAYER, NanoWeaponLayer::createLayer);
         event.registerLayerDefinition(GantryRenderer.ARM_LAYER, GantryRenderer::createArmLayer);

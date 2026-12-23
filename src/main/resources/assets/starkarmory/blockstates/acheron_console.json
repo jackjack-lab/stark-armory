@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "starkarmory:block/acheron_console"
+    },
+    "facing=east": {
+      "model": "starkarmory:block/acheron_console",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "starkarmory:block/acheron_console",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starkarmory:block/acheron_console",
+      "y": 270
+    }
+  }
+}

@@ -1,5 +1,7 @@
 package com.starkarmory.registry;
 
+import net.minecraftforge.common.ForgeSpawnEggItem;
+import com.starkarmory.acheron.AcheronKind;
 import com.starkarmory.item.PortableBatteryItem;
 import com.starkarmory.item.PulseGrenadeItem;
 import com.starkarmory.item.HelperDroneItem;
@@ -37,6 +39,9 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, "starkarmory");
     private static final Map<String, EnumMap<Type, RegistryObject<SuitArmorItem>>> SUIT_PIECES = new LinkedHashMap<>();
+    public static final List<RegistryObject<Item>> SPAWN_EGGS = new ArrayList<>();
+    /** Shell and spots, in the order of AcheronKind. */
+    private static final int[][] EGGS = {{0x4A4E58, 0x4A8476}, {0x7E482E, 0x4A4E58}, {0x4A8476, 0xC45CFF}, {0x1E1F26, 0xC45CFF}, {0x7E482E, 0xFF8A20}, {0x1E1F26, 0xE2C4FF}, {0xCEC6B6, 0xC45CFF}};
     public static final RegistryObject<Item> NEW_ELEMENT_REACTOR;
     /** By level; the third is the reactor with the new element, which keeps its old name. */
     public static final Map<Integer, RegistryObject<Item>> CHEST_REACTORS = new LinkedHashMap<>();
@@ -119,6 +124,10 @@ public final class ModItems {
                     )
                 );
             }
+        }
+
+        for (AcheronKind kind : AcheronKind.values()) {
+            SPAWN_EGGS.add(ITEMS.register("acheron_" + kind.id() + "_spawn_egg", () -> new ForgeSpawnEggItem(() -> ModEntities.acheron(kind), EGGS[kind.ordinal()][0], EGGS[kind.ordinal()][1], new Properties())));
         }
 
         gadget(Gadget.PULSE_GLOVE, PulseGloveItem::new);

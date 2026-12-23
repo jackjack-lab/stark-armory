@@ -918,6 +918,59 @@
       ]
     },
     {
+      "id": "acheron",
+      "title": "Consorzio Acheron",
+      "icon": "starkarmory:acheron_lamp",
+      "entries": [
+        {
+          "id": "story",
+          "title": "La storia",
+          "icon": "starkarmory:armory_tablet",
+          "content": [
+            "VESPER ti affida sei incarichi, uno dopo l'altro. Li trovi nella scheda **Missioni** del tablet o del tavolo olografico.",
+            "Il pulsante **Cerca la traccia** fa uscire allo scoperto il ladro dei tuoi schizzi, o trova la base più vicina e ti dà le coordinate.",
+            "- I progressi sono di ogni giocatore, ma quello che si fa insieme vale per tutti quelli nei dintorni;",
+            "- quello che fai in anticipo conta quando arriva il suo capitolo;",
+            "- niente attacca mai la tua base: ogni scontro comincia perché lo hai cercato tu."
+          ]
+        },
+        {
+          "id": "bases",
+          "title": "Le basi",
+          "icon": "starkarmory:acheron_console",
+          "content": [
+            "Compaiono solo nelle zone del mondo ancora da esplorare.",
+            "- **Avamposto**: mura, torri con torrette e un bunker con la console;",
+            "- **Fabbrica**: sotto terra. In superficie c'è un casotto con una scala;",
+            "- **Piattaforma**: sospesa in cielo. Ci si arriva volando.",
+            "La console risponde solo quando soldati e torrette lì attorno sono a terra. Quella di fabbrica e piattaforma sveglia un boss; dopo una vittoria riposa per 20 minuti."
+          ]
+        },
+        {
+          "id": "troops",
+          "title": "Le truppe",
+          "icon": "starkarmory:acheron_plating",
+          "content": [
+            "- **Corazzato**: spara da lontano e colpisce con la piastra da vicino. I colpi sono lenti: si schivano;",
+            "- **Tecnico**: non combatte, ma ripara gli altri e riaccende le macchine spente. Comincia da lui;",
+            "- **Ricognitore**: gira in volo attorno a te;",
+            "- **Torretta**: tre colpi, poi si raffredda. Una granata a impulsi la spegne, come i ricognitori."
+          ]
+        },
+        {
+          "id": "bosses",
+          "title": "I boss",
+          "icon": "starkarmory:acheron_valve",
+          "content": [
+            "Ognuno ha tre fasi e diventa più resistente per ogni giocatore in più.",
+            "- **La Fonditrice** lancia metallo fuso: allontanati dai cerchi di fumo. Dalla seconda fase la sala si scalda e oltre il 60% brucia: apri le valvole sui pilastri. Nella terza due getti di fuoco girano attorno a lei: saltali o vola;",
+            "- **Stormo** combatte in volo. Con almeno tre droni attorno subisce pochi danni: abbatti prima lo sciame. La scia viola mostra dove si tufferà, e dopo il tuffo resta scoperto;",
+            "- **Il Revisore** ti restituisce l'ultima abilità usata. Se ripeti la stessa due volte di fila gli fai un quarto dei danni: cambia sempre."
+          ]
+        }
+      ]
+    },
+    {
       "id": "suits",
       "title": "Armature",
       "icon": "starkarmory:mark_42_helmet",

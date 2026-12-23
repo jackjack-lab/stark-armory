@@ -1,0 +1,227 @@
+"""Models, textures and glow of the Acheron Consortium, its blocks and its sounds' pictures: everything drawn from here.
+
+Usage: python gen_acheron.py   (from tools/). Writes textures and client/render/acheron/AcheronLayers.java.
+
+A box is (x, y, z, w, h, d, material, {face: pattern}); faces are front, back, left, right, top, bottom.
+"""
+import math, pathlib, random
+from png import mix, save
+
+JAVA = pathlib.Path(__file__).resolve().parent.parent / "src/main/java/com/starkarmory/client/render/acheron/AcheronLayers.java"
+IRON, COPPER, BLACK, IVORY, RUST = (74, 78, 88), (74, 132, 118), (30, 31, 38), (206, 198, 182), (126, 72, 46)
+VIOLET, MOLTEN, PALE = (196, 92, 255), (255, 138, 32), (226, 196, 255)
+
+ARM_R, ARM_L, LEG_R, LEG_L = (-5, 2, 0), (5, 2, 0), (-2, 12, 0), (2, 12, 0)
+MODELS = {
+    "soldier": (VIOLET, {
+        "head": ((0, 0, 0), [(-4, -8, -4, 8, 8, 8, IRON, {"front": "slit"}), (-1, -10, -3, 2, 2, 7, COPPER, {}), (-5, -5, -2, 1, 4, 4, COPPER, {}), (4, -5, -2, 1, 4, 4, COPPER, {})]),
+        "body": ((0, 0, 0), [(-4, 0, -2, 8, 12, 4, IRON, {}), (-5, 0, -3, 10, 6, 6, COPPER, {"front": "core"}), (-3, 1, 3, 6, 8, 3, BLACK, {"back": "vents"}), (-4, 9, -3, 8, 2, 6, BLACK, {})]),
+        "right_arm": (ARM_R, [(-3, -2, -2, 4, 8, 4, IRON, {}), (-4, -3, -3, 5, 4, 6, COPPER, {}), (-4, 5, -3, 6, 6, 6, BLACK, {"bottom": "lens", "right": "seam"})]),
+        "left_arm": (ARM_L, [(-1, -2, -2, 4, 12, 4, IRON, {}), (-1, -3, -3, 5, 4, 6, COPPER, {}), (2, 3, -3, 2, 7, 6, IRON, {"left": "seam"})]),
+        "right_leg": (LEG_R, [(-2, 0, -2, 4, 12, 4, IRON, {}), (-2, 5, -3, 4, 4, 1, COPPER, {})]),
+        "left_leg": (LEG_L, [(-2, 0, -2, 4, 12, 4, IRON, {}), (-2, 5, -3, 4, 4, 1, COPPER, {})]),
+    }),
+    "technician": (VIOLET, {
+        "head": ((0, 0, 0), [(-4, -8, -4, 8, 8, 8, RUST, {}), (-3, -6, -5, 6, 5, 1, BLACK, {"front": "goggles"}), (-4, -9, -2, 8, 1, 6, COPPER, {})]),
+        "body": ((0, 0, 0), [(-4, 0, -2, 8, 12, 4, RUST, {"front": "straps"}), (-4, 0, 2, 8, 9, 4, IRON, {"back": "vents"}), (-5, 9, -3, 10, 3, 6, BLACK, {})]),
+        "crane": ((3, 1, 5), [(-1, -9, -1, 2, 9, 2, COPPER, {}), (-1, -10, -8, 2, 2, 9, COPPER, {}), (-1, -8, -8, 2, 3, 2, BLACK, {"bottom": "lens"})]),
+        "right_arm": (ARM_R, [(-3, -2, -2, 4, 10, 4, RUST, {}), (-2, 8, -3, 2, 5, 5, IRON, {"bottom": "lens"})]),
+        "left_arm": (ARM_L, [(-1, -2, -2, 4, 12, 4, RUST, {}), (-1, 6, -3, 4, 3, 6, IRON, {})]),
+        "right_leg": (LEG_R, [(-2, 0, -2, 4, 12, 4, BLACK, {})]),
+        "left_leg": (LEG_L, [(-2, 0, -2, 4, 12, 4, BLACK, {})]),
+    }),
+    "scout": (VIOLET, {
+        "body": ((0, 18, 0), [(-4, -3, -4, 8, 6, 8, IRON, {"front": "lens"}), (-3, -4, -3, 6, 1, 6, COPPER, {}), (-2, 3, -2, 4, 2, 4, BLACK, {"bottom": "lens"}), (-1, -7, 2, 2, 4, 1, COPPER, {})]),
+        "fin_r": ((-4, 18, 0), [(-6, -1, -3, 6, 2, 6, COPPER, {"bottom": "vents"}), (-7, -3, -2, 1, 6, 4, BLACK, {})]),
+        "fin_l": ((4, 18, 0), [(0, -1, -3, 6, 2, 6, COPPER, {"bottom": "vents"}), (6, -3, -2, 1, 6, 4, BLACK, {})]),
+        "cargo": ((0, 24, 0), [(-3, 0, -2, 6, 5, 4, IVORY, {"front": "straps", "back": "straps"})]),
+    }),
+    "turret": (VIOLET, {
+        "base": ((0, 24, 0), [(-6, -3, -6, 12, 3, 12, IRON, {}), (-3, -10, -3, 6, 7, 6, BLACK, {"front": "seam", "back": "seam"}), (-7, -5, -2, 2, 5, 4, COPPER, {}), (5, -5, -2, 2, 5, 4, COPPER, {})]),
+        "head": ((0, 11, 0), [(-5, -5, -5, 10, 8, 10, IRON, {"front": "slit"}), (-8, -3, -3, 3, 5, 6, COPPER, {}), (5, -3, -3, 3, 5, 6, COPPER, {}), (-8, -2, -13, 2, 2, 10, BLACK, {"front": "lens"}), (6, -2, -13, 2, 2, 10, BLACK, {"front": "lens"}), (-2, -7, 0, 4, 2, 4, BLACK, {})]),
+    }),
+    "smelter": (MOLTEN, {
+        "head": ((0, 0, -2), [(-3, -5, -4, 6, 6, 6, BLACK, {"front": "grill"}), (-4, -6, -5, 8, 2, 8, RUST, {})]),
+        "body": ((0, 0, 0), [(-7, -2, -4, 14, 9, 9, IRON, {"front": "furnace"}), (-5, 7, -3, 10, 5, 6, BLACK, {"front": "seam", "back": "seam"}), (-6, -4, 5, 12, 11, 6, RUST, {"back": "furnace", "top": "molten"}), (-5, -13, 6, 3, 9, 3, BLACK, {"top": "molten"}), (2, -13, 6, 3, 9, 3, BLACK, {"top": "molten"})]),
+        "right_arm": ((-7, 1, 0), [(-5, -4, -4, 6, 6, 8, RUST, {"right": "seam"}), (-4, 2, -2, 4, 6, 4, BLACK, {}), (-5, 7, -3, 6, 6, 6, IRON, {"bottom": "molten", "front": "seam"})]),
+        "left_arm": ((7, 1, 0), [(-1, -4, -4, 6, 6, 8, RUST, {"left": "seam"}), (0, 2, -2, 4, 7, 4, BLACK, {}), (1, 9, -7, 2, 2, 12, IRON, {}), (-2, 6, -14, 8, 8, 7, IRON, {"front": "molten", "top": "molten"})]),
+        "right_leg": ((-3, 12, 0), [(-3, 0, -3, 5, 12, 6, IRON, {}), (-3, 4, -4, 5, 4, 1, RUST, {"front": "seam"})]),
+        "left_leg": ((3, 12, 0), [(-2, 0, -3, 5, 12, 6, IRON, {}), (-2, 4, -4, 5, 4, 1, RUST, {"front": "seam"})]),
+    }),
+    "flock": (PALE, {
+        "head": ((0, 0, 0), [(-3, -8, -4, 6, 8, 7, BLACK, {"front": "chevron"}), (-1, -6, -6, 2, 3, 2, COPPER, {}), (-1, -12, 0, 2, 5, 3, COPPER, {}), (-4, -11, 0, 1, 6, 2, COPPER, {}), (3, -11, 0, 1, 6, 2, COPPER, {})]),
+        "body": ((0, 0, 0), [(-4, 0, -2, 8, 7, 4, IRON, {"front": "core"}), (-3, 7, -2, 6, 5, 4, BLACK, {}), (-2, 0, 2, 4, 9, 3, COPPER, {"back": "seam"})]),
+        "wing_r": ((-2, 2, 4), [(-9, -3, 0, 9, 3, 1, COPPER, {"back": "seam"}), (-17, -5, 0, 8, 3, 1, IRON, {}), (-9, 0, 0, 3, 11, 1, BLACK, {"back": "seam"}), (-13, -2, 0, 3, 14, 1, IRON, {"back": "seam"}), (-17, -2, 0, 3, 17, 1, BLACK, {"back": "seam"})]),
+        "wing_l": ((2, 2, 4), [(0, -3, 0, 9, 3, 1, COPPER, {"back": "seam"}), (9, -5, 0, 8, 3, 1, IRON, {}), (6, 0, 0, 3, 11, 1, BLACK, {"back": "seam"}), (10, -2, 0, 3, 14, 1, IRON, {"back": "seam"}), (14, -2, 0, 3, 17, 1, BLACK, {"back": "seam"})]),
+        "right_arm": ((-5, 2, 0), [(-2, -2, -2, 3, 12, 4, IRON, {"bottom": "lens"}), (-3, 4, -2, 1, 7, 4, COPPER, {})]),
+        "left_arm": ((5, 2, 0), [(-1, -2, -2, 3, 12, 4, IRON, {"bottom": "lens"}), (2, 4, -2, 1, 7, 4, COPPER, {})]),
+        "right_leg": (LEG_R, [(-2, 0, -2, 3, 12, 4, BLACK, {"bottom": "lens"}), (-2, 6, 2, 3, 5, 1, COPPER, {})]),
+        "left_leg": (LEG_L, [(-1, 0, -2, 3, 12, 4, BLACK, {"bottom": "lens"}), (-1, 6, 2, 3, 5, 1, COPPER, {})]),
+    }),
+    "auditor": (VIOLET, {
+        "head": ((0, 0, 0), [(-4, -9, -4, 8, 9, 7, IVORY, {"front": "lenses"}), (-5, -10, -1, 10, 3, 5, BLACK, {})]),
+        "body": ((0, 0, 0), [(-4, 0, -2, 8, 12, 4, BLACK, {}), (-5, -1, -3, 4, 9, 6, IVORY, {}), (1, -1, -3, 4, 9, 6, IVORY, {}), (-1, 2, -3, 2, 7, 1, IRON, {"front": "seam"}), (-6, -2, -2, 12, 2, 5, IRON, {})]),
+        "skirt": ((0, 11, 0), [(-5, 0, -3, 3, 11, 6, IVORY, {"front": "hem", "right": "hem", "back": "hem"}), (2, 0, -3, 3, 11, 6, IVORY, {"front": "hem", "left": "hem", "back": "hem"}), (-2, 0, 2, 4, 12, 1, BLACK, {"back": "hem"})]),
+        "right_arm": (ARM_R, [(-3, -2, -2, 4, 13, 4, IVORY, {"right": "seam"}), (-4, 6, -3, 5, 2, 6, BLACK, {})]),
+        "left_arm": (ARM_L, [(-1, -2, -2, 4, 13, 4, IVORY, {"left": "seam"}), (-1, 6, -3, 5, 2, 6, BLACK, {})]),
+        "right_leg": (LEG_R, [(-2, 0, -2, 4, 12, 4, BLACK, {})]),
+        "left_leg": (LEG_L, [(-2, 0, -2, 4, 12, 4, BLACK, {})]),
+        **{f"seal{i}": ((0, 4, 0), [(-3, -4, -16, 6, 8, 1, BLACK, {"front": "page", "back": "page"})]) for i in range(4)},
+    }),
+}
+
+
+def glow(kind, u, v, w, h):
+    """How much of the light shows at a pixel of a face, from 0 to 1."""
+    cx, cy = u + 0.5 - w / 2, v + 0.5 - h / 2
+    r = math.hypot(cx, cy)
+    if kind == "slit":  # one bent slot, off centre
+        return 1.0 if v == h // 2 - 1 and 1 <= u < w - 1 or u == w // 2 + 1 and h // 2 - 1 <= v < h - 1 else 0
+    if kind == "goggles":
+        return 1.0 if v in (1, 2) and u in (1, 4) else 0.6 if v in (1, 2) and u in (0, 5) else 0
+    if kind == "core":  # a cracked ring
+        return 1.0 if r < 1.1 else 0.8 if 1.9 < r < 2.9 and not (cx > 0 and cy < 0) else 0.7 if cx == cy + 1 and 2 < r < 5 else 0
+    if kind == "lens":
+        return max(0.0, 1 - r / (min(w, h) * 0.36)) ** 0.5 if r < min(w, h) * 0.36 else 0
+    if kind == "seam":
+        return 0.85 if u == w // 2 and 0 < v < h - 1 else 0
+    if kind == "vents":
+        return 0.75 if v % 3 == 1 and 0 < u < w - 1 else 0
+    if kind == "furnace":
+        return (0.55 + 0.45 * random.Random(u * 31 + v).random()) if abs(cx) < w * 0.32 and abs(cy) < h * 0.3 and u % 3 else 0
+    if kind == "molten":
+        return 0.6 + 0.4 * random.Random(u * 17 + v * 5).random() if 0 < u < w - 1 and 0 < v < h - 1 else 0
+    if kind == "grill":
+        return 1.0 if v in (2, 4) and 0 < u < w - 1 else 0
+    if kind == "chevron":
+        return 1.0 if v == h // 2 - 1 + int(abs(cx) < 1.5) + int(abs(cx) < 0.6) - 1 and 0 < u < w - 1 else 0
+    if kind == "lenses":  # a row of small eyes, none of them alike
+        return {1: 0.7, 3: 1.0, 4: 1.0, 6: 0.5}.get(u, 0) if v == 3 else 0.6 if v == 5 and u in (2, 5) else 0
+    if kind == "hem":
+        return 0.7 if v == h - 2 and u % 2 else 0
+    if kind == "page":
+        return 0.9 if v % 2 == 1 and 0 < u < w - 1 - (v * 7) % 3 else 0.25
+    return 0
+
+
+def paint(material, face, kind, u, v, w, h, seed):
+    grain = random.Random(u * 131 + v * 7919 + seed * 53).random() - 0.5
+    shade = {"top": 0.14, "front": 0.04, "back": -0.05, "left": -0.02, "right": -0.02, "bottom": -0.2}[face]
+    colour = tuple(c * (1 + shade + 0.14 * grain) for c in material)
+    if v == 0 or u == 0:
+        colour = mix(colour, (255, 255, 255), 0.13)
+    if v == h - 1 or u == w - 1:
+        colour = mix(colour, (0, 0, 0), 0.3)
+    if w > 5 and h > 5 and (u in (1, w - 2)) and (v in (1, h - 2)):
+        colour = mix(colour, (0, 0, 0), 0.45)
+    if w > 6 and h > 7 and v == h * 2 // 3 and not kind:
+        colour = mix(colour, (0, 0, 0), 0.35)
+    if random.Random(u // 2 * 7 + v // 2 * 311 + seed).random() > 0.93:
+        colour = mix(colour, RUST if material != RUST else BLACK, 0.35)
+    if kind == "straps" and (u == w // 4 or u == w - 1 - w // 4):
+        colour = BLACK
+    return colour
+
+
+def pack(boxes, width):
+    """Shelves, the tallest first."""
+    spots, x, y, shelf = {}, 0, 0, 0
+    for i in sorted(range(len(boxes)), key=lambda i: -(boxes[i][4] + boxes[i][5])):
+        w, h, d = boxes[i][3:6]
+        if x + 2 * (w + d) > width:
+            x, y, shelf = 0, y + shelf, 0
+        spots[i] = (x, y)
+        x, shelf = x + 2 * (w + d), max(shelf, h + d)
+    return spots, y + shelf
+
+
+def model(name):
+    light, parts = MODELS[name]
+    boxes = [box for _, content in parts.values() for box in content]
+    width = 128
+    spots, used = pack(boxes, width)
+    height = 64 if used <= 64 else 128
+    assert used <= height, (name, used)
+    skin, shine = {}, {}
+    for i, (x, y, z, w, h, d, material, decor) in enumerate(boxes):
+        u0, v0 = spots[i]
+        for face, (fu, fv, fw, fh) in {"top": (d, 0, w, d), "bottom": (d + w, 0, w, d), "right": (0, d, d, h), "front": (d, d, w, h), "left": (d + w, d, d, h), "back": (2 * d + w, d, w, h)}.items():
+            kind = decor.get(face)
+            for v in range(fh):
+                for u in range(fw):
+                    at, g = (u0 + fu + u, v0 + fv + v), glow(kind, u, v, fw, fh)
+                    skin[at] = (*mix(paint(material, face, kind, u, v, fw, fh, i), light, g * 0.85), 255)
+                    if g:
+                        shine[at] = (*(c * g for c in mix(light, (255, 255, 255), 0.35 * g)), 255)
+    for path, pixels in ((f"entity/acheron/{name}.png", skin), (f"entity/acheron/{name}_glow.png", shine)):
+        save(path, width, height, lambda x, y: pixels.get((x, y), (0, 0, 0, 0)))
+
+    out, i = [f"    public static LayerDefinition {name}() {{", "        MeshDefinition mesh = new MeshDefinition();", "        PartDefinition root = mesh.getRoot();"], 0
+    for part, (pivot, content) in parts.items():
+        line = "CubeListBuilder.create()"
+        for x, y, z, w, h, d, *_ in content:
+            line += f"\n                .texOffs({spots[i][0]}, {spots[i][1]})\n                .addBox({x}.0F, {y}.0F, {z}.0F, {w}.0F, {h}.0F, {d}.0F)"
+            i += 1
+        out += ["        root.addOrReplaceChild(", f'            "{part}",', f"            {line},", "            PartPose.offset(" + ", ".join(f"{p}.0F" for p in pivot) + ")", "        );"]
+    return "\n".join(out + [f"        return LayerDefinition.create(mesh, {width}, {height});", "    }"])
+
+
+def blocks():
+    def plate(x, y):
+        edge = min(x, y, 15 - x, 15 - y)
+        c = mix(IRON, BLACK, 0.25 + 0.16 * (random.Random(x * 31 + y * 977).random() - 0.5))
+        if edge == 0:
+            c = mix(c, (0, 0, 0), 0.4)
+        elif edge == 1 and (x == 1 or y == 1):
+            c = mix(c, (255, 255, 255), 0.12)
+        if x in (3, 12) and y in (3, 12):
+            c = COPPER
+        if 5 <= x <= 10 and y in (7, 8):
+            c = mix(c, BLACK, 0.5)
+        return c
+
+    def lamp(x, y):
+        r = max(abs(x - 7.5), abs(y - 7.5))
+        return plate(x, y) if r > 5 else BLACK if r > 4 else mix(VIOLET, (255, 255, 255), 0.55 - r * 0.1)
+
+    def screen(x, y):
+        if 2 <= x <= 13 and 2 <= y <= 9:
+            on = y % 2 == 1 and x < 13 - (y * 5) % 6
+            return mix(VIOLET, (255, 255, 255), 0.25) if on else (38, 18, 54)
+        if y in (12, 13) and 3 <= x <= 12 and x % 2:
+            return VIOLET if x in (5, 11) else COPPER
+        return plate(x, y)
+
+    def valve(open_):
+        def pixel(x, y):
+            dx, dy = x - 7.5, y - 7.5
+            r = math.hypot(dx, dy)
+            spoke = abs(dx) < 1 or abs(dy) < 1
+            if open_:
+                spoke = abs(abs(dx) - abs(dy)) < 1
+            if 4.5 < r < 6.3 or r < 4.6 and spoke or r < 1.8:
+                return (92, 190, 224) if open_ else (196, 62, 40)
+            return mix(plate(x, y), (0, 0, 0), 0.25 if r < 6.5 else 0)
+        return pixel
+
+    for name, pixel in {"acheron_plating": plate, "acheron_lamp": lamp, "acheron_console": screen, "acheron_valve": valve(False), "acheron_valve_open": valve(True)}.items():
+        save(f"block/{name}.png", 16, 16, lambda x, y: (*pixel(x, y), 255))
+
+
+if __name__ == "__main__":
+    blocks()
+    JAVA.parent.mkdir(parents=True, exist_ok=True)
+    JAVA.write_text("""package com.starkarmory.client.render.acheron;
+
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+
+/** Written by tools/gen_acheron.py together with the textures: change it there. */
+public final class AcheronLayers {
+    private AcheronLayers() {
+    }
+
+""" + "\n\n".join(map(model, MODELS)) + "\n}\n", encoding="utf8", newline="\n")

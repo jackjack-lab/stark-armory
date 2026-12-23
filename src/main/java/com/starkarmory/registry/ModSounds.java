@@ -37,6 +37,10 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> NANO_FORM = register("nano_form");
     public static final RegistryObject<SoundEvent> NANO_DRESS = register("nano_dress");
     public static final RegistryObject<SoundEvent> PLATFORM_OPEN = register("platform_open");
+    public static final RegistryObject<SoundEvent> ACHERON_SHOT = register("acheron_shot");
+    public static final RegistryObject<SoundEvent> ACHERON_ALARM = register("acheron_alarm");
+    public static final RegistryObject<SoundEvent> BOSS_PHASE = register("boss_phase");
+    public static final RegistryObject<SoundEvent> MOLTEN_SPLASH = register("molten_splash");
     public static final RegistryObject<SoundEvent> SHIELD_HIT = register("shield_hit");
     public static final RegistryObject<SoundEvent> SHIELD_BREAK = register("shield_break");
     public static final RegistryObject<SoundEvent> CAROUSEL_TURN = register("carousel_turn");

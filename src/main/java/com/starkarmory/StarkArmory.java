@@ -1,5 +1,6 @@
 package com.starkarmory;
 
+import com.starkarmory.registry.ModStructures;
 import com.starkarmory.registry.ModLootModifiers;
 import com.mojang.logging.LogUtils;
 import com.starkarmory.ability.ModAbilities;
@@ -46,6 +47,7 @@ public final class StarkArmory {
         ModEffects.register(modBus);
         ModParticles.register(modBus);
         ModEntities.register(modBus);
+        ModStructures.register(modBus);
         ModAbilities.register(modBus);
         ModLootModifiers.register(modBus);
         modBus.addListener(DataGenerators::gatherData);

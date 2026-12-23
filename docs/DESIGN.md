@@ -144,6 +144,16 @@
 - ID, NBT e ricetta del nucleo restano `jarvis_core` / `Jarvis`: servono ai mondi esistenti.
 - Tavolo: le tute proiettate sono quelle di chi guarda (`ClientArmory`), i reattori glieli racconta `WirelessReceiver.reactorNear`, la mappa la legge il client (`ZoneMap`).
 
+## Consorzio Acheron e storia (`acheron`, `story`)
+- `AcheronMob` e' la base di tutti: un posto da difendere (`guard`), nessun danno tra di loro, colpi lenti. Chi vola ridefinisce `flies()` e usa `steer`, senza percorsi.
+- `AcheronKind` ha misure e forza di ognuno; modelli, texture e bagliori li scrive `tools/gen_acheron.py` (anche `AcheronLayers.java`: non si modifica a mano).
+- `AcheronBoss`: tre fasi a terzi di vita, 2 s intoccabile a ogni passaggio, arena di 30 blocchi, torna a dormire se resta solo. Ogni attacco si annuncia prima.
+- Revisore: `AbilityManager` gli passa ogni abilita' usata (`witness`), `CopyStyle` decide in che attacco la trasforma. Una nuova classe di abilita' va aggiunta li', altrimenti diventa una guardia.
+- Basi: disegnate in codice (`AcheronBases`), una sola struttura con tre `BaseKind`. Lo stesso `BaseBuilder` serve alla generazione (a fette di chunk) e al comando `/starkarmory base`. Solo chunk nuovi.
+- Nessuna comparsa naturale: i mob nascono solo con le basi, dalle console, o quando un giocatore cerca il ladro, mai entro `homeDistance` da teche e letto.
+- `StoryProgress` tiene i fatti compiuti separati dai capitoli chiusi: quello che si fa in anticipo vale quando arriva il suo turno. `Story.record(level, dove, capitolo, chi)` lo segna a tutti quelli entro `coopRange`.
+- `tools/check_world.sh` genera un mondo normale e controlla che le tre basi si trovino e abbiano i difensori.
+
 ## Gadget (`gadget/Gadget`, `GadgetTrials`)
 - I collaudi contano per giocatore e per progetto, non per oggetto. `attempt` decide se l'uso riesce; i guasti non fanno mai danno.
 - La granata a impulso spegne tutto cio' che implementa `Disruptable`.

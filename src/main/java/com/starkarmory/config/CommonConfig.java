@@ -61,6 +61,14 @@ public final class CommonConfig {
     public static final IntValue AUTOCATCH_FALL_DISTANCE;
     public static final BooleanValue NANO_GAUNTLET_ENABLED;
     public static final IntValue EXTREMIS_FOOD_COST;
+    public static final BooleanValue STORY;
+    public static final BooleanValue ACHERON_BASES;
+    public static final DoubleValue ACHERON_HEALTH;
+    public static final DoubleValue ACHERON_DAMAGE;
+    public static final DoubleValue ACHERON_BOSS_HEALTH;
+    public static final IntValue BOSS_REST_MINUTES;
+    public static final IntValue COOP_RANGE;
+    public static final IntValue HOME_DISTANCE;
     public static final BooleanValue VOID_RESCUE_ENABLED;
     public static final BooleanValue GIVE_MANUAL;
     public static final IntValue LEGION_MAX;
@@ -310,6 +318,17 @@ public final class CommonConfig {
         SELF_DESTRUCT_DAMAGE = b.comment("Damage a suit that blows itself up does to hostile mobs at its center; it never touches blocks, players or pets")
             .defineInRange("selfDestructDamage", 24, 0, 1000);
         SELF_DESTRUCT_RADIUS = b.comment("Blocks its blast reaches").defineInRange("selfDestructRadius", 5, 1, 16);
+        b.pop();
+        b.push("acheron");
+        STORY = b.comment("Whether VESPER gives the six jobs of the story").define("story", true);
+        ACHERON_BASES = b.comment("Whether bases of the Acheron Consortium appear in new chunks").define("bases", true);
+        ACHERON_HEALTH = b.comment("Multiplier on the health of its troops and machines").defineInRange("healthMultiplier", 1.0, 0.1, 20.0);
+        ACHERON_DAMAGE = b.comment("Multiplier on the damage they do, bosses included").defineInRange("damageMultiplier", 1.0, 0.0, 20.0);
+        ACHERON_BOSS_HEALTH = b.comment("Multiplier on the health of its bosses; every further player in the arena adds 60%")
+            .defineInRange("bossHealthMultiplier", 1.0, 0.1, 20.0);
+        BOSS_REST_MINUTES = b.comment("Minutes before a console can wake a beaten boss again").defineInRange("bossRestMinutes", 20, 0, 10000);
+        COOP_RANGE = b.comment("Blocks within which a success counts for every player").defineInRange("coopRange", 64, 8, 256);
+        HOME_DISTANCE = b.comment("Blocks from the cases and the bed of a player within which no thief is lured out").defineInRange("homeDistance", 64, 0, 512);
         b.pop();
         b.push("suits");
         NANO_GAUNTLET_ENABLED = b.comment("Whether the Mk85 Nano Gauntlet (wipes out hostile mobs in a wide radius) can be used")

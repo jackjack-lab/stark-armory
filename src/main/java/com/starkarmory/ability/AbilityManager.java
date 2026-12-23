@@ -1,5 +1,6 @@
 package com.starkarmory.ability;
 
+import com.starkarmory.acheron.AcheronAuditor;
 import com.starkarmory.suit.NaniteReserve;
 import com.starkarmory.ability.impl.FlaresAbility;
 import com.starkarmory.config.CommonConfig;
@@ -154,6 +155,7 @@ public final class AbilityManager {
         }
 
         NaniteReserve.use(suit, chest, nanites);
+        AcheronAuditor.witness(player, ability);
 
         StarkPlayerData.get(player).ifPresent(data -> data.suitMotion().fired(ability.slot(), charge, player.level().getGameTime()));
         spend(player, chest, cost);
@@ -181,6 +183,7 @@ public final class AbilityManager {
 
             spend(player, chest, cost);
             state.resetToggle(ability);
+            AcheronAuditor.witness(player, ability);
         }
 
         AbilityToggles.set(chest, ability, on);

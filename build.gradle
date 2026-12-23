@@ -29,6 +29,11 @@ minecraft {
         }
         client {}
         server { args '--nogui' }
+        worldServer {
+            parent runs.server
+            workingDirectory project.file('run-world')
+            args '--nogui'
+        }
         visualCheck {
             parent runs.client
             workingDirectory project.file('run-visual')
@@ -87,4 +92,4 @@ tasks.register('recoveryPaths') {
 }
 
 // Permette di scrivere comandi (es. "stop") al server avviato da Gradle.
-tasks.matching { it.name == 'runServer' }.configureEach { standardInput = System.in }
+tasks.matching { it.name in ['runServer', 'runWorldServer'] }.configureEach { standardInput = System.in }

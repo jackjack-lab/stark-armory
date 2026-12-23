@@ -350,7 +350,36 @@ def shield_break(buf, rng):
         ping(buf, 0.03 + 0.035 * k * rng.random() * 1.6, 1600 + 2600 * rng.random(), 0.12, 0.2)
 
 
-SINGLE = ((shield_hit, 0.6), (shield_break, 1.1), (carousel_turn, 1.25), (platform_open, 0.8), (platform_screw, 0.8), (suit_power_down, 1.6), (suit_power_up, 2.2), (flight_ignite, 0.8), (flight_shutdown, 1.0), (boost_charge, 3.0), (boost_launch, 1.2), (cloak, 0.85), (uncloak, 0.6), (dash_burst, 0.45), (heavy_punch, 0.4), (claw_slash, 0.45), (boost_run, 1.4), (sonic_wave, 1.0),
+def acheron_shot(buf, rng):
+    """A copy of a repulsor that never quite holds its note."""
+    for k in range(4):
+        pulse(buf, 0.03 * k, 620 - 90 * k + 60 * rng.random(), 110, 0.22, 0.4)
+    hiss(buf, rng, 0.0, 0.25, 0.3, 3200, 700)
+
+
+def acheron_alarm(buf, rng):
+    """Two sour tones, the second one late."""
+    for k in range(3):
+        pulse(buf, 0.42 * k, 410, 395, 0.2, 0.6)
+        pulse(buf, 0.42 * k + 0.17, 545, 560, 0.2, 0.5)
+
+
+def boss_phase(buf, rng):
+    """Something big changes its mind: a reactor catching, plates falling into new places."""
+    pulse(buf, 0.0, 38, 130, 1.3, 0.9)
+    hiss(buf, rng, 0.1, 1.4, 0.35, 260, 2600)
+    for k in range(5):
+        thud(buf, rng, 0.5 + 0.17 * k, 0.5)
+
+
+def molten_splash(buf, rng):
+    pulse(buf, 0.0, 150, 45, 0.25, 0.8)
+    hiss(buf, rng, 0.02, 0.9, 0.7, 5200, 900)
+    for _ in range(26):
+        click(buf, rng, 0.05 + 0.7 * rng.random(), 0.25)
+
+
+SINGLE = ((acheron_shot, 0.35), (acheron_alarm, 1.3), (boss_phase, 1.6), (molten_splash, 1.0), (shield_hit, 0.6), (shield_break, 1.1), (carousel_turn, 1.25), (platform_open, 0.8), (platform_screw, 0.8), (suit_power_down, 1.6), (suit_power_up, 2.2), (flight_ignite, 0.8), (flight_shutdown, 1.0), (boost_charge, 3.0), (boost_launch, 1.2), (cloak, 0.85), (uncloak, 0.6), (dash_burst, 0.45), (heavy_punch, 0.4), (claw_slash, 0.45), (boost_run, 1.4), (sonic_wave, 1.0),
           (sonar, 1.4), (torpedo, 0.95), (energy_blade, 0.75), (grapple, 0.6), (capture, 0.95), (drone_link, 0.95), (split, 0.7))
 JOBS = [(name, make, length, i) for name, make, length in (("nano_dress", dress, 1.75), ("nano_undress", undress, 1.1), ("nano_weapon", weapon, 0.7))
         for i in (1, 2, 3)] + [(make.__name__, make, length, 0) for make, length in SINGLE] + [

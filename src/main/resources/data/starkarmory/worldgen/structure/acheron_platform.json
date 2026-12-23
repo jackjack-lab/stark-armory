@@ -1,0 +1,8 @@
+{
+  "type": "starkarmory:acheron_base",
+  "base": "platform",
+  "biomes": "#starkarmory:has_structure/acheron_platform",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

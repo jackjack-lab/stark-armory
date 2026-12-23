@@ -1,5 +1,6 @@
 package com.starkarmory.ability;
 
+import com.starkarmory.acheron.AcheronMob;
 import com.starkarmory.suit.SuitPoints;
 import com.starkarmory.config.CommonConfig;
 import java.util.ArrayList;
@@ -34,7 +35,7 @@ public final class AbilityTargets {
             return true;
         } else if (target == owner || target == owner.getVehicle() || target.getVehicle() == owner) {
             return false;
-        } else if (Allegiance.allies(owner, target)) {
+        } else if (Allegiance.allies(owner, target) || owner instanceof AcheronMob && target instanceof AcheronMob) {
             return false;
         } else if (target instanceof TamableAnimal pet && owner instanceof LivingEntity master && pet.isOwnedBy(master)) {
             return false;
@@ -67,7 +68,7 @@ public final class AbilityTargets {
     }
 
     public static void hurt(LivingEntity target, DamageSource source, float amount) {
-        if (target instanceof Player) {
+        if (target instanceof Player && !(source.getEntity() instanceof AcheronMob)) {
             amount *= CommonConfig.PVP_MULTIPLIER.get().floatValue();
         }
 

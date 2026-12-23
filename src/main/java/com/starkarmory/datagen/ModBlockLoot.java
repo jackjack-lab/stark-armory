@@ -37,6 +37,9 @@ public final class ModBlockLoot extends BlockLootSubProvider {
             ModBlocks.MECH_CASE.get(),
             ModBlocks.CAROUSEL.get(),
             ModBlocks.HOLO_TABLE.get(),
+            ModBlocks.ACHERON_PLATING.get(),
+            ModBlocks.ACHERON_LAMP.get(),
+            ModBlocks.ACHERON_VALVE.get(),
             ModBlocks.VESPER_CORE.get()
         }) {
             this.dropSelf(block);

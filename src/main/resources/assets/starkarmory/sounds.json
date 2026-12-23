@@ -425,5 +425,37 @@
       }
     ],
     "subtitle": "subtitles.starkarmory.shield_break"
+  },
+  "acheron_shot": {
+    "sounds": [
+      {
+        "name": "starkarmory:acheron_shot"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.acheron_shot"
+  },
+  "acheron_alarm": {
+    "sounds": [
+      {
+        "name": "starkarmory:acheron_alarm"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.acheron_alarm"
+  },
+  "boss_phase": {
+    "sounds": [
+      {
+        "name": "starkarmory:boss_phase"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.boss_phase"
+  },
+  "molten_splash": {
+    "sounds": [
+      {
+        "name": "starkarmory:molten_splash"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.molten_splash"
   }
 }

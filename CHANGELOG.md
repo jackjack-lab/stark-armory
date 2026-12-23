@@ -1,5 +1,27 @@
 # Versioni
 
+## 0.8 (23/12/2026)
+
+**Consorzio Acheron, la nuova fazione nemica**
+- Truppe: Corazzato, Tecnico che ripara gli altri, Ricognitore volante, Torretta.
+- Tre basi nelle zone ancora da esplorare: avamposto, fabbrica sotterranea, piattaforma volante.
+- Tre boss in armatura, tre fasi ciascuno:
+  - La Fonditrice lancia metallo fuso e scalda la sala: le valvole sui pilastri la raffreddano.
+  - Stormo combatte in volo, protetto da uno sciame di droni.
+  - Il Revisore copia la tua ultima abilità e quasi ignora quelle ripetute.
+- Nessun nemico attacca la tua base.
+
+**Storia in 6 capitoli**
+- VESPER ti affida gli incarichi dalla scheda Missioni, ora anche sul tablet, e cerca per te la base più vicina.
+- Ricompense: progetti, materiali e potenziamenti per il reattore, gadget.
+- I progressi sono di ogni giocatore; quello che si fa insieme vale per tutti quelli vicini.
+
+**Altro**
+- Nuovi blocchi Acheron e uova generatrici nella scheda creativa.
+- Comandi per operatori: /starkarmory base e /starkarmory story.
+- Nuova sezione nella configurazione per basi, storia, vita e danni dei nemici.
+- Nuovo capitolo nella guida.
+
 ## 0.7 (23/12/2026)
 
 **Nanotecnologia** (Mk50, Mk85, Bleeding Edge)

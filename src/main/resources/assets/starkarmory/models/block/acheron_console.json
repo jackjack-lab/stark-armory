@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "starkarmory:block/acheron_console",
+    "side": "starkarmory:block/acheron_plating",
+    "top": "starkarmory:block/acheron_plating"
+  }
+}

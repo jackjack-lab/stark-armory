@@ -1,5 +1,7 @@
 package com.starkarmory.registry;
 
+import com.starkarmory.block.AcheronConsoleBlock;
+import com.starkarmory.block.AcheronValveBlock;
 import com.starkarmory.block.HoloTableBlock;
 import com.starkarmory.block.CarouselBlock;
 import com.starkarmory.block.DressingPlatformBlock;
@@ -87,6 +89,13 @@ public final class ModBlocks {
     );
     public static final RegistryObject<HoloTableBlock> HOLO_TABLE = block(
         "holo_table", () -> new HoloTableBlock(machine().noOcclusion().lightLevel(s -> 9).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
+    );
+    public static final RegistryObject<Block> ACHERON_PLATING = block("acheron_plating", () -> new Block(machine().strength(5.0F, 12.0F)));
+    public static final RegistryObject<Block> ACHERON_LAMP = block("acheron_lamp", () -> new Block(machine().lightLevel(s -> 14)));
+    public static final RegistryObject<AcheronValveBlock> ACHERON_VALVE = block("acheron_valve", () -> new AcheronValveBlock(machine()));
+    /** Nobody can take it away: other players need it too. */
+    public static final RegistryObject<AcheronConsoleBlock> ACHERON_CONSOLE = block(
+        "acheron_console", () -> new AcheronConsoleBlock(machine().strength(-1.0F, 3600000.0F).noLootTable().lightLevel(s -> 7).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
     );
     public static final RegistryObject<ContainmentBarsBlock> CONTAINMENT_BARS = BLOCKS.register(
         "containment_bars", () -> new ContainmentBarsBlock(Properties.copy(Blocks.IRON_BARS).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion())

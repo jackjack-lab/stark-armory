@@ -1,0 +1,8 @@
+{
+  "type": "starkarmory:acheron_base",
+  "base": "factory",
+  "biomes": "#starkarmory:has_structure/acheron_factory",
+  "step": "underground_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

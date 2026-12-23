@@ -386,6 +386,104 @@ public final class VisualCheck {
     }
 
     /** The table on each of its pages, the screens and a self-destruct. */
+    /** The Consortium: everybody in a row, the three bases, the bosses at work. */
+    private static void acheron() {
+        server(1, p -> {
+            p.getInventory().clearContent();
+            strip(p);
+            p.setGameMode(GameType.SPECTATOR);
+            ServerLevel level = p.serverLevel();
+            level.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            level.setDayTime(6000L);
+            level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+            var kinds = com.starkarmory.acheron.AcheronKind.values();
+            for (int i = 0; i < kinds.length; i++) {
+                for (int back = 0; back < 2; back++) {
+                    var mob = com.starkarmory.registry.ModEntities.acheron(kinds[i]).create(level);
+                    mob.setNoAi(true);
+                    mob.moveTo(-9.0 + i * 3.0, -60.0 + (kinds[i] == com.starkarmory.acheron.AcheronKind.SCOUT ? 1.0 : 0.0), -4.0 - back * 9.0, back * 180.0F, 0.0F);
+                    mob.setYHeadRot(back * 180.0F);
+                    mob.setYBodyRot(back * 180.0F);
+                    level.addFreshEntity(mob);
+                }
+            }
+
+            p.connection.teleport(-3.0, -59.5, 3.0, 180.0F, 5.0F);
+        });
+        view(4, CameraType.FIRST_PERSON, 5.0F);
+        shoot(20, "acheron_row_a");
+        server(21, p -> p.connection.teleport(4.5, -59.5, 1.5, 180.0F, 0.0F));
+        shoot(38, "acheron_row_b");
+        server(39, p -> p.connection.teleport(0.0, -59.0, -20.0, 0.0F, 5.0F));
+        shoot(56, "acheron_back");
+        String[] names = {"outpost", "factory", "platform"};
+        int[][] eyes = {{18, -45, 26, 145, 28}, {13, -49, 15, 140, 22}, {26, -8, 34, 142, 24}};
+        for (int i = 0; i < 3; i++) {
+            var kind = com.starkarmory.acheron.base.BaseKind.values()[i];
+            int x = 200 * (i + 1);
+            int floor = i == 0 ? -61 : i == 1 ? -58 : -30;
+            int[] eye = eyes[i];
+            int start = 60 + i * 80;
+            server(start, p -> p.connection.teleport(x + eye[0], eye[1], eye[2], eye[3], eye[4]));
+            server(start + 40, p -> com.starkarmory.acheron.base.AcheronBases.build(
+                new com.starkarmory.acheron.base.BaseBuilder(p.serverLevel(), new net.minecraft.core.BlockPos(x, floor, 0), null, p.serverLevel().random, kind), kind, 20));
+            shoot(start + 72, "acheron_" + names[i]);
+        }
+
+        server(302, p -> p.connection.teleport(400.0, -53.0, 14.0, 180.0F, 12.0F));
+        shoot(345, "acheron_factory_console");
+        server(347, p -> p.connection.teleport(200.0, -58.0, 0.0, 180.0F, 8.0F));
+        shoot(390, "acheron_outpost_console");
+        // The bosses need somebody to fight.
+        String[] bosses = {"smelter", "flock", "auditor"};
+        for (int i = 0; i < 3; i++) {
+            int start = 395 + i * 200;
+            var kind = com.starkarmory.acheron.AcheronKind.valueOf(bosses[i].toUpperCase(java.util.Locale.ROOT));
+            int bossX = 1000 + i * 120;
+            server(start, p -> {
+                p.setGameMode(GameType.SURVIVAL);
+                p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 100000, 4, false, false));
+                p.connection.teleport(bossX + 0.5, -60.0, 12.0, 180.0F, 0.0F);
+            });
+            server(start + 15, p -> {
+                var boss = (com.starkarmory.acheron.AcheronBoss)com.starkarmory.registry.ModEntities.acheron(kind).create(p.serverLevel());
+                boss.setPos(bossX + 0.5, -60.0 + (boss.isNoGravity() ? 4.0 : 0.0), 0.0);
+                boss.wake(new net.minecraft.core.BlockPos(bossX, -60, 0), null, 1);
+                p.serverLevel().addFreshEntity(boss);
+                boss.setHealth(boss.getMaxHealth() * 0.3F);
+                if (boss instanceof com.starkarmory.acheron.AcheronAuditor auditor) {
+                    auditor.file(p, com.starkarmory.ability.ModAbilities.UNIBEAM.get());
+                }
+            });
+            for (int shot = 0; shot < 5; shot++) {
+                at(start + 69 + shot * 28, () -> MC.level.entitiesForRendering().forEach(entity -> {
+                    if (entity instanceof com.starkarmory.acheron.AcheronBoss) {
+                        MC.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, entity.position().add(0.0, 1.5, 0.0));
+                    }
+                }));
+                shoot(start + 70 + shot * 28, "acheron_" + bosses[i] + "_" + shot);
+            }
+
+            server(start + 196, p -> p.serverLevel().getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(com.starkarmory.acheron.AcheronMob.class), mob -> mob.getX() > 900.0).forEach(net.minecraft.world.entity.Entity::discard));
+        }
+
+        for (int i = 0; i < 2; i++) {
+            int chapter = i == 0 ? 3 : 1;
+            server(1000 + i * 12, p -> {
+                var story = com.starkarmory.story.Story.of(p);
+                story.restart(chapter);
+                com.starkarmory.story.Story.sync(p);
+            });
+            int number = i;
+            at(1005 + i * 12, () -> {
+                var screen = new com.starkarmory.client.screen.VesperScreen(null);
+                MC.setScreen(screen);
+                screen.turnTo(com.starkarmory.block.entity.HoloTableBlockEntity.MISSIONS);
+                shot = "acheron_missions_" + number;
+            });
+        }
+    }
+
     private static void vesper() {
         net.minecraft.core.BlockPos main = new net.minecraft.core.BlockPos(0, -60, 0);
         String[] suits = {"mark_7", "mark_42", "war_machine_mk1", "mark_50", "mark_17", "mark_5", "mark_3", "mark_85", "mark_1"};
@@ -874,6 +972,11 @@ public final class VisualCheck {
 
         if ("shapes".equals(wanted)) {
             shapes();
+            return;
+        }
+
+        if ("acheron".equals(wanted)) {
+            acheron();
             return;
         }
 

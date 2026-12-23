@@ -1,5 +1,7 @@
 package com.starkarmory.client.screen;
 
+import com.starkarmory.network.StoryTracePacket;
+import com.starkarmory.client.story.ClientStory;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -134,6 +136,10 @@ public class VesperScreen extends Screen {
         this.name.setValue(typed);
         this.name.setTooltip(Tooltip.create(Component.translatable(KEY + "name.tooltip")));
         this.addRenderableWidget(this.name);
+        if (this.page == HoloTableBlockEntity.MISSIONS && ClientStory.chapter() != null && ClientStory.chapter().traceable()) {
+            this.addRenderableWidget(this.button("trace", this.left + 12, this.top + 158, 120, button -> ModNetwork.sendToServer(new StoryTracePacket())));
+        }
+
         if (this.page != 0) {
             return;
         }
@@ -359,7 +365,12 @@ public class VesperScreen extends Screen {
         return true;
     }
 
-    /** From right to left: the deposit, then the pages; a tablet only has the first. */
+    /** A tablet has no room for the map and the energy. */
+    private boolean shows(int tab) {
+        return this.table != null || tab == 0 || tab == HoloTableBlockEntity.MISSIONS || tab == TABS.length;
+    }
+
+    /** From right to left: the deposit, then the pages. */
     private int tabAt(double x, double y) {
         if (y < this.top + 5 || y > this.top + 17) {
             return -1;
@@ -367,7 +378,7 @@ public class VesperScreen extends Screen {
 
         int right = this.left + WIDTH - 8;
         for (int tab = TABS.length; tab >= 0; tab--) {
-            if (this.table == null && tab > 0 && tab < TABS.length) {
+            if (!this.shows(tab)) {
                 continue;
             }
 
@@ -392,7 +403,7 @@ public class VesperScreen extends Screen {
         HoloStyle.window(graphics, this.left, this.top, WIDTH, HEIGHT);
         int right = this.left + WIDTH - 8;
         for (int tab = TABS.length; tab >= 0; tab--) {
-            if (this.table != null || tab == 0 || tab == TABS.length) {
+            if (this.shows(tab)) {
                 Component label = tab(tab);
                 right -= this.font.width(label);
                 graphics.drawString(this.font, label, right, this.top + 7, tab == this.page ? HoloStyle.ACCENT : HoloStyle.MUTED, false);
@@ -605,6 +616,14 @@ public class VesperScreen extends Screen {
             }
 
             y += 4;
+        }
+
+        Component reward = VesperTexts.reward();
+        if (reward != null) {
+            for (FormattedCharSequence part : this.font.split(reward, WIDTH - 24)) {
+                graphics.drawString(this.font, part, this.left + 12, y, HoloStyle.MUTED, false);
+                y += 11;
+            }
         }
     }
 }

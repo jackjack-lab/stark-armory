@@ -74,3 +74,7 @@ Piano: 10 = nuove abilita' `nano_*` sul sistema che c'e' (costi in `suit_abiliti
 
 ### Note per le sessioni dopo
 - E: la mod non ha mob ne' boss, vanno creati da zero.
+
+### Sessione E
+Piano: 13 = pacchetto `acheron` creato da zero (nella mod non c'erano mob). Mob e boss disegnati a scatole, una fazione sola per `Allegiance`. Tre basi generate solo nei chunk nuovi, i boss si svegliano da una console: niente attacchi alla base. Progressi della storia nei dati del giocatore, merito a chi e' vicino e sullo stesso capitolo.
+- [x] 13. Consorzio Acheron: 4 truppe, 3 boss, 3 basi, storia in 6 capitoli con VESPER.

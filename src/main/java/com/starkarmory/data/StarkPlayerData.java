@@ -1,5 +1,6 @@
 package com.starkarmory.data;
 
+import com.starkarmory.story.StoryProgress;
 import com.starkarmory.vesper.Vesper;
 import com.starkarmory.flight.FlightControl;
 import com.starkarmory.gadget.Gadget;
@@ -34,6 +35,7 @@ public final class StarkPlayerData {
     private int glassesTicks;
     private boolean implant;
     private String assistant = Vesper.DEFAULT_NAME;
+    private final StoryProgress story = new StoryProgress();
     @Nullable
     private UUID lastSuit;
     private final AbilityState abilities = new AbilityState();
@@ -124,6 +126,10 @@ public final class StarkPlayerData {
 
     public void setAssistant(String name) {
         this.assistant = name;
+    }
+
+    public StoryProgress story() {
+        return this.story;
     }
 
     public boolean implant() {
@@ -254,6 +260,7 @@ public final class StarkPlayerData {
         this.implant = other.implant && (!death || CommonConfig.IMPLANT_KEPT_ON_DEATH.get());
         this.lastSuit = other.lastSuit;
         this.assistant = other.assistant;
+        this.story.copyFrom(other.story);
         this.flightGranted = !death && other.flightGranted;
         this.flightSpeedOverridden = !death && other.flightSpeedOverridden;
     }
@@ -269,6 +276,7 @@ public final class StarkPlayerData {
         tag.put("Cooldowns", this.abilities.save());
         tag.putBoolean("Implant", this.implant);
         tag.putString("Assistant", this.assistant);
+        tag.put("Story", this.story.save());
         if (this.lastSuit != null) {
             tag.putUUID("LastSuit", this.lastSuit);
         }
@@ -293,6 +301,7 @@ public final class StarkPlayerData {
         this.abilities.load(tag.getCompound("Cooldowns"));
         this.implant = tag.getBoolean("Implant");
         this.assistant = Vesper.clean(tag.getString("Assistant"));
+        this.story.load(tag.getCompound("Story"));
         this.lastSuit = tag.hasUUID("LastSuit") ? tag.getUUID("LastSuit") : null;
     }
 

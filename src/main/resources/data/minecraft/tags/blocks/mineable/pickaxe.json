@@ -16,6 +16,9 @@
     "starkarmory:prototype_bench",
     "starkarmory:crude_frame",
     "starkarmory:dressing_platform",
-    "starkarmory:carousel"
+    "starkarmory:carousel",
+    "starkarmory:acheron_plating",
+    "starkarmory:acheron_lamp",
+    "starkarmory:acheron_valve"
   ]
 }

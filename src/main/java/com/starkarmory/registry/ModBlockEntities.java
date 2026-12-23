@@ -1,5 +1,6 @@
 package com.starkarmory.registry;
 
+import com.starkarmory.block.entity.AcheronConsoleBlockEntity;
 import com.starkarmory.block.entity.HoloTableBlockEntity;
 import com.starkarmory.block.entity.CarouselBlockEntity;
 import com.starkarmory.block.entity.DressingPlatformBlockEntity;
@@ -56,6 +57,10 @@ public final class ModBlockEntities {
 
     public static final RegistryObject<BlockEntityType<HoloTableBlockEntity>> HOLO_TABLE = BLOCK_ENTITIES.register(
         "holo_table", () -> Builder.of(HoloTableBlockEntity::new, ModBlocks.HOLO_TABLE.get()).build(null)
+    );
+
+    public static final RegistryObject<BlockEntityType<AcheronConsoleBlockEntity>> ACHERON_CONSOLE = BLOCK_ENTITIES.register(
+        "acheron_console", () -> Builder.of(AcheronConsoleBlockEntity::new, ModBlocks.ACHERON_CONSOLE.get()).build(null)
     );
 
     private ModBlockEntities() {

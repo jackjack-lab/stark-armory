@@ -1,5 +1,14 @@
 package com.starkarmory.registry;
 
+import com.starkarmory.acheron.AcheronAuditor;
+import com.starkarmory.acheron.AcheronFlock;
+import com.starkarmory.acheron.AcheronSmelter;
+import com.starkarmory.acheron.AcheronTurret;
+import com.starkarmory.acheron.AcheronScout;
+import com.starkarmory.acheron.AcheronTechnician;
+import com.starkarmory.acheron.AcheronSoldier;
+import com.starkarmory.acheron.AcheronKind;
+import com.starkarmory.acheron.AcheronMob;
 import com.starkarmory.entity.PulseGrenadeEntity;
 import com.starkarmory.entity.HelperDroneEntity;
 import com.starkarmory.StarkArmory;
@@ -104,7 +113,34 @@ public final class ModEntities {
             .build(StarkArmory.id("suitcase").toString())
     );
 
+    public static final RegistryObject<EntityType<AcheronSoldier>> ACHERON_SOLDIER = acheron("soldier", AcheronSoldier::new, 0.7F, 1.95F, false);
+    public static final RegistryObject<EntityType<AcheronTechnician>> ACHERON_TECHNICIAN = acheron("technician", AcheronTechnician::new, 0.65F, 1.85F, false);
+    public static final RegistryObject<EntityType<AcheronScout>> ACHERON_SCOUT = acheron("scout", AcheronScout::new, 0.75F, 0.6F, false);
+    public static final RegistryObject<EntityType<AcheronTurret>> ACHERON_TURRET = acheron("turret", AcheronTurret::new, 0.95F, 1.5F, false);
+    public static final RegistryObject<EntityType<AcheronSmelter>> ACHERON_SMELTER = acheron("smelter", AcheronSmelter::new, 1.5F, 3.2F, true);
+    public static final RegistryObject<EntityType<AcheronFlock>> ACHERON_FLOCK = acheron("flock", AcheronFlock::new, 0.95F, 2.4F, true);
+    public static final RegistryObject<EntityType<AcheronAuditor>> ACHERON_AUDITOR = acheron("auditor", AcheronAuditor::new, 1.0F, 2.8F, true);
+
     private ModEntities() {
+    }
+
+    private static <T extends AcheronMob> RegistryObject<EntityType<T>> acheron(String name, EntityType.EntityFactory<T> factory, float width, float height, boolean boss) {
+        return ENTITIES.register("acheron_" + name, () -> {
+            Builder<T> builder = Builder.of(factory, MobCategory.MONSTER).sized(width, height).clientTrackingRange(boss ? 12 : 8).updateInterval(boss ? 1 : 3);
+            return (boss ? builder.fireImmune() : builder).build(StarkArmory.id("acheron_" + name).toString());
+        });
+    }
+
+    public static EntityType<? extends AcheronMob> acheron(AcheronKind kind) {
+        return switch (kind) {
+            case SOLDIER -> ACHERON_SOLDIER.get();
+            case TECHNICIAN -> ACHERON_TECHNICIAN.get();
+            case SCOUT -> ACHERON_SCOUT.get();
+            case TURRET -> ACHERON_TURRET.get();
+            case SMELTER -> ACHERON_SMELTER.get();
+            case FLOCK -> ACHERON_FLOCK.get();
+            case AUDITOR -> ACHERON_AUDITOR.get();
+        };
     }
 
     public static void register(IEventBus modBus) {
@@ -115,5 +151,8 @@ public final class ModEntities {
     private static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(SUIT_SHELL.get(), SuitShellEntity.createAttributes().build());
         event.put(MECH.get(), MechEntity.createAttributes().build());
+        for (AcheronKind kind : AcheronKind.values()) {
+            event.put(acheron(kind), kind.attributes());
+        }
     }
 }

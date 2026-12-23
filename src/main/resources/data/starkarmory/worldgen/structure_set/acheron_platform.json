@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "starkarmory:acheron_platform",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 64,
+    "separation": 26,
+    "salt": 774206149
+  }
+}
