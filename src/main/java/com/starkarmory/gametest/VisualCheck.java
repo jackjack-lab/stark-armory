@@ -932,6 +932,40 @@ public final class VisualCheck {
         });
     }
 
+    /** Four pieces on the ground: they meet, close and leave; then the boots alone reach the rest of the suit. */
+    private static void gather() {
+        java.util.UUID id = java.util.UUID.randomUUID();
+        net.minecraft.core.NonNullList<ItemStack> items = TestSuits.items(TestSuits.suit("mark_4"));
+        items.forEach(stack -> com.starkarmory.armory.SuitIds.stamp(stack, id));
+        server(1, p -> {
+            strip(p);
+            p.getInventory().clearContent();
+            p.setGameMode(GameType.CREATIVE);
+            p.serverLevel().setDayTime(6000L);
+            p.teleportTo(p.serverLevel(), 0.5, -60.0, 0.5, 0.0F, 0.0F);
+            com.starkarmory.armory.ArmorySavedData.get(p.server).create(id, p.getUUID(), TestSuits.suit("mark_4"));
+            for (int i = 0; i < 4; i++) {
+                var item = new net.minecraft.world.entity.item.ItemEntity(p.level(), -2.0 + i * 1.6, -60.0, 6.0 + i % 2, items.get(i).copy());
+                item.setNeverPickUp();
+                p.level().addFreshEntity(item);
+            }
+        });
+        view(2, CameraType.FIRST_PERSON, -8.0F);
+        shoot(60, "gather_ground");
+        for (int i = 0; i < 9; i++) {
+            shoot(108 + i * 7, "gather_" + i);
+        }
+        server(260, p -> {
+            for (int i = 0; i < 3; i++) {
+                p.setItemSlot(com.starkarmory.block.entity.SuitRack.SLOTS[i], items.get(i).copy());
+            }
+            p.serverLevel().addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(p.level(), 3.0, -60.0, 5.0, items.get(3).copy()));
+        });
+        view(262, CameraType.THIRD_PERSON_FRONT, 5.0F);
+        shoot(300, "gather_wearer");
+        shoot(420, "gather_joined");
+    }
+
     private static void gadgets() {
         net.minecraft.core.BlockPos base = new net.minecraft.core.BlockPos(0, -60, 200);
         server(1, p -> {
@@ -1149,6 +1183,10 @@ public final class VisualCheck {
             return;
         }
 
+        if ("gather".equals(wanted)) {
+            gather();
+            return;
+        }
         if ("chest".equals(wanted)) {
             chest();
             return;
@@ -1180,8 +1218,10 @@ public final class VisualCheck {
 
         if ("deposit".equals(wanted)) {
             at(20, () -> MC.setScreen(new com.starkarmory.client.screen.DepositScreen(java.util.List.of(
-                new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_3", 4, 620, 400, true),
-                new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_42", 2, 0, 900, false)
+                new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_3", 4, 620, 400, true, net.minecraft.network.chat.Component.empty()),
+                new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_42", 2, 0, 900, false, net.minecraft.network.chat.Component.empty()),
+                new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_4", 2, 0, 0, false, net.minecraft.network.chat.Component.translatable("screen.starkarmory.deposit.at", 120, 64, -340)),
+                new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_7", 1, 0, 0, false, net.minecraft.network.chat.Component.translatable("screen.starkarmory.deposit.held", "Rhodey"))
             ))));
             shoot(20, "deposit");
             return;

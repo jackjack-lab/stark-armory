@@ -51,6 +51,14 @@
 - Piattaforme affiancate = fila (`Platforms.row`): la tuta tolta finisce tutta nella stessa rastrelliera.
 - Una tuta che ha bisogno della piattaforma, se chiamata, vola a quella libera più vicina.
 
+## Recupero dei pezzi (`armory/LostPieces`, `PieceBook`)
+- Ogni pezzo non nanotech ha `PieceId` e `PieceVersion`, messi la prima volta che un giocatore lo porta, lo lascia cadere o lo mette in una teca. `PieceBook` (file `starkarmory_pieces`) tiene proprietario, posto, copia e versione.
+- La tuta conta per l'`ArmoryRecord`; di una tuta mai registrata è padrone chi ha avuto il pezzo per primo, e i pezzi vanno insieme per modello.
+- Posti: HELD, GROUND, FLYING, CHEST, SAFE. Partono da soli solo GROUND dopo `lostPiecesSeconds`, e FLYING senza più un volo (server caduto).
+- Pezzo raggiungibile: si prende l'oggetto vero. Altrimenti si usa la copia con versione +1, senza caricare chunk; quella vecchia si cancella appena ricompare a terra, in mano, in una cassa aperta o in una teca.
+- `GatherDelivery` fa vedere il ritorno (raduno, chiusura, partenza) o aggancia i pezzi a chi indossa il resto. `LostPieces.home` è l'unico arrivo: riunisce anche i pezzi già nel deposito. Le tute che non volano vanno sempre nel deposito.
+- Un pezzo tolto dal mondo da qualcosa che non è un giocatore (tramoggia, altra mod) conta come perso e torna.
+
 ## Giostra (`block/CarouselBlock`, `CarouselBlockEntity`)
 - Sei blocchi del pavimento sono `HallOfArmorBlockEntity` come le teche: richiamo, ricarica, registrazione e ritorno funzionano senza codice in più. Il blocco centrale tiene solo la rotazione.
 - `SuitCase.feet` e `yaw` dicono dove sta davvero la tuta, così parte e torna dal punto giusto anche a piatto girato.

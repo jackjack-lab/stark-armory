@@ -36,6 +36,11 @@ public class DepositScreen extends Screen {
         for (int i = 0; i < ROWS && this.scroll + i < this.lines.size(); i++) {
             SuitDeposit.Line line = this.lines.get(this.scroll + i);
             int y = this.top + 39 + i * ROW;
+            if (line.away()) {
+                this.button("screen.starkarmory.deposit.recall", line, true, this.left + 201, y);
+                continue;
+            }
+
             Button toCase = this.button("screen.starkarmory.deposit.to_case", line, true, this.left + 148, y);
             toCase.active = line.whole();
             this.button("screen.starkarmory.deposit.take", line, false, this.left + 201, y);
@@ -76,6 +81,11 @@ public class DepositScreen extends Screen {
             int y = this.top + 39 + i * ROW;
             graphics.drawString(this.font, this.font.plainSubstrByWidth(name.getString(), 132), this.left + 12, y, HoloStyle.TEXT, false);
             graphics.drawString(this.font, Component.translatable("screen.starkarmory.deposit.pieces", line.pieces()), this.left + 12, y + 10, HoloStyle.MUTED, false);
+            if (line.away()) {
+                graphics.drawString(this.font, this.font.plainSubstrByWidth(line.where().getString(), 132), this.left + 66, y + 10, HoloStyle.WARN, false);
+                continue;
+            }
+
             HoloStyle.bar(graphics, this.left + 66, y + 10, 72, 3, line.energy() / 1000.0F, HoloStyle.GOOD);
             HoloStyle.bar(graphics, this.left + 66, y + 15, 72, 3, line.integrity() / 1000.0F, HoloStyle.WARN);
         }

@@ -8,6 +8,8 @@ import net.minecraftforge.common.ForgeConfigSpec.IntValue;
 
 public final class CommonConfig {
     public static final ForgeConfigSpec SPEC;
+    public static final BooleanValue PIECES_RETURN;
+    public static final IntValue PIECES_RETURN_SECONDS;
     public static final BooleanValue PLATFORM_REQUIRED;
     public static final IntValue PLATFORM_COST;
     public static final BooleanValue PLATFORM_ROW_WALK;
@@ -288,6 +290,8 @@ public final class CommonConfig {
             .defineInRange("farDistance", 256, 16, 100000);
         RECALL_SPAWN_DISTANCE = b.comment("How far away pieces of a distant suit appear (capped by the server view distance)")
             .defineInRange("spawnDistance", 64, 16, 256);
+        PIECES_RETURN = b.comment("Whether pieces of armor left on the ground go back to their owner by themselves").define("lostPiecesReturn", true);
+        PIECES_RETURN_SECONDS = b.comment("Seconds a piece has to lie on the ground before it leaves").defineInRange("lostPiecesSeconds", 5, 1, 3600);
         SUITS_RETURN_ON_DEATH = b.comment(
                 "When a player dies the worn suit and all deployed ones go back to the Hall of Armor, or to the deposit if no case is free;",
                 "this also happens with keepInventory"

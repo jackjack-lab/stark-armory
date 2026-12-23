@@ -241,7 +241,7 @@
   "message.starkarmory.suit_unreachable_in_flight": "L'armatura è già in volo",
   "message.starkarmory.suit_unreachable_shell": "L'armatura ora non può rispondere",
   "message.starkarmory.suit_unreachable_stowed": "Quell'armatura nanotech è riposta nel reattore di qualcun altro",
-  "message.starkarmory.suit_unreachable_loose": "L'armatura è sparsa in giro: rimettila in una teca o indossala",
+  "message.starkarmory.suit_unreachable_loose": "L'armatura è sparsa: cerca i suoi pezzi nel deposito del Tablet, o indossala",
   "message.starkarmory.suit_unreachable_destroyed": "Quell'armatura è stata distrutta",
   "message.starkarmory.suit_unreachable_deposit": "L'armatura è nel deposito: riprendila dal Tablet dell'Armeria",
   "message.starkarmory.death_cases": "Armature tornate in teca: %s",
@@ -1121,5 +1121,12 @@
   "message.starkarmory.nano_no_room": "L'armatura non può formarsi: servono %s posti liberi nell'inventario per quella che indossi",
   "message.starkarmory.nano_migrated": "I pezzi nanotech sono diventati: %s",
   "hud.starkarmory.nano_piece_down": "%s fuori uso: i naniti la stanno ricostruendo",
-  "hud.starkarmory.nano_reserve": "Energia a zero: compressione con la riserva di emergenza"
+  "hud.starkarmory.nano_reserve": "Energia a zero: compressione con la riserva di emergenza",
+  "message.starkarmory.piece_old_copy": "%s: era una vecchia copia, il pezzo vero è già tornato a casa",
+  "message.starkarmory.pieces_home": "%s: pezzi tornati nella teca: %s",
+  "message.starkarmory.pieces_deposit": "%s: pezzi arrivati nel deposito: %s. Riprendili dal Tablet dell'Armeria",
+  "screen.starkarmory.deposit.at": "a %s %s %s",
+  "screen.starkarmory.deposit.at_far": "a %s %s %s (%s)",
+  "screen.starkarmory.deposit.held": "li ha %s",
+  "screen.starkarmory.deposit.recall": "Richiama"
 }

@@ -84,5 +84,5 @@ Piano, nell'ordine 1, 2, 3, 5, 4: 1 = due regimi di volo con modello da aereo. 2
 - [x] 1. Volo da caccia: HOVER e VOLO separati, inerzia, planata, aerofreno.
 - [x] 2. Casco nanotech: si ritira e ricresce a celle, reversibile, HUD insieme al casco.
 - [x] 3. Tute nanotech solo come reattore; reattore aderente al petto (3-bis).
-- [ ] 5. Recupero dei pezzi
+- [x] 5. Recupero dei pezzi: registro con versioni, ritorno da soli, richiamo dal tablet.
 - [ ] 4. Giostra 7x7

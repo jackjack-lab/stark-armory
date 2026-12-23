@@ -17,7 +17,7 @@ public record ArmoryEntry(UUID id, String suitId, ArmoryState state, int energy,
         );
     }
 
-    private static String nameOf(MinecraftServer server, UUID id) {
+    static String nameOf(MinecraftServer server, UUID id) {
         ServerPlayer online = server.getPlayerList().getPlayer(id);
         if (online != null) {
             return online.getGameProfile().getName();

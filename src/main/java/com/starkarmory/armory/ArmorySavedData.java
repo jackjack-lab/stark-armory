@@ -120,6 +120,12 @@ public final class ArmorySavedData extends SavedData {
         }
     }
 
+    @Nullable
+    public UUID hallOwner(GlobalPos at) {
+        Hall hall = this.halls.get(at);
+        return hall == null ? null : hall.owner;
+    }
+
     public void hallOwner(GlobalPos at, UUID owner, boolean big) {
         Hall hall = this.halls.computeIfAbsent(at, k -> new Hall());
         hall.big = big;

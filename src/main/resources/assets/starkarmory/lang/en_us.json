@@ -241,7 +241,7 @@
   "message.starkarmory.suit_unreachable_in_flight": "The suit is already flying",
   "message.starkarmory.suit_unreachable_shell": "The suit cannot answer right now",
   "message.starkarmory.suit_unreachable_stowed": "That nanotech suit is stowed in someone else's housing",
-  "message.starkarmory.suit_unreachable_loose": "The suit is lying around in pieces: put it back in a case or wear it",
+  "message.starkarmory.suit_unreachable_loose": "The suit is scattered: look for its pieces in the Tablet's deposit, or put it on",
   "message.starkarmory.suit_unreachable_destroyed": "That suit was destroyed",
   "message.starkarmory.suit_unreachable_deposit": "The suit is in the deposit: take it back with the Armory Tablet",
   "message.starkarmory.death_cases": "Suits back in their cases: %s",
@@ -1121,5 +1121,12 @@
   "message.starkarmory.nano_no_room": "The suit cannot form: the armor you wear needs %s free inventory slots",
   "message.starkarmory.nano_migrated": "The nanotech pieces became: %s",
   "hud.starkarmory.nano_piece_down": "%s down: the nanites are rebuilding it",
-  "hud.starkarmory.nano_reserve": "No energy left: compressing on the emergency reserve"
+  "hud.starkarmory.nano_reserve": "No energy left: compressing on the emergency reserve",
+  "message.starkarmory.piece_old_copy": "%s: it was an old copy, the real piece is already home",
+  "message.starkarmory.pieces_home": "%s: pieces back in the case: %s",
+  "message.starkarmory.pieces_deposit": "%s: pieces now in the deposit: %s. Take them back with the Armory Tablet",
+  "screen.starkarmory.deposit.at": "at %s %s %s",
+  "screen.starkarmory.deposit.at_far": "at %s %s %s (%s)",
+  "screen.starkarmory.deposit.held": "%s has them",
+  "screen.starkarmory.deposit.recall": "Recall"
 }

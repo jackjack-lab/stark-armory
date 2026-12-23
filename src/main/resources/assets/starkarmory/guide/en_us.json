@@ -687,7 +687,7 @@
             "- hold {key:key.starkarmory.recall}: the **suit wheel** opens; pick the one to call and release;",
             "- {key:key.sneak} + {key:key.starkarmory.recall} looking at another player within 32 blocks: you offer it to them, see {entry:protocols/lending|Lending a suit}.",
             "---",
-            "A suit only answers if it is in a case, standing somewhere or folded into the nanotech reactor. In your inventory, in a chest or on the ground it is **loose** and cannot fly to you.",
+            "A suit only answers if it is in a case, standing somewhere or folded into the nanotech reactor. In your inventory or in a chest it is **loose** and cannot fly to you. Pieces left on the ground gather after five seconds and go back by themselves: to the case, to the deposit, or onto you if you wear the rest.",
             "If it is very far away, it appears in the air a few dozen blocks from you and flies over.",
             "---",
             "# From the suit wheel",
@@ -771,7 +771,7 @@
           "content": [
             "Every registered suit has a state: in its case, worn, in flight, standing alone, stowed (nanotech), loose or destroyed.",
             "- You see it on the suit wheel and in the **My suits** tab of the VESPER terminal.",
-            "- **Loose** means it is in an inventory, a chest or on the ground: put it back in a case or wear it and it can be reached again.",
+            "- **Loose** means it is in an inventory or a chest. The deposit in the {item:starkarmory:armory_tablet} shows where the pieces put in a chest or taken by others are, and **Recall** brings them back.",
             "- **Destroyed** means it was reduced to scrap: repair the pieces at the station and wear it again."
           ]
         }

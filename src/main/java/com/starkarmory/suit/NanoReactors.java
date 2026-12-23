@@ -324,7 +324,7 @@ public final class NanoReactors {
     // The way back
 
     @Nullable
-    private static ServerPlayer online(MinecraftServer server, UUID id) {
+    public static ServerPlayer online(MinecraftServer server, UUID id) {
         ServerPlayer player = server.getPlayerList().getPlayer(id);
         if (player == null) {
             for (ServerLevel level : server.getAllLevels()) {

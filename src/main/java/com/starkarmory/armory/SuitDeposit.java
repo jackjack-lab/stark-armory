@@ -1,5 +1,6 @@
 package com.starkarmory.armory;
 
+import net.minecraft.network.chat.Component;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.energy.SuitEnergy;
 import com.starkarmory.item.SuitArmorItem;
@@ -70,10 +71,15 @@ public record SuitDeposit(UUID id, UUID owner, @Nullable UUID record, List<ItemS
             }
         }
 
-        return new Line(this.id, this.suitId(), this.pieces.size(), energy, Math.round(integrity * 1000.0F), this.record != null && this.pieces.size() == SuitRack.SLOTS.length);
+        return new Line(this.id, this.suitId(), this.pieces.size(), energy, Math.round(integrity * 1000.0F), this.record != null && this.pieces.size() == SuitRack.SLOTS.length, Component.empty());
     }
 
-    public record Line(UUID id, String suitId, int pieces, int energy, int integrity, boolean whole) {
+    /** {@link #where} is empty in the deposit; otherwise the pieces are there and can be called back. */
+    public record Line(UUID id, String suitId, int pieces, int energy, int integrity, boolean whole, Component where) {
+        public boolean away() {
+            return !this.where.getString().isEmpty();
+        }
+
         public void write(FriendlyByteBuf buf) {
             buf.writeUUID(this.id);
             buf.writeUtf(this.suitId);
@@ -81,10 +87,11 @@ public record SuitDeposit(UUID id, UUID owner, @Nullable UUID record, List<ItemS
             buf.writeVarInt(this.energy);
             buf.writeVarInt(this.integrity);
             buf.writeBoolean(this.whole);
+            buf.writeComponent(this.where);
         }
 
         public static Line read(FriendlyByteBuf buf) {
-            return new Line(buf.readUUID(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean());
+            return new Line(buf.readUUID(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readComponent());
         }
     }
 }

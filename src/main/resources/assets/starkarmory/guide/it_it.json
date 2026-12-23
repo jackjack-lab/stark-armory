@@ -687,7 +687,7 @@
             "- tieni premuto {key:key.starkarmory.recall}: si apre la **ruota delle armature**; scegli quella da chiamare e rilascia;",
             "- {key:key.sneak} + {key:key.starkarmory.recall} guardando un altro giocatore entro 32 blocchi: gliela offri, vedi {entry:protocols/lending|Prestare un'armatura}.",
             "---",
-            "Un'armatura risponde solo se è in una teca, in piedi da qualche parte o riposta nel reattore nanotech. Se è nel tuo inventario, in una cassa o a terra è **sparsa** e non può volare da te.",
+            "Un'armatura risponde solo se è in una teca, in piedi da qualche parte o riposta nel reattore nanotech. Se è nel tuo inventario o in una cassa è **sparsa** e non può volare da te. I pezzi lasciati a terra dopo cinque secondi si radunano e tornano da soli: nella teca, nel deposito, o addosso a te se indossi il resto.",
             "Se è molto lontana, compare in volo a qualche decina di blocchi da te e ti raggiunge.",
             "---",
             "# Dalla ruota delle armature",
@@ -771,7 +771,7 @@
           "content": [
             "Ogni armatura registrata ha uno stato: nella teca, indossata, in volo, in piedi da sola, riposta (nanotech), sparsa o distrutta.",
             "- Lo vedi nella ruota delle armature e nella scheda **Le mie armature** del terminale VESPER.",
-            "- **Sparsa** vuol dire che è in un inventario, in una cassa o a terra: rimettila in teca o indossala e torna raggiungibile.",
+            "- **Sparsa** vuol dire che è in un inventario o in una cassa. Nel deposito del {item:starkarmory:armory_tablet} vedi dove sono i pezzi messi in una cassa o presi da altri, e li richiami con **Richiama**.",
             "- **Distrutta** vuol dire ridotta a rottami: ripara i pezzi alla stazione e indossala di nuovo."
           ]
         }

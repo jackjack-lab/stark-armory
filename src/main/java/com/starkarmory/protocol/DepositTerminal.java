@@ -26,9 +26,9 @@ public final class DepositTerminal {
 
     public static void open(ServerPlayer player) {
         if (Vesper.linked(player)) {
-            ModNetwork.sendToPlayer(
-                player, new OpenDepositPacket(ArmorySavedData.get(player.server).depositOf(player.getUUID()).stream().map(SuitDeposit::line).toList())
-            );
+            List<SuitDeposit.Line> lines = new java.util.ArrayList<>(ArmorySavedData.get(player.server).depositOf(player.getUUID()).stream().map(SuitDeposit::line).toList());
+            lines.addAll(com.starkarmory.armory.LostPieces.lines(player));
+            ModNetwork.sendToPlayer(player, new OpenDepositPacket(lines));
         }
     }
 
@@ -36,6 +36,10 @@ public final class DepositTerminal {
     public static boolean claim(ServerPlayer player, UUID id, boolean toCase) {
         ArmorySavedData data = ArmorySavedData.get(player.server);
         SuitDeposit entry = data.deposited(id);
+        if (entry == null && Vesper.linked(player)) {
+            return com.starkarmory.armory.LostPieces.recall(player, id);
+        }
+
         if (entry == null || !entry.owner().equals(player.getUUID()) || !Vesper.linked(player)) {
             return false;
         }

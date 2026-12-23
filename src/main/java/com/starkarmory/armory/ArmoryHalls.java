@@ -37,6 +37,7 @@ public final class ArmoryHalls {
         }
 
         data.hallChanged(GlobalPos.of(dim, pos.immutable()), rack, big(level, pos));
+        LostPieces.inCase(level, pos, rack);
     }
 
     private static boolean big(ServerLevel level, BlockPos pos) {
@@ -54,6 +55,7 @@ public final class ArmoryHalls {
             }
         }
 
+        LostPieces.removeStale(level, rack);
         ArmoryRecord held = data.get(SuitIds.any(rack.stacks()));
         // Only a whole suit can be a leftover. Single pieces of a suit whose others are elsewhere really are here.
         if (held != null && rack.isComplete() != here.contains(held)) {
@@ -75,6 +77,7 @@ public final class ArmoryHalls {
         }
 
         data.hallChanged(GlobalPos.of(dim, pos), rack, big(level, pos));
+        LostPieces.inCase(level, pos, rack);
 
         for (ArmoryRecord homeless : here) {
             homeless.setLoose(dim, pos);

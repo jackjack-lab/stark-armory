@@ -184,6 +184,7 @@ public class HelperDroneEntity extends Entity implements WirelessReceiver, Disru
         }
 
         if (this.distanceToSqr(found) < 0.8) {
+            com.starkarmory.armory.LostPieces.held(player, found.getItem());
             this.carried = found.getItem().copy();
             found.discard();
         }
