@@ -210,13 +210,16 @@ public final class ActionPoses {
                 break;
             case REPULSOR_LEFT:
             case LASER:
+            case CLAMP:
                 stretch(model, entity, true, amount, 0.0F, partialTick);
                 break;
             case TWIN:
+            case RAM:
                 stretch(model, entity, false, amount, 0.0F, partialTick);
                 stretch(model, entity, true, amount, 0.0F, partialTick);
                 break;
             case HAMMER:
+            case PANELS:
                 break;
             case CANNON:
                 stretch(model, entity, false, amount, 0.0F, partialTick);

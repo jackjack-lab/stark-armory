@@ -110,6 +110,10 @@ public abstract class Ability {
     public void onToggle(AbilityContext ctx, boolean on) {
     }
 
+    /** Every tick a toggle is on, on the server. */
+    public void toggleTick(AbilityContext ctx) {
+    }
+
     public boolean canSwitchOn(AbilityContext ctx) {
         return true;
     }

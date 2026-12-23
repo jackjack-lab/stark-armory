@@ -1,5 +1,8 @@
 package com.starkarmory.flight;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.LivingEntity;
+import com.starkarmory.config.CommonConfig;
 import com.starkarmory.ability.AbilityToggles;
 import com.starkarmory.ability.ModAbilities;
 import com.starkarmory.registry.ModEffects;
@@ -25,7 +28,6 @@ public final class FlightModifiers {
     private static final float CRUISE_COST = 0.3F;
     private static final float BOOST_RUN_SPEED = 1.8F;
     private static final float OVERDRIVE_SPEED = 1.3F;
-    private static final float NANO_THRUSTER_SPEED = 1.5F;
 
     private FlightModifiers() {
     }
@@ -52,8 +54,8 @@ public final class FlightModifiers {
             factor *= 1.3F;
         }
 
-        if (AbilityToggles.isOn(player.getItemBySlot(EquipmentSlot.CHEST), ModAbilities.NANO_THRUSTER.get())) {
-            factor *= NANO_THRUSTER_SPEED;
+        if (megaThruster(player)) {
+            factor *= CommonConfig.MEGA_THRUSTER_SPEED.get().floatValue();
         }
 
         if (player.hasEffect(ModEffects.BOOST_RUN.get())) {
@@ -102,6 +104,17 @@ public final class FlightModifiers {
 
     public static boolean cruise(Player player) {
         return AbilityToggles.isOn(player.getItemBySlot(EquipmentSlot.CHEST), ModAbilities.CRUISE_CONTROL.get());
+    }
+
+    /** Both feet are one rocket. */
+    public static boolean megaThruster(LivingEntity entity) {
+        ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
+        return AbilityToggles.anyOn(chest) && AbilityToggles.isOn(chest, ModAbilities.NANO_THRUSTER.get());
+    }
+
+    /** Turning, against the usual. */
+    public static double grip(Player player) {
+        return megaThruster(player) ? CommonConfig.MEGA_THRUSTER_GRIP.get() : 1.0;
     }
 
     private static boolean afterburner(Player player) {

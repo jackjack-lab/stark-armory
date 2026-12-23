@@ -57,7 +57,7 @@ Salva questa lista in docs/ABILITIES.md, confrontala con le abilità già presen
 - Mk47: pilotaggio remoto senza limite di distanza nella dimensione, componibile, impulso combinato delle mani (20 danni, CD 14 s).
 - Mk48: mech pesante migliorato, volo +30% rispetto alla Mk44, raffica di missili (8 da 6 danni), braccio-razzo lanciabile (25 danni, CD 30 s).
 - Mk49: 4 droni dorsali che si uniscono in un cannone (24 danni, CD 20 s), scudo per alleati, cura di 1 cuore ogni 2 s entro 8 blocchi.
-- Mk50: nanotech con 100 nanites. Lama (10), scudo (15), martello (15), cannone (20), propulsore unico (+50% velocità, 25). Ripara i pezzi consumando nanites, che si rigenerano lentamente fuori dal combattimento.
+- Mk50: nanotech con 100 nanites. Lama (10), scudo (15), martello (15), cannone (20), mega propulsore (+80% velocità, virate larghe, 25), pannelli dorsali (20), assorbi fulmini (10), pugni ariete (15), morsa (10), droni-lama (20). Ripara i pezzi consumando nanites, che si rigenerano lentamente fuori dal combattimento.
 
 Per ogni abilità: icona nella ruota radiale, descrizione in it_it ed en_us, costo in energia, feedback visivo e sonoro originale. Verifica che nessuna tuta resti senza abilità e aggiorna ROADMAP.md.
 
@@ -69,7 +69,8 @@ Per ogni abilità: icona nella ruota radiale, descrizione in it_it ed en_us, cos
   e in `data/starkarmory/suit_stats/<tuta>.json` (armatura, velocità, energia, integrità). Un datapack può cambiarli; arrivano anche ai client.
 - Le percentuali partono dalla tuta Legione standard: armatura 19, energia 180.000 FE, velocità 1,4, accelerazione 0,09, integrità 700.
 - La lista comanda. Le abilità originali che non la contraddicono restano come extra, così anche le tute solo passive hanno qualcosa nella ruota.
-- Le tute fuori lista (Mk85, War Machine, Extremis, Thorbuster...) tengono le abilità originali.
+- Mk85 (140 naniti) e Bleeding Edge (110) hanno le stesse forme della Mk50.
+- Le altre tute fuori lista (War Machine, Extremis, Thorbuster...) tengono le abilità originali.
 - Danni verificati su un bersaglio senza armatura (`gametest/AbilityTests`).
 
 | Gruppo | Stato |

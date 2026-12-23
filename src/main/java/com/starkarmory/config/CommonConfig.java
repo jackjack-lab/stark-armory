@@ -108,6 +108,12 @@ public final class CommonConfig {
     public static final IntValue NANO_FORM_TICKS;
     public static final IntValue NANO_MELT_TICKS;
     public static final IntValue NANO_WEAPON_TICKS;
+    public static final DoubleValue MEGA_THRUSTER_SPEED;
+    public static final DoubleValue MEGA_THRUSTER_GRIP;
+    public static final IntValue CONDUCTOR_CHARGE;
+    public static final IntValue CONDUCTOR_TICKS;
+    public static final DoubleValue CONDUCTOR_BONUS;
+    public static final DoubleValue CONDUCTOR_ATTRACT;
     public static final DoubleValue LEGION_SPACING;
     public static final IntValue LEGION_DELAY_MIN;
     public static final IntValue LEGION_DELAY_MAX;
@@ -183,6 +189,12 @@ public final class CommonConfig {
         NANO_FORM_TICKS = b.comment("Ticks a nanotech suit takes to form").defineInRange("formTicks", 32, 8, 200);
         NANO_MELT_TICKS = b.comment("Ticks a nanotech suit takes to flow back into the reactor").defineInRange("meltTicks", 20, 6, 200);
         NANO_WEAPON_TICKS = b.comment("Ticks a nanotech weapon takes to grow out of the hand").defineInRange("weaponTicks", 7, 2, 40);
+        MEGA_THRUSTER_SPEED = b.comment("Flight speed with the mega thruster (1 = as usual)").defineInRange("megaThrusterSpeed", 1.8, 1.0, 5.0);
+        MEGA_THRUSTER_GRIP = b.comment("How well the mega thruster turns (1 = as usual, lower = wider turns)").defineInRange("megaThrusterGrip", 0.35, 0.05, 1.0);
+        CONDUCTOR_CHARGE = b.comment("FE the reactor gets from an absorbed lightning bolt").defineInRange("lightningCharge", 100000, 0, 100000000);
+        CONDUCTOR_TICKS = b.comment("Ticks the extra damage after a bolt lasts").defineInRange("lightningBonusTicks", 200, 0, 12000);
+        CONDUCTOR_BONUS = b.comment("Extra damage after a bolt (0.5 = +50%)").defineInRange("lightningBonus", 0.5, 0.0, 10.0);
+        CONDUCTOR_ATTRACT = b.comment("Chance per second to draw a bolt during a thunderstorm, under the open sky").defineInRange("lightningAttract", 0.03, 0.0, 1.0);
         b.pop();
         b.push("flight");
         ROLL_COOLDOWN = b.comment("Ticks between two barrel rolls").defineInRange("rollCooldown", 40, 12, 1200);

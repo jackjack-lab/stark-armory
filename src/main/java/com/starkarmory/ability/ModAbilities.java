@@ -1,5 +1,9 @@
 package com.starkarmory.ability;
 
+import com.starkarmory.ability.impl.NanoDronesAbility;
+import com.starkarmory.ability.impl.NanoRamAbility;
+import com.starkarmory.ability.impl.NanoConductorAbility;
+import com.starkarmory.ability.impl.NanoPanelsAbility;
 import com.starkarmory.ability.impl.NanoHammerAbility;
 import com.starkarmory.ability.impl.DroneCannonAbility;
 import com.starkarmory.ability.impl.SpareArmAbility;
@@ -235,6 +239,11 @@ public final class ModAbilities {
     public static final RegistryObject<Ability> DRONE_CANNON = ABILITIES.register("drone_cannon", DroneCannonAbility::new);
     public static final RegistryObject<Ability> NANO_HAMMER = ABILITIES.register("nano_hammer", NanoHammerAbility::new);
     public static final RegistryObject<Ability> NANO_THRUSTER = ABILITIES.register("nano_thruster", () -> new SuitToggleAbility(1000, 10));
+    public static final RegistryObject<Ability> NANO_PANELS = ABILITIES.register("nano_panels", NanoPanelsAbility::new);
+    public static final RegistryObject<Ability> NANO_CONDUCTOR = ABILITIES.register("nano_conductor", NanoConductorAbility::new);
+    public static final RegistryObject<Ability> NANO_RAMS = ABILITIES.register("nano_rams", NanoRamAbility::new);
+    public static final RegistryObject<Ability> NANO_CLAMP = ABILITIES.register("nano_clamp", () -> new HoldGripAbility(ActionPose.CLAMP, 80));
+    public static final RegistryObject<Ability> NANO_DRONES = ABILITIES.register("nano_drones", NanoDronesAbility::new);
 
     private ModAbilities() {
     }
@@ -283,6 +292,11 @@ public final class ModAbilities {
         }
 
         return null;
+    }
+
+    /** What the nanites of this suit can turn into. */
+    public static List<Ability> nanoForms(SuitDefinition suit) {
+        return suit.nanotech() ? secondaries(suit).stream().filter(a -> a.id().getPath().startsWith("nano_")).toList() : List.of();
     }
 
     public static List<Ability> secondaries(SuitDefinition suit) {

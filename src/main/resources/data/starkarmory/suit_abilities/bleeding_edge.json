@@ -1,0 +1,63 @@
+{
+  "passive": {
+    "nanites": 110
+  },
+  "nano_blades": {
+    "nanites": 10,
+    "energy": 500
+  },
+  "nano_hammer": {
+    "nanites": 15,
+    "damage": 18,
+    "energy": 3000,
+    "cooldown": 5
+  },
+  "nano_cannon": {
+    "nanites": 20,
+    "energy": 12000,
+    "cooldown": 12
+  },
+  "nano_shield": {
+    "nanites": 15,
+    "energy": 500,
+    "absorb": 40,
+    "recharge": 12
+  },
+  "nano_thruster": {
+    "nanites": 25,
+    "energy": 1000
+  },
+  "nano_panels": {
+    "nanites": 20,
+    "energy": 9000,
+    "damage": 6,
+    "focused": 30,
+    "range": 40,
+    "cooldown": 10
+  },
+  "nano_conductor": {
+    "nanites": 10,
+    "energy": 500
+  },
+  "nano_rams": {
+    "nanites": 15,
+    "energy": 2500,
+    "damage": 14,
+    "knockback": 7,
+    "reach": 4,
+    "cooldown": 4
+  },
+  "nano_clamp": {
+    "nanites": 10,
+    "energy": 2000,
+    "duration": 4,
+    "cooldown": 12
+  },
+  "nano_drones": {
+    "nanites": 20,
+    "energy": 3000,
+    "damage": 4,
+    "duration": 20,
+    "recharge": 15
+  }
+}

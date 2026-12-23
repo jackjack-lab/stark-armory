@@ -1,5 +1,6 @@
 package com.starkarmory.client.render;
 
+import com.starkarmory.ability.ModAbilities;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.starkarmory.StarkArmory;
 import com.starkarmory.ability.AbilityToggles;
@@ -143,6 +144,7 @@ public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
             }
         }
 
+        track.projector = AbilityToggles.isOn(chest, ModAbilities.NANO_SHIELD.get()) || track.projector && !wanted[SHIELD];
         track.seen = now;
         return track;
     }
@@ -167,6 +169,11 @@ public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         if (parts != null) {
             poseStack.pushPose();
             arm.translateAndRotate(poseStack);
+            if (weapon == SHIELD && track.projector) {
+                poseStack.translate(0.04F, 0.34F, 0.0F);
+                poseStack.scale(0.45F, 0.45F, 0.45F);
+            }
+
             parts[weapon].render(poseStack, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), 15728880, OverlayTexture.NO_OVERLAY);
             poseStack.popPose();
         }
@@ -174,6 +181,8 @@ public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
 
     private static final class Track {
         final boolean[] out = new boolean[4];
+        /** The blue field needs a small projector, not a plate. */
+        boolean projector;
         final float[] since = {-1000.0F, -1000.0F, -1000.0F, -1000.0F};
         float seen;
     }

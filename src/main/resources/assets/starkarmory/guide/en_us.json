@@ -729,6 +729,21 @@
           ]
         },
         {
+          "id": "nano_forms",
+          "title": "Nanite shapes",
+          "icon": "starkarmory:nanites",
+          "content": [
+            "Mk50, Mk85 and Bleeding Edge build weapons and tools out of their nanites. Hold {key:key.starkarmory.nano_wheel}, point at a shape and let go: it is built at once. The middle shows how many nanites and how much energy it takes.",
+            "Shapes that stay out keep their nanites busy until you put them away. Blows use them up, and they grow back away from fights.",
+            "- **Mega thruster**: a single rocket instead of your feet. Very fast, but it turns wide.",
+            "- **Energy shield**: absorbs 40 damage from the front and cracks before it breaks.",
+            "- **Back panels**: six beams at locked targets, or a single focused one.",
+            "- **Lightning conductor**: a bolt charges the reactor and strengthens your blows.",
+            "---",
+            "- **Ram fists**, **clamp**, **blade drones**, besides blade, hammer and cannon."
+          ]
+        },
+        {
           "id": "suitcase",
           "title": "Briefcase and Bracelets",
           "icon": "starkarmory:recall_bracelets",

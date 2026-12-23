@@ -1,5 +1,6 @@
 package com.starkarmory.client;
 
+import com.starkarmory.client.render.NanoShapesLayer;
 import com.starkarmory.client.render.block.CarouselRenderer;
 import com.starkarmory.client.render.block.DressingPlatformRenderer;
 import com.starkarmory.client.render.block.CrudeFrameRenderer;
@@ -138,6 +139,7 @@ public final class ClientSetup {
                 renderer.addLayer(new ChestReactorLayer(renderer));
                 renderer.addLayer(new StabilizerLayer(renderer));
                 renderer.addLayer(new NanoWeaponLayer(renderer, event.getEntityModels()));
+                renderer.addLayer(new NanoShapesLayer(renderer));
             }
         }
     }

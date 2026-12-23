@@ -729,6 +729,21 @@
           ]
         },
         {
+          "id": "nano_forms",
+          "title": "Forme dei naniti",
+          "icon": "starkarmory:nanites",
+          "content": [
+            "Mk50, Mk85 e Bleeding Edge costruiscono armi e attrezzi con i loro naniti. Tieni {key:key.starkarmory.nano_wheel}, punta una forma e lascia: si costruisce subito. Al centro leggi quanti naniti e quanta energia chiede.",
+            "Le forme che restano fuori tengono occupati i naniti finché non le ritiri. I colpi li consumano, e ricrescono lontano dai combattimenti.",
+            "- **Mega propulsore**: un solo razzo al posto dei piedi. Velocissimo, ma vira largo.",
+            "- **Scudo di energia**: assorbe 40 danni da davanti e si incrina prima di cedere.",
+            "- **Pannelli dorsali**: sei raggi sui bersagli agganciati, o uno solo concentrato.",
+            "- **Assorbi fulmini**: il fulmine carica il reattore e rafforza i colpi.",
+            "---",
+            "- **Pugni ariete**, **morsa**, **droni-lama**, oltre a lama, martello e cannone."
+          ]
+        },
+        {
           "id": "suitcase",
           "title": "Valigetta e bracciali",
           "icon": "starkarmory:recall_bracelets",

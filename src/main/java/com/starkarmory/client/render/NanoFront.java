@@ -24,6 +24,7 @@ public final class NanoFront {
     public static final int FORM_STEPS = 24;
     public static final int MELT_STEPS = 16;
     private static final ResourceLocation WEAPON_MAP = StarkArmory.id("textures/nano/weapons_front.png");
+    private static final ResourceLocation PLATE_MAP = StarkArmory.id("textures/nano/plate_front.png");
     private static final int SLOTS = 32;
     private static final float EDGE = 0.018F;
     private static final float RAW = 0.10F;
@@ -47,6 +48,11 @@ public final class NanoFront {
 
     public static ResourceLocation weapon(ResourceLocation base, int step, boolean melt) {
         return cut(base, WEAPON_MAP, step, melt, false, 0xFFE6A0);
+    }
+
+    /** Plates of the shapes that are built from plain boxes. */
+    public static ResourceLocation plate(ResourceLocation base, int step, boolean melt) {
+        return cut(base, PLATE_MAP, step, melt, false, 0xFFE6A0);
     }
 
     public static void clear() {

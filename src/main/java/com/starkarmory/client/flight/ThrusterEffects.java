@@ -1,5 +1,6 @@
 package com.starkarmory.client.flight;
 
+import com.starkarmory.flight.FlightModifiers;
 import com.starkarmory.flight.BodyLean;
 import com.starkarmory.suit.SuitPoints;
 import com.starkarmory.entity.SuitShellEntity;
@@ -72,8 +73,10 @@ public final class ThrusterEffects {
             SuitPoints points = SuitPoints.of(player);
             float push = boost ? 1.0F : 0.35F + 0.65F * entry.charge(1.0F);
             Vec3 down = new Vec3(0.0, -1.0, 0.0);
-            for (Vec3 at : points.boots()) {
-                jet(level, player, tilt, local(at), down, motion, reduced ? 1 : Math.round(2.0F + 3.0F * push), 0.13 + 0.17 * push, random);
+            boolean single = FlightModifiers.megaThruster(player);
+            for (Vec3 boot : points.boots()) {
+                Vec3 at = single ? new Vec3(0.0, boot.y - 1.5, boot.z) : boot;
+                jet(level, player, tilt, local(at), down, motion, reduced ? 1 : Math.round(2.0F + 3.0F * push), (0.13 + 0.17 * push) * (single ? 1.5 : 1.0), random);
                 emit(level, player, tilt, local(at).add(0.0, -0.45 - 0.6 * push, 0.0), down, motion, steps, ModParticles.THRUSTER.get(), random);
             }
 

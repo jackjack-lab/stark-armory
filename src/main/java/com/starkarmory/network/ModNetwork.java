@@ -9,7 +9,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL_VERSION = "11";
+    private static final String PROTOCOL_VERSION = "12";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(StarkArmory.id("main"), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
 
     private ModNetwork() {
@@ -161,6 +161,11 @@ public final class ModNetwork {
             .encoder(BoostPacket::encode)
             .decoder(BoostPacket::decode)
             .consumerMainThread(BoostPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(PanelBeamsPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(PanelBeamsPacket::encode)
+            .decoder(PanelBeamsPacket::decode)
+            .consumerMainThread(PanelBeamsPacket::handle)
             .add();
         CHANNEL.messageBuilder(CarouselPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
             .encoder(CarouselPacket::encode)

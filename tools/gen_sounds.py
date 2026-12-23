@@ -335,7 +335,22 @@ def carousel_turn(buf, rng):
     thud(buf, rng, 1.05, 0.6)
 
 
-SINGLE = ((carousel_turn, 1.25), (platform_open, 0.8), (platform_screw, 0.8), (suit_power_down, 1.6), (suit_power_up, 2.2), (flight_ignite, 0.8), (flight_shutdown, 1.0), (boost_charge, 3.0), (boost_launch, 1.2), (cloak, 0.85), (uncloak, 0.6), (dash_burst, 0.45), (heavy_punch, 0.4), (claw_slash, 0.45), (boost_run, 1.4), (sonic_wave, 1.0),
+def shield_hit(buf, rng):
+    """A field takes a blow: a glassy hum that swells and fades."""
+    ping(buf, 0.0, 880, 0.35, 0.4)
+    ping(buf, 0.01, 1318, 0.3, 0.22)
+    pulse(buf, 0.0, 180, 120, 0.3, 0.5)
+
+
+def shield_break(buf, rng):
+    """The field gives way in splinters."""
+    pulse(buf, 0.0, 300, 60, 0.6, 0.7)
+    hiss(buf, rng, 0.0, 0.5, 0.5, 2500, 9000)
+    for k in range(16):
+        ping(buf, 0.03 + 0.035 * k * rng.random() * 1.6, 1600 + 2600 * rng.random(), 0.12, 0.2)
+
+
+SINGLE = ((shield_hit, 0.6), (shield_break, 1.1), (carousel_turn, 1.25), (platform_open, 0.8), (platform_screw, 0.8), (suit_power_down, 1.6), (suit_power_up, 2.2), (flight_ignite, 0.8), (flight_shutdown, 1.0), (boost_charge, 3.0), (boost_launch, 1.2), (cloak, 0.85), (uncloak, 0.6), (dash_burst, 0.45), (heavy_punch, 0.4), (claw_slash, 0.45), (boost_run, 1.4), (sonic_wave, 1.0),
           (sonar, 1.4), (torpedo, 0.95), (energy_blade, 0.75), (grapple, 0.6), (capture, 0.95), (drone_link, 0.95), (split, 0.7))
 JOBS = [(name, make, length, i) for name, make, length in (("nano_dress", dress, 1.75), ("nano_undress", undress, 1.1), ("nano_weapon", weapon, 0.7))
         for i in (1, 2, 3)] + [(make.__name__, make, length, 0) for make, length in SINGLE] + [

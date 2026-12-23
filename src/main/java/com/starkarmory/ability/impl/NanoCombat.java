@@ -1,5 +1,6 @@
 package com.starkarmory.ability.impl;
 
+import javax.annotation.Nullable;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.damagesource.CombatRules;
 import com.starkarmory.ability.AbilityTuning;
@@ -32,37 +33,74 @@ public final class NanoCombat {
     private NanoCombat() {
     }
 
-    public static void onAttack(LivingAttackEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-            if (!AbilityToggles.active(chest).stream().noneMatch(a -> a instanceof NanoShieldAbility) && SuitCapabilities.fullSuit(player) != null) {
-                DamageSource source = event.getSource();
-                if (!source.is(DamageTypeTags.BYPASSES_ARMOR) && !source.is(DamageTypeTags.BYPASSES_SHIELD)) {
-                    Vec3 from = source.getSourcePosition();
-                    if (from != null && inFront(player, from)) {
-                        int cost = Math.round(event.getAmount() * 120.0F * CommonConfig.ENERGY_MULTIPLIER.get().floatValue());
-                        if (!player.getAbilities().instabuild) {
-                            if (SuitEnergy.extract(player, cost, true) < cost) {
-                                return;
-                            }
+    @Nullable
+    private static NanoShieldAbility shieldAgainst(ServerPlayer player, DamageSource source) {
+        if (source.is(DamageTypeTags.BYPASSES_ARMOR) || source.is(DamageTypeTags.BYPASSES_SHIELD) || SuitCapabilities.fullSuit(player) == null) {
+            return null;
+        }
 
-                            SuitEnergy.extract(player, cost, false);
-                        }
+        Vec3 from = source.getSourcePosition();
+        if (from == null || !inFront(player, from)) {
+            return null;
+        }
 
-                        event.setCanceled(true);
-                        player.level()
-                            .playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.METAL_CLANK.get(), SoundSource.PLAYERS, 0.8F, 1.5F);
-                        if (source.getDirectEntity() instanceof LivingEntity attacker && !source.isIndirect()) {
-                            attacker.knockback(0.6, player.getX() - attacker.getX(), player.getZ() - attacker.getZ());
-                        }
-                    }
-                }
+        for (Ability ability : AbilityToggles.active(player.getItemBySlot(EquipmentSlot.CHEST))) {
+            if (ability instanceof NanoShieldAbility shield) {
+                return shield;
             }
+        }
+
+        return null;
+    }
+
+    public static void onAttack(LivingAttackEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+
+        DamageSource source = event.getSource();
+        NanoShieldAbility shield = shieldAgainst(player, source);
+        if (shield == null) {
+            return;
+        }
+
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        if (shield.nanites()) {
+            SuitDefinition suit = SuitCapabilities.fullSuit(player);
+            if (event.getAmount() > shield.left(suit, chest, player.level().getGameTime())) {
+                // The rest goes through once the blow really lands.
+                return;
+            }
+
+            shield.take(player, suit, chest, event.getAmount());
+        } else {
+            int cost = Math.round(event.getAmount() * NanoShieldAbility.COST_PER_DAMAGE * CommonConfig.ENERGY_MULTIPLIER.get().floatValue());
+            if (!player.getAbilities().instabuild) {
+                if (SuitEnergy.extract(player, cost, true) < cost) {
+                    return;
+                }
+
+                SuitEnergy.extract(player, cost, false);
+            }
+
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.METAL_CLANK.get(), SoundSource.PLAYERS, 0.8F, 1.5F);
+        }
+
+        event.setCanceled(true);
+        if (source.getDirectEntity() instanceof LivingEntity attacker && !source.isIndirect()) {
+            attacker.knockback(0.6, player.getX() - attacker.getX(), player.getZ() - attacker.getZ());
         }
     }
 
     public static void onHurt(LivingHurtEvent event) {
         DamageSource source = event.getSource();
+        if (event.getEntity() instanceof ServerPlayer victim) {
+            NanoShieldAbility shield = shieldAgainst(victim, source);
+            if (shield != null && shield.nanites()) {
+                event.setAmount(shield.take(victim, SuitCapabilities.fullSuit(victim), victim.getItemBySlot(EquipmentSlot.CHEST), event.getAmount()));
+            }
+        }
+
         if (source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player && source.is(DamageTypes.PLAYER_ATTACK) && !AbilityTargets.striking()) {
             SuitDefinition suit = SuitCapabilities.fullSuit(player);
             ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);

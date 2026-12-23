@@ -10,7 +10,14 @@ import org.joml.Vector3f;
 /** Plain textured boxes for machines whose parts change length. Every face shows the same piece of the texture. */
 public final class Boxes {
     /** Part of a texture, from 0 to 1. */
-    public record Skin(float u0, float v0, float u1, float v1) {
+    public record Skin(float u0, float v0, float u1, float v1, int rgb) {
+        public Skin(float u0, float v0, float u1, float v1) {
+            this(u0, v0, u1, v1, 0xFFFFFF);
+        }
+
+        public Skin tint(int rgb) {
+            return new Skin(this.u0, this.v0, this.u1, this.v1, rgb);
+        }
     }
 
     private Boxes() {
@@ -49,14 +56,14 @@ public final class Boxes {
         PoseStack pose, VertexConsumer buffer, Skin skin, int light, float nx, float ny, float nz,
         float ax, float ay, float az, float bx, float by, float bz, float cx, float cy, float cz, float dx, float dy, float dz
     ) {
-        vertex(pose, buffer, ax, ay, az, skin.u0, skin.v0, light, nx, ny, nz);
-        vertex(pose, buffer, bx, by, bz, skin.u0, skin.v1, light, nx, ny, nz);
-        vertex(pose, buffer, cx, cy, cz, skin.u1, skin.v1, light, nx, ny, nz);
-        vertex(pose, buffer, dx, dy, dz, skin.u1, skin.v0, light, nx, ny, nz);
+        vertex(pose, buffer, ax, ay, az, skin.u0, skin.v0, skin.rgb, light, nx, ny, nz);
+        vertex(pose, buffer, bx, by, bz, skin.u0, skin.v1, skin.rgb, light, nx, ny, nz);
+        vertex(pose, buffer, cx, cy, cz, skin.u1, skin.v1, skin.rgb, light, nx, ny, nz);
+        vertex(pose, buffer, dx, dy, dz, skin.u1, skin.v0, skin.rgb, light, nx, ny, nz);
     }
 
-    private static void vertex(PoseStack pose, VertexConsumer buffer, float x, float y, float z, float u, float v, int light, float nx, float ny, float nz) {
-        buffer.vertex(pose.last().pose(), x, y, z).color(255, 255, 255, 255).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
+    private static void vertex(PoseStack pose, VertexConsumer buffer, float x, float y, float z, float u, float v, int rgb, int light, float nx, float ny, float nz) {
+        buffer.vertex(pose.last().pose(), x, y, z).color(rgb >> 16 & 0xFF, rgb >> 8 & 0xFF, rgb & 0xFF, 255).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
             .normal(pose.last().normal(), nx, ny, nz).endVertex();
     }
 }

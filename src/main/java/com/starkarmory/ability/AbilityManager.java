@@ -243,6 +243,7 @@ public final class AbilityManager {
                     continue;
                 }
 
+                ability.toggleTick(new AbilityContext(player, suit, chest, state, 1.0F, AbilityContext.NO_TARGETS));
                 upkeep += ability.upkeep();
             }
 

@@ -53,6 +53,11 @@
 - `SuitCase.feet` e `yaw` dicono dove sta davvero la tuta, così parte e torna dal punto giusto anche a piatto girato.
 - `SquareBlock`: base comune delle macchine 3x3 (piattaforma, giostra).
 
+## Forme dei naniti (`ability/impl/Nano*`, `client/render/NanoShapesLayer`, `client/ability/NanoFields`)
+- `ModAbilities.nanoForms(suit)`: tutte le secondarie `nano_*` delle tute nanotech. Costi e danni in `data/starkarmory/suit_abilities/<tuta>.json`, il resto in config `nanotech`.
+- Lo scudo segna i danni presi sul pezzo del petto (`NanoShield`), cosi' le crepe si vedono da tutti. Assorbire tutto annulla l'attacco; se il colpo e' piu' grande del campo, il resto passa in `LivingHurtEvent`.
+- Cio' che sta addosso e' un layer coi colori della tuta e la maschera `nano/plate_front`; cio' che sta intorno (campo, lame, raggi) si disegna nel mondo e si vede anche in prima persona.
+
 ## Slam in picchiata (`flight/DiveSlam`)
 - Scatta con tuta completa, in volo, sguardo oltre 50° in basso e discesa sopra la soglia (`diveSlam` in config).
 - Conta la velocità dell'ultimo tick intero in aria (`MotionTracker.airVelocity`): quello dell'impatto è tronco.

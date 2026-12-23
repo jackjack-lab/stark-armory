@@ -23,8 +23,17 @@ import net.minecraft.world.phys.Vec3;
 public final class HoldGripAbility extends Ability {
     private static final Map<UUID, Integer> HELD = new HashMap<>();
 
+    private final ActionPose hand;
+    private final int length;
+
     public HoldGripAbility() {
+        this(ActionPose.REPULSOR_LEFT, 40);
+    }
+
+    public HoldGripAbility(ActionPose hand, int length) {
         super(Ability.Properties.of(AbilitySlot.SECONDARY, InputType.TAP).energy(2000).cooldown(160));
+        this.hand = hand;
+        this.length = length;
     }
 
     @Override
@@ -36,12 +45,12 @@ public final class HoldGripAbility extends Ability {
             return false;
         }
 
-        int ticks = ctx.ticks(this, "duration", 40);
+        int ticks = ctx.ticks(this, "duration", this.length);
         HELD.put(player.getUUID(), target.getId());
         target.stopRiding();
         target.addEffect(new MobEffectInstance(ModEffects.STUNNED.get(), ticks + 2, 0, false, false), player);
         ctx.state().startChannel(this, ticks, 1.0F);
-        showPose(player, ActionPose.REPULSOR_LEFT, ticks, false);
+        showPose(player, this.hand, ticks, false);
         playSound(player, ModSounds.CAPTURE.get(), 1.0F, 1.1F);
         return true;
     }

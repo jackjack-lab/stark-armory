@@ -39,6 +39,7 @@ public final class FirstPersonArm {
             }
 
             NanoWeaponLayer.renderInHand(poseStack, event.getMultiBufferSource(), player, body, right);
+            NanoShapesLayer.renderInHand(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, body, right);
         }
     }
 }

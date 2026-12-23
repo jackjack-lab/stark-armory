@@ -319,6 +319,72 @@ public final class VisualCheck {
         at(tick, () -> key.setDown(down));
     }
 
+    /** Everything nanites can build, from behind, from the front and from inside. */
+    private static void shapes() {
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            p.serverLevel().setDayTime(4000L);
+            p.teleportTo(p.serverLevel(), 0.5, -60.0, 0.5, 0.0F, 0.0F);
+            TestSuits.wear(p, TestSuits.suit("mark_85"), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0]));
+            for (int i = 0; i < 3; i++) {
+                var cow = net.minecraft.world.entity.EntityType.COW.create(p.serverLevel());
+                cow.setNoAi(true);
+                cow.moveTo(-4.5 + 5.0 * i, -60.0, -9.5);
+                cow.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(900.0);
+                cow.setHealth(900.0F);
+                p.serverLevel().addFreshEntity(cow);
+            }
+        });
+        view(10, CameraType.THIRD_PERSON_FRONT, 5.0F);
+        ability(20, "nano_shield", true);
+        ability(20, "nano_conductor", true);
+        shoot(24, "shapes_growing");
+        shoot(40, "shapes_shield");
+        server(41, p -> p.getItemBySlot(EquipmentSlot.CHEST).getOrCreateTagElement("NanoShield").putFloat("Taken", 34.0F));
+        server(41, p -> p.getItemBySlot(EquipmentSlot.CHEST).getOrCreateTagElement("NanoShield").putLong("At", p.level().getGameTime() + 100L));
+        shoot(48, "shapes_cracked");
+        view(50, CameraType.FIRST_PERSON, 0.0F);
+        shoot(56, "shapes_inside");
+        ability(58, "nano_shield", true);
+        view(60, CameraType.THIRD_PERSON_FRONT, 5.0F);
+        ability(62, "nano_rams", true);
+        shoot(70, "shapes_rams");
+        ability(90, "nano_clamp", true);
+        server(92, p -> com.starkarmory.network.ModNetwork.sendToTrackingAndSelf(p, new com.starkarmory.network.ActionPosePacket(p.getId(), com.starkarmory.ability.ActionPose.CLAMP, 40, false)));
+        shoot(98, "shapes_clamp_open");
+        shoot(112, "shapes_clamp");
+        ability(140, "nano_drones", true);
+        shoot(155, "shapes_drones");
+        view(157, CameraType.THIRD_PERSON_BACK, 15.0F);
+        server(160, p -> {
+            int[] ids = p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.Cow.class, p.getBoundingBox().inflate(30.0)).stream().mapToInt(net.minecraft.world.entity.Entity::getId).toArray();
+            TestSuits.use(p, "nano_panels", ids);
+        });
+        shoot(172, "shapes_panels");
+        shoot(178, "shapes_beams");
+        ability(190, "nano_drones", true);
+        server(380, p -> TestSuits.use(p, "nano_panels"));
+        shoot(398, "shapes_focus");
+        ability(400, "nano_thruster", true);
+        server(402, p -> {
+            p.teleportTo(p.serverLevel(), 0.5, -40.0, 0.5, 0.0F, 0.0F);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        });
+        hold(404, MC.options.keyUp, true);
+        view(404, CameraType.THIRD_PERSON_BACK, 20.0F);
+        shoot(425, "shapes_rocket");
+        hold(428, MC.options.keyUp, false);
+        at(440, () -> {
+            var suit = TestSuits.suit("mark_85");
+            MC.setScreen(new com.starkarmory.client.screen.AbilityWheelScreen(suit, com.starkarmory.ability.ModAbilities.nanoForms(suit), com.starkarmory.ability.ModAbilities.NANO_PANELS.get(), com.starkarmory.client.input.SuitKeys.NANO_WHEEL));
+            shot = "shapes_wheel";
+        });
+    }
+
     /** At rest, turning, by night, and its screen. */
     private static void carousel() {
         net.minecraft.core.BlockPos middle = new net.minecraft.core.BlockPos(0, -60, 0);
@@ -722,6 +788,11 @@ public final class VisualCheck {
 
         if ("hall".equals(wanted)) {
             hall();
+            return;
+        }
+
+        if ("shapes".equals(wanted)) {
+            shapes();
             return;
         }
 

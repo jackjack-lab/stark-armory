@@ -76,11 +76,11 @@ public final class LocalFlightController {
 
     private static Vec3 step(LocalPlayer player, Vec3 current, Vec3 target, double acceleration) {
         if (!boosting(player)) {
-            return FlightModel.step(current, target, acceleration, 1.0);
+            return FlightModel.step(current, target, acceleration, FlightModifiers.grip(player));
         }
 
         double grip = stabilized(player) ? FlightTuning.BOOST_GRIP / Stabilizers.TIGHTER : FlightTuning.BOOST_GRIP;
-        return FlightModel.step(current, target, acceleration * FlightTuning.BOOST_ACCELERATION, grip / FlightTuning.BOOST_ACCELERATION);
+        return FlightModel.step(current, target, acceleration * FlightTuning.BOOST_ACCELERATION, grip * FlightModifiers.grip(player) / FlightTuning.BOOST_ACCELERATION);
     }
 
     /** The server says when a boost starts and ends; letting go of the key is felt at once. */

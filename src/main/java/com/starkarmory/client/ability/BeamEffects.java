@@ -112,7 +112,7 @@ public final class BeamEffects {
         }
     }
 
-    private static void ribbon(
+    static void ribbon(
         PoseStack poseStack, VertexConsumer consumer, Vec3 camera, Vec3 a, Vec3 b, float width, float red, float green, float blue, float alpha
     ) {
         Vec3 side = b.subtract(a).cross(a.add(b).scale(0.5).subtract(camera));

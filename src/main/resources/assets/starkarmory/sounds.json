@@ -409,5 +409,21 @@
       }
     ],
     "subtitle": "subtitles.starkarmory.carousel_turn"
+  },
+  "shield_hit": {
+    "sounds": [
+      {
+        "name": "starkarmory:shield_hit"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.shield_hit"
+  },
+  "shield_break": {
+    "sounds": [
+      {
+        "name": "starkarmory:shield_break"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.shield_break"
   }
 }

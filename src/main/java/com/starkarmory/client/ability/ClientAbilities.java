@@ -56,6 +56,7 @@ public final class ClientAbilities {
             slot(mc, suit, AbilitySlot.UNIBEAM, SuitKeys.UNIBEAM);
             slot(mc, suit, AbilitySlot.MISSILES, SuitKeys.MISSILES);
             wheel(mc, suit);
+            nanoWheel(mc, suit);
             if (aiming() && (suit == null || !SuitAccess.allows(player, charging))) {
                 PRESSED.remove(charging.slot());
                 charging = null;
@@ -206,9 +207,32 @@ public final class ClientAbilities {
         }
     }
 
+    /** The nanites have their own wheel: letting go of a shape builds it at once. */
+    private static void nanoWheel(Minecraft mc, @Nullable SuitDefinition suit) {
+        boolean clicked = false;
+
+        while (SuitKeys.NANO_WHEEL.consumeClick()) {
+            clicked = true;
+        }
+
+        if (clicked && suit != null && mc.screen == null) {
+            List<Ability> forms = ModAbilities.nanoForms(suit);
+            if (forms.isEmpty()) {
+                HudMessages.add(Component.translatable("hud.starkarmory.no_nano_forms"), false);
+            } else {
+                mc.setScreen(new AbilityWheelScreen(suit, forms, null, SuitKeys.NANO_WHEEL));
+            }
+        }
+    }
+
     private static void useSelected(Minecraft mc, @Nullable SuitDefinition suit) {
         if (suit != null) {
-            Ability ability = selected(suit);
+            use(mc, suit, selected(suit));
+        }
+    }
+
+    public static void use(Minecraft mc, SuitDefinition suit, @Nullable Ability ability) {
+        if (suit != null) {
             if (ability == null) {
                 HudMessages.add(Component.translatable("hud.starkarmory.ability.no_secondary"), false);
             } else if (AbilityCooldowns.ticksLeft(ability) > 0) {

@@ -1,5 +1,6 @@
 package com.starkarmory.client;
 
+import com.starkarmory.client.ability.NanoFields;
 import net.minecraftforge.event.TickEvent.RenderTickEvent;
 import com.starkarmory.client.flight.FreeFlight;
 import com.starkarmory.client.flight.FlightCamera;
@@ -120,6 +121,7 @@ public final class ClientEvents {
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         TargetTracker.captureMatrices(event);
         BeamEffects.render(event);
+        NanoFields.render(event);
         AimEffects.render(event);
     }
 
@@ -181,6 +183,7 @@ public final class ClientEvents {
         AbilityCooldowns.clear();
         ActionPoses.clear();
         BeamEffects.clear();
+        NanoFields.clear();
         NanoFormation.clear();
         AbilityFxClient.clear();
         ClientResearch.clear();

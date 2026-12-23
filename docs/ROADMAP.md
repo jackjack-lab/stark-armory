@@ -67,5 +67,10 @@ Piano: il client vola, il server decide (`FlightControl`: barrel roll, volo libe
 - [x] 5. Piattaforma di vestizione 3x3, telaio per la Mk1, niente vestizione a mano per le prime sei tute. Il vecchio gantry resta nei mondi dove c'era, senza ricetta. Alette solo sulle tute nanotech (richiesta).
 - [x] 9c. Giostra: sei posti che sono teche vere, 3x3 alta due blocchi.
 
+### Sessione D
+Piano: 10 = nuove abilita' `nano_*` sul sistema che c'e' (costi in `suit_abilities`), ruota propria sul tasto X, forme disegnate con `Boxes` e la stessa maschera di formazione delle armi. 12 = VESPER prende il posto dei vecchi assistenti: un solo servizio lato server per i comandi, usato da tablet e tavolo olografico; inviti fra giocatori e autodistruzione passano da li'.
+- [x] 10. Nanotecnologia: mega propulsore, scudo blu, pannelli dorsali, assorbi fulmini, arieti, morsa, droni-lama, ruota con i costi.
+- [ ] 12. VESPER
+
 ### Note per le sessioni dopo
 - E: la mod non ha mob ne' boss, vanno creati da zero.

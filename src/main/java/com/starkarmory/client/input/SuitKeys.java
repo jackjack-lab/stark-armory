@@ -25,6 +25,7 @@ public final class SuitKeys {
     public static final KeyMapping UNIBEAM = key("unibeam", 71);
     public static final KeyMapping MISSILES = key("missiles", 77);
     public static final KeyMapping WHEEL = key("ability_wheel", 90);
+    public static final KeyMapping NANO_WHEEL = key("nano_wheel", 88);
     public static final KeyMapping RECALL = key("recall", 66);
     public static final KeyMapping LEAVE_SUIT = key("leave_suit", 78);
 
@@ -45,6 +46,7 @@ public final class SuitKeys {
         event.register(UNIBEAM);
         event.register(MISSILES);
         event.register(WHEEL);
+        event.register(NANO_WHEEL);
         event.register(RECALL);
         event.register(LEAVE_SUIT);
         event.register(FREE_FLIGHT);

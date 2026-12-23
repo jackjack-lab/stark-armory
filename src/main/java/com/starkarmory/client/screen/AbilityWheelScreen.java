@@ -1,5 +1,8 @@
 package com.starkarmory.client.screen;
 
+import javax.annotation.Nullable;
+import net.minecraft.client.KeyMapping;
+import com.starkarmory.suit.NaniteReserve;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.starkarmory.ability.Ability;
 import com.starkarmory.ability.AbilityToggles;
@@ -26,11 +29,20 @@ public class AbilityWheelScreen extends Screen {
     private final SuitDefinition suit;
     private final List<Ability> options;
     private final int color;
+    private final KeyMapping key;
+    /** Shapes of the nanites: shown with their price, built as soon as one is chosen. */
+    private final boolean forms;
     private int hovered;
 
     public AbilityWheelScreen(SuitDefinition suit, List<Ability> options, Ability current) {
+        this(suit, options, current, SuitKeys.WHEEL);
+    }
+
+    public AbilityWheelScreen(SuitDefinition suit, List<Ability> options, @Nullable Ability current, KeyMapping key) {
         super(Component.translatable("screen.starkarmory.ability_wheel"));
         this.suit = suit;
+        this.key = key;
+        this.forms = key == SuitKeys.NANO_WHEEL;
         this.options = List.copyOf(options);
         this.color = HudState.color(suit);
         this.hovered = this.options.indexOf(current);
@@ -50,7 +62,7 @@ public class AbilityWheelScreen extends Screen {
 
     @Override
     public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        if (SuitKeys.WHEEL.matches(keyCode, scanCode)) {
+        if (this.key.matches(keyCode, scanCode)) {
             this.confirm();
             return true;
         } else {
@@ -78,7 +90,7 @@ public class AbilityWheelScreen extends Screen {
         float slice = (float) (Math.PI * 2) / this.options.size();
         this.drawSlices(graphics, cx, cy, slice);
         ItemStack chest = this.minecraft != null && this.minecraft.player != null ? this.minecraft.player.getItemBySlot(EquipmentSlot.CHEST) : ItemStack.EMPTY;
-        float iconRadius = 54.0F;
+        float iconRadius = (this.inner() + this.outer()) / 2.0F;
         RenderSystem.enableBlend();
 
         for (int i = 0; i < this.options.size(); i++) {
@@ -87,13 +99,14 @@ public class AbilityWheelScreen extends Screen {
             int x = cx + Math.round(Mth.cos(angle) * iconRadius);
             int y = cy + Math.round(Mth.sin(angle) * iconRadius);
             int cooldown = AbilityCooldowns.ticksLeft(ability);
-            float shade = cooldown > 0 ? 0.45F : 1.0F;
+            boolean on = AbilityToggles.isOn(chest, ability);
+            float shade = cooldown > 0 || !on && NaniteReserve.cost(this.suit, ability) > NaniteReserve.free(this.suit, chest) ? 0.45F : 1.0F;
             graphics.setColor(this.red() * shade, this.green() * shade, this.blue() * shade, 1.0F);
             graphics.blit(ability.icon(), x - 10, y - 10, 20, 20, 0.0F, 0.0F, 32, 32, 32, 32);
             graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
             if (cooldown > 0) {
                 graphics.drawCenteredString(this.font, String.format(Locale.ROOT, "%.0fs", Math.ceil(cooldown / 20.0)), x, y + 10 + 1, -5197648);
-            } else if (ability.input() == InputType.TOGGLE && AbilityToggles.isOn(chest, ability)) {
+            } else if (ability.input() == InputType.TOGGLE && on) {
                 graphics.drawCenteredString(
                     this.font, Component.translatable("screen.starkarmory.ability_wheel.on"), x, y + 10 + 1, HudWidgets.argb(this.color, 255)
                 );
@@ -102,27 +115,63 @@ public class AbilityWheelScreen extends Screen {
 
         RenderSystem.disableBlend();
         Component name = this.hovered >= 0 ? this.options.get(this.hovered).displayName() : this.title;
-        graphics.drawCenteredString(this.font, name, cx, cy - 4, HudWidgets.argb(this.color, 255));
+        if (this.forms) {
+            this.price(graphics, chest, name, cx, cy);
+        } else {
+            graphics.drawCenteredString(this.font, name, cx, cy - 4, HudWidgets.argb(this.color, 255));
+        }
+
         graphics.drawCenteredString(
-            this.font, Component.translatable("screen.starkarmory.ability_wheel.hint", SuitKeys.WHEEL.getTranslatedKeyMessage()), cx, cy + 80 + 10, -1056964609
+            this.font, Component.translatable("screen.starkarmory.ability_wheel.hint", this.key.getTranslatedKeyMessage()), cx, cy + this.outer() + 10, -1056964609
         );
     }
 
+    private int inner() {
+        return this.forms ? 52 : 28;
+    }
+
+    private int outer() {
+        return this.forms ? 100 : 80;
+    }
+
+    /** In the middle: the shape, what it takes, and what is left. */
+    private void price(GuiGraphics graphics, ItemStack chest, Component name, int cx, int cy) {
+        int bright = HudWidgets.argb(this.color, 255);
+        int free = NaniteReserve.free(this.suit, chest);
+        int y = cy - 22;
+        for (var line : this.font.split(name, 90)) {
+            graphics.drawCenteredString(this.font, line, cx, y, bright);
+            y += 10;
+        }
+
+        if (this.hovered >= 0) {
+            Ability ability = this.options.get(this.hovered);
+            int cost = NaniteReserve.cost(this.suit, ability);
+            graphics.drawCenteredString(this.font, Component.translatable("screen.starkarmory.nano_wheel.nanites", cost), cx, y + 2, cost > free ? 0xFFFF6A5A : 0xFFE8EEF4);
+            graphics.drawCenteredString(this.font, Component.translatable("screen.starkarmory.nano_wheel.energy", ability.energyCost(this.suit, 1.0F)), cx, y + 12, 0xFFE8EEF4);
+        }
+
+        graphics.drawCenteredString(this.font, Component.translatable("screen.starkarmory.nano_wheel.free", free, NaniteReserve.max(this.suit)), cx, cy + 26, 0xFF9AA6B2);
+    }
+
     private void drawSlices(GuiGraphics graphics, int cx, int cy, float slice) {
-        RadialMenu.drawSlices(graphics, cx, cy, this.options.size(), this.hovered, this.color, 28, 80, null);
+        RadialMenu.drawSlices(graphics, cx, cy, this.options.size(), this.hovered, this.color, this.inner(), this.outer(), null);
     }
 
     private void updateHover(double mouseX, double mouseY) {
-        this.hovered = RadialMenu.hover(mouseX, mouseY, this.width / 2, this.height / 2, this.options.size(), 28, this.hovered);
+        this.hovered = RadialMenu.hover(mouseX, mouseY, this.width / 2, this.height / 2, this.options.size(), this.inner(), this.hovered);
     }
 
     private boolean wheelKeyHeld() {
-        return this.minecraft != null && RadialMenu.isHeld(this.minecraft, SuitKeys.WHEEL);
+        return this.minecraft != null && RadialMenu.isHeld(this.minecraft, this.key);
     }
 
     private void confirm() {
         if (this.hovered >= 0 && this.hovered < this.options.size()) {
             ClientAbilities.select(this.suit, this.options.get(this.hovered));
+            if (this.forms) {
+                ClientAbilities.use(this.minecraft, this.suit, this.options.get(this.hovered));
+            }
         }
 
         this.onClose();

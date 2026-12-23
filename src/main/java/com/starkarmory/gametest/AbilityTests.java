@@ -1,5 +1,6 @@
 package com.starkarmory.gametest;
 
+import com.starkarmory.config.CommonConfig;
 import com.starkarmory.recall.SuitAssembly;
 import com.starkarmory.recall.SuitPiece;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
@@ -925,7 +926,8 @@ public final class AbilityTests {
                 TestSuits.near(75, NaniteReserve.free(suit, chest), "shield");
                 TestSuits.use(player, "nano_thruster");
                 TestSuits.near(50, NaniteReserve.free(suit, chest), "thruster");
-                TestSuits.near(1.5, FlightModifiers.speed(player) / speed[0], "speed");
+                TestSuits.near(CommonConfig.MEGA_THRUSTER_SPEED.get(), FlightModifiers.speed(player) / speed[0], "speed");
+                check(FlightModifiers.grip(player) < 0.5, "no wider turns");
                 TestSuits.use(player, "nano_hammer");
                 TestSuits.near(35, NaniteReserve.free(suit, chest), "hammer");
             } else if (age == 25) {
