@@ -1107,5 +1107,7 @@
   "item.starkarmory.acheron_smelter_spawn_egg": "The Smelter Spawn Egg",
   "item.starkarmory.acheron_flock_spawn_egg": "Flock Spawn Egg",
   "item.starkarmory.acheron_auditor_spawn_egg": "The Auditor Spawn Egg",
-  "hud.starkarmory.free_flight.slow": "Free flight: more speed needed"
+  "hud.starkarmory.free_flight.slow": "Free flight: more speed needed",
+  "subtitles.starkarmory.nano_helmet_open": "Helmet flows back",
+  "subtitles.starkarmory.nano_helmet_close": "Helmet flows shut"
 }

@@ -99,6 +99,15 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
         if (stack != null && slot != null && entity != null && NanoFormation.applies(animatable.definition())) {
             this.cuts = NanoFormation.progress(entity, slot, stack, NanoFormation.now());
         }
+
+        if (slot == EquipmentSlot.HEAD && stack != null && entity != null && NanoFormation.retracts(animatable.definition())) {
+            NanoFormation.Cut helmet = NanoFormation.helmet(entity, stack, NanoFormation.now());
+            int at = SuitPiece.HELMET.ordinal();
+            if (helmet != null && (helmet.gone() || this.cuts == null || this.cuts[at] == null)) {
+                this.cuts = this.cuts == null ? new NanoFormation.Cut[SuitPiece.values().length] : this.cuts;
+                this.cuts[at] = helmet;
+            }
+        }
     }
 
     public void renderRecursively(
@@ -128,7 +137,7 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
             );
         } else {
             NanoFormation.Cut cut = this.cuts[piece.ordinal()];
-            if (cut != null && this.drawingCracks) {
+            if (cut != null && (this.drawingCracks || cut.gone())) {
                 return;
             }
 
@@ -136,7 +145,7 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
             float swell = 1.0F;
             if (cut != null) {
                 ResourceLocation texture = NanoFront.suit(
-                    this.getTextureLocation(animatable), cut.step(), cut.melt(), isReRender, animatable.definition().palette().glow()
+                    this.getTextureLocation(animatable), cut.step(), cut.way(), isReRender, animatable.definition().palette().glow()
                 );
                 type = isReRender ? RenderType.eyes(texture) : RenderType.armorCutoutNoCull(texture);
                 swell = cut.swell();

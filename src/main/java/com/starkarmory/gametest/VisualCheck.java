@@ -797,6 +797,32 @@ public final class VisualCheck {
         shoot(229, "flight_level");
     }
 
+    /** The helmet of nanites, half way, turned around, from inside. */
+    private static void helmet() {
+        int t = 1;
+        for (String id : new String[]{"mark_50", "mark_85", "mark_46"}) {
+            put(t, id);
+            view(t + 1, CameraType.THIRD_PERSON_FRONT, 0.0F);
+            at(t + 20, () -> MC.options.fov().set(40));
+            server(t + 24, p -> com.starkarmory.suit.SuitActions.handle(p, com.starkarmory.network.KeyAction.FACEPLATE));
+            shoot(t + 28, "helmet_" + id + "_1");
+            shoot(t + 32, "helmet_" + id + "_2");
+            shoot(t + 44, "helmet_" + id + "_open");
+            server(t + 46, p -> com.starkarmory.suit.SuitActions.handle(p, com.starkarmory.network.KeyAction.FACEPLATE));
+            shoot(t + 53, "helmet_" + id + "_3");
+            t += 66;
+        }
+
+        put(t, "mark_85");
+        view(t + 1, CameraType.FIRST_PERSON, 0.0F);
+        at(t + 2, () -> MC.options.fov().set(70));
+        server(t + 24, p -> com.starkarmory.suit.SuitActions.handle(p, com.starkarmory.network.KeyAction.FACEPLATE));
+        shoot(t + 30, "helmet_hud_1");
+        server(t + 31, p -> com.starkarmory.suit.SuitActions.handle(p, com.starkarmory.network.KeyAction.FACEPLATE));
+        shoot(t + 34, "helmet_hud_back");
+        shoot(t + 48, "helmet_hud_shut");
+    }
+
     private static void gadgets() {
         net.minecraft.core.BlockPos base = new net.minecraft.core.BlockPos(0, -60, 200);
         server(1, p -> {
@@ -1011,6 +1037,11 @@ public final class VisualCheck {
 
         if ("flight".equals(wanted)) {
             flight();
+            return;
+        }
+
+        if ("helmet".equals(wanted)) {
+            helmet();
             return;
         }
 

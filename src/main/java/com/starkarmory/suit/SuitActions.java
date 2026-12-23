@@ -5,8 +5,6 @@ import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.network.HudMessagePacket;
 import com.starkarmory.network.KeyAction;
 import com.starkarmory.network.ModNetwork;
-import com.starkarmory.recall.RecallFx;
-import com.starkarmory.recall.SuitPiece;
 import com.starkarmory.registry.ModSounds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,8 +31,9 @@ public final class SuitActions {
         if (helmet.getItem() instanceof SuitArmorItem item) {
             boolean open = !SuitArmorItem.isFaceplateOpen(helmet);
             SuitArmorItem.setFaceplateOpen(helmet, open);
-            if (item.definition().family() == ModelFamily.NANO) {
-                RecallFx.nano(player.serverLevel(), player, SuitPiece.HELMET, !open);
+            SuitDefinition suit = item.definition();
+            if (suit.deployType() == DeployType.NANO || suit.deployType() == DeployType.EXTREMIS || suit.has(SuitTrait.RETRACTABLE_HELMET)) {
+                player.level().playSound(null, player, (open ? ModSounds.NANO_HELMET_OPEN : ModSounds.NANO_HELMET_CLOSE).get(), SoundSource.PLAYERS, 0.8F, 1.0F);
             } else {
                 player.level()
                     .playSound(

@@ -80,6 +80,26 @@ def undress(buf, rng):
     pulse(buf, 0.72, 260, 55, 0.33, 0.6)
 
 
+def nano_helmet_close(buf, rng):
+    """The dressing in small: a rising run of cells and a soft seal."""
+    hiss(buf, rng, 0.0, 0.46, 0.10, 1300, 4600)
+    for _ in range(95):
+        q = rng.random() ** 0.85
+        ping(buf, 0.01 + 0.44 * q, 1500 * 2.6 ** q * rng.uniform(0.75, 1.35), rng.uniform(0.02, 0.05), 0.07 * rng.uniform(0.4, 1))
+    for _ in range(14):
+        click(buf, rng, rng.uniform(0.02, 0.46), rng.uniform(0.05, 0.14))
+    thud(buf, rng, 0.48, 0.35)
+
+
+def nano_helmet_open(buf, rng):
+    """The undressing in small."""
+    click(buf, rng, 0.0, 0.25)
+    hiss(buf, rng, 0.0, 0.5, 0.14, 3800, 900)
+    for _ in range(85):
+        q = rng.random() ** 1.2
+        ping(buf, 0.01 + 0.46 * q, 3000 * 0.36 ** q * rng.uniform(0.8, 1.25), rng.uniform(0.02, 0.06), 0.07 * rng.uniform(0.4, 1), bend=-3.0)
+
+
 def weapon(buf, rng):
     pulse(buf, 0.0, 140, 420, 0.09, 0.5)
     for _ in range(95):
@@ -379,7 +399,7 @@ def molten_splash(buf, rng):
         click(buf, rng, 0.05 + 0.7 * rng.random(), 0.25)
 
 
-SINGLE = ((acheron_shot, 0.35), (acheron_alarm, 1.3), (boss_phase, 1.6), (molten_splash, 1.0), (shield_hit, 0.6), (shield_break, 1.1), (carousel_turn, 1.25), (platform_open, 0.8), (platform_screw, 0.8), (suit_power_down, 1.6), (suit_power_up, 2.2), (flight_ignite, 0.8), (flight_shutdown, 1.0), (boost_charge, 3.0), (boost_launch, 1.2), (cloak, 0.85), (uncloak, 0.6), (dash_burst, 0.45), (heavy_punch, 0.4), (claw_slash, 0.45), (boost_run, 1.4), (sonic_wave, 1.0),
+SINGLE = ((nano_helmet_open, 0.62), (nano_helmet_close, 0.66), (acheron_shot, 0.35), (acheron_alarm, 1.3), (boss_phase, 1.6), (molten_splash, 1.0), (shield_hit, 0.6), (shield_break, 1.1), (carousel_turn, 1.25), (platform_open, 0.8), (platform_screw, 0.8), (suit_power_down, 1.6), (suit_power_up, 2.2), (flight_ignite, 0.8), (flight_shutdown, 1.0), (boost_charge, 3.0), (boost_launch, 1.2), (cloak, 0.85), (uncloak, 0.6), (dash_burst, 0.45), (heavy_punch, 0.4), (claw_slash, 0.45), (boost_run, 1.4), (sonic_wave, 1.0),
           (sonar, 1.4), (torpedo, 0.95), (energy_blade, 0.75), (grapple, 0.6), (capture, 0.95), (drone_link, 0.95), (split, 0.7))
 JOBS = [(name, make, length, i) for name, make, length in (("nano_dress", dress, 1.75), ("nano_undress", undress, 1.1), ("nano_weapon", weapon, 0.7))
         for i in (1, 2, 3)] + [(make.__name__, make, length, 0) for make, length in SINGLE] + [

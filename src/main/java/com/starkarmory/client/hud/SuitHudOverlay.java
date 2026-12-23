@@ -41,6 +41,7 @@ public final class SuitHudOverlay {
             Font font = mc.font;
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
+            HudState.cover(mc, graphics, width, height);
             if (!minimal) {
                 TargetTracker.render(graphics, font, player, width, height, partialTick, color);
             }
@@ -79,6 +80,8 @@ public final class SuitHudOverlay {
 
             HudMessages.render(graphics, font, cx, h - 72, color);
             graphics.pose().popPose();
+            graphics.disableScissor();
+            HudState.edge(mc, graphics, width, height, color);
             RenderSystem.disableBlend();
         }
     }

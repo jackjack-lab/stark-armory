@@ -1,5 +1,6 @@
 package com.starkarmory.client.render;
 
+import com.starkarmory.recall.SuitPiece;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.starkarmory.StarkArmory;
 import com.starkarmory.recall.NanoTiming;
@@ -23,6 +24,7 @@ import org.jetbrains.annotations.Nullable;
 public final class NanoFront {
     public static final int FORM_STEPS = 24;
     public static final int MELT_STEPS = 16;
+    public static final int HELMET_STEPS = 16;
     private static final ResourceLocation WEAPON_MAP = StarkArmory.id("textures/nano/weapons_front.png");
     private static final ResourceLocation PLATE_MAP = StarkArmory.id("textures/nano/plate_front.png");
     private static final int SLOTS = 32;
@@ -31,7 +33,22 @@ public final class NanoFront {
     private static final Map<ResourceLocation, Pixels> PIXELS = new HashMap<>();
     private static final LinkedHashMap<Key, Integer> CUTS = new LinkedHashMap<>(SLOTS, 0.75F, true);
 
-    private record Key(ResourceLocation base, int step, boolean melt, boolean glow) {
+    /** Which way the front goes. HELMET is the last stretch of FORM in finer steps, walked up and down. */
+    public enum Way {
+        FORM,
+        MELT,
+        HELMET;
+
+        float front(int step) {
+            return switch (this) {
+                case FORM -> (step + 1) / (float)FORM_STEPS * NanoTiming.FORM_REACH;
+                case MELT -> (step + 1) / (float)MELT_STEPS * NanoTiming.MELT_REACH;
+                case HELMET -> Mth.lerp((step + 1) / (float)(HELMET_STEPS + 1), NanoTiming.start(SuitPiece.HELMET), NanoTiming.FORM_REACH);
+            };
+        }
+    }
+
+    private record Key(ResourceLocation base, int step, Way way, boolean glow) {
     }
 
     /** ABGR, the way NativeImage stores it. */
@@ -41,18 +58,18 @@ public final class NanoFront {
     private NanoFront() {
     }
 
-    public static ResourceLocation suit(ResourceLocation base, int step, boolean melt, boolean glow, int glowRgb) {
+    public static ResourceLocation suit(ResourceLocation base, int step, Way way, boolean glow, int glowRgb) {
         ResourceLocation map = base.withPath(path -> path.replace("textures/armor/", "textures/nano/").replace(".png", "_front.png"));
-        return cut(base, map, step, melt, glow, glowRgb);
+        return cut(base, map, step, way, glow, glowRgb);
     }
 
     public static ResourceLocation weapon(ResourceLocation base, int step, boolean melt) {
-        return cut(base, WEAPON_MAP, step, melt, false, 0xFFE6A0);
+        return cut(base, WEAPON_MAP, step, melt ? Way.MELT : Way.FORM, false, 0xFFE6A0);
     }
 
     /** Plates of the shapes that are built from plain boxes. */
     public static ResourceLocation plate(ResourceLocation base, int step, boolean melt) {
-        return cut(base, PLATE_MAP, step, melt, false, 0xFFE6A0);
+        return cut(base, PLATE_MAP, step, melt ? Way.MELT : Way.FORM, false, 0xFFE6A0);
     }
 
     public static void clear() {
@@ -60,8 +77,8 @@ public final class NanoFront {
         CUTS.clear();
     }
 
-    private static ResourceLocation cut(ResourceLocation base, ResourceLocation map, int step, boolean melt, boolean glow, int glowRgb) {
-        Key key = new Key(base, step, melt, glow);
+    private static ResourceLocation cut(ResourceLocation base, ResourceLocation map, int step, Way way, boolean glow, int glowRgb) {
+        Key key = new Key(base, step, way, glow);
         Integer slot = CUTS.get(key);
         if (slot == null) {
             if (CUTS.size() < SLOTS) {
@@ -73,7 +90,7 @@ public final class NanoFront {
 
             CUTS.put(key, slot);
             TextureManager textures = Minecraft.getInstance().getTextureManager();
-            textures.register(name(slot), new DynamicTexture(compose(base, map, step, melt, glow, glowRgb)));
+            textures.register(name(slot), new DynamicTexture(compose(base, map, step, way, glow, glowRgb)));
         }
 
         return name(slot);
@@ -83,7 +100,8 @@ public final class NanoFront {
         return StarkArmory.id("nano/cut_" + slot);
     }
 
-    private static NativeImage compose(ResourceLocation base, ResourceLocation map, int step, boolean melt, boolean glow, int glowRgb) {
+    private static NativeImage compose(ResourceLocation base, ResourceLocation map, int step, Way way, boolean glow, int glowRgb) {
+        boolean melt = way == Way.MELT;
         Pixels skin = pixels(base);
         Pixels order = pixels(map);
         Pixels mask = glow ? pixels(new ResourceLocation(base.getNamespace(), base.getPath().replace(".png", "_glowmask.png"))) : null;
@@ -92,7 +110,8 @@ public final class NanoFront {
         }
 
         NativeImage out = new NativeImage(skin.width, skin.height, true);
-        float front = melt ? (step + 1) / (float)MELT_STEPS * NanoTiming.MELT_REACH : (step + 1) / (float)FORM_STEPS * NanoTiming.FORM_REACH;
+        float front = way.front(step);
+        float rawBand = way == Way.HELMET ? RAW * 0.5F : RAW;
         int bright = 0xFF000000 | lift(glowRgb & 0xFF) << 16 | lift(glowRgb >> 8 & 0xFF) << 8 | lift(glowRgb >> 16 & 0xFF);
         float liquid = Math.min(1.0F, front * 3.5F);
 
@@ -114,11 +133,11 @@ public final class NanoFront {
                 if (past < EDGE) {
                     result = bright;
                 } else if (glow) {
-                    result = lit(mask, skin, x, y) && (melt || past >= RAW) ? color | 0xFF000000 : 0;
+                    result = lit(mask, skin, x, y) && (melt || past >= rawBand) ? color | 0xFF000000 : 0;
                 } else if (melt) {
                     result = mix(color, raw(color, when >> 16 & 0xFF), liquid);
                 } else {
-                    result = past < RAW ? raw(color, when >> 16 & 0xFF) : color | 0xFF000000;
+                    result = past < rawBand ? raw(color, when >> 16 & 0xFF) : color | 0xFF000000;
                 }
 
                 out.setPixelRGBA(x, y, result);

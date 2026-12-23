@@ -81,6 +81,7 @@
 - Con 16 armature il server di prova sta a circa 12 ms per tick.
 
 ## Nanotecnologia (`recall/NanoTiming`, `client/render/NanoFront`)
+- Casco nanotech: `NanoFormation.helmet` tiene un solo numero (0 chiuso, 1 nel colletto) che insegue lo stato dell'oggetto, quindi si inverte dove si trova. Usa l'ultimo tratto delle maschere di vestizione (`NanoFront.Way.HELMET`); l'HUD si scopre con lo stesso numero (`HudState.cover`).
 - `tools/gen_nano_masks.py` scrive per ogni texel della tuta QUANDO arrivano i naniti (rosso = vestizione, verde = svestizione,
   blu = tono della cella). Il percorso è reattore, petto, braccia e gambe, mani e piedi, elmo; le celle sono irregolari.
 - `NanoFront` ne ricava 24 maschere di vestizione e 16 di svestizione: bordo luminoso, strato grezzo scuro, placche finali.

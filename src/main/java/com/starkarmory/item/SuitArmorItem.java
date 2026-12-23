@@ -1,5 +1,6 @@
 package com.starkarmory.item;
 
+import com.starkarmory.suit.DeployType;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -67,9 +68,6 @@ public class SuitArmorItem extends ArmorItem implements GeoItem {
     private static final RawAnimation FACEPLATE_OPEN = RawAnimation.begin().thenPlayAndHold("faceplate_open");
     private static final RawAnimation FACEPLATE_CLOSE = RawAnimation.begin().thenPlayAndHold("faceplate_close");
     private static final RawAnimation FACEPLATE_HELD_OPEN = RawAnimation.begin().thenPlayAndHold("faceplate_held_open");
-    private static final RawAnimation NANO_HELMET_OPEN = RawAnimation.begin().thenPlayAndHold("nano_helmet_open");
-    private static final RawAnimation NANO_HELMET_CLOSE = RawAnimation.begin().thenPlayAndHold("nano_helmet_close");
-    private static final RawAnimation NANO_HELMET_HELD_OPEN = RawAnimation.begin().thenPlayAndHold("nano_helmet_held_open");
     private static final DispenseItemBehavior DISPENSED = new DefaultDispenseItemBehavior() {
         @Override
         protected ItemStack execute(BlockSource source, ItemStack stack) {
@@ -268,11 +266,11 @@ public class SuitArmorItem extends ArmorItem implements GeoItem {
 
     @Override
     public void registerControllers(ControllerRegistrar controllers) {
-        if (this.type == Type.HELMET) {
-            boolean nano = this.definition.family() == ModelFamily.NANO || this.definition.has(SuitTrait.RETRACTABLE_HELMET);
-            RawAnimation open = nano ? NANO_HELMET_OPEN : FACEPLATE_OPEN;
-            RawAnimation close = nano ? NANO_HELMET_CLOSE : FACEPLATE_CLOSE;
-            RawAnimation heldOpen = nano ? NANO_HELMET_HELD_OPEN : FACEPLATE_HELD_OPEN;
+        // Helmets made of nanites have nothing that moves: NanoFormation draws them back cell by cell.
+        boolean lifts = this.definition.deployType() != DeployType.NANO
+            && this.definition.deployType() != DeployType.EXTREMIS
+            && !this.definition.has(SuitTrait.RETRACTABLE_HELMET);
+        if (this.type == Type.HELMET && lifts) {
             controllers.add(new AnimationController<>(this, "faceplate", 0, state -> {
                 ItemStack stack = state.getData(DataTickets.ITEMSTACK);
                 if (stack == null) {
@@ -280,9 +278,9 @@ public class SuitArmorItem extends ArmorItem implements GeoItem {
                 } else {
                     RawAnimation current = state.getController().getCurrentRawAnimation();
                     if (!isFaceplateOpen(stack)) {
-                        return current == null ? PlayState.STOP : state.setAndContinue(close);
+                        return current == null ? PlayState.STOP : state.setAndContinue(FACEPLATE_CLOSE);
                     } else {
-                        return state.setAndContinue(current != null && !heldOpen.equals(current) ? open : heldOpen);
+                        return state.setAndContinue(current != null && !FACEPLATE_HELD_OPEN.equals(current) ? FACEPLATE_OPEN : FACEPLATE_HELD_OPEN);
                     }
                 }
             }));

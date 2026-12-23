@@ -21,7 +21,9 @@ public final class VisorOverlay {
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             graphics.setColor((color >> 16 & 0xFF) / 255.0F, (color >> 8 & 0xFF) / 255.0F, (color & 0xFF) / 255.0F, 0.6F);
+            HudState.cover(mc, graphics, width, height);
             graphics.blit(TEXTURE, 0, 0, 0.0F, 0.0F, width, height, width, height);
+            graphics.disableScissor();
             graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.disableBlend();
         }

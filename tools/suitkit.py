@@ -636,7 +636,7 @@ class Suit:
         tex = ASSETS / "textures/armor"
         for suffix, px in (("", skin), ("_glowmask", glow), ("_s", spec), ("_n", normal), ("_damage_1", cracks), ("_damage_2", heavy)):
             write_png(tex / f"{self.id}{suffix}.png", n, n, px)
-        if self.nano:
+        if self.nano or self.id == "mark_46":  # its helmet alone is made of nanites
             import gen_nano_masks
             gen_nano_masks.suit(self)
 

@@ -127,6 +127,7 @@ public final class CommonConfig {
     public static final DoubleValue SLAM_LEGION_SHARE;
     public static final IntValue NANO_FORM_TICKS;
     public static final IntValue NANO_MELT_TICKS;
+    public static final IntValue NANO_HELMET_TICKS;
     public static final IntValue NANO_WEAPON_TICKS;
     public static final DoubleValue MEGA_THRUSTER_SPEED;
     public static final DoubleValue MEGA_THRUSTER_GRIP;
@@ -207,6 +208,7 @@ public final class CommonConfig {
         b.pop();
         b.push("nanotech");
         NANO_FORM_TICKS = b.comment("Ticks a nanotech suit takes to form").defineInRange("formTicks", 32, 8, 200);
+        NANO_HELMET_TICKS = b.comment("Ticks a nanotech helmet takes to flow into the collar or back").defineInRange("helmetTicks", 11, 2, 60);
         NANO_MELT_TICKS = b.comment("Ticks a nanotech suit takes to flow back into the reactor").defineInRange("meltTicks", 20, 6, 200);
         NANO_WEAPON_TICKS = b.comment("Ticks a nanotech weapon takes to grow out of the hand").defineInRange("weaponTicks", 7, 2, 40);
         MEGA_THRUSTER_SPEED = b.comment("Flight speed with the mega thruster (1 = as usual)").defineInRange("megaThrusterSpeed", 1.8, 1.0, 5.0);

@@ -457,5 +457,21 @@
       }
     ],
     "subtitle": "subtitles.starkarmory.molten_splash"
+  },
+  "nano_helmet_open": {
+    "sounds": [
+      {
+        "name": "starkarmory:nano_helmet_open"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.nano_helmet_open"
+  },
+  "nano_helmet_close": {
+    "sounds": [
+      {
+        "name": "starkarmory:nano_helmet_close"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.nano_helmet_close"
   }
 }

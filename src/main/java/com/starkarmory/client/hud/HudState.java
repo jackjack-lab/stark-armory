@@ -1,5 +1,8 @@
 package com.starkarmory.client.hud;
 
+import net.minecraft.util.Mth;
+import net.minecraft.client.gui.GuiGraphics;
+import com.starkarmory.client.render.NanoFormation;
 import com.starkarmory.config.ClientConfig;
 import com.starkarmory.entity.MechEntity;
 import com.starkarmory.item.SuitArmorItem;
@@ -22,6 +25,41 @@ public final class HudState {
         hidden = !hidden;
     }
 
+    /** 0 = the helmet is off the face, 1 = all there. The picture of the HUD grows and shrinks with a helmet of nanites. */
+    public static float shut(Minecraft mc) {
+        LocalPlayer player = mc.player;
+        if (player == null || SuitAccess.drivenMech(player) != null) {
+            return 1.0F;
+        }
+
+        ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
+        if (helmet.getItem() instanceof SuitArmorItem item && NanoFormation.retracts(item.definition())) {
+            return 1.0F - NanoFormation.helmetOpen(player, helmet, NanoFormation.now());
+        }
+
+        return SuitArmorItem.isFaceplateOpen(helmet) ? 0.0F : 1.0F;
+    }
+
+    /** Only what the helmet already covers may be drawn, from the neck up. Closed again with GuiGraphics.disableScissor. */
+    public static void cover(Minecraft mc, GuiGraphics graphics, int width, int height) {
+        graphics.enableScissor(0, Math.round(height * (1.0F - shut(mc))), width, height);
+    }
+
+    /** The bright edge of the nanites crossing the view. */
+    public static void edge(Minecraft mc, GuiGraphics graphics, int width, int height, int color) {
+        float shut = shut(mc);
+        if (shut > 0.0F && shut < 1.0F) {
+            int edge = Math.round(height * (1.0F - shut));
+            int cell = 5;
+            for (int x = 0; x < width; x += cell) {
+                int shade = Mth.murmurHash3Mixer(x * 31 + 7) & 0x7FFFFFFF;
+                int rise = shade % 14;
+                graphics.fill(x, edge - rise, x + cell - 1, edge - rise + 3, HudWidgets.argb(color, 235));
+                graphics.fill(x, edge - rise + 4, x + cell - 1, edge + 8 + shade / 14 % 12, HudWidgets.argb(0x14181E, 170));
+            }
+        }
+    }
+
     public static boolean visorActive(Minecraft mc) {
         LocalPlayer player = mc.player;
         if (player == null || hidden || mc.options.hideGui || !mc.options.getCameraType().isFirstPerson()) {
@@ -32,8 +70,7 @@ public final class HudState {
             return true;
         }
 
-        ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
-        return SuitCapabilities.mounted(player).helmet() && SuitBlackout.lit(player) && !SuitArmorItem.isFaceplateOpen(helmet);
+        return SuitCapabilities.mounted(player).helmet() && SuitBlackout.lit(player) && shut(mc) > 0.0F;
     }
 
     @Nullable

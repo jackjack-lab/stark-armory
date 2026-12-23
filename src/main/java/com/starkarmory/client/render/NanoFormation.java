@@ -1,5 +1,6 @@
 package com.starkarmory.client.render;
 
+import com.starkarmory.suit.SuitTrait;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.recall.NanoTiming;
@@ -33,14 +34,30 @@ public final class NanoFormation {
     private static final SuitPiece[] PARTS = SuitPiece.values();
     private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final Map<Long, Track> TRACKS = new HashMap<>();
+    private static final Map<Integer, HelmetTrack> HELMETS = new HashMap<>();
     /** Slots seen without a nanotech piece in the last tick, by the same key as the tracks. */
     private static final Set<Long> EMPTY = new HashSet<>();
 
     /** One piece on its way. progress runs from 0 to 1 over the piece itself, step picks the mask. */
-    public record Cut(int step, boolean melt, float progress) {
+    public record Cut(int step, NanoFront.Way way, float progress) {
+        /** A helmet drawn all the way back into the collar. */
+        private static final Cut GONE = new Cut(-1, NanoFront.Way.HELMET, 0.0F);
+
+        public boolean gone() {
+            return this.step < 0;
+        }
+
+        public boolean melt() {
+            return this.way == NanoFront.Way.MELT;
+        }
+
         /** The fresh plates stand out a little, then settle. */
         public float swell() {
-            return this.melt ? 1.0F - 0.04F * this.progress : 1.0F + 0.05F * Mth.sin(this.progress * Mth.PI);
+            if (this.way == NanoFront.Way.HELMET) {
+                return 1.0F;
+            }
+
+            return this.melt() ? 1.0F - 0.04F * this.progress : 1.0F + 0.05F * Mth.sin(this.progress * Mth.PI);
         }
     }
 
@@ -49,6 +66,41 @@ public final class NanoFormation {
 
     public static boolean applies(SuitDefinition suit) {
         return suit.nanotech() || suit.deployType() == DeployType.NANO || suit.deployType() == DeployType.EXTREMIS;
+    }
+
+    /** Helmets that open cell by cell instead of lifting a faceplate. */
+    public static boolean retracts(SuitDefinition suit) {
+        return applies(suit) || suit.has(SuitTrait.RETRACTABLE_HELMET);
+    }
+
+    /** 0 = shut, 1 = gone into the collar. Changing one's mind half way turns the front around where it is. */
+    public static float helmetOpen(Entity entity, ItemStack stack, float now) {
+        float wanted = SuitArmorItem.isFaceplateOpen(stack) ? 1.0F : 0.0F;
+        HelmetTrack track = HELMETS.get(entity.getId());
+        if (track == null || track.item != stack.getItem() || now - track.seen > FORGET_AFTER) {
+            if (HELMETS.size() > 64) {
+                HELMETS.values().removeIf(old -> now - old.seen > 100.0F);
+            }
+
+            track = new HelmetTrack(stack.getItem(), wanted);
+            HELMETS.put(entity.getId(), track);
+        } else {
+            track.open = Mth.approach(track.open, wanted, Math.max(0.0F, now - track.seen) / CommonConfig.NANO_HELMET_TICKS.get());
+        }
+
+        track.seen = now;
+        return track.open;
+    }
+
+    /** Null while the helmet is simply shut. */
+    @Nullable
+    public static Cut helmet(Entity entity, ItemStack stack, float now) {
+        float shut = 1.0F - helmetOpen(entity, stack, now);
+        if (shut >= 1.0F) {
+            return null;
+        }
+
+        return shut <= 0.0F ? Cut.GONE : new Cut((int)(shut * NanoFront.HELMET_STEPS), NanoFront.Way.HELMET, shut);
     }
 
     public static float now() {
@@ -92,7 +144,7 @@ public final class NanoFormation {
             Cut cut = null;
             if ((visible & bit) != 0 && !Float.isNaN(track.retract[i])) {
                 float share = Mth.clamp((now - track.retract[i]) / CommonConfig.NANO_MELT_TICKS.get(), 0.0F, 0.999F);
-                cut = new Cut((int)(share * NanoFront.MELT_STEPS), true, share);
+                cut = new Cut((int)(share * NanoFront.MELT_STEPS), NanoFront.Way.MELT, share);
             } else if ((visible & bit) != 0 && !Float.isNaN(track.formed[i])) {
                 float start = NanoTiming.start(piece) / NanoTiming.FORM_REACH;
                 float end = Math.min(1.0F, (NanoTiming.end(piece) + 0.12F) / NanoTiming.FORM_REACH);
@@ -100,7 +152,7 @@ public final class NanoFormation {
                 if (share >= end) {
                     track.formed[i] = Float.NaN;
                 } else {
-                    cut = new Cut((int)(share * NanoFront.FORM_STEPS), false, (share - start) / (end - start));
+                    cut = new Cut((int)(share * NanoFront.FORM_STEPS), NanoFront.Way.FORM, (share - start) / (end - start));
                 }
             }
 
@@ -125,6 +177,19 @@ public final class NanoFormation {
         Set<Long> empty = new HashSet<>();
 
         for (Player player : level.players()) {
+            ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
+            if (helmet.getItem() instanceof SuitArmorItem armor && retracts(armor.definition())) {
+                Cut cut = helmet(player, helmet, now);
+                if (cut != null && !cut.gone()) {
+                    Cut[] cuts = new Cut[PARTS.length];
+                    cuts[SuitPiece.HELMET.ordinal()] = cut;
+                    sparks(level, player, EquipmentSlot.HEAD, cuts, armor.definition());
+                    sparks(level, player, EquipmentSlot.HEAD, cuts, armor.definition());
+                }
+            } else {
+                HELMETS.remove(player.getId());
+            }
+
             for (EquipmentSlot slot : SLOTS) {
                 ItemStack stack = player.getItemBySlot(slot);
                 if (stack.getItem() instanceof SuitArmorItem armor && applies(armor.definition())) {
@@ -188,7 +253,19 @@ public final class NanoFormation {
 
     public static void clear() {
         TRACKS.clear();
+        HELMETS.clear();
         EMPTY.clear();
+    }
+
+    private static final class HelmetTrack {
+        final Item item;
+        float open;
+        float seen;
+
+        HelmetTrack(Item item, float open) {
+            this.item = item;
+            this.open = open;
+        }
     }
 
     private static final class Track {
