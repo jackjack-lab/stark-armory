@@ -401,7 +401,11 @@
             "---",
             "Every case has an energy store that charges the chestplate on display. Side-by-side cases share their energy: one Arc Reactor next to one of them powers the whole gallery.",
             "A registered suit leaves its case when you call it and flies back there when you send it home.",
-            "Place a {item:starkarmory:jarvis_core} against a case to oversee the whole gallery, see {entry:protocols/jarvis|JARVIS Core}."
+            "Place a {item:starkarmory:jarvis_core} against a case to oversee the whole gallery, see {entry:protocols/jarvis|JARVIS Core}.",
+            "If you die, the suit you wear and every deployed one go back to your cases with the damage and energy they had, even from another dimension. With no free case they go to the **deposit**: take them back with the {item:starkarmory:armory_tablet} or from the JARVIS Core.",
+            {
+              "recipe": "starkarmory:armory_tablet"
+            }
           ]
         }
       ]

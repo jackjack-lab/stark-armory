@@ -1,17 +1,14 @@
 package com.starkarmory.recall;
 
 import com.starkarmory.armory.ArmoryRecord;
-import com.starkarmory.armory.ArmorySavedData;
+import com.starkarmory.armory.Homecoming;
 import com.starkarmory.block.HallOfArmorBlock;
-import com.starkarmory.block.entity.HallOfArmorBlockEntity;
-import com.starkarmory.block.entity.SuitRack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Containers;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -22,40 +19,22 @@ public final class CaseReturn {
     }
 
     public static void store(MinecraftServer server, @Nullable ArmoryRecord record, GlobalPos home, NonNullList<ItemStack> items) {
+        if (record != null) {
+            Homecoming.suit(server, record, items);
+            return;
+        }
+
         for (ItemStack stack : items) {
             SuitAssembly.markComplete(stack);
         }
 
-        ArmorySavedData data = ArmorySavedData.get(server);
+        // Nobody's suit: nobody could take it out of a deposit.
         ServerLevel level = server.getLevel(home.dimension());
         BlockPos pos = home.pos();
-        if (level != null && level.isLoaded(pos)) {
-            if (level.getBlockEntity(pos) instanceof HallOfArmorBlockEntity hall && hall.rack().isEmpty()) {
-                for (EquipmentSlot slot : SuitRack.SLOTS) {
-                    hall.rack().set(slot, items.get(SuitRack.index(slot)));
-                }
-
-                if (record != null) {
-                    record.setHall(home.dimension(), pos, items);
-                }
-            } else {
-                for (ItemStack stack : items) {
-                    Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, stack);
-                }
-
-                if (record != null) {
-                    record.setLoose(home.dimension(), pos);
-                    if (!(level.getBlockEntity(pos) instanceof HallOfArmorBlockEntity)) {
-                        record.forgetHome();
-                    }
-                }
+        if (level != null) {
+            for (ItemStack stack : items) {
+                Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, stack);
             }
-        } else if (record != null) {
-            record.setHall(home.dimension(), pos, items);
-        }
-
-        if (record != null) {
-            data.changed(record);
         }
     }
 

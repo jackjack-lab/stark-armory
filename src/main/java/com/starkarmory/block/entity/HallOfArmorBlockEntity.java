@@ -1,6 +1,7 @@
 package com.starkarmory.block.entity;
 
 import com.starkarmory.armory.ArmoryHalls;
+import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.SuitRegistration;
 import com.starkarmory.energy.BlockEnergy;
 import com.starkarmory.energy.SuitEnergy;
@@ -10,6 +11,7 @@ import com.starkarmory.registry.ModSounds;
 import com.starkarmory.suit.SuitDefinition;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Direction.Plane;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -52,8 +54,7 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
     private void tick(Level level) {
         if (level instanceof ServerLevel server) {
             if (!this.validated) {
-                this.validated = true;
-                ArmoryHalls.validate(server, this.worldPosition, this.rack);
+                this.ensureValidated();
             } else if (level.getGameTime() % 200L == 0L) {
                 ArmoryHalls.refresh(server, this.worldPosition, this.rack);
             }
@@ -72,6 +73,14 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
         }
     }
 
+    /** Whoever touches the suit before the first tick must see what is really inside. */
+    public void ensureValidated() {
+        if (!this.validated && this.level instanceof ServerLevel server) {
+            this.validated = true;
+            ArmoryHalls.validate(server, this.worldPosition, this.rack);
+        }
+    }
+
     private void shareEnergy(Level level) {
         for (Direction direction : Plane.HORIZONTAL) {
             if (level.getBlockEntity(this.worldPosition.relative(direction)) instanceof HallOfArmorBlockEntity other) {
@@ -84,6 +93,11 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
     }
 
     public InteractionResult use(Player player, InteractionHand hand) {
+        this.ensureValidated();
+        if (player instanceof ServerPlayer owner && this.level != null) {
+            ArmorySavedData.get(owner.server).hallOwner(GlobalPos.of(this.level.dimension(), this.worldPosition), owner.getUUID());
+        }
+
         ItemStack held = player.getItemInHand(hand);
         if (held.getItem() instanceof SuitArmorItem) {
             if (this.rack.insert(held)) {
@@ -168,8 +182,13 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
 
     @Override
     public void dropContents(Level level, BlockPos pos) {
+        this.ensureValidated();
         for (ItemStack stack : this.rack.takeAll()) {
             Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
+        }
+
+        if (level instanceof ServerLevel server) {
+            ArmorySavedData.get(server.getServer()).hallGone(GlobalPos.of(level.dimension(), pos.immutable()));
         }
     }
 

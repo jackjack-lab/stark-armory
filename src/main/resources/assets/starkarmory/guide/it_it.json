@@ -401,7 +401,11 @@
             "---",
             "Ogni teca ha una riserva di energia che ricarica la corazza esposta. Le teche affiancate si dividono l'energia: basta un reattore Arc accanto a una di loro per alimentare tutta la galleria.",
             "Un'armatura registrata parte dalla sua teca quando la chiami e ci torna in volo quando la rimandi alla Hall.",
-            "Appoggia un {item:starkarmory:jarvis_core} a una teca per controllare tutta la galleria, vedi {entry:protocols/jarvis|Nucleo JARVIS}."
+            "Appoggia un {item:starkarmory:jarvis_core} a una teca per controllare tutta la galleria, vedi {entry:protocols/jarvis|Nucleo JARVIS}.",
+            "Se muori, l'armatura che indossi e tutte quelle schierate tornano nelle tue teche con i danni e l'energia che avevano, anche da un'altra dimensione. Senza teche libere finiscono nel **deposito**: riprendile con il {item:starkarmory:armory_tablet} o dal Nucleo JARVIS.",
+            {
+              "recipe": "starkarmory:armory_tablet"
+            }
           ]
         }
       ]

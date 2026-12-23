@@ -3,6 +3,8 @@ package com.starkarmory.client.screen;
 import com.starkarmory.armory.ArmoryEntry;
 import com.starkarmory.client.armory.ClientArmory;
 import com.starkarmory.client.protocol.ProtocolScreens;
+import com.starkarmory.network.DepositActionPacket;
+import com.starkarmory.network.ModNetwork;
 import com.starkarmory.network.OpenJarvisPacket;
 import com.starkarmory.protocol.JarvisEntry;
 import com.starkarmory.suit.ModSuits;
@@ -55,6 +57,11 @@ public class JarvisScreen extends Screen {
             .build();
         slate.setTooltip(Tooltip.create(Component.translatable("screen.starkarmory.jarvis.clean_slate.tooltip")));
         this.addRenderableWidget(slate);
+        this.addRenderableWidget(
+            Button.builder(Component.translatable("screen.starkarmory.deposit"), button -> ModNetwork.sendToServer(new DepositActionPacket(null, false)))
+                .bounds(this.left + 260 - 6 - 70, this.top + 17, 70, 14)
+                .build()
+        );
     }
 
     @Override

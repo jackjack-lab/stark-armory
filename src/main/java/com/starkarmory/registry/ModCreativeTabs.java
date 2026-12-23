@@ -47,6 +47,7 @@ public final class ModCreativeTabs {
             .withTabsBefore(SUITS.getKey())
             .displayItems((params, output) -> {
                 output.accept(ModItems.STARK_MANUAL.get());
+                output.accept(ModItems.ARMORY_TABLET.get());
                 ModBlocks.creativeOrder().forEach(block -> output.accept(block.get()));
 
                 for (RegistryObject<Item> item : materials()) {

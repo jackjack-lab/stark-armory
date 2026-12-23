@@ -2,7 +2,10 @@ package com.starkarmory.block;
 
 import com.starkarmory.block.entity.HallOfArmorBlockEntity;
 import com.starkarmory.registry.ModBlockEntities;
+import com.starkarmory.armory.ArmorySavedData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.InteractionHand;
@@ -70,6 +73,9 @@ public class HallOfArmorBlock extends BaseEntityBlock {
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         BlockPos above = pos.above();
         level.setBlock(above, this.connect(state.setValue(HALF, DoubleBlockHalf.UPPER), level, above), 3);
+        if (placer instanceof ServerPlayer owner) {
+            ArmorySavedData.get(owner.server).hallOwner(GlobalPos.of(level.dimension(), pos.immutable()), owner.getUUID());
+        }
     }
 
     @Override

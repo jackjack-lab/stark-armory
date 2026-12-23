@@ -1,11 +1,18 @@
 package com.starkarmory.recall;
 
+import com.starkarmory.armory.ArmoryHalls;
+import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.ArmorySync;
 import com.starkarmory.armory.ArmoryTracker;
 import com.starkarmory.data.StarkPlayerData;
 import com.starkarmory.protocol.RemotePilot;
 import com.starkarmory.suit.MechEvents;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.event.level.ChunkEvent;
 import net.minecraftforge.event.TickEvent.Phase;
 import net.minecraftforge.event.TickEvent.PlayerTickEvent;
 import net.minecraftforge.event.TickEvent.ServerTickEvent;
@@ -21,13 +28,33 @@ import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 
 @EventBusSubscriber(modid = "starkarmory")
 public final class RecallServerEvents {
+    private static final Queue<GlobalPos> LOADED = new ConcurrentLinkedQueue<>();
+
     private RecallServerEvents() {
+    }
+
+    @SubscribeEvent
+    public static void onChunkLoad(ChunkEvent.Load event) {
+        if (event.getLevel() instanceof ServerLevel level && !event.isNewChunk()) {
+            // Not from inside the loading: touching other chunks there can lock the server.
+            ArmorySavedData data = ArmorySavedData.known(level.getServer());
+            if (data != null) {
+                LOADED.addAll(data.hallsIn(level.dimension(), event.getChunk().getPos()));
+            }
+        }
     }
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent event) {
         if (event.phase == Phase.END) {
             DeliveryManager.tick();
+            for (GlobalPos at = LOADED.poll(); at != null; at = LOADED.poll()) {
+                ServerLevel level = event.getServer().getLevel(at.dimension());
+                if (level != null) {
+                    ArmoryHalls.checkMissing(level, at);
+                }
+            }
+
             ArmorySync.flush(event.getServer());
             if (event.getServer().getTickCount() % 200 == 0) {
                 AllyRequests.prune(event.getServer().overworld().getGameTime());
@@ -90,6 +117,7 @@ public final class RecallServerEvents {
     @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
         DeliveryManager.finishAll();
+        LOADED.clear();
         ArmorySync.clear();
         RemotePilot.clear();
         AllyRequests.clear();

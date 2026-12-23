@@ -112,6 +112,16 @@ public final class ModNetwork {
             .decoder(RepulsorFirePacket::decode)
             .consumerMainThread(RepulsorFirePacket::handle)
             .add();
+        CHANNEL.messageBuilder(OpenDepositPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(OpenDepositPacket::encode)
+            .decoder(OpenDepositPacket::decode)
+            .consumerMainThread(OpenDepositPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(DepositActionPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+            .encoder(DepositActionPacket::encode)
+            .decoder(DepositActionPacket::decode)
+            .consumerMainThread(DepositActionPacket::handle)
+            .add();
     }
 
     public static void sendToServer(Object packet) {

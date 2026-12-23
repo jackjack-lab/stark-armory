@@ -7,7 +7,9 @@ public enum ArmoryState {
     SHELL,
     STOWED,
     LOOSE,
-    DESTROYED;
+    DESTROYED,
+    // Saved by position: new states only at the end.
+    DEPOSIT;
 
     private static final ArmoryState[] VALUES = values();
 

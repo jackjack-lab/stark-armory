@@ -88,6 +88,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     private static final RawAnimation OPEN = RawAnimation.begin().thenPlayAndHold("suit_open");
     private static final RawAnimation CLOSE = RawAnimation.begin().thenPlayAndHold("suit_close");
     private static final int OPEN_TIMEOUT = 1200;
+    private static final int REMEMBER_TICKS = 100;
     private static final int TURNING_TICKS = 6;
     private static final int OPENING_TICKS = 18;
     private static final int CLOSING_TICKS = 9;
@@ -355,6 +356,10 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
                 this.entityData.set(ENERGY, (byte)Math.round(SuitEnergy.ratio(chest) * 100.0F));
             }
 
+            if (this.tickCount % REMEMBER_TICKS == 0) {
+                this.rememberPieces();
+            }
+
             if (!this.validated) {
                 this.validated = true;
                 if (!this.stillMine()) {
@@ -412,6 +417,31 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         } else {
             return this.onGround() ? SuitMotion.onFoot(moved.horizontalDistance()) : SuitMotionState.JUMP;
         }
+    }
+
+    /** Keeps the copy in the armory fresh: it is all that is left to bring home once this chunk is unloaded. */
+    private void rememberPieces() {
+        if (this.recordId != null && this.stillMine() && this.items.stream().noneMatch(ItemStack::isEmpty)) {
+            ArmorySavedData data = ArmorySavedData.get(((ServerLevel)this.level()).getServer());
+            ArmoryRecord record = data.get(this.recordId);
+            boolean shown = record.updateEnergy(this.items.get(SuitRack.index(EquipmentSlot.CHEST)));
+            shown |= record.track(this.level().dimension(), this.blockPosition());
+            record.takeSnapshot(this.items);
+            if (shown) {
+                data.changed(record);
+            } else {
+                data.setDirty();
+            }
+        }
+    }
+
+    @Override
+    public void onRemovedFromWorld() {
+        if (!this.level().isClientSide && this.getRemovalReason() == RemovalReason.UNLOADED_TO_CHUNK) {
+            this.rememberPieces();
+        }
+
+        super.onRemovedFromWorld();
     }
 
     protected boolean stillMine() {

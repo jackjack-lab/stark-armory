@@ -3,6 +3,8 @@ package com.starkarmory.client.network;
 import com.starkarmory.ability.AbilityFx;
 import com.starkarmory.ability.ActionPose;
 import com.starkarmory.armory.ArmoryEntry;
+import com.starkarmory.armory.SuitDeposit;
+import com.starkarmory.client.screen.DepositScreen;
 import com.starkarmory.client.ability.AbilityCooldowns;
 import com.starkarmory.client.ability.AbilityFxClient;
 import com.starkarmory.client.ability.ActionPoses;
@@ -59,6 +61,10 @@ public final class ClientPacketHandler {
 
     public static void openJarvis(OpenJarvisPacket packet) {
         Minecraft.getInstance().setScreen(new JarvisScreen(packet));
+    }
+
+    public static void openDeposit(List<SuitDeposit.Line> lines) {
+        Minecraft.getInstance().setScreen(new DepositScreen(lines));
     }
 
     public static void incomingPieces(int mask) {

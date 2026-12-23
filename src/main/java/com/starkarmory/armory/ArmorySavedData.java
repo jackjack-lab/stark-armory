@@ -1,5 +1,6 @@
 package com.starkarmory.armory;
 
+import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.protocol.JarvisTerminal;
 import com.starkarmory.registry.ModBlocks;
 import com.starkarmory.suit.SuitDefinition;
@@ -15,8 +16,13 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,9 +30,18 @@ public final class ArmorySavedData extends SavedData {
     private static final String NAME = "starkarmory_armory";
     private final Map<UUID, ArmoryRecord> records = new LinkedHashMap<>();
     private final Map<UUID, GlobalPos> jarvis = new HashMap<>();
+    /** Every known case, also in chunks that are not loaded. */
+    private final Map<GlobalPos, Hall> halls = new LinkedHashMap<>();
+    private final Map<UUID, SuitDeposit> deposit = new LinkedHashMap<>();
 
     public static ArmorySavedData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(ArmorySavedData::load, ArmorySavedData::new, "starkarmory_armory");
+    }
+
+    /** Null while the server is still creating its worlds. */
+    @Nullable
+    public static ArmorySavedData known(MinecraftServer server) {
+        return server.getLevel(Level.OVERWORLD) == null ? null : get(server);
     }
 
     @Nullable
@@ -83,6 +98,83 @@ public final class ArmorySavedData extends SavedData {
         }
     }
 
+    public void hallOwner(GlobalPos at, UUID owner) {
+        Hall hall = this.halls.computeIfAbsent(at, k -> new Hall());
+        if (hall.owner == null) {
+            hall.owner = owner;
+            this.setDirty();
+        }
+    }
+
+    public void hallChanged(GlobalPos at, SuitRack rack) {
+        Hall hall = this.halls.computeIfAbsent(at, k -> new Hall());
+        ArmoryRecord inside = this.inHall(at);
+        hall.foreign = !rack.isEmpty() && inside == null;
+        if (hall.owner == null && inside != null) {
+            hall.owner = inside.owner();
+        }
+
+        this.setDirty();
+    }
+
+    public void hallGone(GlobalPos at) {
+        if (this.halls.remove(at) != null) {
+            this.setDirty();
+        }
+    }
+
+    public List<GlobalPos> hallsOf(UUID owner) {
+        return this.halls.entrySet().stream().filter(e -> owner.equals(e.getValue().owner)).map(Map.Entry::getKey).toList();
+    }
+
+    public List<GlobalPos> hallsIn(ResourceKey<Level> dimension, ChunkPos chunk) {
+        return this.halls.keySet().stream().filter(at -> at.dimension().equals(dimension) && new ChunkPos(at.pos()).equals(chunk)).toList();
+    }
+
+    public boolean hallFree(GlobalPos at) {
+        Hall hall = this.halls.get(at);
+        return hall != null && !hall.foreign && this.inHall(at) == null;
+    }
+
+    @Nullable
+    private ArmoryRecord inHall(GlobalPos at) {
+        for (ArmoryRecord record : this.records.values()) {
+            if (record.state() == ArmoryState.HALL && record.at(at.dimension(), at.pos())) {
+                return record;
+            }
+        }
+
+        return null;
+    }
+
+    public void deposit(UUID owner, @Nullable UUID record, List<ItemStack> pieces) {
+        UUID id = UUID.randomUUID();
+        this.deposit.put(id, new SuitDeposit(id, owner, record, pieces.stream().map(ItemStack::copy).toList()));
+        this.setDirty();
+    }
+
+    @Nullable
+    public SuitDeposit deposited(UUID id) {
+        return this.deposit.get(id);
+    }
+
+    public List<SuitDeposit> depositOf(UUID owner) {
+        return this.deposit.values().stream().filter(entry -> entry.owner().equals(owner)).toList();
+    }
+
+    public void withdraw(UUID id) {
+        if (this.deposit.remove(id) != null) {
+            this.setDirty();
+        }
+    }
+
+    private static final class Hall {
+        @Nullable
+        UUID owner;
+        /** Holds something that is no registered suit. */
+        boolean foreign;
+    }
+
     public void changed(ArmoryRecord record) {
         this.setDirty();
         ArmorySync.markDirty(record.owner());
@@ -105,10 +197,25 @@ public final class ArmorySavedData extends SavedData {
             cores.add(entry);
         }));
         tag.put("Jarvis", cores);
+        ListTag cases = new ListTag();
+        this.halls.forEach((at, hall) -> GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, at).result().ifPresent(pos -> {
+            CompoundTag entry = new CompoundTag();
+            entry.put("At", pos);
+            entry.putBoolean("Foreign", hall.foreign);
+            if (hall.owner != null) {
+                entry.putUUID("Owner", hall.owner);
+            }
+
+            cases.add(entry);
+        }));
+        tag.put("Halls", cases);
+        ListTag kept = new ListTag();
+        this.deposit.values().forEach(entry -> kept.add(entry.save()));
+        tag.put("Deposit", kept);
         return tag;
     }
 
-    private static ArmorySavedData load(CompoundTag tag) {
+    public static ArmorySavedData load(CompoundTag tag) {
         ArmorySavedData data = new ArmorySavedData();
         ListTag list = tag.getList("Suits", 10);
 
@@ -125,6 +232,32 @@ public final class ArmorySavedData extends SavedData {
             CompoundTag entry = cores.getCompound(i);
             if (entry.hasUUID("Owner")) {
                 GlobalPos.CODEC.parse(NbtOps.INSTANCE, entry.get("Core")).result().ifPresent(core -> data.jarvis.put(entry.getUUID("Owner"), core));
+            }
+        }
+
+        if (tag.contains("Halls")) {
+            for (Tag each : tag.getList("Halls", 10)) {
+                CompoundTag entry = (CompoundTag)each;
+                GlobalPos.CODEC.parse(NbtOps.INSTANCE, entry.get("At")).result().ifPresent(at -> {
+                    Hall hall = new Hall();
+                    hall.foreign = entry.getBoolean("Foreign");
+                    hall.owner = entry.hasUUID("Owner") ? entry.getUUID("Owner") : null;
+                    data.halls.put(at, hall);
+                });
+            }
+        } else {
+            // A world from before the list existed: the homes of the suits are the cases known for sure.
+            for (ArmoryRecord record : data.records.values()) {
+                if (record.home() != null) {
+                    data.hallOwner(record.home(), record.owner());
+                }
+            }
+        }
+
+        for (Tag each : tag.getList("Deposit", 10)) {
+            SuitDeposit entry = SuitDeposit.load((CompoundTag)each);
+            if (entry != null) {
+                data.deposit.put(entry.id(), entry);
             }
         }
 

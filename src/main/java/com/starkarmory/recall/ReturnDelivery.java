@@ -2,6 +2,7 @@ package com.starkarmory.recall;
 
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
+import com.starkarmory.armory.Homecoming;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.entity.SuitPieceEntity;
 import com.starkarmory.suit.SuitDefinition;
@@ -163,11 +164,11 @@ public final class ReturnDelivery extends Delivery {
         if (all) {
             this.arriveHome();
         } else {
+            NonNullList<ItemStack> ours = NonNullList.withSize(4, ItemStack.EMPTY);
             for (int i = 0; i < 4; i++) {
-                ItemStack stack = this.items.get(i);
-                SuitAssembly.markComplete(stack);
+                SuitAssembly.markComplete(this.items.get(i));
                 if (this.owned[i]) {
-                    Containers.dropItemStack(this.level, this.lastSeen.x, this.lastSeen.y, this.lastSeen.z, stack);
+                    ours.set(i, this.items.get(i));
                 }
             }
 
@@ -176,6 +177,9 @@ public final class ReturnDelivery extends Delivery {
             if (record != null) {
                 record.setLoose(this.level.dimension(), BlockPos.containing(this.lastSeen));
                 data.changed(record);
+                Homecoming.pieces(this.level.getServer(), record.owner(), record, ours);
+            } else {
+                ours.forEach(stack -> Containers.dropItemStack(this.level, this.lastSeen.x, this.lastSeen.y, this.lastSeen.z, stack));
             }
 
             this.finish();

@@ -123,6 +123,11 @@ public final class ArmoryRecord {
         this.takeSnapshot(pieces);
     }
 
+    public void setDeposit(List<ItemStack> pieces) {
+        this.move(ArmoryState.DEPOSIT, this.dimension, this.pos, null);
+        this.takeSnapshot(pieces);
+    }
+
     public void forgetHome() {
         this.home = null;
     }

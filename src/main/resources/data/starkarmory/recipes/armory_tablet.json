@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": {
+      "tag": "forge:ingots/iron"
+    },
+    "P": {
+      "tag": "forge:glass_panes"
+    },
+    "H": {
+      "item": "starkarmory:hud_chip"
+    },
+    "R": {
+      "tag": "forge:dusts/redstone"
+    }
+  },
+  "pattern": [
+    "IPI",
+    "IHI",
+    "IRI"
+  ],
+  "result": {
+    "item": "starkarmory:armory_tablet"
+  },
+  "show_notification": true
+}

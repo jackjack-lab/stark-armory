@@ -1,5 +1,6 @@
 package com.starkarmory.registry;
 
+import com.starkarmory.item.ArmoryTabletItem;
 import com.starkarmory.item.BlueprintItem;
 import com.starkarmory.item.NanoHousingItem;
 import com.starkarmory.item.NewElementReactorItem;
@@ -47,6 +48,7 @@ public final class ModItems {
     public static final RegistryObject<Item> NANITES;
     public static final RegistryObject<Item> BLUEPRINT;
     public static final RegistryObject<Item> STARK_MANUAL;
+    public static final RegistryObject<Item> ARMORY_TABLET;
 
     private ModItems() {
     }
@@ -102,6 +104,7 @@ public final class ModItems {
         NEW_ELEMENT = ITEMS.register("new_element", () -> new Item(new Properties().rarity(Rarity.EPIC)));
         NANITES = ITEMS.register("nanites", () -> new Item(new Properties().rarity(Rarity.RARE)));
         BLUEPRINT = ITEMS.register("blueprint", () -> new BlueprintItem(new Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
+        ARMORY_TABLET = ITEMS.register("armory_tablet", () -> new ArmoryTabletItem(new Properties().rarity(Rarity.UNCOMMON)));
         STARK_MANUAL = ITEMS.register("stark_manual", () -> new StarkManualItem(new Properties().stacksTo(1)));
     }
 }

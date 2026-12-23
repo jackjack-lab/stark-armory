@@ -3,6 +3,7 @@ package com.starkarmory.recall;
 import com.starkarmory.ability.AbilityTuning;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
+import com.starkarmory.armory.Homecoming;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.entity.SuitPieceEntity;
@@ -273,6 +274,7 @@ public final class AssemblyDelivery extends Delivery {
 
         LivingEntity wearer = this.wearer();
         this.showIncoming(wearer);
+        NonNullList<ItemStack> left = NonNullList.withSize(4, ItemStack.EMPTY);
 
         for (EquipmentSlot slot : SuitRack.SLOTS) {
             int index = SuitRack.index(slot);
@@ -284,7 +286,7 @@ public final class AssemblyDelivery extends Delivery {
                     this.placed[index] = true;
                     this.returnOld(wearer, old);
                 } else {
-                    Containers.dropItemStack(this.level, this.lastSeen.x, this.lastSeen.y, this.lastSeen.z, ours);
+                    left.set(index, ours);
                 }
             }
 
@@ -299,6 +301,19 @@ public final class AssemblyDelivery extends Delivery {
         }
 
         this.finish();
+        ArmoryRecord record = this.record();
+        if (record != null) {
+            // The wearer is gone: what never reached the body turns back.
+            if (left.stream().noneMatch(ItemStack::isEmpty)) {
+                Homecoming.suit(this.level.getServer(), record, left);
+            } else {
+                Homecoming.pieces(this.level.getServer(), record.owner(), record, left);
+            }
+        } else {
+            for (ItemStack stack : left) {
+                Containers.dropItemStack(this.level, this.lastSeen.x, this.lastSeen.y, this.lastSeen.z, stack);
+            }
+        }
     }
 
     private int countPlacedOn(LivingEntity wearer) {

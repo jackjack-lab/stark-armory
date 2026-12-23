@@ -272,6 +272,17 @@ public final class VisualCheck {
             return;
         }
 
+        if ("deposit".equals(wanted)) {
+            at(20, () -> MC.setScreen(new com.starkarmory.client.screen.DepositScreen(java.util.List.of(
+                new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_3", 4, 620, 400, true),
+                new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_42", 2, 0, 900, false)
+            ))));
+            shoot(20, "deposit");
+            server(22, p -> p.getInventory().setItem(0, new ItemStack(com.starkarmory.registry.ModItems.ARMORY_TABLET.get())));
+            shoot(40, "deposit_tablet");
+            return;
+        }
+
         if ("sound".equals(wanted)) {
             sound();
             return;

@@ -26,6 +26,7 @@ public final class CommonConfig {
     public static final IntValue RECALL_SPAWN_DISTANCE;
     public static final BooleanValue ALLY_RECALL_CONFIRM;
     public static final BooleanValue IMPLANT_KEPT_ON_DEATH;
+    public static final BooleanValue SUITS_RETURN_ON_DEATH;
     public static final IntValue AUTOCATCH_FALL_DISTANCE;
     public static final BooleanValue NANO_GAUNTLET_ENABLED;
     public static final IntValue EXTREMIS_FOOD_COST;
@@ -146,6 +147,11 @@ public final class CommonConfig {
         RECALL_SPAWN_DISTANCE = b.comment("How far away pieces of a distant suit appear (capped by the server view distance)")
             .defineInRange("spawnDistance", 64, 16, 256);
         ALLY_RECALL_CONFIRM = b.comment("Sending a suit onto another player (Shift+B) needs them to crouch to accept").define("allyRecallConfirm", false);
+        SUITS_RETURN_ON_DEATH = b.comment(
+                "When a player dies the worn suit and all deployed ones go back to the Hall of Armor, or to the deposit if no case is free;",
+                "this also happens with keepInventory"
+            )
+            .define("suitsReturnOnDeath", true);
         IMPLANT_KEPT_ON_DEATH = b.comment("The recall implant stays installed after death").define("implantKeptOnDeath", true);
         AUTOCATCH_FALL_DISTANCE = b.comment("Blocks of free fall after which recall bracelets call their suit")
             .defineInRange("autocatchFallDistance", 30, 4, 1000);

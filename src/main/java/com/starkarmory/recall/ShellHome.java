@@ -2,6 +2,7 @@ package com.starkarmory.recall;
 
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
+import com.starkarmory.armory.Homecoming;
 import com.starkarmory.entity.SuitShellEntity;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.NonNullList;
@@ -37,18 +38,15 @@ public final class ShellHome {
         ArmorySavedData data = ArmorySavedData.get(level.getServer());
         ArmoryRecord record = data.get(shell.recordId());
         NonNullList<ItemStack> items = shell.takeItems();
-        if (home != null) {
-            CaseReturn.store(level.getServer(), record, home, items);
+        if (record != null) {
+            Homecoming.suit(level.getServer(), record, items);
+        } else if (shell.ownerId() != null) {
+            Homecoming.pieces(level.getServer(), shell.ownerId(), null, items);
         } else {
             for (ItemStack stack : items) {
                 if (!stack.isEmpty()) {
                     Containers.dropItemStack(level, shell.getX(), shell.getY() + 0.5, shell.getZ(), stack);
                 }
-            }
-
-            if (record != null) {
-                record.setLoose(level.dimension(), shell.blockPosition());
-                data.changed(record);
             }
         }
 

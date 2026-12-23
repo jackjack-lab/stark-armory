@@ -1,16 +1,19 @@
 package com.starkarmory.armory;
 
+import com.starkarmory.block.HallOfArmorBlock;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.recall.DeliveryManager;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 
 public final class ArmoryHalls {
     private ArmoryHalls() {
@@ -32,35 +35,63 @@ public final class ArmoryHalls {
                 data.changed(other);
             }
         }
+
+        data.hallChanged(GlobalPos.of(dim, pos.immutable()), rack);
     }
 
+    /** First tick of a case after its chunk loaded: the record decides, because the suit may have come or gone in the meantime. */
     public static void validate(ServerLevel level, BlockPos pos, SuitRack rack) {
         ArmorySavedData data = ArmorySavedData.get(level.getServer());
         ResourceKey<Level> dim = level.dimension();
-        ArmoryRecord returned = returnedTo(data, dim, pos);
+        List<ArmoryRecord> here = new ArrayList<>();
+        for (ArmoryRecord record : data.all()) {
+            if (record.state() == ArmoryState.HALL && record.at(dim, pos) && record.hasSnapshot() && !DeliveryManager.isBusy(record.id())) {
+                here.add(record);
+            }
+        }
+
         ArmoryRecord held = data.get(SuitIds.any(rack.stacks()));
-        if (held != null && (held.state() != ArmoryState.HALL || !held.at(dim, pos))) {
+        // Only a whole suit can be a leftover. Single pieces of a suit whose others are elsewhere really are here.
+        if (held != null && rack.isComplete() != here.contains(held)) {
             rack.takeAll();
         }
 
-        if (rack.isEmpty() && returned != null) {
-            NonNullList<ItemStack> pieces = returned.copySnapshot();
+        if (!rack.isEmpty()) {
+            here.remove(held);
+        } else if (!here.isEmpty()) {
+            ArmoryRecord back = here.remove(0);
+            NonNullList<ItemStack> pieces = back.copySnapshot();
 
             for (EquipmentSlot slot : SuitRack.SLOTS) {
                 rack.set(slot, pieces.get(SuitRack.index(slot)));
             }
+
+            back.setHall(dim, pos, pieces);
+            data.changed(back);
+        }
+
+        data.hallChanged(GlobalPos.of(dim, pos), rack);
+
+        for (ArmoryRecord homeless : here) {
+            homeless.setLoose(dim, pos);
+            Homecoming.suit(level.getServer(), homeless, homeless.copySnapshot());
         }
     }
 
-    @Nullable
-    private static ArmoryRecord returnedTo(ArmorySavedData data, ResourceKey<Level> dim, BlockPos pos) {
-        for (ArmoryRecord record : data.all()) {
-            if (record.state() == ArmoryState.HALL && record.at(dim, pos) && record.hasSnapshot() && !DeliveryManager.isBusy(record.id())) {
-                return record;
+    /** The case disappeared without being broken (another mod, a deleted chunk): suits booked in it go elsewhere. */
+    public static void checkMissing(ServerLevel level, GlobalPos at) {
+        if (level.isLoaded(at.pos()) && !(level.getBlockState(at.pos()).getBlock() instanceof HallOfArmorBlock)) {
+            ArmorySavedData data = ArmorySavedData.get(level.getServer());
+            data.hallGone(at);
+
+            for (ArmoryRecord record : List.copyOf(data.all())) {
+                if (record.state() == ArmoryState.HALL && record.at(at.dimension(), at.pos()) && record.hasSnapshot() && !DeliveryManager.isBusy(record.id())) {
+                    record.setLoose(at.dimension(), at.pos());
+                    record.forgetHome();
+                    Homecoming.suit(level.getServer(), record, record.copySnapshot());
+                }
             }
         }
-
-        return null;
     }
 
     public static void refresh(ServerLevel level, BlockPos pos, SuitRack rack) {
