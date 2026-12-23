@@ -64,7 +64,7 @@ Piano: il reattore vive nei dati del giocatore e ogni consumo passa da `SuitEner
 Piano: il client vola, il server decide (`FlightControl`: barrel roll, volo libero, boost) e controlla la velocita' (`SpeedGuard`). L'orientamento libero e' un quaternione da cui si leggono i due angoli vanilla piu' il rollio (`Attitude`), cosi' mira, slam e abilita' lo seguono senza altro. Piattaforma nuova al posto del gantry con bracci in cinematica inversa. Giostra con le stesse funzioni delle teche.
 - [x] 1. Volo: inerzia ad arco, camera che si inclina, barrel roll, volo libero.
 - [x] 2. Boost e stabilizzatori. In piu' (richiesta): getto di fuoco ai propulsori, scia bianca dietro.
-- [ ] 5. Piattaforma di vestizione
+- [x] 5. Piattaforma di vestizione 3x3, telaio per la Mk1, niente vestizione a mano per le prime sei tute. Il vecchio gantry resta nei mondi dove c'era, senza ricetta. Alette solo sulle tute nanotech (richiesta).
 - [ ] 9c. Giostra
 
 ### Note per le sessioni dopo

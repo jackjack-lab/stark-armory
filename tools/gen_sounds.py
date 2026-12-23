@@ -305,7 +305,28 @@ def suit_power_up(buf, rng):
         ping(buf, 1.72, f, 0.45, 0.22)
 
 
-SINGLE = ((suit_power_down, 1.6), (suit_power_up, 2.2), (flight_ignite, 0.8), (flight_shutdown, 1.0), (boost_charge, 3.0), (boost_launch, 1.2), (cloak, 0.85), (uncloak, 0.6), (dash_burst, 0.45), (heavy_punch, 0.4), (claw_slash, 0.45), (boost_run, 1.4), (sonic_wave, 1.0),
+def platform_open(buf, rng):
+    """Latches let go, plates slide, a pump settles."""
+    for k in range(3):
+        click(buf, rng, 0.03 * k, 0.4)
+        ping(buf, 0.03 * k, 620 + 90 * k, 0.09, 0.12)
+    hiss(buf, rng, 0.08, 0.62, 0.3, 500, 1900)
+    pulse(buf, 0.08, 95, 180, 0.5, 0.4)
+    thud(buf, rng, 0.6, 0.45)
+
+
+def platform_screw(buf, rng):
+    """A power driver: a whine in short teeth that sinks as the screw goes home."""
+    for k in range(34):
+        at = 0.018 * k
+        f = 820 - 9 * k
+        pulse(buf, at, f, f * 0.93, 0.03, 0.42)
+        click(buf, rng, at, 0.1)
+    hiss(buf, rng, 0.0, 0.6, 0.12, 3200, 1800)
+    ping(buf, 0.62, 1900, 0.16, 0.3)
+
+
+SINGLE = ((platform_open, 0.8), (platform_screw, 0.8), (suit_power_down, 1.6), (suit_power_up, 2.2), (flight_ignite, 0.8), (flight_shutdown, 1.0), (boost_charge, 3.0), (boost_launch, 1.2), (cloak, 0.85), (uncloak, 0.6), (dash_burst, 0.45), (heavy_punch, 0.4), (claw_slash, 0.45), (boost_run, 1.4), (sonic_wave, 1.0),
           (sonar, 1.4), (torpedo, 0.95), (energy_blade, 0.75), (grapple, 0.6), (capture, 0.95), (drone_link, 0.95), (split, 0.7))
 JOBS = [(name, make, length, i) for name, make, length in (("nano_dress", dress, 1.75), ("nano_undress", undress, 1.1), ("nano_weapon", weapon, 0.7))
         for i in (1, 2, 3)] + [(make.__name__, make, length, 0) for make, length in SINGLE] + [

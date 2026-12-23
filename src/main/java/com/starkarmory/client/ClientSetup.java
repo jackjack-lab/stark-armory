@@ -1,5 +1,7 @@
 package com.starkarmory.client;
 
+import com.starkarmory.client.render.block.DressingPlatformRenderer;
+import com.starkarmory.client.render.block.CrudeFrameRenderer;
 import com.starkarmory.client.render.StabilizerLayer;
 import com.starkarmory.client.hud.BoostRing;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
@@ -114,6 +116,8 @@ public final class ClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.STARK_WORKBENCH.get(), StarkWorkbenchRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.HALL_OF_ARMOR.get(), HallOfArmorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.GANTRY.get(), GantryRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.CRUDE_FRAME.get(), CrudeFrameRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.DRESSING_PLATFORM.get(), DressingPlatformRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ARC_REACTOR.get(), ArcReactorRenderer::new);
     }
 

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": {
+      "tag": "forge:ingots/titanium"
+    },
+    "G": {
+      "item": "starkarmory:gantry"
+    }
+  },
+  "pattern": [
+    "TGT"
+  ],
+  "result": {
+    "item": "starkarmory:dressing_platform"
+  },
+  "show_notification": true
+}

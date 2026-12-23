@@ -204,7 +204,8 @@ public final class FlightTests {
             check(boost >= 2.2F && boost <= 3.5F, suit.id() + " boosts by " + boost);
             if (Stabilizers.has(suit)) {
                 fins.add(suit.id());
-                check(!suit.mech() && !Stabilizers.of(suit).isEmpty(), suit.id() + " should have no fins");
+                check(!suit.mech(), suit.id() + " should not be steadier");
+                check(Stabilizers.of(suit).isEmpty() != suit.nanotech(), suit.id() + ": fins are for nanites only");
             }
         }
 

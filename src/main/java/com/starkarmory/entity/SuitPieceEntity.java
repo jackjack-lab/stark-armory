@@ -102,6 +102,19 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
         return entity;
     }
 
+    /** Never added to a level: something for a machine to hold. */
+    public static SuitPieceEntity display(Level level, SuitPiece piece) {
+        SuitPieceEntity entity = new SuitPieceEntity(ModEntities.SUIT_PIECE.get(), level);
+        entity.entityData.set(PIECE, (byte)piece.ordinal());
+        return entity;
+    }
+
+    public void show(SuitDefinition suit, float yaw) {
+        this.entityData.set(SUIT, suit.id());
+        this.setYRot(yaw);
+        this.yRotO = yaw;
+    }
+
     @Override
     protected void defineSynchedData() {
         this.entityData.define(PIECE, (byte)0);

@@ -32,6 +32,8 @@ public final class ModBlockLoot extends BlockLootSubProvider {
             ModBlocks.ENERGY_REPEATER.get(),
             ModBlocks.PROTOTYPE_BENCH.get(),
             ModBlocks.GANTRY.get(),
+            ModBlocks.CRUDE_FRAME.get(),
+            ModBlocks.DRESSING_PLATFORM.get(),
             ModBlocks.MECH_CASE.get(),
             ModBlocks.JARVIS_CORE.get()
         }) {

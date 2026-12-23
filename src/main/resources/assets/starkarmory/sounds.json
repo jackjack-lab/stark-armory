@@ -385,5 +385,21 @@
       }
     ],
     "subtitle": "subtitles.starkarmory.suit_power_up"
+  },
+  "platform_open": {
+    "sounds": [
+      {
+        "name": "starkarmory:platform_open"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.platform_open"
+  },
+  "platform_screw": {
+    "sounds": [
+      {
+        "name": "starkarmory:platform_screw"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.platform_screw"
   }
 }

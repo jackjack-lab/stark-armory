@@ -1,5 +1,7 @@
 package com.starkarmory.block.entity;
 
+import com.starkarmory.suit.SuitDamage;
+import com.starkarmory.suit.PlatformSuits;
 import com.starkarmory.energy.WirelessReceiver;
 import com.starkarmory.energy.WirelessGrid;
 import com.starkarmory.armory.ArmoryHalls;
@@ -130,7 +132,9 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
                     return InteractionResult.SUCCESS;
                 } else {
                     if (this.rack.isEmpty()) {
-                        if (!this.big() && this.rack.undress(player) > 0) {
+                        if (PlatformSuits.worn(player)) {
+                            PlatformSuits.refuse(player, true);
+                        } else if (!this.big() && this.rack.undress(player) > 0) {
                             this.clank();
                         } else {
                             player.displayClientMessage(Component.translatable("message.starkarmory.case_nothing_to_store"), true);
@@ -144,6 +148,10 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
             } else {
                 if (this.rack.isEmpty()) {
                     player.displayClientMessage(Component.translatable("message.starkarmory.case_empty"), true);
+                } else if (PlatformSuits.needs(this.rack.suit())) {
+                    this.rack.takeAll().forEach(piece -> SuitDamage.giveOrDrop(player, piece));
+                    PlatformSuits.refuse(player, false);
+                    this.clank();
                 } else {
                     this.rack.dress(player);
                     this.clank();

@@ -1,13 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_servo": {
+    "has_part": {
       "conditions": {
         "items": [
           {
-            "items": [
-              "starkarmory:servo_motor"
-            ]
+            "tag": "forge:ingots/iron"
           }
         ]
       },
@@ -15,20 +13,20 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "starkarmory:gantry"
+        "recipe": "starkarmory:crude_frame"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
   },
   "requirements": [
     [
-      "has_servo",
+      "has_part",
       "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
-      "starkarmory:gantry"
+      "starkarmory:crude_frame"
     ]
   },
   "sends_telemetry_event": false

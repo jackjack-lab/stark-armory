@@ -8,6 +8,11 @@ import net.minecraftforge.common.ForgeConfigSpec.IntValue;
 
 public final class CommonConfig {
     public static final ForgeConfigSpec SPEC;
+    public static final BooleanValue PLATFORM_REQUIRED;
+    public static final IntValue PLATFORM_COST;
+    public static final BooleanValue PLATFORM_ROW_WALK;
+    public static final IntValue PLATFORM_CALL_RANGE;
+    public static final IntValue FRAME_TURNS;
     public static final DoubleValue ENERGY_MULTIPLIER;
     public static final DoubleValue SUIT_WEAR_MULTIPLIER;
     public static final IntValue[] CHEST_CAPACITY = new IntValue[4];
@@ -218,6 +223,17 @@ public final class CommonConfig {
         ARC_REACTOR_FAST_CHARGE = b.comment("FE per tick given to whoever stands on a reactor block").defineInRange("arcReactorFastCharge", 4000, 0, 1000000);
         NANITE_REPAIR_PER_ITEM = b.comment("Integrity points one nanite gives back to a worn nanotech suit (self-repair)")
             .defineInRange("naniteRepairPerItem", 200, 1, 100000);
+        b.pop();
+        b.push("platform");
+        PLATFORM_REQUIRED = b.comment(
+                "The Mark I, II, III, IV, VI and War Machine Mark I can only be put on and taken off by a dressing platform",
+                "(the Mark I by the crude frame too)"
+            )
+            .define("platformRequired", true);
+        PLATFORM_COST = b.comment("FE used each time the arms come out; without it they work at half speed").defineInRange("platformCost", 2000, 0, 40000);
+        PLATFORM_ROW_WALK = b.comment("Platforms side by side undress whoever walks over them; runners are left alone").define("platformRowWalk", true);
+        PLATFORM_CALL_RANGE = b.comment("How far from the pilot a called suit that needs a platform looks for a free one").defineInRange("platformCallRange", 64, 4, 512);
+        FRAME_TURNS = b.comment("Turns of the crank for each piece at the crude frame").defineInRange("frameTurns", 4, 1, 40);
         b.pop();
         b.push("recall");
         RECALL_FAR_DISTANCE = b.comment(

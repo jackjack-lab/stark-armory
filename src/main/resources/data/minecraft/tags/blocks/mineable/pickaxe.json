@@ -13,6 +13,8 @@
     "starkarmory:jarvis_core",
     "starkarmory:mech_case",
     "starkarmory:energy_repeater",
-    "starkarmory:prototype_bench"
+    "starkarmory:prototype_bench",
+    "starkarmory:crude_frame",
+    "starkarmory:dressing_platform"
   ]
 }

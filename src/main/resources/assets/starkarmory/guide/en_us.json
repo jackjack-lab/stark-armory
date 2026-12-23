@@ -101,7 +101,7 @@
               "recipe": "starkarmory:titanium_ingot_from_smelting"
             },
             "---",
-            "Nine ingots make a block, and the block turns back into nine ingots. The gantry also needs a block of titanium.",
+            "Nine ingots make a block, and the block turns back into nine ingots. The dressing platform also needs a block of titanium.",
             {
               "recipe": "starkarmory:titanium_block"
             }
@@ -153,7 +153,7 @@
           "content": [
             "These parts are made at an ordinary crafting table and go into the suits and the workshop blocks.",
             "# Servo motor",
-            "Moves the suits' legs and the gantry's arms.",
+            "Moves the suits' legs and the arms of the dressing platform.",
             {
               "recipe": "starkarmory:servo_motor"
             },
@@ -511,7 +511,7 @@
           "icon": "starkarmory:mark_3_chestplate",
           "content": [
             "A suit only comes alive with **all four pieces** of the same suit on.",
-            "You can put them on by hand like ordinary armor, or use the gantry, a case, the briefcase or the recall.",
+            "You can put them on by hand like ordinary armor, or use a case, the briefcase or the recall. The first suits have to be fitted by a {entry:deploy/gantry|dressing platform}.",
             "Hover over a piece to see its energy, integrity, tier and how it is put on.",
             "As soon as it is complete, the visor lights up and tells you the suit is online.",
             "Mechs are the exception: put their four pieces on by hand and they become the mech at once, with you at the controls. See {entry:wearing/mechs|Mechs}."
@@ -529,7 +529,7 @@
             "- With no key pressed you hover.",
             "---",
             "**Boost**: hold {key:key.sprint} for three seconds. A ring closes around the crosshair, then off you go for as long as the key stays down. It is 2.2 to 3.5 times faster and uses a lot of energy.",
-            "The Mk7, Mk22, Mk30, Mk39, Mk40 and those from the Mk42 on open **stabilizers** on their back: more speed, tighter turns and barrel rolls without waiting.",
+            "The Mk7, Mk22, Mk30, Mk39, Mk40 and those from the Mk42 on have **stabilizers**: more speed, tighter turns and barrel rolls without waiting. On nanotech suits you can see them grow out of the back.",
             "The {suit:mark_1} and the mechs do not fly.",
             "---",
             "Some suits, like the Mk2 and those of the Legion, have a **maximum altitude**: above it the thrusters freeze and you sink slowly.",
@@ -600,19 +600,38 @@
       "entries": [
         {
           "id": "gantry",
-          "title": "Suit-Up Gantry",
-          "icon": "starkarmory:gantry",
+          "title": "Dressing platform",
+          "icon": "starkarmory:dressing_platform",
           "content": [
             {
-              "recipe": "starkarmory:gantry"
+              "recipe": "starkarmory:dressing_platform"
             },
-            "The gantry's robotic arms fit the suit onto you piece by piece, from the boots to the helmet.",
-            "- Right-click with the pieces in hand to load them: all four are needed.",
-            "- Step onto the platform and keep still for a second: the arms get to work.",
+            "The arms under the floor screw the suit onto you, from the boots to the helmet, in about eight seconds.",
+            "The Mk1, Mk2, Mk3, Mk4, Mk6 and War Machine Mk1 go on and come off **only this way**. The others can use it if you like.",
+            "- It takes 3x3 blocks: dig a hole one block deep and put it in, level with the floor.",
+            "- Right-click with the pieces in hand to load them, then step on and stand still.",
+            "- To take a suit off, step onto an empty platform and stand still for a second.",
+            "- Crouching, right-click with an empty hand: take the pieces back.",
             "---",
-            "- To take it off: with the gantry empty, step onto the platform wearing the suit and stay crouched.",
-            "- Sneaking, right-click with an empty hand: you take back the loaded pieces.",
-            "It works with any suit, and it is the natural way for the early ones, Mk1 to Mk6."
+            "If you leave or get hit the arms draw back. You keep the pieces already on and the work resumes when you return.",
+            "With energy from a reactor nearby it works at full speed, without at half.",
+            "One of these suits, once registered and called, flies to the nearest free platform.",
+            "**In a row**: put platforms side by side and walk over them in your suit, the arms take it off as you go. Run and they leave you alone."
+          ]
+        },
+        {
+          "id": "crude_frame",
+          "title": "Crude frame",
+          "icon": "starkarmory:crude_frame",
+          "content": [
+            {
+              "recipe": "starkarmory:crude_frame"
+            },
+            "Iron, planks, a chain and a crank: enough for the {suit:mark_1}, and only for that.",
+            "- Hang up the four pieces with a right click.",
+            "- Stand in the frame and hold right click with an empty hand to turn the crank. A friend can do it too.",
+            "- Once the suit is complete, keep turning to take it off.",
+            "It is slow, but it needs no energy."
           ]
         },
         {
@@ -668,7 +687,7 @@
           "icon": "starkarmory:suitcase",
           "content": [
             "Each suit arrives its own way when you call it. The type is written in the piece's tooltip and on its page.",
-            "- **Gantry**: fitted at the gantry; when called, it flies to you whole.",
+            "- **Platform**: fitted at a {entry:deploy/gantry|dressing platform}; when called, it flies to the nearest free one.",
             "- **Autonomous flight**: flies to you whole, lands in front of you and opens up: right-click to step in.",
             "- **Piece-by-piece recall**: the pieces fly separately and lock onto you wherever you are.",
             "---",

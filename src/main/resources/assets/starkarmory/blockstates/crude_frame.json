@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "starkarmory:block/crude_frame"
+    },
+    "facing=east": {
+      "model": "starkarmory:block/crude_frame",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "starkarmory:block/crude_frame",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starkarmory:block/crude_frame",
+      "y": 270
+    }
+  }
+}

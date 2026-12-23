@@ -96,7 +96,7 @@ public final class ShellTests {
         Vec3 origin = platform(helper, 1, 8, false);
         ServerPlayer player = TestSuits.player(helper);
         player.setPos(origin);
-        TestSuits.wear(player, TestSuits.suit("mark_3"), SuitPiece.BODY.toArray(new SuitPiece[0]));
+        TestSuits.wear(player, TestSuits.suit("mark_9"), SuitPiece.BODY.toArray(new SuitPiece[0]));
         SuitShellEntity shell = shell(helper.getLevel(), "mark_7", origin.add(0.0, 0.0, 2.5), player);
         run(helper, origin, t -> {
             if (t == 1) {
@@ -106,7 +106,7 @@ public final class ShellTests {
             } else if (t == 40) {
                 check(SuitCapabilities.fullSuit(player) == TestSuits.suit("mark_7"), "not swapped");
                 List<SuitShellEntity> left = helper.getLevel().getEntitiesOfClass(SuitShellEntity.class, player.getBoundingBox().inflate(6.0));
-                check(left.size() == 1 && left.get(0).suit() == TestSuits.suit("mark_3"), "the old suit is not there: " + left.size());
+                check(left.size() == 1 && left.get(0).suit() == TestSuits.suit("mark_9"), "the old suit is not there: " + left.size());
                 left.get(0).discard();
                 player.discard();
                 helper.succeed();

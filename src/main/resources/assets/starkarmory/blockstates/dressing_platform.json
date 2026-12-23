@@ -1,0 +1,139 @@
+{
+  "variants": {
+    "depth=0,facing=north,side=0": {
+      "model": "starkarmory:block/dressing_platform_00"
+    },
+    "depth=0,facing=east,side=0": {
+      "model": "starkarmory:block/dressing_platform_00",
+      "y": 90
+    },
+    "depth=0,facing=south,side=0": {
+      "model": "starkarmory:block/dressing_platform_00",
+      "y": 180
+    },
+    "depth=0,facing=west,side=0": {
+      "model": "starkarmory:block/dressing_platform_00",
+      "y": 270
+    },
+    "depth=0,facing=north,side=1": {
+      "model": "starkarmory:block/dressing_platform_10"
+    },
+    "depth=0,facing=east,side=1": {
+      "model": "starkarmory:block/dressing_platform_10",
+      "y": 90
+    },
+    "depth=0,facing=south,side=1": {
+      "model": "starkarmory:block/dressing_platform_10",
+      "y": 180
+    },
+    "depth=0,facing=west,side=1": {
+      "model": "starkarmory:block/dressing_platform_10",
+      "y": 270
+    },
+    "depth=0,facing=north,side=2": {
+      "model": "starkarmory:block/dressing_platform_20"
+    },
+    "depth=0,facing=east,side=2": {
+      "model": "starkarmory:block/dressing_platform_20",
+      "y": 90
+    },
+    "depth=0,facing=south,side=2": {
+      "model": "starkarmory:block/dressing_platform_20",
+      "y": 180
+    },
+    "depth=0,facing=west,side=2": {
+      "model": "starkarmory:block/dressing_platform_20",
+      "y": 270
+    },
+    "depth=1,facing=north,side=0": {
+      "model": "starkarmory:block/dressing_platform_01"
+    },
+    "depth=1,facing=east,side=0": {
+      "model": "starkarmory:block/dressing_platform_01",
+      "y": 90
+    },
+    "depth=1,facing=south,side=0": {
+      "model": "starkarmory:block/dressing_platform_01",
+      "y": 180
+    },
+    "depth=1,facing=west,side=0": {
+      "model": "starkarmory:block/dressing_platform_01",
+      "y": 270
+    },
+    "depth=1,facing=north,side=1": {
+      "model": "starkarmory:block/dressing_platform_11"
+    },
+    "depth=1,facing=east,side=1": {
+      "model": "starkarmory:block/dressing_platform_11",
+      "y": 90
+    },
+    "depth=1,facing=south,side=1": {
+      "model": "starkarmory:block/dressing_platform_11",
+      "y": 180
+    },
+    "depth=1,facing=west,side=1": {
+      "model": "starkarmory:block/dressing_platform_11",
+      "y": 270
+    },
+    "depth=1,facing=north,side=2": {
+      "model": "starkarmory:block/dressing_platform_21"
+    },
+    "depth=1,facing=east,side=2": {
+      "model": "starkarmory:block/dressing_platform_21",
+      "y": 90
+    },
+    "depth=1,facing=south,side=2": {
+      "model": "starkarmory:block/dressing_platform_21",
+      "y": 180
+    },
+    "depth=1,facing=west,side=2": {
+      "model": "starkarmory:block/dressing_platform_21",
+      "y": 270
+    },
+    "depth=2,facing=north,side=0": {
+      "model": "starkarmory:block/dressing_platform_02"
+    },
+    "depth=2,facing=east,side=0": {
+      "model": "starkarmory:block/dressing_platform_02",
+      "y": 90
+    },
+    "depth=2,facing=south,side=0": {
+      "model": "starkarmory:block/dressing_platform_02",
+      "y": 180
+    },
+    "depth=2,facing=west,side=0": {
+      "model": "starkarmory:block/dressing_platform_02",
+      "y": 270
+    },
+    "depth=2,facing=north,side=1": {
+      "model": "starkarmory:block/dressing_platform_12"
+    },
+    "depth=2,facing=east,side=1": {
+      "model": "starkarmory:block/dressing_platform_12",
+      "y": 90
+    },
+    "depth=2,facing=south,side=1": {
+      "model": "starkarmory:block/dressing_platform_12",
+      "y": 180
+    },
+    "depth=2,facing=west,side=1": {
+      "model": "starkarmory:block/dressing_platform_12",
+      "y": 270
+    },
+    "depth=2,facing=north,side=2": {
+      "model": "starkarmory:block/dressing_platform_22"
+    },
+    "depth=2,facing=east,side=2": {
+      "model": "starkarmory:block/dressing_platform_22",
+      "y": 90
+    },
+    "depth=2,facing=south,side=2": {
+      "model": "starkarmory:block/dressing_platform_22",
+      "y": 180
+    },
+    "depth=2,facing=west,side=2": {
+      "model": "starkarmory:block/dressing_platform_22",
+      "y": 270
+    }
+  }
+}

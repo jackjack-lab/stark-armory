@@ -14,9 +14,9 @@ def write(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf8", newline="\n")
 
 
-def recipe(name, pattern, key, unlock, count=1, folder="misc"):
+def recipe(name, pattern, key, unlock, count=1, folder="misc", gives=None):
     rows = pattern.split("/")
-    result = {"item": S + name, **({"count": count} if count > 1 else {})}
+    result = {"item": S + (gives or name), **({"count": count} if count > 1 else {})}
     write(DATA / f"recipes/{name}.json", {
         "type": "minecraft:crafting_shaped", "category": "misc", "key": {k: ingredient(v) for k, v in key.items()},
         "pattern": rows, "result": result, "show_notification": True})
@@ -42,3 +42,6 @@ for kind, first, second, third in (
     recipe(f"reactor_{kind}_3", "PXP/SUS/PXP", {"P": S + "alloy_plate", "X": third, "S": M + "echo_shard", "U": S + f"reactor_{kind}_2"}, S + f"reactor_{kind}_2")
 recipe("energy_repeater", "ENE/ T /TPT", {"E": F + "gems/amethyst", "N": S + "repulsor_node", "T": F + "ingots/titanium", "P": F + "ingots/palladium"}, S + "repulsor_node", folder="decorations")
 recipe("prototype_bench", "PCP/TWT/T T", {"P": S + "alloy_plate", "C": S + "hud_chip", "T": F + "ingots/titanium", "W": M + "crafting_table"}, S + "hud_chip", folder="decorations")
+recipe("crude_frame", "ICI/I L/PPP", {"I": F + "ingots/iron", "C": M + "chain", "L": M + "lever", "P": "#minecraft:planks"}, F + "ingots/iron", folder="decorations")
+recipe("dressing_platform", "SPS/TBT/TRT", {"S": S + "servo_motor", "P": M + "piston", "T": F + "ingots/titanium", "B": F + "storage_blocks/titanium", "R": F + "storage_blocks/redstone"}, S + "servo_motor", folder="decorations")
+recipe("dressing_platform_from_gantry", "TGT", {"T": F + "ingots/titanium", "G": S + "gantry"}, S + "gantry", folder="decorations", gives="dressing_platform")

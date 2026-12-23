@@ -319,6 +319,78 @@ public final class VisualCheck {
         at(tick, () -> key.setDown(down));
     }
 
+    /** The arms at work, a walk over a row and the crude frame. */
+    private static void platform() {
+        net.minecraft.core.BlockPos middle = new net.minecraft.core.BlockPos(0, -61, 0);
+        server(1, p -> {
+            p.getInventory().clearContent();
+            strip(p);
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(6000L);
+            level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+            var block = com.starkarmory.registry.ModBlocks.DRESSING_PLATFORM.get();
+            block.build(level, middle, net.minecraft.core.Direction.SOUTH);
+            var be = (com.starkarmory.block.entity.DressingPlatformBlockEntity)level.getBlockEntity(middle);
+            be.energy().set(40000);
+            NonNullList<ItemStack> items = TestSuits.items(TestSuits.suit("mark_3"));
+            be.receive(items);
+            for (int i = 0; i < 4; i++) {
+                block.build(level, middle.offset(3 * i, 0, 20), net.minecraft.core.Direction.SOUTH);
+            }
+
+            level.setBlock(new net.minecraft.core.BlockPos(0, -60, 40), com.starkarmory.registry.ModBlocks.CRUDE_FRAME.get().defaultBlockState().setValue(com.starkarmory.block.MachineBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+            var frame = (com.starkarmory.block.entity.CrudeFrameBlockEntity)level.getBlockEntity(new net.minecraft.core.BlockPos(0, -60, 40));
+            NonNullList<ItemStack> first = TestSuits.items(TestSuits.suit("mark_1"));
+            for (EquipmentSlot slot : com.starkarmory.block.entity.SuitRack.SLOTS) {
+                frame.rack().set(slot, first.get(com.starkarmory.block.entity.SuitRack.index(slot)));
+            }
+
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            p.teleportTo(level, 0.5, -60.0, 4.5, 180.0F, 40.0F);
+        });
+        at(2, () -> MC.options.hideGui = true);
+        view(20, CameraType.FIRST_PERSON, 40.0F);
+        shoot(24, "platform_rest");
+        server(25, p -> p.teleportTo(p.serverLevel(), 0.5, -60.0, 0.5, 0.0F, 20.0F));
+        view(26, CameraType.THIRD_PERSON_FRONT, 22.0F);
+        for (int t = 40; t <= 196; t += 12) {
+            shoot(t, String.format("dress_%03d", t));
+        }
+
+        shoot(212, "dress_done");
+        server(215, p -> p.teleportTo(p.serverLevel(), 0.5, -60.0, 6.5, 0.0F, 20.0F));
+        server(218, p -> p.teleportTo(p.serverLevel(), 0.5, -60.0, 0.5, 40.0F, 20.0F));
+        for (int t = 250; t <= 360; t += 12) {
+            shoot(t, String.format("undress_%03d", t));
+        }
+
+        server(370, p -> {
+            TestSuits.wear(p, TestSuits.suit("mark_4"), SuitPiece.BODY.toArray(new SuitPiece[0]));
+            p.teleportTo(p.serverLevel(), -3.5, -60.0, 20.5, -90.0F, 20.0F);
+        });
+        hold(380, MC.options.keyUp, true);
+        for (int t = 392; t <= 446; t += 6) {
+            shoot(t, String.format("walk_%03d", t));
+        }
+
+        hold(450, MC.options.keyUp, false);
+        server(452, p -> {
+            strip(p);
+            p.teleportTo(p.serverLevel(), 1.8, -60.0, 43.4, 150.0F, 10.0F);
+        });
+        view(455, CameraType.FIRST_PERSON, 10.0F);
+        shoot(462, "frame_full");
+        server(464, p -> p.teleportTo(p.serverLevel(), 0.5, -59.87, 40.5, 0.0F, 15.0F));
+        view(465, CameraType.THIRD_PERSON_FRONT, 15.0F);
+        for (int t = 466; t < 640; t += 2) {
+            server(t, p -> ((com.starkarmory.block.entity.CrudeFrameBlockEntity)p.serverLevel().getBlockEntity(new net.minecraft.core.BlockPos(0, -60, 40))).use(p, net.minecraft.world.InteractionHand.MAIN_HAND));
+        }
+
+        shoot(560, "frame_half");
+        shoot(638, "frame_more");
+    }
+
     /** The count, the launch and the fins of every suit that has them. */
     private static void boost() {
         String[] ids = {"mark_7", "mark_22", "mark_30", "mark_39", "mark_40", "mark_42", "mark_43", "mark_45", "mark_46", "mark_47", "mark_49", "mark_50", "mark_85"};
@@ -614,6 +686,11 @@ public final class VisualCheck {
 
         if ("hall".equals(wanted)) {
             hall();
+            return;
+        }
+
+        if ("platform".equals(wanted)) {
+            platform();
             return;
         }
 

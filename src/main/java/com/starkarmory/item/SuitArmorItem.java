@@ -1,5 +1,12 @@
 package com.starkarmory.item;
 
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.core.dispenser.DispenseItemBehavior;
+import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.BlockSource;
+import com.starkarmory.suit.PlatformSuits;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.ImmutableMultimap.Builder;
@@ -63,12 +70,20 @@ public class SuitArmorItem extends ArmorItem implements GeoItem {
     private static final RawAnimation NANO_HELMET_OPEN = RawAnimation.begin().thenPlayAndHold("nano_helmet_open");
     private static final RawAnimation NANO_HELMET_CLOSE = RawAnimation.begin().thenPlayAndHold("nano_helmet_close");
     private static final RawAnimation NANO_HELMET_HELD_OPEN = RawAnimation.begin().thenPlayAndHold("nano_helmet_held_open");
+    private static final DispenseItemBehavior DISPENSED = new DefaultDispenseItemBehavior() {
+        @Override
+        protected ItemStack execute(BlockSource source, ItemStack stack) {
+            boolean allowed = !PlatformSuits.needs(((SuitArmorItem)stack.getItem()).definition);
+            return allowed && ArmorItem.dispenseArmor(source, stack) ? stack : super.execute(source, stack);
+        }
+    };
     private final SuitDefinition definition;
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
     public SuitArmorItem(SuitDefinition definition, Type type, Properties properties) {
         super(new SuitArmorMaterial(definition), type, properties.stacksTo(1).fireResistant());
         this.definition = definition;
+        DispenserBlock.registerBehavior(this, DISPENSED);
     }
 
     public SuitDefinition definition() {
@@ -150,6 +165,10 @@ public class SuitArmorItem extends ArmorItem implements GeoItem {
             tooltip.add(Component.translatable("tooltip.starkarmory.signature", signature.displayName()).withStyle(ChatFormatting.YELLOW));
         }
 
+        if (PlatformSuits.needs(this.definition)) {
+            tooltip.add(Component.translatable("tooltip.starkarmory.platform").withStyle(ChatFormatting.AQUA));
+        }
+
         if (this.definition.modular()) {
             tooltip.add(Component.translatable("tooltip.starkarmory.modular").withStyle(ChatFormatting.AQUA));
         }
@@ -180,6 +199,14 @@ public class SuitArmorItem extends ArmorItem implements GeoItem {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         if (!player.isShiftKeyDown()) {
+            if (PlatformSuits.needs(this.definition)) {
+                if (!level.isClientSide) {
+                    PlatformSuits.refuse(player, false);
+                }
+
+                return InteractionResultHolder.fail(held);
+            }
+
             return super.use(level, player, hand);
         }
 
@@ -202,7 +229,15 @@ public class SuitArmorItem extends ArmorItem implements GeoItem {
 
     @Override
     public boolean canEquip(ItemStack stack, EquipmentSlot armorType, Entity entity) {
-        return !SuitIntegrity.isDamaged(stack) && super.canEquip(stack, armorType, entity);
+        return !SuitIntegrity.isDamaged(stack)
+            && !(entity instanceof Player && PlatformSuits.needs(this.definition))
+            && super.canEquip(stack, armorType, entity);
+    }
+
+    /** Screwed on: to the game it is like armor nobody can take off with their hands. */
+    @Override
+    public int getEnchantmentLevel(ItemStack stack, Enchantment enchantment) {
+        return enchantment == Enchantments.BINDING_CURSE && PlatformSuits.needs(this.definition) ? 1 : super.getEnchantmentLevel(stack, enchantment);
     }
 
     @Override

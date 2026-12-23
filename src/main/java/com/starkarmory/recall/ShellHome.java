@@ -1,5 +1,6 @@
 package com.starkarmory.recall;
 
+import com.starkarmory.block.entity.DressingPlatformBlockEntity;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.Homecoming;
@@ -26,6 +27,11 @@ public final class ShellHome {
         }
 
         ServerLevel level = (ServerLevel)shell.level();
+        DressingPlatformBlockEntity platform = platform(level, home);
+        if (platform != null) {
+            return new ShellHome.Target(platform.floor().add(0.0, shell.getBbHeight() / 2.0F, 0.0), true);
+        }
+
         Vec3 feet = CaseReturn.displayFeet(level, home, shell.position(), 160.0);
         double half = shell.getBbHeight() / 2.0F;
         return feet != null
@@ -33,12 +39,25 @@ public final class ShellHome {
             : new ShellHome.Target(CaseReturn.offTowards(level, home, shell.position(), 64.0), false);
     }
 
+    @Nullable
+    private static DressingPlatformBlockEntity platform(ServerLevel level, @Nullable GlobalPos at) {
+        return at != null && at.dimension().equals(level.dimension()) && level.isLoaded(at.pos()) && level.getBlockEntity(at.pos()) instanceof DressingPlatformBlockEntity platform
+            ? platform
+            : null;
+    }
+
     public static void arrive(SuitShellEntity shell, @Nullable GlobalPos home) {
         ServerLevel level = (ServerLevel)shell.level();
         ArmorySavedData data = ArmorySavedData.get(level.getServer());
         ArmoryRecord record = data.get(shell.recordId());
         NonNullList<ItemStack> items = shell.takeItems();
-        if (record != null) {
+        DressingPlatformBlockEntity platform = platform(level, home);
+        if (platform != null && platform.receive(items)) {
+            if (record != null) {
+                record.setLoose(level.dimension(), platform.getBlockPos());
+                data.changed(record);
+            }
+        } else if (record != null) {
             Homecoming.suit(level.getServer(), record, items);
         } else if (shell.ownerId() != null) {
             Homecoming.pieces(level.getServer(), shell.ownerId(), null, items);

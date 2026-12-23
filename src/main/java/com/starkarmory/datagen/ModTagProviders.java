@@ -45,6 +45,8 @@ public final class ModTagProviders {
                     ModBlocks.MECH_CASE.get(),
                     ModBlocks.REPAIR_STATION.get(),
                     ModBlocks.GANTRY.get(),
+                    ModBlocks.CRUDE_FRAME.get(),
+                    ModBlocks.DRESSING_PLATFORM.get(),
                     ModBlocks.JARVIS_CORE.get()
                 );
             this.tag(BlockTags.MINEABLE_WITH_AXE).add(ModBlocks.CRUDE_WORKBENCH.get());

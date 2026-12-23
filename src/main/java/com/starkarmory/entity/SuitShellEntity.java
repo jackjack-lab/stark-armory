@@ -1,5 +1,6 @@
 package com.starkarmory.entity;
 
+import com.starkarmory.suit.PlatformSuits;
 import com.starkarmory.entity.ai.Spacing;
 import java.util.Set;
 import java.util.Objects;
@@ -262,7 +263,12 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     }
 
     public void flyHome(GlobalPos casePos) {
+        this.flyHome(casePos, 0);
+    }
+
+    public void flyHome(GlobalPos casePos, int ghostTicks) {
         this.home = casePos;
+        this.noclipTicks = ghostTicks;
         this.setMode(ShellMode.RETURNING);
     }
 
@@ -644,6 +650,11 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
 
     /** Somebody already in a suit changes suits; everybody else is closed in. */
     protected void stepIn(LivingEntity target) {
+        if (target instanceof Player && PlatformSuits.needs(this.suit())) {
+            this.enter(target);
+            return;
+        }
+
         if (target instanceof ServerPlayer player && SuitCapabilities.wornSuit(player) != null) {
             RecallService.suitJump(player, this);
             if (!this.isRemoved()) {
@@ -768,6 +779,9 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     public void enter(LivingEntity wearer) {
         if (!this.level().isClientSide && !this.stillMine()) {
             this.discard();
+        } else if (wearer instanceof Player player && PlatformSuits.needs(this.suit())) {
+            PlatformSuits.refuse(player, false);
+            this.stand();
         } else {
             for (EquipmentSlot slot : SuitRack.SLOTS) {
                 ItemStack piece = this.items.get(SuitRack.index(slot));

@@ -101,7 +101,7 @@
               "recipe": "starkarmory:titanium_ingot_from_smelting"
             },
             "---",
-            "Nove lingotti fanno un blocco, e il blocco torna in nove lingotti. Il blocco di titanio serve anche per il gantry.",
+            "Nove lingotti fanno un blocco, e il blocco torna in nove lingotti. Il blocco di titanio serve anche per la piattaforma di vestizione.",
             {
               "recipe": "starkarmory:titanium_block"
             }
@@ -153,7 +153,7 @@
           "content": [
             "Questi pezzi si fanno al tavolo da lavoro normale e finiscono nelle armature e nei blocchi dell'officina.",
             "# Servomotore",
-            "Muove le gambe delle armature e i bracci del gantry.",
+            "Muove le gambe delle armature e i bracci della piattaforma di vestizione.",
             {
               "recipe": "starkarmory:servo_motor"
             },
@@ -511,7 +511,7 @@
           "icon": "starkarmory:mark_3_chestplate",
           "content": [
             "Un'armatura si attiva solo con **tutti e quattro i pezzi** della stessa armatura addosso.",
-            "Puoi metterli a mano come un'armatura normale, oppure usare il gantry, una teca, la valigetta o il richiamo.",
+            "Puoi metterli a mano come un'armatura normale, oppure usare una teca, la valigetta o il richiamo. Le prime armature vanno montate da una {entry:deploy/gantry|piattaforma di vestizione}.",
             "Passa il mouse su un pezzo per vedere energia, integrità, livello e tipo di vestizione.",
             "Appena è completa, il visore si accende e ti dice che l'armatura è attiva.",
             "I mech fanno eccezione: se ne indossi i quattro pezzi a mano diventano subito il mech, con te ai comandi. Vedi {entry:wearing/mechs|Mech}."
@@ -529,7 +529,7 @@
             "- Senza tasti premuti resti fermo a mezz'aria.",
             "---",
             "**Boost**: tieni premuto {key:key.sprint} per tre secondi. Un anello si chiude attorno al mirino, poi parti e resti in boost finché tieni il tasto. È da 2,2 a 3,5 volte più veloce e consuma molto.",
-            "La Mk7, la Mk22, la Mk30, la Mk39, la Mk40 e quelle dalla Mk42 in su aprono gli **stabilizzatori** sulla schiena: più velocità, virate più strette e giri completi senza attesa.",
+            "La Mk7, la Mk22, la Mk30, la Mk39, la Mk40 e quelle dalla Mk42 in su hanno gli **stabilizzatori**: più velocità, virate più strette e giri completi senza attesa. Su quelle di nanotecnologia si vedono: crescono dalla schiena.",
             "La {suit:mark_1} e i mech non volano.",
             "---",
             "Alcune armature, come la Mk2 e quelle della Legione, hanno una **quota massima**: sopra, i propulsori ghiacciano e scendi lentamente.",
@@ -600,19 +600,38 @@
       "entries": [
         {
           "id": "gantry",
-          "title": "Gantry di vestizione",
-          "icon": "starkarmory:gantry",
+          "title": "Piattaforma di vestizione",
+          "icon": "starkarmory:dressing_platform",
           "content": [
             {
-              "recipe": "starkarmory:gantry"
+              "recipe": "starkarmory:dressing_platform"
             },
-            "I bracci robotici del gantry ti montano addosso l'armatura pezzo per pezzo, dagli stivali al casco.",
-            "- Clic destro con i pezzi in mano per caricarli: servono tutti e quattro.",
-            "- Sali sulla piattaforma e resta fermo un secondo: i bracci cominciano.",
+            "I bracci sotto il pavimento ti avvitano addosso l'armatura, dagli stivali al casco, in circa otto secondi.",
+            "La Mk1, la Mk2, la Mk3, la Mk4, la Mk6 e la War Machine Mk1 si mettono e si tolgono **solo così**. Le altre possono usarla se vuoi.",
+            "- Occupa 3x3 blocchi: scava una buca profonda uno e posala dentro, resta a filo del pavimento.",
+            "- Clic destro con i pezzi in mano per caricarli, poi sali e resta fermo.",
+            "- Per smontare l'armatura sali su una piattaforma vuota e resta fermo un secondo.",
+            "- Accovacciato, clic destro a mano vuota: riprendi i pezzi.",
             "---",
-            "- Per toglierla: con il gantry vuoto, sali sulla piattaforma con l'armatura addosso e resta accovacciato.",
-            "- Accovacciato, clic destro a mano vuota: riprendi i pezzi caricati.",
-            "Funziona con qualunque armatura, ed è il modo naturale per le prime, dalla Mk1 alla Mk6."
+            "Se esci o vieni colpito i bracci si ritirano. Tieni i pezzi già montati e il lavoro riprende quando torni.",
+            "Con l'energia di un reattore vicino lavora a piena velocità, senza a metà.",
+            "Una di queste armature, se registrata e chiamata, vola fino alla piattaforma libera più vicina.",
+            "**In fila**: affianca più piattaforme e camminaci sopra con l'armatura addosso, i bracci te la tolgono al volo. Se corri ti lasciano stare."
+          ]
+        },
+        {
+          "id": "crude_frame",
+          "title": "Telaio rudimentale",
+          "icon": "starkarmory:crude_frame",
+          "content": [
+            {
+              "recipe": "starkarmory:crude_frame"
+            },
+            "Ferro, assi, una catena e una manovella: basta per la {suit:mark_1}, e solo per quella.",
+            "- Appendi i quattro pezzi con il clic destro.",
+            "- Mettiti in piedi nel telaio e tieni premuto il clic destro a mano vuota per girare la manovella. Può farlo anche un amico.",
+            "- Quando l'armatura è completa, continuando a girare la smonti.",
+            "È lento, ma non chiede energia."
           ]
         },
         {
@@ -668,7 +687,7 @@
           "icon": "starkarmory:suitcase",
           "content": [
             "Ogni armatura arriva a modo suo quando la chiami. Il tipo è scritto nel suggerimento del pezzo e nella sua pagina.",
-            "- **Gantry**: si monta sul gantry; chiamata, vola da te intera.",
+            "- **Piattaforma**: si monta su una {entry:deploy/gantry|piattaforma di vestizione}; chiamata, vola a quella libera più vicina.",
             "- **Volo autonomo**: vola da te intera, atterra davanti a te e si apre: clic destro per entrare.",
             "- **Richiamo a pezzi**: i pezzi volano separati e ti si agganciano addosso ovunque tu sia.",
             "---",

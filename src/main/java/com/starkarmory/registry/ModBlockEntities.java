@@ -1,5 +1,7 @@
 package com.starkarmory.registry;
 
+import com.starkarmory.block.entity.DressingPlatformBlockEntity;
+import com.starkarmory.block.entity.CrudeFrameBlockEntity;
 import com.starkarmory.block.entity.PrototypeBenchBlockEntity;
 import com.starkarmory.block.entity.RepeaterBlockEntity;
 import com.starkarmory.block.entity.ArcReactorBlockEntity;
@@ -39,6 +41,12 @@ public final class ModBlockEntities {
     );
     public static final RegistryObject<BlockEntityType<GantryBlockEntity>> GANTRY = BLOCK_ENTITIES.register(
         "gantry", () -> Builder.of(GantryBlockEntity::new, ModBlocks.GANTRY.get()).build(null)
+    );
+    public static final RegistryObject<BlockEntityType<CrudeFrameBlockEntity>> CRUDE_FRAME = BLOCK_ENTITIES.register(
+        "crude_frame", () -> Builder.of(CrudeFrameBlockEntity::new, ModBlocks.CRUDE_FRAME.get()).build(null)
+    );
+    public static final RegistryObject<BlockEntityType<DressingPlatformBlockEntity>> DRESSING_PLATFORM = BLOCK_ENTITIES.register(
+        "dressing_platform", () -> Builder.of(DressingPlatformBlockEntity::new, ModBlocks.DRESSING_PLATFORM.get()).build(null)
     );
 
     private ModBlockEntities() {

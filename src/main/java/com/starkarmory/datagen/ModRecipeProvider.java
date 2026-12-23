@@ -171,16 +171,6 @@ public final class ModRecipeProvider extends RecipeProvider {
             .define('T', ModTags.Items.INGOTS_TITANIUM)
             .unlockedBy("has_servo", has(ModItems.SERVO_MOTOR.get()))
             .save(out);
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.GANTRY.get())
-            .pattern("SPS")
-            .pattern("T T")
-            .pattern("TBT")
-            .define('S', ModItems.SERVO_MOTOR.get())
-            .define('P', net.minecraft.world.item.Items.PISTON)
-            .define('T', ModTags.Items.INGOTS_TITANIUM)
-            .define('B', ModTags.Items.STORAGE_TITANIUM)
-            .unlockedBy("has_servo", has(ModItems.SERVO_MOTOR.get()))
-            .save(out);
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.JARVIS_CORE.get())
             .pattern("THT")
             .pattern("HAH")

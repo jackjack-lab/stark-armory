@@ -30,6 +30,7 @@ public final class ModBlockStateProvider extends BlockStateProvider {
         this.horizontalBlock(ModBlocks.STARK_WORKBENCH.get(), this.existing("stark_workbench"));
         this.horizontalBlock(ModBlocks.REPAIR_STATION.get(), this.existing("repair_station"));
         this.horizontalBlock(ModBlocks.GANTRY.get(), this.existing("gantry"));
+        this.horizontalBlock(ModBlocks.CRUDE_FRAME.get(), this.existing("crude_frame"));
         this.horizontalBlock(
             ModBlocks.CRUDE_WORKBENCH.get(), this.orientable("crude_workbench", "crude_workbench_top", "crude_workbench_front", "crude_workbench_side")
         );

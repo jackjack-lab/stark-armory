@@ -38,8 +38,15 @@
 - `Attitude` = imbardata, beccheggio, rollio. Nel volo libero l'orientamento vero è un quaternione, i tre angoli si leggono da lì: `getLookAngle` resta giusto e mira, slam e abilità non sanno nulla del volo libero.
 - `BodyLean.world` è l'unica formula per l'assetto del corpo: la usano modello, propulsori e `ArmAim`.
 - Boost: `BoostPhase` OFF, CHARGING, ON, decisa dal server. Velocità in `boost_speed` di ogni tuta, tetto in config.
-- Alette: `suit/Stabilizers`, una serie di lame per tuta, disegnate da `StabilizerLayer`.
+- Stabilizzatori: `suit/Stabilizers`, 13 tute con il bonus nel boost. Alette visibili solo su quelle di nanotecnologia, disegnate da `StabilizerLayer`.
 - Fiamme (`thruster_flame`): viaggiano con la tuta e nascono un tick avanti, perché il motore mostra le particelle nuove un tick dopo.
+
+## Vestizione (`dressing/`, `suit/PlatformSuits`)
+- `PlatformSuits.needs`: le sei tute che si montano solo a macchina. Lo slot le rifiuta (`canEquip`), clic destro e distributori pure; per toglierle a mano il gioco le vede come vincolate (`getEnchantmentLevel`), senza incantesimo vero.
+- `DressingPlan`: stesso piano su server e client da pochi numeri (modo, pezzi, imbardata). Il server sposta il pezzo quando il braccio tocca, il client disegna. `ArmMotion` calcola gomito e polso in cinematica inversa con segmenti telescopici.
+- `Fitter`: sposta un pezzo tra rastrelliera e corpo. Quello che resta addosso a metà segue le regole delle tute parziali.
+- Piattaforme affiancate = fila (`Platforms.row`): la tuta tolta finisce tutta nella stessa rastrelliera.
+- Una tuta che ha bisogno della piattaforma, se chiamata, vola a quella libera più vicina.
 
 ## Slam in picchiata (`flight/DiveSlam`)
 - Scatta con tuta completa, in volo, sguardo oltre 50° in basso e discesa sopra la soglia (`diveSlam` in config).

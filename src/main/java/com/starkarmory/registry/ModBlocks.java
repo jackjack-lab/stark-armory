@@ -1,5 +1,7 @@
 package com.starkarmory.registry;
 
+import com.starkarmory.block.DressingPlatformBlock;
+import com.starkarmory.block.CrudeFrameBlock;
 import com.starkarmory.block.DroneLightBlock;
 import com.starkarmory.block.PrototypeBenchBlock;
 import com.starkarmory.block.RepeaterBlock;
@@ -65,7 +67,14 @@ public final class ModBlocks {
         "drone_light", () -> new DroneLightBlock(Properties.of().replaceable().noCollission().noOcclusion().noLootTable().instabreak().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).lightLevel(s -> 14))
     );
     public static final RegistryObject<RepairStationBlock> REPAIR_STATION = block("repair_station", () -> new RepairStationBlock(machine().noOcclusion()));
-    public static final RegistryObject<GantryBlock> GANTRY = block("gantry", () -> new GantryBlock(machine().noOcclusion()));
+    /** The old platform of one block: no longer made or shown, but it still works where somebody has put it down. */
+    public static final RegistryObject<GantryBlock> GANTRY = retired("gantry", () -> new GantryBlock(machine().noOcclusion()));
+    public static final RegistryObject<CrudeFrameBlock> CRUDE_FRAME = block(
+        "crude_frame", () -> new CrudeFrameBlock(Properties.of().mapColor(MapColor.METAL).strength(2.0F, 4.0F).sound(SoundType.CHAIN).noOcclusion())
+    );
+    public static final RegistryObject<DressingPlatformBlock> DRESSING_PLATFORM = block(
+        "dressing_platform", () -> new DressingPlatformBlock(machine().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
+    );
     public static final RegistryObject<JarvisCoreBlock> JARVIS_CORE = block("jarvis_core", () -> new JarvisCoreBlock(machine().lightLevel(s -> 9)));
     public static final RegistryObject<HallOfArmorBlock> HALL_OF_ARMOR = registerHall();
     public static final RegistryObject<MechCaseBlock> MECH_CASE = block(
@@ -83,9 +92,14 @@ public final class ModBlocks {
     }
 
     private static <B extends Block> RegistryObject<B> block(String name, Supplier<B> factory) {
+        RegistryObject<B> block = retired(name, factory);
+        CREATIVE_ORDER.add(block);
+        return block;
+    }
+
+    private static <B extends Block> RegistryObject<B> retired(String name, Supplier<B> factory) {
         RegistryObject<B> block = BLOCKS.register(name, factory);
         ModItems.ITEMS.register(name, () -> new BlockItem(block.get(), new net.minecraft.world.item.Item.Properties()));
-        CREATIVE_ORDER.add(block);
         return block;
     }
 

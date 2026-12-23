@@ -1,5 +1,9 @@
 package com.starkarmory.recall;
 
+import net.minecraft.core.GlobalPos;
+import com.starkarmory.suit.PlatformSuits;
+import com.starkarmory.dressing.Platforms;
+import com.starkarmory.block.entity.DressingPlatformBlockEntity;
 import com.starkarmory.energy.SuitPowerHandler;
 import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.armory.ArmoryRecord;
@@ -114,7 +118,15 @@ public final class RecallService {
             } else {
                 ServerLevel level = (ServerLevel)wearer.level();
                 boolean ok;
-                if (suit.deployType() == DeployType.EXTREMIS) {
+                if (PlatformSuits.needs(suit)) {
+                    DressingPlatformBlockEntity platform = Platforms.nearestFree(level, wearer.position(), CommonConfig.PLATFORM_CALL_RANGE.get());
+                    if (platform == null) {
+                        RecallFx.say(caller, "message.starkarmory.no_free_platform", Component.translatable(suit.translationKey()));
+                        return;
+                    }
+
+                    ok = flyShell(caller, wearer, record, suit, level, false, platform);
+                } else if (suit.deployType() == DeployType.EXTREMIS) {
                     if (!(wearer instanceof Player body) || !feedExtremis(body)) {
                         RecallFx.say(caller, "message.starkarmory.extremis_hungry");
                         return;
@@ -126,7 +138,7 @@ public final class RecallService {
                 } else if (suit.mech() || suit.deployType() == DeployType.DROP_POD) {
                     ok = dropPod(caller, wearer, record, suit, level);
                 } else if (!suit.modular() && suit.deployType() != DeployType.PIECES) {
-                    ok = flyShell(caller, wearer, record, suit, level, suit.deployType() == DeployType.AUTOCATCH);
+                    ok = flyShell(caller, wearer, record, suit, level, suit.deployType() == DeployType.AUTOCATCH, null);
                 } else {
                     ok = flyPieces(caller, wearer, record, suit, level);
                 }
@@ -261,7 +273,7 @@ public final class RecallService {
         return true;
     }
 
-    private static boolean flyShell(ServerPlayer caller, LivingEntity wearer, ArmoryRecord record, SuitDefinition suit, ServerLevel level, boolean catchMode) {
+    private static boolean flyShell(ServerPlayer caller, LivingEntity wearer, ArmoryRecord record, SuitDefinition suit, ServerLevel level, boolean catchMode, @Nullable DressingPlatformBlockEntity platform) {
         SuitSource source = SuitSource.take(caller.server, wearer, record, true);
         if (source == null) {
             return false;
@@ -283,7 +295,13 @@ public final class RecallService {
             level.addFreshEntity(shell);
         }
 
-        shell.flyTo(wearer, catchMode, source.fromCase() ? 15 : 0);
+        int leaving = source.fromCase() ? 15 : 0;
+        if (platform != null) {
+            shell.flyHome(GlobalPos.of(level.dimension(), platform.getBlockPos()), leaving);
+        } else {
+            shell.flyTo(wearer, catchMode, leaving);
+        }
+
         RecallGesture.point(caller, shell.position().add(0.0, 1.0, 0.0));
         return true;
     }
@@ -291,7 +309,7 @@ public final class RecallService {
     private static boolean dropPod(ServerPlayer caller, LivingEntity wearer, ArmoryRecord record, SuitDefinition suit, ServerLevel level) {
         Vec3 landing = SpawnPoints.podLanding(level, wearer);
         if (landing == null) {
-            return flyShell(caller, wearer, record, suit, level, false);
+            return flyShell(caller, wearer, record, suit, level, false, null);
         } else {
             SuitSource source = SuitSource.take(caller.server, wearer, record, true);
             if (source == null) {
@@ -316,7 +334,9 @@ public final class RecallService {
         } else {
             ArmoryRecord record = data.get(SuitIds.wornWhole(player));
             SuitDefinition suit = record == null ? null : record.suit();
-            if (record == null || suit == null || !record.owner().equals(player.getUUID())) {
+            if (PlatformSuits.worn(player)) {
+                PlatformSuits.refuse(player, true);
+            } else if (record == null || suit == null || !record.owner().equals(player.getUUID())) {
                 RecallFx.say(player, "message.starkarmory.suit_not_registered");
             } else if (!DeliveryManager.isBusy(record.id())) {
                 if (record.home() == null) {
@@ -365,6 +385,8 @@ public final class RecallService {
             SuitDefinition suit = SuitCapabilities.wornSuit(player);
             if (suit == null) {
                 RecallFx.say(player, "message.starkarmory.no_full_suit");
+            } else if (PlatformSuits.needs(suit)) {
+                PlatformSuits.refuse(player, true);
             } else if (suit.deployType() == DeployType.SUITCASE) {
                 packSuitcase(player, suit);
             } else {
@@ -382,6 +404,12 @@ public final class RecallService {
     }
 
     public static void suitJump(ServerPlayer player, SuitShellEntity next) {
+        boolean stuckIn = PlatformSuits.worn(player);
+        if (stuckIn || PlatformSuits.needs(next.suit())) {
+            PlatformSuits.refuse(player, stuckIn);
+            return;
+        }
+
         SuitShellEntity previous = stepOut(player);
         if (previous == null) {
             RecallFx.say(player, "message.starkarmory.suit_jump_blocked");
