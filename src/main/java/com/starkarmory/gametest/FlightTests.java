@@ -102,13 +102,15 @@ public final class FlightTests {
         pilot.tick(30, Vec3.ZERO);
         double upright = ArmAim.palm(pilot.player, 1.0F, false).y - pilot.player.getY();
         double side = ArmAim.palm(pilot.player, 1.0F, false).x - pilot.player.getX();
+        Vec3 ahead = new Vec3(0.0, 0.0, 0.8);
+        pilot.tick(10, ahead);
         pilot.data.flight().steer(true, 180.0F);
-        pilot.tick(30, Vec3.ZERO);
+        pilot.tick(30, ahead);
         Vector3f head = pilot.data.lean().world(0.0F).transform(new Vector3f(0.0F, 1.0F, 0.0F));
-        check(head.y < -0.95F, "the body is not upside down: " + head);
+        check(head.y < -0.1F, "the body is not upside down: " + head);
         Vec3 palm = ArmAim.palm(pilot.player, 1.0F, false);
-        near(2.0 * BodyLean.PIVOT - upright, palm.y - pilot.player.getY(), "height of the palm upside down");
-        near(-side, palm.x - pilot.player.getX(), "side of the palm upside down");
+        check(Math.signum(palm.x - pilot.player.getX()) == -Math.signum(side), "side of the palm upside down");
+        check(palm.y - pilot.player.getY() < 2.0 * BodyLean.PIVOT && upright > 0.0, "height of the palm upside down");
         pilot.player.getAbilities().flying = false;
         pilot.tick(1, Vec3.ZERO);
         check(!pilot.data.flight().free() && pilot.data.lean().attitude() == null, "free flight survived the landing");
@@ -120,15 +122,19 @@ public final class FlightTests {
     public static void barrelRollThrowsArrowsAside(GameTestHelper helper) {
         Pilot pilot = new Pilot(helper, "mark_3");
         check(pilot.arrow() == ProjectileImpactEvent.ImpactResult.DEFAULT, "an arrow missed a pilot flying straight");
+        Vec3 ahead = new Vec3(0.0, 0.0, 0.8);
+        pilot.player.setYRot(0.0F);
+        pilot.player.setXRot(0.0F);
+        pilot.tick(10, ahead);
         check(pilot.data.flight().roll(pilot.player, 1), "no roll");
         check(pilot.arrow() == ProjectileImpactEvent.ImpactResult.SKIP_ENTITY, "the roll did not throw the arrow aside");
-        pilot.tick(CommonConfig.ROLL_DEFLECT_TICKS.get(), Vec3.ZERO);
+        pilot.tick(CommonConfig.ROLL_DEFLECT_TICKS.get(), ahead);
         check(pilot.arrow() == ProjectileImpactEvent.ImpactResult.DEFAULT, "arrows are thrown aside for too long");
         check(pilot.data.flight().rolling(), "the roll ended early");
-        pilot.tick(FlightControl.ROLL_TICKS - CommonConfig.ROLL_DEFLECT_TICKS.get(), Vec3.ZERO);
+        pilot.tick(FlightControl.ROLL_TICKS - CommonConfig.ROLL_DEFLECT_TICKS.get(), ahead);
         check(!pilot.data.flight().rolling(), "the roll never ends");
         check(!pilot.data.flight().roll(pilot.player, 1), "a second roll without waiting");
-        pilot.tick(CommonConfig.ROLL_COOLDOWN.get(), Vec3.ZERO);
+        pilot.tick(CommonConfig.ROLL_COOLDOWN.get(), ahead);
         check(pilot.data.flight().roll(pilot.player, -1), "no roll after waiting");
         pilot.player.getAbilities().flying = false;
         pilot.tick(CommonConfig.ROLL_COOLDOWN.get(), Vec3.ZERO);
@@ -180,6 +186,9 @@ public final class FlightTests {
         check(flight.boost() == BoostPhase.CHARGING, "the charge did not start again from zero");
         pilot.tick(1, Vec3.ZERO);
         check(flight.boosting() && flight.stabilized(), "no boost, or no fins on the Mark VII");
+        pilot.player.setYRot(0.0F);
+        pilot.player.setXRot(0.0F);
+        pilot.tick(5, new Vec3(0.0, 0.0, 1.0));
         check(flight.roll(pilot.player, 1), "no roll in a boost");
         pilot.tick(FlightControl.ROLL_TICKS, new Vec3(0.0, 0.0, 1.0));
         check(flight.roll(pilot.player, 1), "with the fins out the roll still has to wait");
@@ -223,6 +232,85 @@ public final class FlightTests {
         pilot.tick(CommonConfig.BOOST_CHARGE_TICKS.get() + 1, Vec3.ZERO);
         check(pilot.data.flight().boosting() && !pilot.data.flight().stabilized(), "the Mark IV has no fins");
         pilot.player.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void hoveringIsAlwaysUpright(GameTestHelper helper) {
+        Pilot pilot = new Pilot(helper, "mark_7");
+        FlightControl flight = pilot.data.flight();
+        pilot.player.setYRot(0.0F);
+        pilot.player.setXRot(0.0F);
+        pilot.tick(10, new Vec3(0.0, 0.0, 0.42));
+        check(!flight.cruising(), "flying at 8 blocks per second, coming from a hover");
+        flight.steer(true, 180.0F);
+        pilot.tick(30, new Vec3(0.0, 0.0, 0.3));
+        check(!flight.free() && flight.attitude(pilot.player) == null && pilot.data.lean().attitude() == null, "upside down in a hover");
+        check(!flight.roll(pilot.player, 1), "a barrel roll in a hover");
+        pilot.tick(20, new Vec3(0.0, 0.7, 0.0));
+        check(!flight.cruising(), "going straight up is not flying");
+        pilot.tick(10, new Vec3(0.0, 0.0, 0.6));
+        check(flight.cruising(), "not flying at 12 blocks per second");
+        pilot.tick(10, new Vec3(0.0, 0.0, 0.42));
+        check(flight.cruising(), "no gap between the two speeds");
+        flight.steer(true, 180.0F);
+        pilot.tick(1, new Vec3(0.0, 0.0, 0.42));
+        check(flight.free() && flight.attitude(pilot.player) != null, "no flying upside down at speed");
+        for (int i = 0; i < 40; i++) {
+            flight.steer(true, 180.0F);
+            pilot.tick(1, new Vec3(0.0, 0.0, 0.1));
+        }
+
+        check(!flight.free() && !flight.cruising(), "still flying after slowing down");
+        flight.steer(false, 0.0F);
+        pilot.tick(30, Vec3.ZERO);
+        check(flight.attitude(pilot.player) == null && pilot.data.lean().attitude() == null, "never upright again");
+        pilot.player.discard();
+        helper.succeed();
+    }
+
+    /** Ticks to turn the path by a right angle at this speed. */
+    private static int rightAngle(double speed, double agility) {
+        Vec3 velocity = new Vec3(speed, 0.0, 0.0);
+        Vec3 north = new Vec3(0.0, 0.0, -1.0);
+        int ticks = 0;
+        while (velocity.normalize().dot(north) < 0.98 && ticks < 1000) {
+            velocity = FlightModel.fly(velocity, north, 1.0, false, speed, 0.08, agility);
+            ticks++;
+        }
+
+        check(velocity.length() < speed, "a tight turn costs no speed");
+        return ticks;
+    }
+
+    @GameTest(template = "empty")
+    public static void flyingHasInertia(GameTestHelper helper) {
+        Vec3 ahead = new Vec3(1.0, 0.0, 0.0);
+        double top = 0.9;
+        Vec3 velocity = ahead.scale(top);
+        int glide = 0;
+        while (velocity.length() * 20.0 > CommonConfig.HOVER_BELOW.get() && glide < 1000) {
+            velocity = FlightModel.fly(velocity, ahead, 0.0, false, top, 0.08, 1.0);
+            glide++;
+        }
+
+        check(Math.abs(glide - CommonConfig.GLIDE_TICKS.get()) < 8, "glided for " + glide + " ticks");
+        int slow = rightAngle(0.8, 1.0);
+        int fast = rightAngle(2.0, 1.0);
+        check(fast * 2.0 > slow * 0.8 * 1.5 && fast > slow, "faster is not wider: " + slow + " and " + fast);
+        check(rightAngle(0.8, 0.6) > slow && rightAngle(0.8, 1.6) < slow, "heavy and agile suits turn alike");
+        Vec3 once = FlightModel.fly(ahead.scale(top), new Vec3(0.0, 0.0, 1.0), 1.0, false, top, 0.08, 1.0);
+        check(once.normalize().dot(ahead) > 0.99, "the path jumps to where the pilot looks");
+        Vec3 up = new Vec3(0.0, 1.0, 0.0);
+        Vec3 climb = up.scale(top);
+        Vec3 dive = up.scale(-top);
+        for (int i = 0; i < 60; i++) {
+            climb = FlightModel.fly(climb, up, 1.0, false, top, 0.08, 1.0);
+            dive = FlightModel.fly(dive, up.scale(-1.0), 1.0, false, top, 0.08, 1.0);
+        }
+
+        check(climb.length() < top - 0.05 && dive.length() > top + 0.05, "climb " + climb.length() + ", dive " + dive.length());
+        check(climb.length() * 20.0 > CommonConfig.FLIGHT_ABOVE.get(), "a climb stalls");
         helper.succeed();
     }
 

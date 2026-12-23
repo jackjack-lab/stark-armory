@@ -1,5 +1,6 @@
 package com.starkarmory.client.flight;
 
+import com.starkarmory.flight.FlightControl;
 import com.starkarmory.client.hud.HudMessages;
 import com.starkarmory.client.protocol.RemoteView;
 import com.starkarmory.flight.Attitude;
@@ -16,10 +17,14 @@ import org.joml.Quaternionf;
  * the vanilla angles are read from it, so everything that follows the gaze keeps working.
  */
 public final class FreeFlight {
-    public static final int EXIT_TICKS = 10;
+    public static final int EXIT_TICKS = FlightControl.LEVEL_TICKS;
     /** What vanilla makes of a mouse step. */
     private static final double MOUSE = 0.15;
     private static final float YAW_RATE = 3.2F;
+    /** Degrees per tick the nose turns lying on a side. */
+    private static final float BANK_RATE = 1.6F;
+    /** The same with A and D in assisted flight. */
+    private static final float TURN_RATE = 2.4F;
     private static boolean active;
     private static Quaternionf view = new Quaternionf();
     private static float bank;
@@ -47,6 +52,8 @@ public final class FreeFlight {
     public static void toggle(LocalPlayer player) {
         if (active) {
             leave();
+        } else if (LocalFlightController.suitFlightActive(player) && !LocalFlightController.cruising()) {
+            HudMessages.add(Component.translatable("hud.starkarmory.free_flight.slow"), true);
         } else if (LocalFlightController.suitFlightActive(player) && !RemoteView.active()) {
             active = true;
             exitLeft = 0.0F;
@@ -85,8 +92,21 @@ public final class FreeFlight {
             float wanted = mc.screen == null ? player.input.leftImpulse : 0.0F;
             yawing += (wanted - yawing) * Math.min(1.0F, ticks * 0.35F);
             view.rotateY(yawing * YAW_RATE * ticks * Mth.DEG_TO_RAD).normalize();
+            // Lying on a side pulls the nose that way, like a wing does.
+            view.premul(new Quaternionf().rotateY(-Mth.sin(bank * Mth.DEG_TO_RAD) * BANK_RATE * ticks * Mth.DEG_TO_RAD)).normalize();
             apply(player);
-        } else if (exitLeft > 0.0F) {
+            return;
+        }
+
+        float turn = mc.screen == null && LocalFlightController.cruising() && !RemoteView.active() ? player.input.leftImpulse : 0.0F;
+        yawing += (turn - yawing) * Math.min(1.0F, ticks * 0.2F);
+        if (Math.abs(yawing) > 0.01F && LocalFlightController.cruising()) {
+            float yaw = -yawing * TURN_RATE * ticks;
+            player.setYRot(player.getYRot() + yaw);
+            player.yRotO += yaw;
+        }
+
+        if (exitLeft > 0.0F) {
             exitLeft = Math.max(0.0F, exitLeft - ticks);
             float t = exitLeft / EXIT_TICKS;
             bank = exitBank * t * t * (3.0F - 2.0F * t);
@@ -114,7 +134,7 @@ public final class FreeFlight {
     }
 
     public static void tick(LocalPlayer player) {
-        if (active && !LocalFlightController.suitFlightActive(player)) {
+        if (active && !(LocalFlightController.suitFlightActive(player) && LocalFlightController.cruising())) {
             leave();
         }
 

@@ -62,7 +62,7 @@ public final class FlightServer {
 
         DiveSlam.tick(player, data, caps, suitFlying);
         suitFlying = suitFlying && player.getAbilities().flying;
-        data.flight().tick(player, caps, suitFlying);
+        data.flight().tick(player, caps, suitFlying, motion.velocity());
 
         if (motion.wasSuitFlying() && !suitFlying && player.onGround() && data.landingTicks() <= 0) {
             data.setTouchdownTicks(5);
@@ -160,10 +160,7 @@ public final class FlightServer {
         } else if (data.flight().boosting() && motion.velocity().length() > BOOST_SPEED) {
             state = FlightState.BOOST;
         } else {
-            boolean wasMoving = previous == FlightState.FLY || previous == FlightState.BOOST;
-            double threshold = wasMoving ? 0.08 : 0.15;
-            boolean moving = motion.speed() > threshold || Math.abs(motion.verticalSpeed()) > threshold;
-            state = moving ? FlightState.FLY : FlightState.HOVER;
+            state = data.flight().cruising() ? FlightState.FLY : FlightState.HOVER;
         }
 
         double forward = motion.velocity().dot(player.getLookAngle());

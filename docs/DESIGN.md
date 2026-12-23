@@ -35,6 +35,9 @@
 
 ## Controlli di volo (`flight/FlightControl`, `FlightModel`, `client/flight/FreeFlight`)
 - Il client muove la tuta con `FlightModel.step`; il server usa le stesse velocità in `SpeedGuard` e riporta indietro chi va oltre (mai il proprietario di un mondo singolo).
+- `FlightRegime` separa HOVER (sotto 7 blocchi/s, sempre dritto) e VOLO (sopra 10 in avanti). Client e server ne hanno uno a testa con le stesse regole; salire, arretrare o scivolare di lato resta HOVER.
+- In VOLO si usa `FlightModel.fly`: il muso e' lo sguardo, la traiettoria lo raggiunge con una forza costante (piu' veloce = curva piu' larga), le virate costano velocita', picchiata e salita la danno e la tolgono. `agility` viene da accelerazione, `HEAVY`/`LIGHTWEIGHT` e stabilizzatori.
+- Volo libero e schivate solo in VOLO: il server azzera il rollio 15 tick (+5 di margine) dopo il ritorno in HOVER.
 - `Attitude` = imbardata, beccheggio, rollio. Nel volo libero l'orientamento vero è un quaternione, i tre angoli si leggono da lì: `getLookAngle` resta giusto e mira, slam e abilità non sanno nulla del volo libero.
 - `BodyLean.world` è l'unica formula per l'assetto del corpo: la usano modello, propulsori e `ArmAim`.
 - Boost: `BoostPhase` OFF, CHARGING, ON, decisa dal server. Velocità in `boost_speed` di ogni tuta, tetto in config.

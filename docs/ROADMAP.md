@@ -78,3 +78,11 @@ Piano: 10 = nuove abilita' `nano_*` sul sistema che c'e' (costi in `suit_abiliti
 ### Sessione E
 Piano: 13 = pacchetto `acheron` creato da zero (nella mod non c'erano mob). Mob e boss disegnati a scatole, una fazione sola per `Allegiance`. Tre basi generate solo nei chunk nuovi, i boss si svegliano da una console: niente attacchi alla base. Progressi della storia nei dati del giocatore, merito a chi e' vicino e sullo stesso capitolo.
 - [x] 13. Consorzio Acheron: 4 truppe, 3 boss, 3 basi, storia in 6 capitoli con VESPER.
+
+### Ritocchi (0.9)
+Piano, nell'ordine 1, 2, 3, 5, 4: 1 = due regimi di volo con modello da aereo. 2 = casco nanotech con le stesse maschere della tuta. 3 = tute nanotech solo come reattore nel petto, pezzi a uso interno, migrazione. 5 = registro dei pezzi con versione, ritorno automatico. 4 = giostra 7x7 a grandezza naturale.
+- [x] 1. Volo da caccia: HOVER e VOLO separati, inerzia, planata, aerofreno.
+- [ ] 2. Casco nanotech
+- [ ] 3. Reattori nanotech, reattore aderente al petto (3-bis)
+- [ ] 5. Recupero dei pezzi
+- [ ] 4. Giostra 7x7

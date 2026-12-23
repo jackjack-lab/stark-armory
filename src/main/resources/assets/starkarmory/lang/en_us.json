@@ -1106,5 +1106,6 @@
   "item.starkarmory.acheron_turret_spawn_egg": "Acheron Turret Spawn Egg",
   "item.starkarmory.acheron_smelter_spawn_egg": "The Smelter Spawn Egg",
   "item.starkarmory.acheron_flock_spawn_egg": "Flock Spawn Egg",
-  "item.starkarmory.acheron_auditor_spawn_egg": "The Auditor Spawn Egg"
+  "item.starkarmory.acheron_auditor_spawn_egg": "The Auditor Spawn Egg",
+  "hud.starkarmory.free_flight.slow": "Free flight: more speed needed"
 }

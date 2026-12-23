@@ -783,9 +783,18 @@ public final class VisualCheck {
         at(151, () -> MC.options.setCameraType(CameraType.THIRD_PERSON_BACK));
         shoot(154, "flight_bank");
         hold(155, MC.options.keyUp, false);
-        at(156, () -> com.starkarmory.client.flight.FreeFlight.toggle(MC.player));
-        shoot(161, "flight_exit");
-        shoot(172, "flight_level");
+        // The airbrake: too slow for free flight, the suit comes upright by itself.
+        hold(156, MC.options.keyDown, true);
+        for (int t = 158; t < 230; t += 4) {
+            at(t, () -> com.starkarmory.StarkArmory.LOGGER.info(
+                "FLIGHT {} free {} bank {} speed {}", com.starkarmory.client.flight.LocalFlightController.cruising(),
+                com.starkarmory.client.flight.FreeFlight.active(), com.starkarmory.client.flight.FreeFlight.bank(), MC.player.getDeltaMovement().length() * 20.0
+            ));
+        }
+
+        shoot(180, "flight_exit");
+        hold(200, MC.options.keyDown, false);
+        shoot(229, "flight_level");
     }
 
     private static void gadgets() {

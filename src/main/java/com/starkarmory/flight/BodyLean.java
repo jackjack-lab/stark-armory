@@ -16,7 +16,7 @@ public record BodyLean(float tilt, float roll, @Nullable Attitude attitude) {
     /** Height of the point the body turns around. */
     public static final float PIVOT = 0.9F;
     private static final float ROLL_PER_DEGREE = 3.5F;
-    private static final float MAX_ROLL = 35.0F;
+    private static final float MAX_ROLL = 50.0F;
     private static final double FULL_TILT_SPEED = 0.9;
     private static BiFunction<LivingEntity, Float, BodyLean> drawn = (entity, partialTick) -> NONE;
 
@@ -76,7 +76,7 @@ public record BodyLean(float tilt, float roll, @Nullable Attitude attitude) {
 
                 yield share < 0.0 ? (float)(share * 50.0) : (float)(share * Mth.clamp(90.0F + pitch, 15.0F, 165.0F));
             }
-            case HOVER -> (float)(share * 20.0);
+            case HOVER -> (float)(share * 14.0);
             case ICED -> Mth.sin(age * 0.4F) * 12.0F;
             case LANDING, SLAM -> 22.0F;
             case TOUCHDOWN -> 8.0F;

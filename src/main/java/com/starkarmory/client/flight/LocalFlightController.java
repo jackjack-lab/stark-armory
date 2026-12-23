@@ -1,5 +1,8 @@
 package com.starkarmory.client.flight;
 
+import com.starkarmory.config.CommonConfig;
+import net.minecraft.util.Mth;
+import com.starkarmory.flight.FlightRegime;
 import com.starkarmory.suit.Stabilizers;
 import com.starkarmory.network.BoostInputPacket;
 import com.starkarmory.flight.BoostPhase;
@@ -29,6 +32,10 @@ public final class LocalFlightController {
     private static final float BOOST_FOV = 1.22F;
     private static final double TELEPORT_DISTANCE_SQR = 100.0;
     private static final int DOUBLE_TAP = 7;
+    /** Ticks from no thrust to full thrust. */
+    private static final double THROTTLE = 1.0 / 15.0;
+    private static final FlightRegime REGIME = new FlightRegime();
+    private static double thrust;
     private static Vec3 lastPosition;
     private static int rollTicks = FlightControl.ROLL_TICKS;
     private static Vec3 rollStep = Vec3.ZERO;
@@ -63,15 +70,55 @@ public final class LocalFlightController {
             lastPosition = player.position();
             // The sidestep of a roll lies on top of the flight: it leaves no speed behind.
             current = current.subtract(rollMoved);
-            Vec3 target = targetVelocity(player, caps);
-            Vec3 next = player.hasEffect(ModEffects.BOOST_RUN.get()) ? target : step(player, current, target, suit.stats().acceleration());
+            REGIME.update(true, current, player.getLookAngle());
+            boolean ramming = player.hasEffect(ModEffects.BOOST_RUN.get());
+            Vec3 next;
+            if (REGIME.flying() && !ramming && player.getY() <= FlightModifiers.maxAltitude(player, suit.stats())) {
+                next = cruise(player, caps, current);
+            } else {
+                thrust = Math.max(0.0, player.input.forwardImpulse);
+                Vec3 target = targetVelocity(player, caps);
+                next = ramming ? target : step(player, current, target, suit.stats().acceleration());
+            }
+
             rollMoved = rollStep();
             player.setDeltaMovement(next.add(rollMoved));
         } else {
             lastPosition = null;
+            REGIME.reset();
+            thrust = 0.0;
             rollMoved = Vec3.ZERO;
             rollTicks = FlightControl.ROLL_TICKS;
         }
+    }
+
+    /** Fast enough to fly like a plane. */
+    public static boolean cruising() {
+        return REGIME.flying();
+    }
+
+    private static Vec3 cruise(LocalPlayer player, SuitCapabilities caps, Vec3 current) {
+        boolean boosting = boosting(player);
+        Input input = player.input;
+        boolean brake = input.forwardImpulse < 0.0F;
+        boolean push = !brake && (boosting || input.forwardImpulse > 0.0F || FlightModifiers.cruise(player));
+        thrust = brake ? 0.0 : Mth.clamp(thrust + (push ? THROTTLE : -2.0 * THROTTLE), 0.0, 1.0);
+        Vec3 nose = player.getLookAngle();
+        double vertical = (input.jumping ? 1 : 0) - (input.shiftKeyDown ? 1 : 0);
+        if (vertical != 0.0) {
+            Vec3 up = FreeFlight.active() ? new Vec3(FreeFlight.attitude(1.0F).up()) : new Vec3(0.0, 1.0, 0.0);
+            nose = nose.add(up.scale(vertical * FlightTuning.VERTICAL)).normalize();
+        }
+
+        double agility = FlightModel.agility(player, caps, stabilized(player));
+        double acceleration = caps.suit().stats().acceleration();
+        if (boosting) {
+            agility *= FlightTuning.BOOST_GRIP;
+            acceleration *= FlightTuning.BOOST_ACCELERATION;
+        }
+
+        double top = boosting ? FlightModel.boostSpeed(player, caps, stabilized(player)) : FlightModel.speed(player, caps);
+        return FlightModel.fly(current, nose, thrust, brake, top, acceleration, agility);
     }
 
     private static Vec3 step(LocalPlayer player, Vec3 current, Vec3 target, double acceleration) {
@@ -109,7 +156,7 @@ public final class LocalFlightController {
         int tap = left && !leftDown ? -1 : (right && !rightDown ? 1 : 0);
         sinceTap++;
         if (tap != 0) {
-            if (tap == lastTap && sinceTap <= DOUBLE_TAP && suitFlightActive(player) && caps.canFly()) {
+            if (tap == lastTap && sinceTap <= DOUBLE_TAP && REGIME.flying() && suitFlightActive(player) && caps.canFly()) {
                 ModNetwork.sendToServer(new RollRequestPacket(tap < 0));
                 tap = 0;
             }
@@ -173,15 +220,14 @@ public final class LocalFlightController {
         double vertical = (input.jumping ? 1 : 0) - (input.shiftKeyDown ? 1 : 0);
         float forward = (boosting || FlightModifiers.cruise(player) || player.hasEffect(ModEffects.BOOST_RUN.get())) && input.forwardImpulse >= 0.0F ? 1.0F : input.forwardImpulse;
         Vec3 up = new Vec3(0.0, 1.0, 0.0);
-        if (FreeFlight.active()) {
-            // A and D turn the pilot, and up is where the head is.
-            left = Vec3.ZERO;
-            up = new Vec3(FreeFlight.attitude(1.0F).up());
-        }
-
         Vec3 direction = player.getLookAngle().scale(forward).add(left.scale(input.leftImpulse * FlightTuning.STRAFE)).add(up.scale(vertical * FlightTuning.VERTICAL));
         if (direction.lengthSqr() > 1.0) {
             direction = direction.normalize();
+        }
+
+        if (forward <= 0.0F) {
+            // Only going forward turns a hover into flight: backwards, sideways and up stay slow.
+            speed = Math.min(speed, CommonConfig.FLIGHT_ABOVE.get().floatValue() / 20.0F);
         }
 
         Vec3 target = direction.scale(speed);
@@ -204,6 +250,8 @@ public final class LocalFlightController {
 
     public static void reset() {
         lastPosition = null;
+        REGIME.reset();
+        thrust = 0.0;
         rollMoved = Vec3.ZERO;
         rollTicks = FlightControl.ROLL_TICKS;
         FreeFlight.reset();

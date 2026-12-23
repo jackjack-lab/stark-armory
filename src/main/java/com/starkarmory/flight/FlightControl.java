@@ -1,5 +1,6 @@
 package com.starkarmory.flight;
 
+import net.minecraft.world.phys.Vec3;
 import com.starkarmory.suit.Stabilizers;
 import com.starkarmory.network.BoostPacket;
 import com.starkarmory.config.CommonConfig;
@@ -16,8 +17,12 @@ import org.jetbrains.annotations.Nullable;
 /** What a pilot is doing with the controls, kept and decided by the server. */
 public final class FlightControl {
     public static final int ROLL_TICKS = 12;
+    /** Ticks to come back upright when the suit slows down to a hover. */
+    public static final int LEVEL_TICKS = 15;
+    private static final int LEVEL_SLACK = 5;
     private static final int REFRESH = 20;
     private final SpeedGuard guard = new SpeedGuard();
+    private final FlightRegime regime = new FlightRegime();
     private boolean free;
     private float bank;
     private int rollTicks = ROLL_TICKS;
@@ -32,7 +37,7 @@ public final class FlightControl {
     /** The pilot asks for a roll: -1 left, 1 right. */
     public boolean roll(ServerPlayer player, int direction) {
         SuitCapabilities caps = SuitCapabilities.of(player);
-        if (!player.getAbilities().flying || !caps.canFly() || player.isPassenger() || this.rolling() || this.rollCooldown > 0
+        if (!player.getAbilities().flying || !this.regime.flying() || !caps.canFly() || player.isPassenger() || this.rolling() || this.rollCooldown > 0
             || caps.energy(player) < CommonConfig.ROLL_COST.get()) {
             return false;
         }
@@ -86,7 +91,21 @@ public final class FlightControl {
         this.bank = Float.isFinite(bank) ? Mth.wrapDegrees(bank) : 0.0F;
     }
 
-    public void tick(ServerPlayer player, SuitCapabilities caps, boolean flying) {
+    /** True above the speed at which a suit flies like a plane, false while it hovers. */
+    public boolean cruising() {
+        return this.regime.flying();
+    }
+
+    public void tick(ServerPlayer player, SuitCapabilities caps, boolean flying, Vec3 velocity) {
+        this.regime.update(flying, velocity, player.getLookAngle());
+        if (!this.regime.flying()) {
+            // Nobody hovers upside down, whatever the client says: there is just the time to come back upright.
+            this.free = false;
+            if (this.regime.hovering() > LEVEL_TICKS + LEVEL_SLACK) {
+                this.bank = 0.0F;
+            }
+        }
+
         if (this.rolling()) {
             this.rollTicks++;
         }
@@ -104,7 +123,10 @@ public final class FlightControl {
 
         this.tickBoost(player, caps, flying);
         this.guard.tick(
-            player, this.boosting() ? FlightModel.boostSpeed(player, caps, this.stabilized) : FlightModel.speed(player, caps), flying, this.rolling()
+            player,
+            (this.boosting() ? FlightModel.boostSpeed(player, caps, this.stabilized) : FlightModel.speed(player, caps)) * (this.cruising() ? CommonConfig.DIVE_SPEED.get().floatValue() : 1.0F),
+            flying,
+            this.rolling()
         );
         Attitude now = this.free || this.bank != 0.0F ? new Attitude(player.getYRot(), player.getXRot(), this.bank) : null;
         if (now == null ? this.sent != null : !now.equals(this.sent) || player.tickCount % REFRESH == 0) {

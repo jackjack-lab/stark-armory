@@ -1,5 +1,8 @@
 package com.starkarmory.flight;
 
+import com.starkarmory.suit.SuitTraits;
+import com.starkarmory.suit.SuitTrait;
+import net.minecraft.util.Mth;
 import com.starkarmory.suit.Stabilizers;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.suit.SuitCapabilities;
@@ -12,8 +15,81 @@ public final class FlightModel {
     private static final double BRAKING = 1.5;
     /** With no key pressed the suit glides to a stop instead of braking. */
     private static final double COASTING = 0.7;
+    /** Share of the angle to the nose closed in a tick, when the turn is not at its limit: this is the slip. */
+    private static final double FOLLOW = 0.3;
+    /** How slowly the speed won in a dive goes away. */
+    private static final double OVERSPEED = 0.02;
 
     private FlightModel() {
+    }
+
+    /** How willingly a suit turns: the quick ones have little inertia, the heavy ones a lot. */
+    public static double agility(Player player, SuitCapabilities caps, boolean stabilized) {
+        if (caps.suit() == null) {
+            return 1.0;
+        }
+
+        double agility = Mth.clamp(caps.suit().stats().acceleration() / 0.08, 0.5, 1.8);
+        if (SuitTraits.has(player, SuitTrait.HEAVY)) {
+            agility *= 0.65;
+        } else if (SuitTraits.has(player, SuitTrait.LIGHTWEIGHT)) {
+            agility *= 1.2;
+        }
+
+        if (stabilized) {
+            agility /= Stabilizers.TIGHTER;
+        } else if (caps.full() && Stabilizers.has(caps.suit())) {
+            agility *= CommonConfig.STABILIZER_GRIP.get();
+        }
+
+        return agility * FlightModifiers.grip(player);
+    }
+
+    /**
+     * One tick of flying like a plane: the nose is already where the pilot looks, the path follows it as fast as the suit can.
+     * thrust: 0 = gliding, 1 = full power. top: speed at full power, blocks per tick.
+     */
+    public static Vec3 fly(Vec3 velocity, Vec3 nose, double thrust, boolean brake, double top, double acceleration, double agility) {
+        double speed = velocity.length();
+        if (speed < 1.0E-4) {
+            return nose.scale(acceleration * top * thrust);
+        }
+
+        Vec3 path = velocity.scale(1.0 / speed);
+        double angle = Math.acos(Mth.clamp(path.dot(nose), -1.0, 1.0));
+        // The same pull at any speed: the faster, the wider the turn.
+        double turn = Math.min(angle * FOLLOW, CommonConfig.TURN_FORCE.get() * agility / Math.sqrt(speed));
+        path = turned(path, nose, angle, turn);
+        speed *= 1.0 - Math.min(0.5, CommonConfig.TURN_LOSS.get() * turn);
+        speed -= CommonConfig.DIVE_PULL.get() * path.y;
+        if (brake) {
+            speed *= 1.0 - CommonConfig.AIRBRAKE.get();
+        } else {
+            double hover = CommonConfig.HOVER_BELOW.get() / 20.0;
+            double glide = Math.log(Math.max(1.5, top / Math.max(0.05, hover))) / CommonConfig.GLIDE_TICKS.get();
+            speed *= 1.0 - glide * (1.0 - thrust);
+            speed += (top - speed) * thrust * (speed < top ? acceleration : OVERSPEED);
+        }
+
+        return path.scale(Mth.clamp(speed, 0.0, Math.max(top, velocity.length() * 0.97) * CommonConfig.DIVE_SPEED.get()));
+    }
+
+    private static Vec3 turned(Vec3 path, Vec3 nose, double angle, double turn) {
+        if (turn < 1.0E-6) {
+            return path;
+        }
+
+        Vec3 side = nose.subtract(path.scale(nose.dot(path)));
+        if (side.lengthSqr() < 1.0E-8) {
+            if (angle < 1.0) {
+                return path;
+            }
+
+            // Straight behind: any way round will do.
+            side = Math.abs(path.y) < 0.9 ? path.cross(new Vec3(0.0, 1.0, 0.0)) : new Vec3(1.0, 0.0, 0.0);
+        }
+
+        return path.scale(Math.cos(turn)).add(side.normalize().scale(Math.sin(turn))).normalize();
     }
 
     /** Blocks per tick at full thrust. */

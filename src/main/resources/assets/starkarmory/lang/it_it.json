@@ -1106,5 +1106,6 @@
   "item.starkarmory.acheron_turret_spawn_egg": "Uovo generatore: Torretta Acheron",
   "item.starkarmory.acheron_smelter_spawn_egg": "Uovo generatore: La Fonditrice",
   "item.starkarmory.acheron_flock_spawn_egg": "Uovo generatore: Stormo",
-  "item.starkarmory.acheron_auditor_spawn_egg": "Uovo generatore: Il Revisore"
+  "item.starkarmory.acheron_auditor_spawn_egg": "Uovo generatore: Il Revisore",
+  "hud.starkarmory.free_flight.slow": "Volo libero: serve più velocità"
 }
