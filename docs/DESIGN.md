@@ -80,6 +80,16 @@
 - Dopo 40 tick senza attacchi del giocatore scelgono da sole i nemici, restando in formazione (artigli e martelli possono staccarsi).
 - Con 16 armature il server di prova sta a circa 12 ms per tick.
 
+## Reattori nanotech (`suit/NanoReactors`)
+- Vale per ogni tuta con `DeployType.NANO`. L'oggetto è `NanoReactorItem` (`nano_reactor_<tuta>`); i quattro pezzi restano registrati ma compaiono solo sul corpo, nella teca o sulla sentinella.
+- I pezzi stanno sempre in un posto solo: `ChestReactor.pieces` (compressa), gli slot (formata), un `SuitShellEntity` (sentinella), una teca. `ChestReactor.out()` = tuta fuori: il reattore non si toglie e non si cambia.
+- Quando il reattore non è nel petto di nessuno, la sua energia e i potenziamenti viaggiano sul pezzo del torace (tag `NanoReactor`): chi sposta i quattro pezzi sposta anche il reattore. `pack`/`unpack` passano da oggetto a pezzi.
+- Ogni ritorno passa da `Homecoming`, che chiede prima a `NanoReactors.absorb`. Proprietario assente: la copia resta nel registro come STOWED e rientra al suo ritorno. Un pezzo perso si ricostruisce da `ChestReactor.seen`.
+- Slot bloccati: maledizione del legame finta (`SuitArmorItem.getEnchantmentLevel`), più `SlotMixin` e `ServerGamePacketMixin` per la creativa.
+- `NanoMigration`: pezzo con tag `NanoMade` fuori posto = si cancella; senza tag = di prima dei reattori, diventa un reattore. Le casse si convertono quando qualcuno le apre. I pezzi mancanti nascono distrutti e un ritardatario prende il loro posto.
+- Livello del reattore: `passive.reactor_level` in `suit_abilities/<tuta>.json` (3 se manca). `nanotech.nanoRebuiltAt`: quota di integrità a cui un pezzo distrutto torna a proteggere.
+- `ChestReactorLayer`: da solo parte 0,25 px dentro la pelle (o la giacca) e sporge 0,9; le pareti seguono il contorno della texture. Durante la formazione va al posto del bone `reactor` della tuta, che resta nascosto finché il torace non è finito.
+
 ## Nanotecnologia (`recall/NanoTiming`, `client/render/NanoFront`)
 - Casco nanotech: `NanoFormation.helmet` tiene un solo numero (0 chiuso, 1 nel colletto) che insegue lo stato dell'oggetto, quindi si inverte dove si trova. Usa l'ultimo tratto delle maschere di vestizione (`NanoFront.Way.HELMET`); l'HUD si scopre con lo stesso numero (`HudState.cover`).
 - `tools/gen_nano_masks.py` scrive per ogni texel della tuta QUANDO arrivano i naniti (rosso = vestizione, verde = svestizione,

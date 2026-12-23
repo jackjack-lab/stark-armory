@@ -1,6 +1,7 @@
 {
   "passive": {
-    "nanites": 140
+    "nanites": 140,
+    "reactor_level": 4
   },
   "nano_blades": {
     "nanites": 10,

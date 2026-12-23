@@ -90,7 +90,7 @@ public class SuitWheelScreen extends Screen {
                     new SuitWheelScreen.Option(
                         SuitWheelScreen.Kind.SUIT,
                         entry,
-                        new ItemStack(ModItems.piece(suit, Type.HELMET)),
+                        ModItems.icon(suit),
                         Component.translatable(suit.translationKey()),
                         detail(entry),
                         usable

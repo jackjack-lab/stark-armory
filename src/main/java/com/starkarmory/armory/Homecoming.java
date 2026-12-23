@@ -1,5 +1,6 @@
 package com.starkarmory.armory;
 
+import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.block.entity.HallOfArmorBlockEntity;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.recall.SuitAssembly;
@@ -23,6 +24,9 @@ public final class Homecoming {
 
     /** Returns true if the suit is in a case, false if it had to go to the deposit. */
     public static boolean suit(MinecraftServer server, ArmoryRecord record, List<ItemStack> items) {
+        if (NanoReactors.absorb(server, record, items)) {
+            return true;
+        }
         if (items.size() != SuitRack.SLOTS.length || items.stream().anyMatch(ItemStack::isEmpty)) {
             pieces(server, record.owner(), record, items);
             return false;
@@ -95,6 +99,9 @@ public final class Homecoming {
 
     /** Part of a suit, or a suit nobody registered: beside its other pieces if they are in the case, else in the deposit. */
     public static void pieces(MinecraftServer server, UUID owner, @Nullable ArmoryRecord record, List<ItemStack> items) {
+        if (NanoReactors.absorb(server, record, items)) {
+            return;
+        }
         List<ItemStack> left = new ArrayList<>();
         HallOfArmorBlockEntity hall = record == null ? null : loadedHome(server, record);
         for (ItemStack stack : items) {

@@ -1,5 +1,7 @@
 package com.starkarmory.item;
 
+import net.minecraft.world.entity.item.ItemEntity;
+import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.suit.DeployType;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -71,7 +73,7 @@ public class SuitArmorItem extends ArmorItem implements GeoItem {
     private static final DispenseItemBehavior DISPENSED = new DefaultDispenseItemBehavior() {
         @Override
         protected ItemStack execute(BlockSource source, ItemStack stack) {
-            boolean allowed = !PlatformSuits.needs(((SuitArmorItem)stack.getItem()).definition);
+            boolean allowed = !PlatformSuits.needs(((SuitArmorItem)stack.getItem()).definition) && !NanoReactors.isPiece(stack);
             return allowed && ArmorItem.dispenseArmor(source, stack) ? stack : super.execute(source, stack);
         }
     };
@@ -196,6 +198,9 @@ public class SuitArmorItem extends ArmorItem implements GeoItem {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
+        if (NanoReactors.applies(this.definition)) {
+            return InteractionResultHolder.pass(held);
+        }
         if (!player.isShiftKeyDown()) {
             if (PlatformSuits.needs(this.definition)) {
                 if (!level.isClientSide) {
@@ -228,14 +233,24 @@ public class SuitArmorItem extends ArmorItem implements GeoItem {
     @Override
     public boolean canEquip(ItemStack stack, EquipmentSlot armorType, Entity entity) {
         return !SuitIntegrity.isDamaged(stack)
+            && !NanoReactors.applies(this.definition)
             && !(entity instanceof Player && PlatformSuits.needs(this.definition))
             && super.canEquip(stack, armorType, entity);
     }
 
-    /** Screwed on: to the game it is like armor nobody can take off with their hands. */
+    @Override
+    public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
+        if (!entity.level().isClientSide && NanoReactors.isPiece(stack) && NanoReactors.isMade(stack)) {
+            entity.discard();
+            return true;
+        }
+        return super.onEntityItemUpdate(stack, entity);
+    }
+
+    /** Screwed on, or grown on: to the game it is like armor nobody can take off with their hands. */
     @Override
     public int getEnchantmentLevel(ItemStack stack, Enchantment enchantment) {
-        return enchantment == Enchantments.BINDING_CURSE && PlatformSuits.needs(this.definition) ? 1 : super.getEnchantmentLevel(stack, enchantment);
+        return enchantment == Enchantments.BINDING_CURSE && (PlatformSuits.needs(this.definition) || NanoReactors.applies(this.definition)) ? 1 : super.getEnchantmentLevel(stack, enchantment);
     }
 
     @Override

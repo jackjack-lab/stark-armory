@@ -1,5 +1,8 @@
 package com.starkarmory.block.entity;
 
+import java.util.List;
+import com.starkarmory.item.NanoReactorItem;
+import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.suit.SuitDamage;
 import com.starkarmory.suit.PlatformSuits;
 import com.starkarmory.energy.WirelessReceiver;
@@ -68,6 +71,7 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
         ItemStack chest = this.rack.get(EquipmentSlot.CHEST);
         if (!chest.isEmpty() && this.energy.getEnergyStored() > 0) {
             int moved = SuitEnergy.receive(chest, Math.min(2000, this.energy.getEnergyStored()), false);
+            moved += NanoReactors.charge(chest, Math.min(2000, this.energy.getEnergyStored() - moved));
             if (moved > 0) {
                 this.energy.take(moved);
             }
@@ -83,6 +87,10 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
         if (!this.validated && this.level instanceof ServerLevel server) {
             this.validated = true;
             ArmoryHalls.validate(server, this.worldPosition, this.rack);
+            SuitDefinition suit = this.rack.suit();
+            if (NanoReactors.applies(suit) && this.rack.stacks().stream().anyMatch(stack -> !NanoReactors.isMade(stack))) {
+                this.rack.show(suit, List.copyOf(this.rack.stacks()));
+            }
         }
     }
 
@@ -108,6 +116,16 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
         }
 
         ItemStack held = player.getItemInHand(hand);
+        if (held.getItem() instanceof NanoReactorItem item) {
+            if (this.big() || !this.rack.isEmpty()) {
+                player.displayClientMessage(Component.translatable(this.big() ? "message.starkarmory.case_only_mechs" : "message.starkarmory.case_mismatch"), true);
+                return InteractionResult.CONSUME;
+            }
+            this.rack.show(item.suit(), NanoReactors.unpack(held));
+            held.shrink(1);
+            this.clank();
+            return InteractionResult.SUCCESS;
+        }
         if (held.getItem() instanceof SuitArmorItem item) {
             // Mechs already standing in a slim case from before stay there; new ones need the big one.
             if (item.definition().mech() != this.big() && this.rack.isEmpty()) {
@@ -148,7 +166,15 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
             this.showStatus(player);
         } else if (PlatformSuits.worn(player)) {
             PlatformSuits.refuse(player, true);
+        } else if (NanoReactors.worn(player)) {
+            NanoReactors.say(player, "nano_compress_first");
         } else if (!this.big() && this.rack.undress(player) > 0) {
+            this.clank();
+        } else if (!this.big() && player instanceof ServerPlayer wearer && NanoReactors.reactor(player) != null && NanoReactors.reactor(player).nano() != null) {
+            ItemStack reactor = NanoReactors.remove(wearer);
+            if (reactor.getItem() instanceof NanoReactorItem item) {
+                this.rack.show(item.suit(), NanoReactors.unpack(reactor));
+            }
             this.clank();
         } else {
             player.displayClientMessage(Component.translatable("message.starkarmory.case_nothing_to_store"), true);
@@ -162,7 +188,12 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
             return;
         }
 
-        if (PlatformSuits.needs(this.rack.suit())) {
+        if (NanoReactors.applies(this.rack.suit())) {
+            NanoReactors.asItems(this.rack.takeAll()).forEach(item -> SuitDamage.giveOrDrop(player, item));
+        } else if (NanoReactors.worn(player)) {
+            NanoReactors.say(player, "nano_compress_first");
+            return;
+        } else if (PlatformSuits.needs(this.rack.suit())) {
             this.rack.takeAll().forEach(piece -> SuitDamage.giveOrDrop(player, piece));
             PlatformSuits.refuse(player, false);
         } else {
@@ -214,7 +245,7 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
     @Override
     public void dropContents(Level level, BlockPos pos) {
         this.ensureValidated();
-        for (ItemStack stack : this.rack.takeAll()) {
+        for (ItemStack stack : NanoReactors.asItems(this.rack.takeAll())) {
             Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
         }
 

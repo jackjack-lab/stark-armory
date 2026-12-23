@@ -1,5 +1,7 @@
 package com.starkarmory.entity;
 
+import com.starkarmory.armory.Homecoming;
+import com.starkarmory.suit.NanoReactors;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.monster.Enemy;
 import com.starkarmory.ability.Allegiance;
@@ -278,7 +280,29 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         this.flyHome(casePos, 0);
     }
 
+    /** A nanotech suit nobody has the reactor of in their chest. */
+    public boolean carriesReactor() {
+        return NanoReactors.applies(this.suit())
+            && this.level() instanceof ServerLevel server
+            && !NanoReactors.bound(server.getServer(), ArmorySavedData.get(server.getServer()).get(this.recordId), this.items);
+    }
+
+    /** Nanites do not fly back to a case: they run into the reactor they came from. */
+    private boolean dissolve() {
+        if (!(this.level() instanceof ServerLevel server) || !NanoReactors.applies(this.suit()) || this.carriesReactor()) {
+            return false;
+        }
+        ArmoryRecord record = ArmorySavedData.get(server.getServer()).get(this.recordId);
+        RecallFx.nanoSuit(server, this, false);
+        Homecoming.suit(server.getServer(), record, this.takeItems());
+        this.discard();
+        return true;
+    }
+
     public void flyHome(GlobalPos casePos, int ghostTicks) {
+        if (this.dissolve()) {
+            return;
+        }
         this.home = casePos;
         this.noclipTicks = ghostTicks;
         this.setMode(ShellMode.RETURNING);
@@ -396,6 +420,12 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
                     return;
                 }
 
+                if (NanoReactors.applies(this.suit()) && this.items.stream().anyMatch(stack -> !NanoReactors.isMade(stack))) {
+                    NonNullList<ItemStack> whole = NanoReactors.assembled(this.suit(), List.copyOf(this.items));
+                    for (int i = 0; i < 4; i++) {
+                        this.items.set(i, whole.get(i));
+                    }
+                }
                 if (this.mode().flying() && this.targetId == null && this.mode() != ShellMode.RETURNING) {
                     this.stand();
                 }
@@ -839,6 +869,18 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         } else if (wearer instanceof Player player && PlatformSuits.needs(this.suit())) {
             PlatformSuits.refuse(player, false);
             this.stand();
+        } else if (!this.level().isClientSide && wearer instanceof Player player && NanoReactors.worn(player)) {
+            NanoReactors.say(player, "nano_compress_first");
+            this.stand();
+        } else if (this.carriesReactor()) {
+            this.stand();
+            if (wearer instanceof ServerPlayer player && NanoReactors.reactor(player) != null && !NanoReactors.reactor(player).out()) {
+                // Stepping into it means taking its reactor.
+                SuitDefinition suit = this.suit();
+                NanoReactors.install(player, NanoReactors.pack(suit, this.takeItems()));
+                this.discard();
+                RecallService.callLast(player);
+            }
         } else {
             for (EquipmentSlot slot : SuitRack.SLOTS) {
                 ItemStack piece = this.items.get(SuitRack.index(slot));
@@ -928,6 +970,18 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         if (this.stillMine()) {
             boolean scrap = CommonConfig.DESTROYED_SUITS_LEAVE_SCRAP.get();
             NonNullList<ItemStack> pieces = this.takeItems();
+            if (NanoReactors.applies(this.suit()) && this.level() instanceof ServerLevel server) {
+                pieces.forEach(stack -> SuitIntegrity.setDamaged(stack, true));
+                ArmoryRecord record = ArmorySavedData.get(server.getServer()).get(this.recordId);
+                if (!NanoReactors.absorb(server.getServer(), record, pieces)) {
+                    Containers.dropItemStack(server, this.getX(), this.getY() + 0.5, this.getZ(), NanoReactors.pack(this.suit(), pieces));
+                    if (record != null) {
+                        record.setLoose(server.dimension(), this.blockPosition());
+                        ArmorySavedData.get(server.getServer()).changed(record);
+                    }
+                }
+                return;
+            }
             if (scrap) {
                 for (ItemStack stack : pieces) {
                     if (!stack.isEmpty()) {

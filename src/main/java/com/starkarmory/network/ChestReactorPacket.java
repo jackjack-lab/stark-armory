@@ -9,10 +9,10 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent.Context;
 
-public record ChestReactorPacket(int entityId, int level, int energy, int capacity, int upgrades, ChestReactor.Power power, boolean exhausted) {
+public record ChestReactorPacket(int entityId, int level, int energy, int capacity, int upgrades, ChestReactor.Power power, boolean exhausted, String nano, boolean out) {
     public static ChestReactorPacket of(Entity owner, ChestReactor reactor) {
         return new ChestReactorPacket(
-            owner.getId(), reactor.level(), reactor.energy(), reactor.capacity(), reactor.packedUpgrades(), reactor.power(), reactor.exhausted()
+            owner.getId(), reactor.level(), reactor.energy(), reactor.capacity(), reactor.packedUpgrades(), reactor.power(), reactor.exhausted(), reactor.nano() == null ? "" : reactor.nano().id(), reactor.out()
         );
     }
 
@@ -24,11 +24,13 @@ public record ChestReactorPacket(int entityId, int level, int energy, int capaci
         buf.writeVarInt(packet.upgrades);
         buf.writeEnum(packet.power);
         buf.writeBoolean(packet.exhausted);
+        buf.writeUtf(packet.nano);
+        buf.writeBoolean(packet.out);
     }
 
     public static ChestReactorPacket decode(FriendlyByteBuf buf) {
         return new ChestReactorPacket(
-            buf.readVarInt(), buf.readByte(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readEnum(ChestReactor.Power.class), buf.readBoolean()
+            buf.readVarInt(), buf.readByte(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readEnum(ChestReactor.Power.class), buf.readBoolean(), buf.readUtf(), buf.readBoolean()
         );
     }
 

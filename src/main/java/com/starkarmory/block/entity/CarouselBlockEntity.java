@@ -1,5 +1,6 @@
 package com.starkarmory.block.entity;
 
+import com.starkarmory.item.NanoReactorItem;
 import com.starkarmory.block.CarouselBlock;
 import com.starkarmory.registry.ModBlockEntities;
 import com.starkarmory.registry.ModSounds;
@@ -119,6 +120,19 @@ public class CarouselBlockEntity extends StarkBlockEntity {
             return InteractionResult.SUCCESS;
         }
 
+        if (held.getItem() instanceof NanoReactorItem) {
+            for (int i = 0; i < CarouselBlock.SEATS; i++) {
+                HallOfArmorBlockEntity seat = this.seat((this.position + i) % CarouselBlock.SEATS);
+                if (seat != null) {
+                    seat.ensureValidated();
+                    if (seat.rack().isEmpty()) {
+                        return seat.use(player, hand);
+                    }
+                }
+            }
+            player.displayClientMessage(Component.translatable("message.starkarmory.carousel_full"), true);
+            return InteractionResult.CONSUME;
+        }
         if (!(held.getItem() instanceof SuitArmorItem item)) {
             return InteractionResult.PASS;
         }

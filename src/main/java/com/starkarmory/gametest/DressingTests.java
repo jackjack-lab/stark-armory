@@ -69,7 +69,9 @@ public final class DressingTests {
         for (SuitDefinition suit : ModSuits.all()) {
             ItemStack boots = TestSuits.items(suit).get(3);
             boolean needs = PlatformSuits.needs(suit);
-            check(boots.canEquip(EquipmentSlot.FEET, player) != needs, suit.id() + ": wrong answer from the armor slot");
+            // Nanotech suits come out of their reactor and are never put on by hand.
+            boolean byHand = !needs && !com.starkarmory.suit.NanoReactors.applies(suit);
+            check(boots.canEquip(EquipmentSlot.FEET, player) == byHand, suit.id() + ": wrong answer from the armor slot");
             if (needs) {
                 locked.add(suit.id());
                 player.setItemInHand(InteractionHand.MAIN_HAND, boots);

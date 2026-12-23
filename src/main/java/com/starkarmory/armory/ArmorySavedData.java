@@ -1,5 +1,8 @@
 package com.starkarmory.armory;
 
+import net.minecraft.nbt.NbtUtils;
+import java.util.HashSet;
+import java.util.Set;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.protocol.CoreTerminal;
 import com.starkarmory.registry.ModBlocks;
@@ -33,6 +36,8 @@ public final class ArmorySavedData extends SavedData {
     /** Every known case, also in chunks that are not loaded. */
     private final Map<GlobalPos, Hall> halls = new LinkedHashMap<>();
     private final Map<UUID, SuitDeposit> deposit = new LinkedHashMap<>();
+    /** Suits from before the reactors that already became one: a piece of theirs found later cannot make a second. */
+    private final Set<UUID> nano = new HashSet<>();
 
     public static ArmorySavedData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(ArmorySavedData::load, ArmorySavedData::new, "starkarmory_armory");
@@ -70,6 +75,23 @@ public final class ArmorySavedData extends SavedData {
         this.records.put(id, record);
         this.changed(record);
         return record;
+    }
+
+    public void forget(@Nullable UUID id) {
+        ArmoryRecord gone = id == null ? null : this.records.remove(id);
+        if (gone != null) {
+            this.changed(gone);
+        }
+    }
+
+    public boolean isNano(UUID id) {
+        return this.nano.contains(id);
+    }
+
+    public void madeNano(UUID id) {
+        if (this.nano.add(id)) {
+            this.setDirty();
+        }
     }
 
     public void linkCore(UUID owner, GlobalPos core) {
@@ -216,6 +238,9 @@ public final class ArmorySavedData extends SavedData {
         ListTag kept = new ListTag();
         this.deposit.values().forEach(entry -> kept.add(entry.save()));
         tag.put("Deposit", kept);
+        ListTag nano = new ListTag();
+        this.nano.forEach(id -> nano.add(NbtUtils.createUUID(id)));
+        tag.put("NanoReactors", nano);
         return tag;
     }
 
@@ -259,6 +284,9 @@ public final class ArmorySavedData extends SavedData {
             }
         }
 
+        for (Tag each : tag.getList("NanoReactors", 11)) {
+            data.nano.add(NbtUtils.loadUUID(each));
+        }
         for (Tag each : tag.getList("Deposit", 10)) {
             SuitDeposit entry = SuitDeposit.load((CompoundTag)each);
             if (entry != null) {

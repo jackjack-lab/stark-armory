@@ -717,15 +717,18 @@
         {
           "id": "nano",
           "title": "Nanotech Suits",
-          "icon": "starkarmory:nano_housing",
+          "icon": "starkarmory:nano_reactor_mark_50",
           "content": [
-            "The nanotech suits, that is the Mk50, Mk85 and Bleeding Edge, live inside a **nanotech Arc Reactor** worn on your chest.",
-            "- The first time, put it on by hand and register it.",
-            "- Tap {key:key.starkarmory.recall}: the nanites flow back and the reactor stays in the chestplate slot.",
-            "- With the reactor in the chestplate slot, tap {key:key.starkarmory.recall}: the nanites flow out and cover the body, starting from the chest. That is why not even the implants are needed.",
+            "The nanotech suits, that is the Mk50, Mk85 and Bleeding Edge, exist only as a **reactor**: it holds the suit, the nanites, the energy, the damage and the upgrades.",
+            "- Hold right click with the reactor in your hand: it goes into your chest and the one you had returns to the inventory.",
+            "- Tap {key:key.starkarmory.recall}: the nanites flow out and cover the body, starting from the chest. Tap it again: they flow back, even with no energy left.",
+            "- Other armor you wear goes to the inventory first: with no room for it, the suit does not form.",
+            "- Sneak and tap {key:key.starkarmory.recall} to take the reactor out. It can be taken out or replaced only while the suit is compressed.",
             "---",
-            "- {key:key.starkarmory.faceplate} pulls back or reforms the whole helmet.",
-            "- Every two seconds the most worn piece eats a nanite from your inventory and mends. A detached piece still has to go to the repair station."
+            "- The pieces of a formed suit cannot be taken off. {key:key.starkarmory.faceplate} pulls back or reforms the whole helmet.",
+            "- If you die, the suit goes back into the reactor, which stays in your chest. While the suit stands guard the reactor is empty.",
+            "- In a case or on the carousel, the reactor shows the suit formed.",
+            "- Every two seconds the nanites mend the most worn piece. A broken one stays in place but does not protect until it is rebuilt."
           ]
         },
         {

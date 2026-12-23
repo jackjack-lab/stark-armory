@@ -1,5 +1,7 @@
 package com.starkarmory.protocol;
 
+import java.util.List;
+import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.vesper.Vesper;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
@@ -45,12 +47,13 @@ public final class DepositTerminal {
                 return false;
             }
         } else {
-            if (player.getInventory().items.stream().filter(ItemStack::isEmpty).count() < entry.pieces().size()) {
-                player.displayClientMessage(Component.translatable("message.starkarmory.deposit_no_room", entry.pieces().size()), true);
+            List<ItemStack> items = NanoReactors.asItems(entry.pieces().stream().map(ItemStack::copy).toList());
+            if (player.getInventory().items.stream().filter(ItemStack::isEmpty).count() < items.size()) {
+                player.displayClientMessage(Component.translatable("message.starkarmory.deposit_no_room", items.size()), true);
                 return false;
             }
 
-            entry.pieces().forEach(stack -> player.getInventory().add(stack.copy()));
+            items.forEach(player.getInventory()::add);
             if (record != null && entry.line().whole()) {
                 record.setLoose(player.level().dimension(), player.blockPosition());
                 data.changed(record);

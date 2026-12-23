@@ -1,5 +1,6 @@
 package com.starkarmory.command;
 
+import com.starkarmory.suit.NanoReactors;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -98,6 +99,10 @@ public final class StarkCommand {
         Collection<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "targets");
 
         for (ServerPlayer player : targets) {
+            if (NanoReactors.applies(suit)) {
+                SuitDamage.giveOrDrop(player, new ItemStack(ModItems.nanoReactor(suit)));
+                continue;
+            }
             for (Type type : Type.values()) {
                 SuitDamage.giveOrDrop(player, new ItemStack(ModItems.piece(suit, type)));
             }

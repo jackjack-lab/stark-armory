@@ -144,7 +144,7 @@ final class GuideBook {
                         new GuideBook.Entry(
                             suit.id(),
                             Component.translatable(suit.translationKey()),
-                            new ItemStack(ModItems.piece(suit, Type.HELMET)),
+                            ModItems.icon(suit),
                             null,
                             writer -> this.suitPage(writer, suit)
                         )

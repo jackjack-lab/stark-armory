@@ -1,5 +1,6 @@
 package com.starkarmory.registry;
 
+import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.item.BlueprintItem;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.item.SuitcaseItem;
@@ -29,9 +30,15 @@ public final class ModCreativeTabs {
             .title(Component.translatable("itemGroup.starkarmory.suits"))
             .icon(() -> new ItemStack(ModItems.piece(ModSuits.MARK_42, Type.HELMET)))
             .displayItems((params, output) -> {
-                ModItems.suitPieces().values().forEach(pieces -> pieces.values().forEach(piece -> output.accept(piece.get())));
-
                 for (SuitDefinition suit : ModSuits.all()) {
+                    if (!NanoReactors.applies(suit)) {
+                        ModItems.suitPieces().get(suit.id()).values().forEach(piece -> output.accept(piece.get()));
+                    }
+                }
+                for (SuitDefinition suit : ModSuits.all()) {
+                    if (NanoReactors.applies(suit)) {
+                        output.accept(ModItems.nanoReactor(suit));
+                    }
                     if (suit.deployType() == DeployType.SUITCASE) {
                         output.accept(SuitcaseItem.fresh(suit));
                     }

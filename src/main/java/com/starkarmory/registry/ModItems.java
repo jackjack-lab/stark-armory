@@ -1,5 +1,8 @@
 package com.starkarmory.registry;
 
+import net.minecraft.world.item.ItemStack;
+import com.starkarmory.item.NanoReactorItem;
+import com.starkarmory.suit.NanoReactors;
 import net.minecraftforge.common.ForgeSpawnEggItem;
 import com.starkarmory.acheron.AcheronKind;
 import com.starkarmory.item.PortableBatteryItem;
@@ -39,6 +42,8 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModItems {
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, "starkarmory");
     private static final Map<String, EnumMap<Type, RegistryObject<SuitArmorItem>>> SUIT_PIECES = new LinkedHashMap<>();
+    /** The nanotech suits, by suit: their pieces are only for what is on the body. */
+    private static final Map<String, RegistryObject<Item>> NANO_REACTORS = new LinkedHashMap<>();
     public static final List<RegistryObject<Item>> SPAWN_EGGS = new ArrayList<>();
     /** Shell and spots, in the order of AcheronKind. */
     private static final int[][] EGGS = {{0x4A4E58, 0x4A8476}, {0x7E482E, 0x4A4E58}, {0x4A8476, 0xC45CFF}, {0x1E1F26, 0xC45CFF}, {0x7E482E, 0xFF8A20}, {0x1E1F26, 0xE2C4FF}, {0xCEC6B6, 0xC45CFF}};
@@ -88,6 +93,15 @@ public final class ModItems {
         return SUIT_PIECES.get(def.id()).get(type).get();
     }
 
+    public static Item nanoReactor(SuitDefinition def) {
+        return NANO_REACTORS.get(def.id()).get();
+    }
+
+    /** What a suit is shown as in lists: its helmet, or its reactor. */
+    public static ItemStack icon(SuitDefinition def) {
+        return new ItemStack(NanoReactors.applies(def) ? nanoReactor(def) : piece(def, Type.HELMET));
+    }
+
     public static Map<String, EnumMap<Type, RegistryObject<SuitArmorItem>>> suitPieces() {
         return Collections.unmodifiableMap(SUIT_PIECES);
     }
@@ -105,6 +119,9 @@ public final class ModItems {
             }
 
             SUIT_PIECES.put(def.id(), pieces);
+            if (NanoReactors.applies(def)) {
+                NANO_REACTORS.put(def.id(), ITEMS.register("nano_reactor_" + def.id(), () -> new NanoReactorItem(def, new Properties().rarity(Rarity.EPIC))));
+            }
         }
 
         NEW_ELEMENT_REACTOR = ITEMS.register("new_element_reactor", () -> new ChestReactorItem(ChestReactor.CLEAN_LEVEL, new Properties().rarity(Rarity.EPIC)));

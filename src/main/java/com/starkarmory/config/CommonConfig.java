@@ -50,6 +50,7 @@ public final class CommonConfig {
     public static final DoubleValue PULSE_GRENADE_RADIUS;
     public static final IntValue PULSE_GRENADE_TICKS;
     public static final IntValue NANITE_REPAIR_PER_ITEM;
+    public static final DoubleValue NANO_REBUILT_AT;
     public static final IntValue RECALL_FAR_DISTANCE;
     public static final IntValue RECALL_SPAWN_DISTANCE;
     public static final IntValue OFFER_SECONDS;
@@ -264,6 +265,7 @@ public final class CommonConfig {
         }
 
         ARC_REACTOR_FAST_CHARGE = b.comment("FE per tick given to whoever stands on a reactor block").defineInRange("arcReactorFastCharge", 4000, 0, 1000000);
+        NANO_REBUILT_AT = b.comment("Share of its integrity a broken nanotech piece needs before it protects again").defineInRange("nanoRebuiltAt", 0.25, 0.01, 1.0);
         NANITE_REPAIR_PER_ITEM = b.comment("Integrity points one nanite gives back to a worn nanotech suit (self-repair)")
             .defineInRange("naniteRepairPerItem", 200, 1, 100000);
         b.pop();

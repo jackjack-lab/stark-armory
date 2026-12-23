@@ -29,7 +29,29 @@ LEVELS = {
     3: (petals, 7.6, (168, 184, 190), (140, 255, 214), lambda d, x, y: d < 2.6 or (3.3 < d < 5.6 and math.cos(6 * math.atan2(y, x)) > -0.2)),
     4: (diamond, 7.6, (92, 88, 112), (206, 170, 255), lambda d, x, y: d < 1.6 or 2.4 < d < 3.2 or 3.9 < d < 4.5 or 5.1 < d < 5.7),
 }
-for level, (shape, radius, metal, light, shines) in LEVELS.items():
+
+
+def shield(x, y):
+    """A triangle with round corners, point down."""
+    return max(abs(x) * 0.88 + y * 0.5, -y * 1.02, math.hypot(x, y) * 0.86)
+
+
+def octagon(x, y):
+    return max(abs(x), abs(y), (abs(x) + abs(y)) * 0.72)
+
+
+def drop(x, y):
+    """A ring drawn out towards the bottom."""
+    return math.hypot(x * 1.12, y - 0.9) if y > 0.9 else math.hypot(x * 1.12, (y - 0.9) * 1.08)
+
+
+# The nanotech suits: the housing has the colours of the suit.
+NANO = {
+    "mark_50": (shield, 6.7, (176, 44, 46), (190, 244, 255), lambda d, x, y: d < 1.5 or 2.3 < d < 3.1 or (3.6 < d < 4.8 and abs(x) > 1.2)),
+    "mark_85": (octagon, 7.5, (214, 164, 78), (224, 250, 255), lambda d, x, y: d < 2.0 or (2.9 < d < 4.6 and min(abs(x), abs(y)) > 0.6) or 5.2 < d < 5.8),
+    "bleeding_edge": (drop, 6.7, (190, 32, 40), (236, 250, 255), lambda d, x, y: d < 1.7 or 2.6 < d < 3.5 or (4.2 < d < 5.0 and y > 0)),
+}
+for level, (shape, radius, metal, light, shines) in {**LEVELS, **NANO}.items():
     def look(px, py):
         x, y = px - 7.5, py - 7.5
         d = shape(x, y)
@@ -41,11 +63,11 @@ for level, (shape, radius, metal, light, shines) in LEVELS.items():
         shade = 0.42 if d <= radius - 1.7 else 0.78 - 0.035 * (x + y)
         return (*(c * shade for c in metal), 255), CLEAR
 
-    name = f"entity/chest_reactor_{level}"
+    name = f"entity/nano_reactor_{level}" if level in NANO else f"entity/chest_reactor_{level}"
     save(name + ".png", N, N, lambda x, y: look(x, y)[0])
     # Drawn with additive light: black is nothing.
     save(name + "_glow.png", N, N, lambda x, y: look(x, y)[1] if look(x, y)[1][3] else (0, 0, 0, 255))
-    icon = "new_element_reactor" if level == 3 else f"chest_reactor_{level}"
+    icon = "new_element_reactor" if level == 3 else f"nano_reactor_{level}" if level in NANO else f"chest_reactor_{level}"
     save(f"item/{icon}.png", N, N, lambda x, y: look(x, y)[1] if look(x, y)[1][3] else look(x, y)[0])
 
 SHAPES = {

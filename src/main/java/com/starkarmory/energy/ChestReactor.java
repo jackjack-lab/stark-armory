@@ -1,5 +1,19 @@
 package com.starkarmory.energy;
 
+import com.starkarmory.block.entity.SuitRack;
+import com.starkarmory.recall.SuitAssembly;
+import com.starkarmory.item.SuitArmorItem;
+import com.starkarmory.suit.ModSuits;
+import com.starkarmory.suit.NanoReactors;
+import com.starkarmory.suit.SuitDefinition;
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.core.NonNullList;
+import java.util.UUID;
+import java.util.List;
+import java.util.Collections;
+import java.util.Arrays;
 import com.starkarmory.config.CommonConfig;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
@@ -36,6 +50,16 @@ public final class ChestReactor {
     /** Told by the server; zero where the config is the one that counts. */
     private int knownCapacity;
     private boolean dirty = true;
+    /** The nanotech suit this reactor is made of. */
+    @Nullable
+    private SuitDefinition nano;
+    @Nullable
+    private UUID nanoId;
+    private final NonNullList<ItemStack> pieces = NonNullList.withSize(4, ItemStack.EMPTY);
+    /** The suit as last seen outside: a piece that got lost is rebuilt from here. */
+    private final NonNullList<ItemStack> seen = NonNullList.withSize(4, ItemStack.EMPTY);
+    /** On the client copy, which has no pieces. */
+    private boolean knownOut;
 
     public int level() {
         return this.level;
@@ -87,8 +111,90 @@ public final class ChestReactor {
         this.dirty = true;
     }
 
+    @Nullable
+    public SuitDefinition nano() {
+        return this.nano;
+    }
+
+    @Nullable
+    public UUID nanoId() {
+        return this.nanoId;
+    }
+
+    /** The suit is formed or on its own somewhere: the reactor has nothing inside and cannot be taken out. */
+    public boolean out() {
+        return this.nano != null && (this.knownCapacity > 0 ? this.knownOut : this.pieces.stream().anyMatch(ItemStack::isEmpty));
+    }
+
+    public NonNullList<ItemStack> pieces() {
+        return this.pieces;
+    }
+
+    public void installNano(SuitDefinition suit, int level, int energy, int[] upgrades, UUID id, List<ItemStack> suitPieces) {
+        this.clear();
+        for (int i = 0; i < this.upgrades.length; i++) {
+            this.upgrades[i] = Mth.clamp(upgrades[i], 0, UPGRADE_TIERS);
+        }
+        this.install(level, energy);
+        this.nano = suit;
+        this.nanoId = id;
+        this.put(suitPieces);
+    }
+
+    /** No reactor at all, upgrades included. */
+    public void clear() {
+        this.install(0, 0);
+        Arrays.fill(this.upgrades, 0);
+    }
+
+    /** The very stacks that will be on the body. */
+    public NonNullList<ItemStack> takeOut() {
+        NonNullList<ItemStack> taken = NonNullList.withSize(4, ItemStack.EMPTY);
+        for (int i = 0; i < 4; i++) {
+            taken.set(i, this.pieces.get(i));
+        }
+        this.remember(taken);
+        Collections.fill(this.pieces, ItemStack.EMPTY);
+        this.dirty = true;
+        return taken;
+    }
+
+    public void put(List<ItemStack> back) {
+        for (ItemStack stack : back) {
+            if (stack.getItem() instanceof SuitArmorItem item && item.definition() == this.nano) {
+                SuitAssembly.markComplete(stack);
+                SuitArmorItem.setFaceplateOpen(stack, false);
+                this.pieces.set(SuitRack.index(item.getEquipmentSlot()), stack);
+            }
+        }
+        this.dirty = true;
+    }
+
+    public void remember(List<ItemStack> outside) {
+        for (int i = 0; i < 4; i++) {
+            this.seen.set(i, outside.get(i).copy());
+        }
+    }
+
+    public void settle() {
+        List<ItemStack> rebuilt = this.seen.stream().noneMatch(ItemStack::isEmpty) ? this.seen : NanoReactors.broken(this.nano, this.nanoId);
+        for (int i = 0; i < 4; i++) {
+            if (this.pieces.get(i).isEmpty()) {
+                this.put(List.of(rebuilt.get(i).copy()));
+            }
+        }
+    }
+
+    public int[] allUpgrades() {
+        return this.upgrades.clone();
+    }
+
     /** Puts in another reactor; upgrades stay with the body. */
     public void install(int level, int energy) {
+        this.nano = null;
+        this.nanoId = null;
+        Collections.fill(this.pieces, ItemStack.EMPTY);
+        Collections.fill(this.seen, ItemStack.EMPTY);
         this.level = Mth.clamp(level, 0, LEVELS);
         this.exhausted = false;
         this.setEnergy(energy);
@@ -175,7 +281,9 @@ public final class ChestReactor {
     }
 
     /** The client copy. */
-    public void accept(int level, int energy, int capacity, int upgrades, Power power, boolean exhausted) {
+    public void accept(int level, int energy, int capacity, int upgrades, Power power, boolean exhausted, String nano, boolean out) {
+        this.nano = ModSuits.byId(nano);
+        this.knownOut = out;
         this.level = level;
         this.knownCapacity = capacity;
         this.energy = energy;
@@ -202,7 +310,25 @@ public final class ChestReactor {
         tag.putInt("Energy", this.energy);
         tag.putIntArray("Upgrades", this.upgrades);
         tag.putBoolean("Off", this.power != Power.ON);
+        if (this.nano != null) {
+            tag.putString("Nano", this.nano.id());
+            tag.putUUID("NanoId", this.nanoId);
+            tag.put("Pieces", list(this.pieces));
+            tag.put("Seen", list(this.seen));
+        }
         return tag;
+    }
+
+    private static ListTag list(List<ItemStack> stacks) {
+        ListTag list = new ListTag();
+        stacks.forEach(stack -> list.add(stack.save(new CompoundTag())));
+        return list;
+    }
+
+    private static void read(ListTag list, NonNullList<ItemStack> into) {
+        for (int i = 0; i < into.size(); i++) {
+            into.set(i, i < list.size() ? ItemStack.of(list.getCompound(i)) : ItemStack.EMPTY);
+        }
     }
 
     public void load(CompoundTag tag) {
@@ -214,6 +340,10 @@ public final class ChestReactor {
         }
 
         this.power = tag.getBoolean("Off") ? Power.OFF : Power.ON;
+        this.nano = tag.hasUUID("NanoId") ? ModSuits.byId(tag.getString("Nano")) : null;
+        this.nanoId = this.nano == null ? null : tag.getUUID("NanoId");
+        read(tag.getList("Pieces", 10), this.pieces);
+        read(tag.getList("Seen", 10), this.seen);
         this.dirty = true;
     }
 }

@@ -1,5 +1,7 @@
 package com.starkarmory.client.recall;
 
+import com.starkarmory.energy.ChestReactor;
+import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.armory.SuitIds;
 import com.starkarmory.client.hud.HudMessages;
@@ -89,7 +91,10 @@ public final class RecallInput {
             ModNetwork.sendToServer(new RecallActionPacket(RecallActionPacket.Action.CALL_LAST));
         } else {
             Player ally = allyInSight(player);
-            if (ally == null) {
+            ChestReactor reactor = NanoReactors.reactor(player);
+            if (ally == null && reactor != null && reactor.nano() != null) {
+                ModNetwork.sendToServer(new RecallActionPacket(RecallActionPacket.Action.REMOVE_REACTOR));
+            } else if (ally == null) {
                 HudMessages.add(Component.translatable("hud.starkarmory.no_ally_in_sight"), false);
             } else {
                 ModNetwork.sendToServer(new RecallActionPacket(RecallActionPacket.Action.CALL_ALLY, null, ally.getId()));

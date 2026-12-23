@@ -139,8 +139,17 @@ final class TestSuits {
         if (suit.nanotech() && wearer instanceof ServerPlayer player) {
             StarkPlayerData.get(player).ifPresent(data -> data.reactor().install(ChestReactor.CLEAN_LEVEL, Integer.MAX_VALUE));
         }
-
         NonNullList<ItemStack> items = items(suit);
+        if (com.starkarmory.suit.NanoReactors.applies(suit) && wearer instanceof ServerPlayer player) {
+            for (EquipmentSlot slot : SuitRack.SLOTS) {
+                player.setItemSlot(slot, ItemStack.EMPTY);
+            }
+            ChestReactor reactor = com.starkarmory.suit.NanoReactors.reactor(player);
+            check(com.starkarmory.suit.NanoReactors.install(player, new ItemStack(com.starkarmory.registry.ModItems.nanoReactor(suit))), "the reactor went into the chest");
+            reactor.setEnergy(Integer.MAX_VALUE);
+            items = reactor.takeOut();
+            com.starkarmory.armory.ArmorySavedData.get(player.server).get(reactor.nanoId()).setWorn(player.getUUID(), player.level().dimension(), player.blockPosition());
+        }
 
         for (EquipmentSlot slot : SuitRack.SLOTS) {
             ItemStack stack = items.get(SuitRack.index(slot));

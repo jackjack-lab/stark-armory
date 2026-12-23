@@ -1,5 +1,6 @@
 package com.starkarmory.research;
 
+import com.starkarmory.suit.NanoReactors;
 import com.google.common.base.Suppliers;
 import com.starkarmory.registry.ModItems;
 import com.starkarmory.registry.ModTags;
@@ -30,13 +31,16 @@ public final class SuitResearch {
     public static ResearchProject project(SuitDefinition suit) {
         List<Fabrication> fabrications = new ArrayList<>();
 
-        for (Type type : Type.values()) {
+        if (NanoReactors.applies(suit)) {
+            fabrications.add(new Fabrication(() -> new ItemStack(ModItems.nanoReactor(suit)), Suppliers.memoize(() -> wholeSuit(suit, List.of()))));
+        }
+        for (Type type : NanoReactors.applies(suit) ? new Type[0] : Type.values()) {
             fabrications.add(new Fabrication(() -> new ItemStack(ModItems.piece(suit, type)), Suppliers.memoize(() -> piece(suit, type))));
         }
 
         fabrications.addAll(EXTRAS.getOrDefault(suit.id(), List.of()));
         List<ResourceLocation> requires = suit.requires().stream().map(id -> suit.location().withPath(id)).toList();
-        Supplier<ItemStack> icon = () -> new ItemStack(ModItems.piece(suit, Type.HELMET));
+        Supplier<ItemStack> icon = () -> ModItems.icon(suit);
         return new ResearchProject(
             suit.location(),
             suit,

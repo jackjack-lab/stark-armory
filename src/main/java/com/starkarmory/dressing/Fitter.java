@@ -1,5 +1,6 @@
 package com.starkarmory.dressing;
 
+import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.recall.SuitAssembly;
@@ -37,7 +38,7 @@ public final class Fitter {
     public static SuitDefinition suitOn(Player player) {
         for (EquipmentSlot slot : SuitRack.SLOTS) {
             SuitDefinition suit = SuitArmorItem.suitIn(player, slot);
-            if (suit != null) {
+            if (suit != null && !NanoReactors.applies(suit)) {
                 return suit;
             }
         }
@@ -89,7 +90,7 @@ public final class Fitter {
         ItemStack worn = stack(player, piece, suit);
         ItemStack racked = rack.get(slot);
         if (worn.isEmpty() || SuitAssembly.isComplete(worn)) {
-            if (!(racked.getItem() instanceof SuitArmorItem item) || item.definition() != suit) {
+            if (NanoReactors.worn(player) || !(racked.getItem() instanceof SuitArmorItem item) || item.definition() != suit) {
                 return false;
             }
 

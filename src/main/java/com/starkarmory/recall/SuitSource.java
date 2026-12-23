@@ -1,5 +1,8 @@
 package com.starkarmory.recall;
 
+import net.minecraft.server.level.ServerPlayer;
+import com.starkarmory.energy.ChestReactor;
+import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.block.SuitCase;
 import com.starkarmory.block.entity.HallOfArmorBlockEntity;
@@ -62,6 +65,14 @@ public record SuitSource(@Nullable NonNullList<ItemStack> items, @Nullable Vec3 
 
                 return snapshot(record, where);
             case STOWED:
+                if (NanoReactors.applies(record.suit())) {
+                    ChestReactor reactor = wearer instanceof ServerPlayer player ? NanoReactors.reactor(player) : null;
+                    if (reactor == null || !record.id().equals(reactor.nanoId()) || reactor.out()) {
+                        return null;
+                    }
+                    record.setInFlight(record.dimension(), record.pos());
+                    return new SuitSource(reactor.takeOut(), null, 0.0F, false, false, null);
+                }
                 return snapshot(record, null);
             default:
                 return null;

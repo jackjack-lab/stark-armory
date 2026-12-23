@@ -1,5 +1,6 @@
 package com.starkarmory.item;
 
+import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.data.StarkPlayerData;
 import com.starkarmory.energy.ChestReactor;
@@ -38,6 +39,12 @@ public final class ChestReactorItem extends Item {
         return new ItemStack(level == ChestReactor.CLEAN_LEVEL ? ModItems.NEW_ELEMENT_REACTOR.get() : ModItems.CHEST_REACTORS.get(level).get());
     }
 
+    public static ItemStack charged(int level, int energy) {
+        ItemStack stack = stack(level);
+        stack.getOrCreateTag().putInt(ENERGY, Math.min(energy, CommonConfig.CHEST_CAPACITY[level - 1].get()));
+        return stack;
+    }
+
     /** A reactor fresh from the bench is charged. */
     public static int energy(ItemStack stack) {
         int full = stack.getItem() instanceof ChestReactorItem item ? CommonConfig.CHEST_CAPACITY[item.level - 1].get() : 0;
@@ -71,6 +78,14 @@ public final class ChestReactorItem extends Item {
 
     public void install(ServerPlayer player, StarkPlayerData data, ItemStack stack) {
         ChestReactor reactor = data.reactor();
+        if (reactor.nano() != null) {
+            // A nanotech reactor keeps its energy and upgrades to itself.
+            ItemStack nano = NanoReactors.remove(player);
+            if (nano.isEmpty()) {
+                return;
+            }
+            SuitDamage.giveOrDrop(player, nano);
+        }
         if (reactor.level() == this.level) {
             player.displayClientMessage(Component.translatable("message.starkarmory.chest_reactor_same"), true);
             return;
@@ -80,9 +95,7 @@ public final class ChestReactorItem extends Item {
         int total = energy(stack) + reactor.energy();
         reactor.install(this.level, total);
         if (before > 0) {
-            ItemStack old = stack(before);
-            old.getOrCreateTag().putInt(ENERGY, Math.min(total - reactor.energy(), CommonConfig.CHEST_CAPACITY[before - 1].get()));
-            SuitDamage.giveOrDrop(player, old);
+            SuitDamage.giveOrDrop(player, charged(before, total - reactor.energy()));
         }
 
         if (this.level >= ChestReactor.CLEAN_LEVEL) {

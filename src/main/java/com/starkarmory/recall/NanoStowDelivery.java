@@ -1,12 +1,14 @@
 package com.starkarmory.recall;
 
+import java.util.List;
+import com.starkarmory.energy.SuitEnergy;
+import com.starkarmory.armory.ArmoryState;
+import com.starkarmory.armory.Homecoming;
+import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.block.entity.SuitRack;
-import com.starkarmory.item.NanoHousingItem;
-import com.starkarmory.suit.DeployType;
 import com.starkarmory.suit.SuitDamage;
-import com.starkarmory.suit.SuitDefinition;
 import java.util.UUID;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
@@ -98,20 +100,15 @@ public final class NanoStowDelivery extends Delivery {
         ArmorySavedData data = ArmorySavedData.get(this.level.getServer());
         ArmoryRecord record = data.get(this.recordId);
         if (record != null) {
-            record.setStowed(wearer.getUUID(), wearer.level().dimension(), wearer.blockPosition(), this.items);
-            data.changed(record);
-            SuitDefinition suit = record.suit();
-            if (suit != null && suit.deployType() != DeployType.EXTREMIS) {
-                ItemStack housing = NanoHousingItem.create(record.id(), suit);
-                if (wearer.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
-                    wearer.setItemSlot(EquipmentSlot.CHEST, housing);
-                } else {
-                    SuitDamage.giveOrDrop(wearer, housing);
-                }
+            if (NanoReactors.applies(record.suit())) {
+                Homecoming.suit(this.level.getServer(), record, this.items);
+            } else {
+                record.setStowed(wearer.getUUID(), wearer.level().dimension(), wearer.blockPosition(), this.items);
+                data.changed(record);
             }
         }
 
-        RecallFx.hud(wearer, Component.translatable("hud.starkarmory.nano_stowed"), false);
+        RecallFx.hud(wearer, Component.translatable(SuitEnergy.get(wearer) <= 0 ? "hud.starkarmory.nano_reserve" : "hud.starkarmory.nano_stowed"), false);
         this.finish();
     }
 
@@ -133,17 +130,20 @@ public final class NanoStowDelivery extends Delivery {
         if (all && wearer != null) {
             this.stow(wearer);
         } else {
+            ArmorySavedData data = ArmorySavedData.get(this.level.getServer());
+            ArmoryRecord record = data.get(this.recordId);
+            boolean nano = record != null && NanoReactors.applies(record.suit());
             for (int i = 0; i < 4; i++) {
                 ItemStack stack = this.items.get(i);
                 SuitAssembly.markComplete(stack);
-                if (this.owned[i] && wearer != null) {
+                if (nano && this.owned[i]) {
+                    Homecoming.pieces(this.level.getServer(), record.owner(), record, List.of(stack));
+                } else if (this.owned[i] && wearer != null) {
                     SuitDamage.giveOrDrop(wearer, stack);
                 }
             }
 
-            ArmorySavedData data = ArmorySavedData.get(this.level.getServer());
-            ArmoryRecord record = data.get(this.recordId);
-            if (record != null && wearer != null) {
+            if (record != null && wearer != null && record.state() != ArmoryState.STOWED) {
                 record.setLoose(wearer.level().dimension(), wearer.blockPosition());
                 data.changed(record);
             }

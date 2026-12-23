@@ -1,5 +1,6 @@
 package com.starkarmory.block.entity;
 
+import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.armory.SuitIds;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.suit.SuitDamage;
@@ -77,7 +78,7 @@ public final class SuitRack {
     }
 
     public boolean accepts(ItemStack stack) {
-        if (!(stack.getItem() instanceof SuitArmorItem item)) {
+        if (!(stack.getItem() instanceof SuitArmorItem item) || NanoReactors.applies(item.definition())) {
             return false;
         } else {
             SuitDefinition var5 = this.suit();
@@ -104,6 +105,15 @@ public final class SuitRack {
         return true;
     }
 
+    /** A nanotech reactor shows the suit it holds; also brings suits from before the reactors up to date. */
+    public void show(SuitDefinition suit, List<ItemStack> pieces) {
+        NonNullList<ItemStack> all = NanoReactors.assembled(suit, pieces);
+        for (int i = 0; i < 4; i++) {
+            this.stacks.set(i, all.get(i));
+        }
+        this.onChange.run();
+    }
+
     public List<ItemStack> takeAll() {
         List<ItemStack> taken = new ArrayList<>();
 
@@ -121,7 +131,7 @@ public final class SuitRack {
 
     public boolean dressPiece(Player player, EquipmentSlot slot) {
         ItemStack piece = this.get(slot);
-        if (piece.isEmpty()) {
+        if (piece.isEmpty() || NanoReactors.worn(player) || NanoReactors.isPiece(piece)) {
             return false;
         }
 
@@ -150,7 +160,7 @@ public final class SuitRack {
 
     public boolean undressPiece(Player player, EquipmentSlot slot, SuitDefinition suit) {
         ItemStack worn = player.getItemBySlot(slot);
-        if (worn.getItem() instanceof SuitArmorItem item && item.definition() == suit && this.get(slot).isEmpty()) {
+        if (worn.getItem() instanceof SuitArmorItem item && !NanoReactors.applies(suit) && item.definition() == suit && this.get(slot).isEmpty()) {
             this.stacks.set(index(slot), worn);
             player.setItemSlot(slot, ItemStack.EMPTY);
             this.onChange.run();

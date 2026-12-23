@@ -1,5 +1,7 @@
 package com.starkarmory.recall;
 
+import com.starkarmory.energy.ChestReactor;
+import com.starkarmory.suit.NanoReactors;
 import java.util.List;
 import net.minecraft.core.GlobalPos;
 import com.starkarmory.suit.PlatformSuits;
@@ -17,7 +19,6 @@ import com.starkarmory.config.CommonConfig;
 import com.starkarmory.data.StarkPlayerData;
 import com.starkarmory.entity.MechEntity;
 import com.starkarmory.entity.SuitShellEntity;
-import com.starkarmory.item.NanoHousingItem;
 import com.starkarmory.item.RecallBraceletsItem;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.item.SuitcaseItem;
@@ -52,17 +53,16 @@ public final class RecallService {
     public static void callLast(ServerPlayer player) {
         ArmorySavedData data = ArmorySavedData.get(player.server);
         ArmoryRecord worn = data.get(SuitIds.wornWhole(player));
-        if (worn != null && worn.owner().equals(player.getUUID()) && worn.suit() != null && isNano(worn.suit())) {
+        ChestReactor reactor = NanoReactors.reactor(player);
+        ArmoryRecord own = reactor == null || reactor.nano() == null ? null : data.get(reactor.nanoId());
+        if (worn != null && worn.suit() != null && isNano(worn.suit()) && (worn.owner().equals(player.getUUID()) || NanoReactors.applies(worn.suit()))) {
+            // Whatever is left in the reactor: the nanites always have enough of their own to come back.
             stow(player, worn);
+        } else if (own != null && !reactor.out()) {
+            formOwn(player, own);
+        } else if (own != null && own.state() == ArmoryState.SHELL) {
+            call(player, own.id(), null);
         } else {
-            ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-            if (chest.getItem() instanceof NanoHousingItem) {
-                ArmoryRecord housed = data.get(SuitIds.get(chest));
-                if (housed != null && housed.owner().equals(player.getUUID()) && housed.state() == ArmoryState.STOWED) {
-                    formFromHousing(player, housed);
-                    return;
-                }
-            }
 
             UUID last = lastSuit(player, data);
             if (last == null) {
@@ -73,7 +73,29 @@ public final class RecallService {
         }
     }
 
-    private static void formFromHousing(ServerPlayer player, ArmoryRecord record) {
+    /** A nanotech suit that is in a case with its reactor, or standing somewhere: first the reactor goes into the chest. */
+    private static void bring(ServerPlayer player, ArmoryRecord record, SuitDefinition suit) {
+        ChestReactor reactor = NanoReactors.reactor(player);
+        if (reactor == null || reactor.out()) {
+            NanoReactors.say(player, "nano_compress_first");
+            return;
+        }
+        SuitSource source = SuitSource.take(player.server, player, record, false);
+        if (source == null) {
+            RecallFx.say(player, "message.starkarmory.suit_unreachable_loose");
+            return;
+        }
+        if (source.feet() != null) {
+            RecallGesture.point(player, source.feet().add(0.0, 1.0, 0.0));
+        }
+        if (NanoReactors.install(player, NanoReactors.pack(suit, source.items()))) {
+            ArmoryRecord installed = ArmorySavedData.get(player.server).get(reactor.nanoId());
+            formOwn(player, installed);
+        }
+    }
+
+    /** The suit runs out of the reactor in the player's own chest. */
+    private static void formOwn(ServerPlayer player, ArmoryRecord record) {
         SuitDefinition suit = record.suit();
         if (suit != null) {
             if (DeliveryManager.isBusy(record.id())) {
@@ -82,9 +104,11 @@ public final class RecallService {
                 RecallFx.say(player, "message.starkarmory.leave_mech_first");
             } else if (!SuitPowerHandler.strongEnough(player, suit)) {
                 RecallFx.say(player, "message.starkarmory.reactor_too_weak", CommonConfig.NANOTECH_LEVEL.get());
-            } else if (!formNano(player, player, record, suit, player.serverLevel())) {
-                RecallFx.say(player, "message.starkarmory.suit_unreachable_loose");
-            } else {
+            } else if (NanoReactors.undress(player)) {
+                if (!formNano(player, player, record, suit, player.serverLevel())) {
+                    RecallFx.say(player, "message.starkarmory.suit_unreachable_loose");
+                    return;
+                }
                 ArmorySavedData.get(player.server).changed(record);
                 StarkPlayerData.get(player).ifPresent(stark -> stark.setLastSuit(record.id()));
                 RecallFx.hud(player, Component.translatable("hud.starkarmory.nano_forming", Component.translatable(suit.translationKey())), false);
@@ -98,6 +122,20 @@ public final class RecallService {
         SuitDefinition suit = record == null ? null : record.suit();
         if (record != null && suit != null && record.owner().equals(caller.getUUID())) {
             LivingEntity wearer = ally != null ? ally : caller;
+            if (NanoReactors.applies(suit) && ally == null && record.state().recallable() && !DeliveryManager.isBusy(recordId) && !NanoReactors.worn(caller)) {
+                ChestReactor reactor = NanoReactors.reactor(caller);
+                if (reactor == null || !recordId.equals(reactor.nanoId())) {
+                    bring(caller, record, suit);
+                    return;
+                }
+                if (record.state() == ArmoryState.STOWED) {
+                    formOwn(caller, record);
+                    return;
+                }
+                if (!NanoReactors.undress(caller)) {
+                    return;
+                }
+            }
             boolean bracelets = suit.deployType() == DeployType.AUTOCATCH && RecallBraceletsItem.carries(caller);
             if (!RecallImplant.has(caller) && !bracelets) {
                 RecallFx.say(caller, "message.starkarmory.implant_required");
@@ -110,6 +148,8 @@ public final class RecallService {
                         ? "message.starkarmory.suit_already_worn"
                         : "message.starkarmory.suit_unreachable_" + record.state().name().toLowerCase(Locale.ROOT)
                 );
+            } else if (NanoReactors.worn(wearer)) {
+                RecallFx.say(caller, "message.starkarmory.nano_compress_first");
             } else if (record.state() == ArmoryState.STOWED && !record.heldBy(wearer.getUUID())) {
                 RecallFx.say(caller, "message.starkarmory.suit_unreachable_stowed");
             } else if (SuitAccess.drivenMech(wearer) != null) {
@@ -338,6 +378,8 @@ public final class RecallService {
                 PlatformSuits.refuse(player, true);
             } else if (record == null || suit == null || !record.owner().equals(player.getUUID())) {
                 RecallFx.say(player, "message.starkarmory.suit_not_registered");
+            } else if (NanoReactors.applies(suit)) {
+                stow(player, record);
             } else if (!DeliveryManager.isBusy(record.id())) {
                 if (record.home() == null) {
                     RecallFx.say(player, "message.starkarmory.suit_no_home");
@@ -410,6 +452,11 @@ public final class RecallService {
             return;
         }
 
+        ChestReactor reactor = NanoReactors.reactor(player);
+        if (next.carriesReactor() && reactor != null && reactor.out()) {
+            NanoReactors.say(player, "nano_compress_first");
+            return;
+        }
         SuitShellEntity previous = stepOut(player);
         if (previous == null) {
             RecallFx.say(player, "message.starkarmory.suit_jump_blocked");

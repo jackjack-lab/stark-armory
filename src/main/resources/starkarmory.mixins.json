@@ -4,7 +4,12 @@
   "package": "com.starkarmory.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "starkarmory.refmap.json",
-  "mixins": ["ChunkMapMixin", "TrackedEntityMixin"],
+  "mixins": [
+    "ChunkMapMixin",
+    "TrackedEntityMixin",
+    "ServerGamePacketMixin",
+    "SlotMixin"
+  ],
   "client": [],
   "injectors": {
     "defaultRequire": 1

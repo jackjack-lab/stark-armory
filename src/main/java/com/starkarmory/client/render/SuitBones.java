@@ -160,22 +160,6 @@ public final class SuitBones {
         return false;
     }
 
-    public static void reactorOnly(BakedGeoModel model) {
-        resetBelowRoots(model);
-        bone(model, "chest", chest -> {
-            chest.setHidden(true);
-            chest.setChildrenHidden(false);
-
-            for (GeoBone child : chest.getChildBones()) {
-                if (!child.getName().equals("reactor")) {
-                    child.setHidden(true);
-                }
-            }
-        });
-        bone(model, "right_arm", b -> b.setHidden(true));
-        bone(model, "left_arm", b -> b.setHidden(true));
-    }
-
     private static void showTree(GeoBone bone) {
         bone.setHidden(false);
 

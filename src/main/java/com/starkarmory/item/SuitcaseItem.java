@@ -1,5 +1,6 @@
 package com.starkarmory.item;
 
+import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.SuitIds;
@@ -123,6 +124,10 @@ public class SuitcaseItem extends Item {
         } else {
             NonNullList<ItemStack> pieces = pieces(stack);
             UUID recordId = SuitIds.common(pieces);
+            if (NanoReactors.worn(player)) {
+                NanoReactors.say(player, "nano_compress_first");
+                return InteractionResult.FAIL;
+            }
             if (DeliveryManager.isBusy(recordId)) {
                 return InteractionResult.FAIL;
             }

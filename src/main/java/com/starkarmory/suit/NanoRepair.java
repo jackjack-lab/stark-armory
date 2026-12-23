@@ -32,8 +32,8 @@ public final class NanoRepair {
                 float worstRatio = 1.0F;
 
                 for (ItemStack piece : player.getInventory().armor) {
-                    if (piece.getItem() instanceof SuitArmorItem && !SuitIntegrity.isDamaged(piece)) {
-                        float ratio = SuitIntegrity.ratio(piece);
+                    if (piece.getItem() instanceof SuitArmorItem && (NanoReactors.isPiece(piece) || !SuitIntegrity.isDamaged(piece))) {
+                        float ratio = (float)SuitIntegrity.stored(piece) / Math.max(1, SuitIntegrity.max(piece));
                         if (ratio < worstRatio) {
                             worst = piece;
                             worstRatio = ratio;
@@ -45,12 +45,15 @@ public final class NanoRepair {
                 int own = worst.isEmpty() ? 0 : Math.min(REPAIR_NANITES, NaniteReserve.free(suit, chest));
                 if (own > 0) {
                     NaniteReserve.use(suit, chest, own);
-                    SuitIntegrity.set(worst, Math.min(SuitIntegrity.max(worst), SuitIntegrity.get(worst) + own * INTEGRITY_PER_NANITE));
+                    SuitIntegrity.set(worst, Math.min(SuitIntegrity.max(worst), SuitIntegrity.stored(worst) + own * INTEGRITY_PER_NANITE));
                     player.serverLevel().sendParticles(NANITE_DUST, player.getX(), player.getY() + 1.0, player.getZ(), 6, 0.3, 0.5, 0.3, 0.0);
                 } else if (!worst.isEmpty() && takeNanite(player)) {
-                    int repaired = Math.min(SuitIntegrity.max(worst), SuitIntegrity.get(worst) + CommonConfig.NANITE_REPAIR_PER_ITEM.get());
+                    int repaired = Math.min(SuitIntegrity.max(worst), SuitIntegrity.stored(worst) + CommonConfig.NANITE_REPAIR_PER_ITEM.get());
                     SuitIntegrity.set(worst, repaired);
                     player.serverLevel().sendParticles(NANITE_DUST, player.getX(), player.getY() + 1.0, player.getZ(), 10, 0.3, 0.5, 0.3, 0.0);
+                }
+                if (NanoReactors.isPiece(worst)) {
+                    NanoReactors.repaired(worst);
                 }
             }
         }

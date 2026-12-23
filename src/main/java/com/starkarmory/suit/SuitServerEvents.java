@@ -56,6 +56,7 @@ public final class SuitServerEvents {
                 AbilityManager.tick(player, data);
             });
             NanoRepair.tick(player);
+            NanoReactors.tick(player);
         }
     }
 

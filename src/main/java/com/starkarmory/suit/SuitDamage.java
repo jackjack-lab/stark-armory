@@ -76,7 +76,12 @@ public final class SuitDamage {
                 SuitIntegrity.set(stack, remaining);
             } else {
                 SuitIntegrity.setDamaged(stack, true);
-                detach(player, slot);
+                if (NanoReactors.isPiece(stack)) {
+                    // Nanites do not fall off: the piece stays, but protects nothing until it is rebuilt.
+                    ModNetwork.sendToPlayer(player, new HudMessagePacket(Component.translatable("hud.starkarmory.nano_piece_down", stack.getHoverName()), true));
+                } else {
+                    detach(player, slot);
+                }
             }
         }
     }
@@ -92,7 +97,7 @@ public final class SuitDamage {
     public static void ejectDamaged(ServerPlayer player) {
         for (EquipmentSlot slot : ARMOR_SLOTS) {
             ItemStack stack = player.getItemBySlot(slot);
-            if (stack.getItem() instanceof SuitArmorItem && SuitIntegrity.isDamaged(stack)) {
+            if (stack.getItem() instanceof SuitArmorItem && !NanoReactors.isPiece(stack) && SuitIntegrity.isDamaged(stack)) {
                 detach(player, slot);
             }
         }

@@ -717,15 +717,18 @@
         {
           "id": "nano",
           "title": "Armature nanotech",
-          "icon": "starkarmory:nano_housing",
+          "icon": "starkarmory:nano_reactor_mark_50",
           "content": [
-            "Le armature nanotech, cioè Mk50, Mk85 e Bleeding Edge, vivono dentro un **reattore Arc nanotech** che porti sul petto.",
-            "- La prima volta indossala a mano e registrala.",
-            "- Tocca {key:key.starkarmory.recall}: i naniti rientrano e nello slot della corazza resta il reattore.",
-            "- Con il reattore nello slot della corazza, tocca {key:key.starkarmory.recall}: i naniti escono e ricoprono il corpo partendo dal petto. Per questo non servono nemmeno gli impianti.",
+            "Le armature nanotech, cioè Mk50, Mk85 e Bleeding Edge, esistono solo come **reattore**: dentro ci sono l'armatura, i naniti, l'energia, i danni e i potenziamenti.",
+            "- Tieni premuto il tasto destro con il reattore in mano: si installa nel petto e quello che avevi torna nell'inventario.",
+            "- Tocca {key:key.starkarmory.recall}: i naniti escono e ricoprono il corpo partendo dal petto. Toccalo ancora: rientrano, anche a energia zero.",
+            "- Un'altra armatura indossata va prima nell'inventario: se non c'è posto, la formazione non parte.",
+            "- Accovacciati e tocca {key:key.starkarmory.recall} per togliere il reattore. Si toglie e si cambia solo ad armatura compressa.",
             "---",
-            "- {key:key.starkarmory.faceplate} ritira o riforma tutto il casco.",
-            "- Ogni due secondi il pezzo più consumato mangia un nanite dall'inventario e si ripara. Un pezzo staccato va comunque alla stazione di riparazione."
+            "- Ad armatura formata i suoi pezzi non si possono sfilare. {key:key.starkarmory.faceplate} ritira o riforma tutto il casco.",
+            "- Se muori, l'armatura torna nel reattore, che ti resta nel petto. Se la lasci di guardia, il reattore è vuoto finché non rientra.",
+            "- Messo in una teca o sulla giostra, il reattore mostra l'armatura formata.",
+            "- Ogni due secondi i naniti riparano il pezzo più consumato. Uno distrutto resta al suo posto ma non protegge finché non è ricostruito."
           ]
         },
         {

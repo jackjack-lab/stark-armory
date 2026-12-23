@@ -1,5 +1,6 @@
 package com.starkarmory.armory;
 
+import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.entity.ShellMode;
@@ -35,6 +36,11 @@ public final class DeathReturn {
     /** Last of all, so a death prevented by someone else changes nothing; still before the body drops its items. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && NanoReactors.worn(player)) {
+            // Never lost and never in a case: back into the reactor, whatever the config says about the others.
+            DeliveryManager.entityGone(player);
+            NanoReactors.onDeath(player);
+        }
         if (event.getEntity() instanceof ServerPlayer player && CommonConfig.SUITS_RETURN_ON_DEATH.get()) {
             DeliveryManager.entityGone(player);
             Tally tally = new Tally();
@@ -126,7 +132,7 @@ public final class DeathReturn {
 
     private static void send(ServerPlayer player, @Nullable ArmoryRecord record, NonNullList<ItemStack> items, Tally tally) {
         if (record != null && Homecoming.suit(player.server, record, items)) {
-            tally.cases++;
+            tally.cases += record.state() == ArmoryState.STOWED ? 0 : 1;
         } else {
             if (record == null) {
                 Homecoming.pieces(player.server, player.getUUID(), null, items);

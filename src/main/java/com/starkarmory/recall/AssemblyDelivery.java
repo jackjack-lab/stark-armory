@@ -1,5 +1,7 @@
 package com.starkarmory.recall;
 
+import com.starkarmory.armory.SuitIds;
+import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.ability.AbilityTuning;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
@@ -7,7 +9,6 @@ import com.starkarmory.armory.Homecoming;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.entity.SuitPieceEntity;
-import com.starkarmory.item.NanoHousingItem;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.network.IncomingPiecesPacket;
 import com.starkarmory.network.ModNetwork;
@@ -218,7 +219,12 @@ public final class AssemblyDelivery extends Delivery {
     }
 
     private void returnOld(LivingEntity wearer, ItemStack old) {
-        if (!old.isEmpty() && !NanoHousingItem.holds(old, this.recordId)) {
+        if (NanoReactors.isPiece(old)) {
+            ArmoryRecord other = ArmorySavedData.get(this.level.getServer()).get(SuitIds.get(old));
+            if (other != null) {
+                Homecoming.pieces(this.level.getServer(), other.owner(), other, List.of(old));
+            }
+        } else if (!old.isEmpty()) {
             giveBack(wearer, old);
         }
     }

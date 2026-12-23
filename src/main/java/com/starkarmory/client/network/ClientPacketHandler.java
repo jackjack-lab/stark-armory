@@ -99,7 +99,7 @@ public final class ClientPacketHandler {
         if (mc.level != null && mc.level.getEntity(packet.entityId()) instanceof Player player) {
             StarkPlayerData.get(player).ifPresent(data -> {
                 SuitBlackout.changed(player, data.reactor().power(), packet.power());
-                data.reactor().accept(packet.level(), packet.energy(), packet.capacity(), packet.upgrades(), packet.power(), packet.exhausted());
+                data.reactor().accept(packet.level(), packet.energy(), packet.capacity(), packet.upgrades(), packet.power(), packet.exhausted(), packet.nano(), packet.out());
             });
         }
     }

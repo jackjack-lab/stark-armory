@@ -138,9 +138,9 @@ public final class VisualCheck {
         server(tick, p -> {
             strip(p);
             SuitDefinition suit = TestSuits.suit("mark_50");
-            DeliveryManager.start(new AssemblyDelivery(
-                p.serverLevel(), null, p, p.getUUID(), suit, TestSuits.items(suit), AssemblyDelivery.Style.NANO, Map.of(), false
-            ));
+            com.starkarmory.suit.NanoReactors.reactor(p).install(3, 100000);
+            com.starkarmory.suit.NanoReactors.install(p, new ItemStack(com.starkarmory.registry.ModItems.nanoReactor(suit)));
+            com.starkarmory.recall.RecallService.callLast(p);
         });
     }
 
@@ -823,6 +823,115 @@ public final class VisualCheck {
         shoot(t + 48, "helmet_hud_shut");
     }
 
+    /** Looks at the player from around: 0 is from the front, 90 from the side. */
+    private static void around(int tick, float angle, double height, double distance) {
+        at(tick, () -> {
+            var eye = new net.minecraft.world.entity.decoration.ArmorStand(MC.level, 0.0, 0.0, 0.0);
+            net.minecraft.world.phys.Vec3 out = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, MC.player.yBodyRot + angle).scale(distance);
+            net.minecraft.world.phys.Vec3 at = MC.player.position().add(out).add(0.0, height, 0.0);
+            eye.moveTo(at.x, at.y - eye.getEyeHeight(), at.z, MC.player.yBodyRot + angle + 180.0F, (float)Math.toDegrees(Math.atan2(height - 1.15, distance)));
+            eye.yHeadRot = eye.yHeadRotO = eye.getYRot();
+            MC.options.setCameraType(CameraType.FIRST_PERSON);
+            MC.setCameraEntity(eye);
+        });
+    }
+
+    private static void skin(int tick, boolean slim, boolean jacket) {
+        at(tick, () -> {
+            MC.options.toggleModelPart(net.minecraft.world.entity.player.PlayerModelPart.JACKET, jacket);
+            try {
+                var info = MC.getConnection().getPlayerInfo(MC.player.getUUID());
+                var model = info.getClass().getDeclaredField("skinModel");
+                model.setAccessible(true);
+                model.set(info, slim ? "slim" : "default");
+                var textures = info.getClass().getDeclaredField("textureLocations");
+                textures.setAccessible(true);
+                ((Map<Object, Object>)textures.get(info)).put(
+                    com.mojang.authlib.minecraft.MinecraftProfileTexture.Type.SKIN, new net.minecraft.resources.ResourceLocation("textures/entity/player/" + (slim ? "slim/kai" : "wide/kai") + ".png")
+                );
+            } catch (ReflectiveOperationException e) {
+                com.starkarmory.StarkArmory.LOGGER.warn("skin", e);
+            }
+        });
+    }
+
+    /** The reactor in the chest: alone on every kind of body, on its way to the armor, under a chestplate, in the inventory. */
+    private static void chest() {
+        server(1, p -> {
+            strip(p);
+            p.getInventory().clearContent();
+            p.setGameMode(GameType.CREATIVE);
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            p.serverLevel().setDayTime(6000L);
+            p.teleportTo(p.serverLevel(), 0.5, -60.0, 0.5, 0.0F, 0.0F);
+            com.starkarmory.suit.NanoReactors.reactor(p).install(3, 1000000);
+        });
+        at(2, () -> {
+            MC.options.fov().set(30);
+            MC.options.hideGui = true;
+        });
+        int t = 10;
+        for (boolean slim : new boolean[]{false, true}) {
+            for (boolean jacket : new boolean[]{false, true}) {
+                skin(t, slim, jacket);
+                String name = "chest_" + (slim ? "slim" : "wide") + (jacket ? "_jacket" : "");
+                around(t + 4, 0.0F, 1.2, 1.9);
+                shoot(t + 6, name + "_front");
+                around(t + 8, 62.0F, 1.15, 1.9);
+                shoot(t + 10, name + "_side");
+                around(t + 12, 45.0F, 0.6, 1.9);
+                shoot(t + 14, name + "_below");
+                t += 18;
+            }
+        }
+        String[] kinds = {"1", "2", "4", "mark_50", "mark_85", "bleeding_edge"};
+        for (String kind : kinds) {
+            server(t, p -> {
+                com.starkarmory.suit.NanoReactors.reactor(p).install(kind.length() == 1 ? Integer.parseInt(kind) : 3, 10000000);
+                if (kind.length() > 1) {
+                    com.starkarmory.suit.NanoReactors.install(p, new ItemStack(com.starkarmory.registry.ModItems.nanoReactor(TestSuits.suit(kind))));
+                    p.getInventory().clearContent();
+                }
+            });
+            around(t + 6, 40.0F, 1.25, 1.9);
+            shoot(t + 8, "chest_kind_" + kind);
+            t += 12;
+        }
+        server(t, p -> p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE)));
+        shoot(t + 6, "chest_plate");
+        at(t + 8, () -> {
+            MC.setCameraEntity(MC.player);
+            MC.options.hideGui = false;
+        });
+        server(t + 9, p -> {
+            p.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+            p.setGameMode(GameType.SURVIVAL);
+            p.getInventory().clearContent();
+        });
+        at(t + 14, () -> {
+            MC.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(MC.player));
+            shot = "chest_inventory";
+        });
+        at(t + 20, () -> MC.player.closeContainer());
+        t += 24;
+        around(t, 55.0F, 1.2, 2.6);
+        server(t + 2, com.starkarmory.recall.RecallService::callLast);
+        for (int i = 0; i < 6; i++) {
+            shoot(t + 3 + i * 2, "chest_form_" + i);
+        }
+        shoot(t + 45, "chest_formed");
+        server(t + 47, com.starkarmory.recall.RecallService::callLast);
+        for (int i = 0; i < 6; i++) {
+            shoot(t + 53 + i * 4, "chest_melt_" + i);
+        }
+        shoot(t + 82, "chest_stowed");
+        at(t + 84, () -> {
+            MC.setCameraEntity(MC.player);
+            MC.options.fov().set(70);
+        });
+    }
+
     private static void gadgets() {
         net.minecraft.core.BlockPos base = new net.minecraft.core.BlockPos(0, -60, 200);
         server(1, p -> {
@@ -1040,6 +1149,10 @@ public final class VisualCheck {
             return;
         }
 
+        if ("chest".equals(wanted)) {
+            chest();
+            return;
+        }
         if ("helmet".equals(wanted)) {
             helmet();
             return;

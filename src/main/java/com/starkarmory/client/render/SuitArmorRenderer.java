@@ -130,6 +130,9 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
             return;
         }
 
+        if (this.cuts != null && hologram == 0 && this.cuts[SuitPiece.CHEST.ordinal()] != null && bone.getName().equals("reactor") && ChestReactorLayer.replaces(this.getCurrentEntity())) {
+            return;
+        }
         SuitPiece piece = this.cuts == null || hologram != 0 ? null : SuitBones.pieceOf(bone.getName());
         if (piece == null) {
             super.renderRecursively(

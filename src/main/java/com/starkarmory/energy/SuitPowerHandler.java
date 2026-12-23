@@ -45,7 +45,7 @@ public final class SuitPowerHandler {
     public static boolean strongEnough(Player player, SuitDefinition suit) {
         return !suit.nanotech()
             || player.getAbilities().instabuild
-            || StarkPlayerData.get(player).map(data -> data.reactor().level() >= CommonConfig.NANOTECH_LEVEL.get()).orElse(false);
+            || StarkPlayerData.get(player).map(data -> data.reactor().level() >= CommonConfig.NANOTECH_LEVEL.get() || data.reactor().nano() == suit).orElse(false);
     }
 
     public static void tick(ServerPlayer player, StarkPlayerData data) {
