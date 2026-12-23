@@ -3,6 +3,8 @@ package com.starkarmory.block.entity;
 import com.starkarmory.armory.ArmoryHalls;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.SuitRegistration;
+import com.starkarmory.block.HallGallery;
+import com.starkarmory.block.SuitCase;
 import com.starkarmory.energy.BlockEnergy;
 import com.starkarmory.energy.SuitEnergy;
 import com.starkarmory.item.SuitArmorItem;
@@ -12,7 +14,6 @@ import com.starkarmory.suit.SuitDefinition;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.Direction.Plane;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -82,8 +83,8 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
     }
 
     private void shareEnergy(Level level) {
-        for (Direction direction : Plane.HORIZONTAL) {
-            if (level.getBlockEntity(this.worldPosition.relative(direction)) instanceof HallOfArmorBlockEntity other) {
+        for (BlockPos next : HallGallery.touching(level, this.worldPosition)) {
+            if (level.getBlockEntity(next) instanceof HallOfArmorBlockEntity other) {
                 int total = this.energy.getEnergyStored() + other.energy.getEnergyStored();
                 int half = total / 2;
                 this.energy.set(total - half);
@@ -92,14 +93,24 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
         }
     }
 
+    public boolean big() {
+        return this.getBlockState().getBlock() instanceof SuitCase suitCase && suitCase.big();
+    }
+
     public InteractionResult use(Player player, InteractionHand hand) {
         this.ensureValidated();
         if (player instanceof ServerPlayer owner && this.level != null) {
-            ArmorySavedData.get(owner.server).hallOwner(GlobalPos.of(this.level.dimension(), this.worldPosition), owner.getUUID());
+            ArmorySavedData.get(owner.server).hallOwner(GlobalPos.of(this.level.dimension(), this.worldPosition), owner.getUUID(), this.big());
         }
 
         ItemStack held = player.getItemInHand(hand);
-        if (held.getItem() instanceof SuitArmorItem) {
+        if (held.getItem() instanceof SuitArmorItem item) {
+            // Mechs already standing in a slim case from before stay there; new ones need the big one.
+            if (item.definition().mech() != this.big() && this.rack.isEmpty()) {
+                player.displayClientMessage(Component.translatable(this.big() ? "message.starkarmory.case_only_mechs" : "message.starkarmory.case_too_small"), true);
+                return InteractionResult.CONSUME;
+            }
+
             if (this.rack.insert(held)) {
                 this.clank();
                 return InteractionResult.SUCCESS;
@@ -117,7 +128,7 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
                     return InteractionResult.SUCCESS;
                 } else {
                     if (this.rack.isEmpty()) {
-                        if (this.rack.undress(player) > 0) {
+                        if (!this.big() && this.rack.undress(player) > 0) {
                             this.clank();
                         } else {
                             player.displayClientMessage(Component.translatable("message.starkarmory.case_nothing_to_store"), true);
@@ -236,6 +247,6 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
 
     @Override
     public AABB getRenderBoundingBox() {
-        return new AABB(this.worldPosition).expandTowards(0.0, 1.0, 0.0);
+        return this.big() ? new AABB(this.worldPosition).inflate(1.0, 0.0, 1.0).expandTowards(0.0, 2.0, 0.0) : new AABB(this.worldPosition).expandTowards(0.0, 1.0, 0.0);
     }
 }

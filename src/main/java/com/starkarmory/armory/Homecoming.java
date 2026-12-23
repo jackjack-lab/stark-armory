@@ -46,7 +46,7 @@ public final class Homecoming {
             return true;
         }
 
-        for (GlobalPos hall : ArmorySavedData.get(server).hallsOf(record.owner())) {
+        for (GlobalPos hall : ArmorySavedData.get(server).hallsOf(record.owner(), record.suit() != null && record.suit().mech())) {
             if (!hall.equals(record.home()) && place(server, record, hall, items)) {
                 return true;
             }
@@ -89,7 +89,7 @@ public final class Homecoming {
 
         record.setHall(at.dimension(), at.pos(), items);
         data.changed(record);
-        data.hallChanged(at, hall.rack());
+        data.hallChanged(at, hall.rack(), hall.big());
         return true;
     }
 

@@ -2,7 +2,7 @@ package com.starkarmory.recall;
 
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.Homecoming;
-import com.starkarmory.block.HallOfArmorBlock;
+import com.starkarmory.block.SuitCase;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.NonNullList;
@@ -42,11 +42,11 @@ public final class CaseReturn {
     public static Vec3 displayFeet(ServerLevel level, GlobalPos home, Vec3 from, double maxDistance) {
         if (home.dimension().equals(level.dimension()) && level.isLoaded(home.pos())) {
             BlockState state = level.getBlockState(home.pos());
-            if (!(state.getBlock() instanceof HallOfArmorBlock)) {
+            if (!(state.getBlock() instanceof SuitCase)) {
                 return null;
             }
 
-            Vec3 feet = new Vec3(home.pos().getX() + 0.5, home.pos().getY() + 0.125, home.pos().getZ() + 0.5);
+            Vec3 feet = new Vec3(home.pos().getX() + 0.5, home.pos().getY() + 0.0625, home.pos().getZ() + 0.5);
             return feet.distanceTo(from) < maxDistance ? feet : null;
         } else {
             return null;
@@ -55,7 +55,7 @@ public final class CaseReturn {
 
     public static float displayYaw(ServerLevel level, GlobalPos home) {
         BlockState state = level.getBlockState(home.pos());
-        return state.getBlock() instanceof HallOfArmorBlock ? state.getValue(HallOfArmorBlock.FACING).toYRot() : 0.0F;
+        return SuitCase.yaw(state);
     }
 
     public static Vec3 offTowards(ServerLevel level, GlobalPos home, Vec3 from, double distance) {

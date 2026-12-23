@@ -20,6 +20,7 @@ import com.starkarmory.suit.SuitIntegrity;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.gametest.framework.GameTest;
@@ -34,7 +35,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -56,7 +59,7 @@ public final class DeathTests {
 
     private static HallOfArmorBlockEntity hall(ServerLevel level, BlockPos pos, ServerPlayer owner) {
         level.setBlock(pos, ModBlocks.HALL_OF_ARMOR.get().defaultBlockState(), 18);
-        ArmorySavedData.get(level.getServer()).hallOwner(GlobalPos.of(level.dimension(), pos), owner.getUUID());
+        ArmorySavedData.get(level.getServer()).hallOwner(GlobalPos.of(level.dimension(), pos), owner.getUUID(), false);
         return (HallOfArmorBlockEntity)level.getBlockEntity(pos);
     }
 
@@ -181,7 +184,7 @@ public final class DeathTests {
         SuitDeposit entry = data.depositOf(player.getUUID()).get(0);
         ArmorySavedData reloaded = ArmorySavedData.load(data.save(new CompoundTag()));
         check(in(reloaded.depositOf(player.getUUID()).get(0).pieces(), second.id()) == 4, "the deposit is not saved");
-        check(reloaded.hallsOf(player.getUUID()).size() == 2, "the cases are not saved");
+        check(reloaded.hallsOf(player.getUUID(), false).size() == 2, "the cases are not saved");
         check(!DepositTerminal.claim(player, entry.id(), false), "took a suit without a tablet");
         for (ServerPlayer each : new ServerPlayer[]{player, stranger}) {
             each.getInventory().add(new ItemStack(ModItems.ARMORY_TABLET.get()));
@@ -209,7 +212,7 @@ public final class DeathTests {
             BlockPos far = new BlockPos(30000 + 64 * index++, 100, 30000);
             GlobalPos at = GlobalPos.of(dimension, far);
             check(!level.isLoaded(far), "the far chunk is loaded");
-            ArmorySavedData.get(player.server).hallOwner(at, player.getUUID());
+            ArmorySavedData.get(player.server).hallOwner(at, player.getUUID(), false);
             ArmoryRecord record = wear(player, "mark_7", at);
             ArmoryRecord late = wear(player, "mark_4", at);
             for (EquipmentSlot slot : SuitRack.SLOTS) {
@@ -279,6 +282,54 @@ public final class DeathTests {
         helper.getLevel().setBlockEntity(again);
         again.ensureValidated();
         check(in(again.rack().stacks(), record.id()) == 3, "after reload: " + in(again.rack().stacks(), record.id()));
+        done(helper, player);
+    }
+
+    /** The mech goes to the big case even if a slim one is free; the big case feeds from any side and breaks as one. */
+    @GameTest(template = "empty")
+    public static void mechsLiveInTheBigCase(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = pilot(helper);
+        HallOfArmorBlockEntity slim = hall(level, spot(helper, 0), player);
+        BlockPos base = spot(helper, 0).above(20);
+        ModBlocks.MECH_CASE.get().build(level, base, Direction.WEST);
+        ArmorySavedData.get(player.server).hallOwner(GlobalPos.of(level.dimension(), base), player.getUUID(), true);
+        HallOfArmorBlockEntity big = (HallOfArmorBlockEntity)level.getBlockEntity(base);
+        int parts = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(base.offset(-1, 0, -1), base.offset(1, 2, 1))) {
+            BlockState state = level.getBlockState(pos);
+            check(state.is(ModBlocks.MECH_CASE.get()), "no part at " + pos.subtract(base));
+            check(ModBlocks.MECH_CASE.get().basePos(state, pos).equals(base), "part " + pos.subtract(base) + " points elsewhere");
+            parts++;
+        }
+
+        check(parts == 27, "parts: " + parts);
+        level.getBlockEntity(base.offset(1, 0, -1)).getCapability(ForgeCapabilities.ENERGY, Direction.EAST).ifPresent(energy -> energy.receiveEnergy(1000, false));
+        check(big.energy().getEnergyStored() == 1000, "energy through a side: " + big.energy().getEnergyStored());
+
+        NonNullList<ItemStack> items = TestSuits.items(TestSuits.suit("mark_44"));
+        ArmoryRecord record = register(player, items, "mark_44");
+        SuitShellEntity mech = SuitShellEntity.forSuit(level, TestSuits.suit("mark_44"), items, player.position(), 0.0F, record.id(), player.getUUID());
+        record.setShell(mech.getUUID(), level.dimension(), mech.blockPosition(), items);
+        level.addFreshEntity(mech);
+        die(player, false);
+        check(slim.rack().isEmpty(), "the mech is in the slim case");
+        whole(big, record, "the big case");
+
+        level.destroyBlock(base.offset(-1, 2, 1), true);
+        for (BlockPos pos : BlockPos.betweenClosed(base.offset(-1, 0, -1), base.offset(1, 2, 1))) {
+            check(level.getBlockState(pos).isAir(), "left standing: " + pos.subtract(base));
+        }
+
+        int dropped = 0;
+        for (Entity entity : level.getAllEntities()) {
+            if (entity instanceof ItemEntity item && item.getItem().is(ModBlocks.MECH_CASE.get().asItem()) && item.blockPosition().closerThan(base, 6.0)) {
+                dropped += item.getItem().getCount();
+            }
+        }
+
+        check(dropped == 1, "cases dropped: " + dropped);
+        check(count(player, record.id()) == 4, "pieces of the mech: " + count(player, record.id()));
         done(helper, player);
     }
 

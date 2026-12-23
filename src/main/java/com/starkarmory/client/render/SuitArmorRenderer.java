@@ -24,6 +24,8 @@ import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
     private static final ResourceLocation HOLOGRAM_TEXTURE = StarkArmory.id("textures/misc/hologram.png");
     private static int hologram;
+    private static boolean displayed;
+    private static float armShift;
     private static final float CHAMELEON_STRENGTH = 0.75F;
     @Nullable
     private NanoFormation.Cut[] cuts;
@@ -31,6 +33,16 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
     private String onlyArm;
     /** Set while the crack layer draws: nanites that are still moving have no cracks. */
     boolean drawingCracks;
+
+    /** Until endDisplay every suit is drawn at rest, with the arms this many pixels closer to the body. */
+    public static void beginDisplay(float shift) {
+        displayed = true;
+        armShift = shift;
+    }
+
+    public static void endDisplay() {
+        displayed = false;
+    }
 
     public SuitArmorRenderer() {
         super(new SuitArmorModel());
@@ -55,6 +67,17 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
     ) {
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
         SuitBones.resetBelowRoots(model);
+        if (displayed) {
+            // An armor stand spreads its arms and has its head and legs a pixel off.
+            for (GeoBone root : new GeoBone[]{this.head, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg, this.rightBoot, this.leftBoot}) {
+                if (root != null) {
+                    float side = root == this.rightArm ? armShift : (root == this.leftArm ? -armShift : 0.0F);
+                    root.updateRotation(0.0F, 0.0F, 0.0F);
+                    root.updatePosition(side, 0.0F, 0.0F);
+                }
+            }
+        }
+
         ItemStack stack = this.getCurrentStack();
         EquipmentSlot slot = this.getCurrentSlot();
         if (stack != null && slot != null) {

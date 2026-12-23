@@ -5,6 +5,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -22,25 +23,23 @@ public final class HallGallery {
 
     public static List<HallOfArmorBlockEntity> cases(Level level, BlockPos start) {
         List<HallOfArmorBlockEntity> found = new ArrayList<>();
-        BlockState startState = level.getBlockState(start);
-        if (!(startState.getBlock() instanceof HallOfArmorBlock)) {
+        BlockPos first = baseAt(level, start);
+        if (first == null) {
             return found;
         }
 
         Deque<BlockPos> queue = new ArrayDeque<>();
         Set<BlockPos> seen = new HashSet<>();
-        BlockPos first = HallOfArmorBlock.lowerPos(startState, start);
         queue.add(first);
         seen.add(first);
 
-        while (!queue.isEmpty() && found.size() < 64) {
+        while (!queue.isEmpty() && found.size() < MAX_CASES) {
             BlockPos pos = queue.poll();
             if (level.getBlockEntity(pos) instanceof HallOfArmorBlockEntity hall) {
                 found.add(hall);
 
-                for (Direction direction : Plane.HORIZONTAL) {
-                    BlockPos next = pos.relative(direction);
-                    if (seen.add(next) && level.isLoaded(next) && level.getBlockState(next).getBlock() instanceof HallOfArmorBlock) {
+                for (BlockPos next : touching(level, pos)) {
+                    if (seen.add(next)) {
                         queue.add(next);
                     }
                 }
@@ -50,13 +49,40 @@ public final class HallGallery {
         return found;
     }
 
+    /** The cases standing side by side with this one. */
+    public static Set<BlockPos> touching(Level level, BlockPos base) {
+        Set<BlockPos> cases = new LinkedHashSet<>();
+        if (level.getBlockState(base).getBlock() instanceof SuitCase suitCase) {
+            int reach = suitCase.big() ? 1 : 0;
+            for (Direction direction : Plane.HORIZONTAL) {
+                for (int along = -reach; along <= reach; along++) {
+                    BlockPos next = baseAt(level, base.relative(direction, reach + 1).relative(direction.getClockWise(), along));
+                    if (next != null) {
+                        cases.add(next);
+                    }
+                }
+            }
+        }
+
+        return cases;
+    }
+
+    @Nullable
+    private static BlockPos baseAt(Level level, BlockPos pos) {
+        if (!level.isLoaded(pos)) {
+            return null;
+        }
+
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof SuitCase suitCase ? suitCase.basePos(state, pos) : null;
+    }
+
     @Nullable
     public static BlockPos adjacentCase(Level level, BlockPos pos) {
         for (Direction direction : Direction.values()) {
-            BlockPos next = pos.relative(direction);
-            BlockState state = level.getBlockState(next);
-            if (state.getBlock() instanceof HallOfArmorBlock) {
-                return HallOfArmorBlock.lowerPos(state, next);
+            BlockPos base = baseAt(level, pos.relative(direction));
+            if (base != null) {
+                return base;
             }
         }
 

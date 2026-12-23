@@ -52,7 +52,7 @@ Sessioni: A = 3, 11, 4, Hall. B = 6, 7, 8. C = 1, 2, 5, giostra. D = 10, 12. E =
 - [x] 3. Sparo dal palmo. Causa: tremolio voluto in `RecallHand`, angoli uguali all'arco in `ActionPoses.reach`, inclinazione del corpo ignorata, palmo calcolato dagli occhi. Il braccio si calcola nello spazio del corpo; luce e colpo partono dallo stesso punto.
 - [x] 11. Suoni di volo. Causa: tono legato alla velocita' grezza di ogni tick, volume che salta con lo stato, loop dal volume irregolare. Un controllore per tuta con tre strati smorzati.
 - [x] 4. Morte. Teca di casa, poi altra teca libera, poi deposito (`DEPOSIT` in fondo all'enum). Indice delle teche in SavedData. Vale anche con keepInventory.
-- [ ] 9b. Hall. Causa: pavimento 2 + tuta 30,9 pixel su 32. Ingombro reale, posa propria, scala minima 0,85, teca 3x3 per i mech, galleria di controllo.
+- [x] 9b. Hall. Causa: pavimento 2 + tuta 30,9 pixel su 32. Ingombro reale, posa propria, scala minima 0,85, teca 3x3 per i mech, galleria di controllo.
 
 ### Note per le sessioni dopo
 - B: l'energia passa gia' tutta da `SuitEnergy.reactor`; i livelli dei blocchi reattore sono 2 e vanno portati a 4 convertendo quelli esistenti.

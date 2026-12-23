@@ -98,16 +98,18 @@ public final class ArmorySavedData extends SavedData {
         }
     }
 
-    public void hallOwner(GlobalPos at, UUID owner) {
+    public void hallOwner(GlobalPos at, UUID owner, boolean big) {
         Hall hall = this.halls.computeIfAbsent(at, k -> new Hall());
+        hall.big = big;
         if (hall.owner == null) {
             hall.owner = owner;
             this.setDirty();
         }
     }
 
-    public void hallChanged(GlobalPos at, SuitRack rack) {
+    public void hallChanged(GlobalPos at, SuitRack rack, boolean big) {
         Hall hall = this.halls.computeIfAbsent(at, k -> new Hall());
+        hall.big = big;
         ArmoryRecord inside = this.inHall(at);
         hall.foreign = !rack.isEmpty() && inside == null;
         if (hall.owner == null && inside != null) {
@@ -123,8 +125,8 @@ public final class ArmorySavedData extends SavedData {
         }
     }
 
-    public List<GlobalPos> hallsOf(UUID owner) {
-        return this.halls.entrySet().stream().filter(e -> owner.equals(e.getValue().owner)).map(Map.Entry::getKey).toList();
+    public List<GlobalPos> hallsOf(UUID owner, boolean big) {
+        return this.halls.entrySet().stream().filter(e -> owner.equals(e.getValue().owner) && e.getValue().big == big).map(Map.Entry::getKey).toList();
     }
 
     public List<GlobalPos> hallsIn(ResourceKey<Level> dimension, ChunkPos chunk) {
@@ -173,6 +175,7 @@ public final class ArmorySavedData extends SavedData {
         UUID owner;
         /** Holds something that is no registered suit. */
         boolean foreign;
+        boolean big;
     }
 
     public void changed(ArmoryRecord record) {
@@ -202,6 +205,7 @@ public final class ArmorySavedData extends SavedData {
             CompoundTag entry = new CompoundTag();
             entry.put("At", pos);
             entry.putBoolean("Foreign", hall.foreign);
+            entry.putBoolean("Big", hall.big);
             if (hall.owner != null) {
                 entry.putUUID("Owner", hall.owner);
             }
@@ -241,6 +245,7 @@ public final class ArmorySavedData extends SavedData {
                 GlobalPos.CODEC.parse(NbtOps.INSTANCE, entry.get("At")).result().ifPresent(at -> {
                     Hall hall = new Hall();
                     hall.foreign = entry.getBoolean("Foreign");
+                    hall.big = entry.getBoolean("Big");
                     hall.owner = entry.hasUUID("Owner") ? entry.getUUID("Owner") : null;
                     data.halls.put(at, hall);
                 });
@@ -249,7 +254,7 @@ public final class ArmorySavedData extends SavedData {
             // A world from before the list existed: the homes of the suits are the cases known for sure.
             for (ArmoryRecord record : data.records.values()) {
                 if (record.home() != null) {
-                    data.hallOwner(record.home(), record.owner());
+                    data.hallOwner(record.home(), record.owner(), false);
                 }
             }
         }

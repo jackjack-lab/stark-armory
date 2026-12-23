@@ -398,6 +398,10 @@
             "- Clic destro a mano vuota: indossi l'armatura esposta.",
             "- Accovacciato, a mano vuota, con la teca vuota: ci riponi l'armatura che indossi.",
             "- Accovacciato, a mano vuota, con un'armatura completa in teca: la **registri** (servono gli impianti).",
+            "- I mech (Mark XXXVIII, XLIV, XLVIII e Iron Monger) stanno solo nella {item:starkarmory:mech_case}, grande 3x3x3 blocchi: cresce davanti a te e si rompe tutta insieme.",
+            {
+              "recipe": "starkarmory:mech_case"
+            },
             "---",
             "Ogni teca ha una riserva di energia che ricarica la corazza esposta. Le teche affiancate si dividono l'energia: basta un reattore Arc accanto a una di loro per alimentare tutta la galleria.",
             "Un'armatura registrata parte dalla sua teca quando la chiami e ci torna in volo quando la rimandi alla Hall.",

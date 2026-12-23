@@ -152,6 +152,15 @@ public final class ModRecipeProvider extends RecipeProvider {
             .define('A', net.minecraft.world.item.Items.ARMOR_STAND)
             .unlockedBy("has_titanium", has(ModTags.Items.INGOTS_TITANIUM))
             .save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.MECH_CASE.get())
+            .pattern("HTH")
+            .pattern("TPT")
+            .pattern("HTH")
+            .define('H', ModBlocks.HALL_OF_ARMOR.get())
+            .define('T', ModTags.Items.INGOTS_TITANIUM)
+            .define('P', ModItems.ALLOY_PLATE.get())
+            .unlockedBy("has_hall_of_armor", has(ModBlocks.HALL_OF_ARMOR.get()))
+            .save(out);
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, ModBlocks.REPAIR_STATION.get())
             .pattern(" H ")
             .pattern("SAS")

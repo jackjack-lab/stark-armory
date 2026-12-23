@@ -70,7 +70,10 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
-        event.registerReloadListener((ResourceManagerReloadListener)manager -> NanoFront.clear());
+        event.registerReloadListener((ResourceManagerReloadListener)manager -> {
+            NanoFront.clear();
+            com.starkarmory.client.render.block.SuitFit.clear();
+        });
     }
 
     @SubscribeEvent

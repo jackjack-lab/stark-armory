@@ -1,7 +1,7 @@
 package com.starkarmory.recall;
 
 import com.starkarmory.armory.ArmoryRecord;
-import com.starkarmory.block.HallOfArmorBlock;
+import com.starkarmory.block.SuitCase;
 import com.starkarmory.block.entity.HallOfArmorBlockEntity;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.config.CommonConfig;
@@ -30,8 +30,8 @@ public record SuitSource(@Nullable NonNullList<ItemStack> items, @Nullable Vec3 
                 if (hall != null) {
                     BlockPos pos = record.pos();
                     BlockState state = there.getBlockState(pos);
-                    float yaw = state.getBlock() instanceof HallOfArmorBlock ? state.getValue(HallOfArmorBlock.FACING).toYRot() : 0.0F;
-                    Vec3 feet = new Vec3(pos.getX() + 0.5, pos.getY() + 0.125, pos.getZ() + 0.5);
+                    float yaw = SuitCase.yaw(state);
+                    Vec3 feet = new Vec3(pos.getX() + 0.5, pos.getY() + 0.0625, pos.getZ() + 0.5);
                     boolean near = sameDim && feet.distanceTo(wearer.position()) <= far;
                     NonNullList<ItemStack> items = NonNullList.withSize(4, ItemStack.EMPTY);
 

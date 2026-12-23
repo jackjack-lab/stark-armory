@@ -1,6 +1,6 @@
 package com.starkarmory.armory;
 
-import com.starkarmory.block.HallOfArmorBlock;
+import com.starkarmory.block.SuitCase;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.recall.DeliveryManager;
 import java.util.ArrayList;
@@ -36,7 +36,11 @@ public final class ArmoryHalls {
             }
         }
 
-        data.hallChanged(GlobalPos.of(dim, pos.immutable()), rack);
+        data.hallChanged(GlobalPos.of(dim, pos.immutable()), rack, big(level, pos));
+    }
+
+    private static boolean big(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).getBlock() instanceof SuitCase suitCase && suitCase.big();
     }
 
     /** First tick of a case after its chunk loaded: the record decides, because the suit may have come or gone in the meantime. */
@@ -70,7 +74,7 @@ public final class ArmoryHalls {
             data.changed(back);
         }
 
-        data.hallChanged(GlobalPos.of(dim, pos), rack);
+        data.hallChanged(GlobalPos.of(dim, pos), rack, big(level, pos));
 
         for (ArmoryRecord homeless : here) {
             homeless.setLoose(dim, pos);
@@ -80,7 +84,7 @@ public final class ArmoryHalls {
 
     /** The case disappeared without being broken (another mod, a deleted chunk): suits booked in it go elsewhere. */
     public static void checkMissing(ServerLevel level, GlobalPos at) {
-        if (level.isLoaded(at.pos()) && !(level.getBlockState(at.pos()).getBlock() instanceof HallOfArmorBlock)) {
+        if (level.isLoaded(at.pos()) && !(level.getBlockState(at.pos()).getBlock() instanceof SuitCase)) {
             ArmorySavedData data = ArmorySavedData.get(level.getServer());
             data.hallGone(at);
 

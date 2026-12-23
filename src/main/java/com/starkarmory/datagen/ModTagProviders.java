@@ -40,6 +40,7 @@ public final class ModTagProviders {
                     ModBlocks.STARK_WORKBENCH.get(),
                     ModBlocks.ARC_REACTOR.get(),
                     ModBlocks.HALL_OF_ARMOR.get(),
+                    ModBlocks.MECH_CASE.get(),
                     ModBlocks.REPAIR_STATION.get(),
                     ModBlocks.GANTRY.get(),
                     ModBlocks.JARVIS_CORE.get()

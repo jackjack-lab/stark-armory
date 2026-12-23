@@ -30,6 +30,7 @@ public final class ModBlockLoot extends BlockLootSubProvider {
             ModBlocks.ARC_REACTOR.get(),
             ModBlocks.REPAIR_STATION.get(),
             ModBlocks.GANTRY.get(),
+            ModBlocks.MECH_CASE.get(),
             ModBlocks.JARVIS_CORE.get()
         }) {
             this.dropSelf(block);

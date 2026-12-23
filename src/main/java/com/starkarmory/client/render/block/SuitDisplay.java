@@ -1,8 +1,10 @@
 package com.starkarmory.client.render.block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.client.render.SuitArmorRenderer;
+import com.starkarmory.suit.SuitDefinition;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -50,6 +52,27 @@ public final class SuitDisplay {
 
         for (EquipmentSlot slot : SuitRack.SLOTS) {
             display.setItemSlot(slot, ItemStack.EMPTY);
+        }
+    }
+
+    /** The suit at rest, arms at its sides, inside the walls of its case. The pose is at the middle of the floor. */
+    public static void renderInCase(
+        Level level, SuitDefinition suit, SuitFit.Room room, Function<EquipmentSlot, ItemStack> pieces, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light
+    ) {
+        SuitFit fit = SuitFit.of(suit, room);
+        if (fit != null) {
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
+            pose.scale(fit.scale(), fit.scale(), fit.scale());
+            pose.translate(fit.offset().x / 16.0F, fit.offset().y / 16.0F, fit.offset().z / 16.0F);
+            SuitArmorRenderer.beginDisplay(fit.armShift());
+
+            try {
+                render(level, pieces, 180.0F, partialTick, pose, buffers, light);
+            } finally {
+                SuitArmorRenderer.endDisplay();
+                pose.popPose();
+            }
         }
     }
 

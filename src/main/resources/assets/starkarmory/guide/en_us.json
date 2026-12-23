@@ -398,6 +398,10 @@
             "- Right-click with an empty hand: you put on the suit on display.",
             "- Sneaking, empty-handed, at an empty case: you store the suit you are wearing.",
             "- Sneaking, empty-handed, with a complete suit in the case: you **register** it (implants needed).",
+            "- Mechs (Mark XXXVIII, XLIV, XLVIII and Iron Monger) only fit the {item:starkarmory:mech_case}, 3x3x3 blocks big: it grows away from you and breaks as one.",
+            {
+              "recipe": "starkarmory:mech_case"
+            },
             "---",
             "Every case has an energy store that charges the chestplate on display. Side-by-side cases share their energy: one Arc Reactor next to one of them powers the whole gallery.",
             "A registered suit leaves its case when you call it and flies back there when you send it home.",

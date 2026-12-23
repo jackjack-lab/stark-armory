@@ -1,0 +1,56 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "starkarmory:block/mech_case_part"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "side": "1",
+        "layer": "1",
+        "depth": "1"
+      },
+      "apply": {
+        "model": "starkarmory:block/mech_case"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "side": "1",
+        "layer": "1",
+        "depth": "1"
+      },
+      "apply": {
+        "model": "starkarmory:block/mech_case",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "side": "1",
+        "layer": "1",
+        "depth": "1"
+      },
+      "apply": {
+        "model": "starkarmory:block/mech_case",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "side": "1",
+        "layer": "1",
+        "depth": "1"
+      },
+      "apply": {
+        "model": "starkarmory:block/mech_case",
+        "y": 270
+      }
+    }
+  ]
+}

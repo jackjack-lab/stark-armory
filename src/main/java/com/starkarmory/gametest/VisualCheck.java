@@ -265,10 +265,76 @@ public final class VisualCheck {
         ));
     }
 
+    /** Every suit in its case, five at a time from the front and one row from the side; the log has the measures. STARK_GALLERY=hall. */
+    private static void hall() {
+        java.util.List<SuitDefinition> slim = com.starkarmory.suit.ModSuits.all().stream().filter(suit -> !suit.mech()).toList();
+        java.util.List<SuitDefinition> mechs = com.starkarmory.suit.ModSuits.all().stream().filter(SuitDefinition::mech).toList();
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.setGameMode(GameType.SPECTATOR);
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(6000L);
+            level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+            for (int i = 0; i < slim.size(); i++) {
+                // Rows of five, one behind the other, far enough apart for the camera.
+                net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(i % 5, -60, 100 + i / 5 * 8);
+                var state = com.starkarmory.registry.ModBlocks.HALL_OF_ARMOR.get().defaultBlockState();
+                level.setBlock(pos, state, 2);
+                level.setBlock(pos.above(), state.setValue(com.starkarmory.block.HallOfArmorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 3);
+                fill(level, pos, slim.get(i));
+            }
+
+            for (int i = 0; i < mechs.size(); i++) {
+                net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(40 + 4 * i, -60, 100);
+                com.starkarmory.registry.ModBlocks.MECH_CASE.get().build(level, pos, net.minecraft.core.Direction.NORTH);
+                fill(level, pos, mechs.get(i));
+            }
+        });
+        at(3, () -> {
+            MC.options.hideGui = true;
+            MC.options.setCameraType(CameraType.FIRST_PERSON);
+        });
+        int t = 30;
+        for (int row = 0; row * 5 < slim.size(); row++) {
+            stand(t, 2.5, 100 + row * 8 - 2.9, 0.0F);
+            shoot(t + 14, String.format("hall_%02d", row));
+            t += 16;
+        }
+
+        stand(t, -1.6, 97.8, -48.0F);
+        shoot(t + 14, "hall_side");
+        stand(t + 16, 46.5, 92.5, 0.0F);
+        shoot(t + 40, "hall_mechs");
+        stand(t + 42, 36.0, 95.0, -45.0F);
+        shoot(t + 56, "hall_mechs_side");
+        at(t + 57, () -> com.starkarmory.suit.ModSuits.all().forEach(suit -> {
+            var room = suit.mech() ? com.starkarmory.client.render.block.SuitFit.Room.BIG : com.starkarmory.client.render.block.SuitFit.Room.SLIM;
+            var fit = com.starkarmory.client.render.block.SuitFit.of(suit, room);
+            com.starkarmory.StarkArmory.LOGGER.info("CASE {} {} scale {} arms {} size {} shown {}", fit.fits(room) ? "ok" : "OUT", suit.id(), fit.scale(), fit.armShift(), fit.size(), fit.shown());
+        }));
+    }
+
+    private static void fill(ServerLevel level, net.minecraft.core.BlockPos pos, SuitDefinition suit) {
+        var hall = (com.starkarmory.block.entity.HallOfArmorBlockEntity)level.getBlockEntity(pos);
+        NonNullList<ItemStack> items = TestSuits.items(suit);
+        for (EquipmentSlot slot : com.starkarmory.block.entity.SuitRack.SLOTS) {
+            hall.rack().set(slot, items.get(com.starkarmory.block.entity.SuitRack.index(slot)));
+        }
+    }
+
+    private static void stand(int tick, double x, double z, float yaw) {
+        server(tick, p -> p.teleportTo(p.serverLevel(), x, -60.6, z, yaw, 0.0F));
+    }
+
     private static void script() {
         String wanted = System.getenv("STARK_GALLERY");
         if ("aim".equals(wanted)) {
             aim();
+            return;
+        }
+
+        if ("hall".equals(wanted)) {
+            hall();
             return;
         }
 

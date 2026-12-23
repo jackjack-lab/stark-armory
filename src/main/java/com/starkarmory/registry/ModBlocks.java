@@ -4,6 +4,7 @@ import com.starkarmory.block.ArcReactorBlock;
 import com.starkarmory.block.ContainmentBarsBlock;
 import com.starkarmory.block.GantryBlock;
 import com.starkarmory.block.HallOfArmorBlock;
+import com.starkarmory.block.MechCaseBlock;
 import com.starkarmory.block.JarvisCoreBlock;
 import com.starkarmory.block.RepairStationBlock;
 import com.starkarmory.block.StarkWorkbenchBlock;
@@ -57,6 +58,9 @@ public final class ModBlocks {
     public static final RegistryObject<GantryBlock> GANTRY = block("gantry", () -> new GantryBlock(machine().noOcclusion()));
     public static final RegistryObject<JarvisCoreBlock> JARVIS_CORE = block("jarvis_core", () -> new JarvisCoreBlock(machine().lightLevel(s -> 9)));
     public static final RegistryObject<HallOfArmorBlock> HALL_OF_ARMOR = registerHall();
+    public static final RegistryObject<MechCaseBlock> MECH_CASE = block(
+        "mech_case", () -> new MechCaseBlock(machine().noOcclusion().lightLevel(s -> 8).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
+    );
     public static final RegistryObject<ContainmentBarsBlock> CONTAINMENT_BARS = BLOCKS.register(
         "containment_bars", () -> new ContainmentBarsBlock(Properties.copy(Blocks.IRON_BARS).strength(-1.0F, 3600000.0F).noLootTable().noOcclusion())
     );

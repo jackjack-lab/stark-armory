@@ -37,7 +37,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
-public class HallOfArmorBlock extends BaseEntityBlock {
+public class HallOfArmorBlock extends BaseEntityBlock implements SuitCase {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     public static final BooleanProperty LEFT = BooleanProperty.create("left");
@@ -59,6 +59,21 @@ public class HallOfArmorBlock extends BaseEntityBlock {
         return state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
     }
 
+    @Override
+    public BlockPos basePos(BlockState state, BlockPos pos) {
+        return lowerPos(state, pos);
+    }
+
+    @Override
+    public Direction front(BlockState state) {
+        return state.getValue(FACING);
+    }
+
+    @Override
+    public boolean big() {
+        return false;
+    }
+
     @Nullable
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
@@ -74,7 +89,7 @@ public class HallOfArmorBlock extends BaseEntityBlock {
         BlockPos above = pos.above();
         level.setBlock(above, this.connect(state.setValue(HALF, DoubleBlockHalf.UPPER), level, above), 3);
         if (placer instanceof ServerPlayer owner) {
-            ArmorySavedData.get(owner.server).hallOwner(GlobalPos.of(level.dimension(), pos.immutable()), owner.getUUID());
+            ArmorySavedData.get(owner.server).hallOwner(GlobalPos.of(level.dimension(), pos.immutable()), owner.getUUID(), false);
         }
     }
 

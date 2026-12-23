@@ -21,7 +21,10 @@ public final class ModBlockEntities {
         "arc_reactor", () -> Builder.of(ArcReactorBlockEntity::new, ModBlocks.ARC_REACTOR.get()).build(null)
     );
     public static final RegistryObject<BlockEntityType<HallOfArmorBlockEntity>> HALL_OF_ARMOR = BLOCK_ENTITIES.register(
-        "hall_of_armor", () -> Builder.of(HallOfArmorBlockEntity::new, ModBlocks.HALL_OF_ARMOR.get()).build(null)
+        "hall_of_armor", () -> Builder.of(HallOfArmorBlockEntity::new, ModBlocks.HALL_OF_ARMOR.get(), ModBlocks.MECH_CASE.get()).build(null)
+    );
+    public static final RegistryObject<BlockEntityType<com.starkarmory.block.entity.CasePartBlockEntity>> CASE_PART = BLOCK_ENTITIES.register(
+        "case_part", () -> Builder.of(com.starkarmory.block.entity.CasePartBlockEntity::new, ModBlocks.MECH_CASE.get()).build(null)
     );
     public static final RegistryObject<BlockEntityType<RepairStationBlockEntity>> REPAIR_STATION = BLOCK_ENTITIES.register(
         "repair_station", () -> Builder.of(RepairStationBlockEntity::new, ModBlocks.REPAIR_STATION.get()).build(null)
