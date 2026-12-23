@@ -1,5 +1,7 @@
 package com.starkarmory.block.entity;
 
+import com.starkarmory.energy.WirelessReceiver;
+import com.starkarmory.energy.WirelessGrid;
 import com.starkarmory.energy.BlockEnergy;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.menu.RepairStationMenu;
@@ -30,7 +32,7 @@ import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class RepairStationBlockEntity extends StarkBlockEntity implements MenuProvider, DropsContents {
+public class RepairStationBlockEntity extends StarkBlockEntity implements MenuProvider, DropsContents, WirelessReceiver {
     public static final int PIECE = 0;
     public static final int MATERIAL = 1;
     public static final int CAPACITY = 100000;
@@ -220,5 +222,22 @@ public class RepairStationBlockEntity extends StarkBlockEntity implements MenuPr
         super.invalidateCaps();
         this.energyCapability.invalidate();
         this.itemCapability.invalidate();
+    }
+
+    @Override
+    public int receiveWireless(int amount) {
+        return this.energy.add(amount);
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        WirelessGrid.join(this.level, this);
+    }
+
+    @Override
+    public void setRemoved() {
+        WirelessGrid.leave(this.level, this);
+        super.setRemoved();
     }
 }

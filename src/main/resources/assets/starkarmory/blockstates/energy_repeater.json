@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "starkarmory:block/energy_repeater"
+    },
+    "lit=true": {
+      "model": "starkarmory:block/energy_repeater_on"
+    }
+  }
+}

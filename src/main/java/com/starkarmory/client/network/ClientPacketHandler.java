@@ -1,5 +1,7 @@
 package com.starkarmory.client.network;
 
+import com.starkarmory.network.GadgetSyncPacket;
+import com.starkarmory.client.hud.ClientGadgets;
 import net.minecraft.world.entity.player.Player;
 import com.starkarmory.network.ChestReactorPacket;
 import com.starkarmory.data.StarkPlayerData;
@@ -83,6 +85,10 @@ public final class ClientPacketHandler {
                 data.reactor().accept(packet.level(), packet.energy(), packet.capacity(), packet.upgrades(), packet.power(), packet.exhausted());
             });
         }
+    }
+
+    public static void gadgets(GadgetSyncPacket packet) {
+        ClientGadgets.accept(packet.trials(), packet.scramble());
     }
 
     public static void remoteView(int shellId) {

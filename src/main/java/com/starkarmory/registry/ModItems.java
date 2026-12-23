@@ -1,5 +1,11 @@
 package com.starkarmory.registry;
 
+import com.starkarmory.item.PortableBatteryItem;
+import com.starkarmory.item.PulseGrenadeItem;
+import com.starkarmory.item.HelperDroneItem;
+import com.starkarmory.item.ScanGlassesItem;
+import com.starkarmory.item.PulseGloveItem;
+import com.starkarmory.gadget.Gadget;
 import com.starkarmory.item.ArmoryTabletItem;
 import com.starkarmory.item.BlueprintItem;
 import com.starkarmory.item.NanoHousingItem;
@@ -35,6 +41,7 @@ public final class ModItems {
     /** By level; the third is the reactor with the new element, which keeps its old name. */
     public static final Map<Integer, RegistryObject<Item>> CHEST_REACTORS = new LinkedHashMap<>();
     public static final List<RegistryObject<Item>> REACTOR_UPGRADES = new ArrayList<>();
+    public static final Map<Gadget, RegistryObject<Item>> GADGETS = new LinkedHashMap<>();
     public static final RegistryObject<Item> RECALL_IMPLANT;
     public static final RegistryObject<Item> RECALL_BRACELETS;
     public static final RegistryObject<Item> NANO_HOUSING;
@@ -58,6 +65,10 @@ public final class ModItems {
     public static final RegistryObject<Item> ARMORY_TABLET;
 
     private ModItems() {
+    }
+
+    private static void gadget(Gadget gadget, java.util.function.Function<Properties, Item> factory) {
+        GADGETS.put(gadget, ITEMS.register(gadget.id(), () -> factory.apply(new Properties().rarity(Rarity.UNCOMMON))));
     }
 
     private static RegistryObject<Item> material(String name) {
@@ -110,6 +121,11 @@ public final class ModItems {
             }
         }
 
+        gadget(Gadget.PULSE_GLOVE, PulseGloveItem::new);
+        gadget(Gadget.SCAN_GLASSES, ScanGlassesItem::new);
+        gadget(Gadget.HELPER_DRONE, HelperDroneItem::new);
+        gadget(Gadget.PULSE_GRENADE, PulseGrenadeItem::new);
+        gadget(Gadget.PORTABLE_BATTERY, PortableBatteryItem::new);
         RECALL_IMPLANT = ITEMS.register("recall_implant", () -> new RecallImplantItem(new Properties().rarity(Rarity.RARE)));
         RECALL_BRACELETS = ITEMS.register("recall_bracelets", () -> new RecallBraceletsItem(new Properties().rarity(Rarity.RARE)));
         NANO_HOUSING = ITEMS.register("nano_housing", () -> new NanoHousingItem(new Properties().rarity(Rarity.EPIC)));

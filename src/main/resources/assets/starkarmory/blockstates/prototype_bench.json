@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "starkarmory:block/prototype_bench"
+    },
+    "facing=east": {
+      "model": "starkarmory:block/prototype_bench",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "starkarmory:block/prototype_bench",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starkarmory:block/prototype_bench",
+      "y": 270
+    }
+  }
+}

@@ -11,6 +11,8 @@
     "starkarmory:repair_station",
     "starkarmory:gantry",
     "starkarmory:jarvis_core",
-    "starkarmory:mech_case"
+    "starkarmory:mech_case",
+    "starkarmory:energy_repeater",
+    "starkarmory:prototype_bench"
   ]
 }

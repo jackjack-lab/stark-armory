@@ -102,6 +102,17 @@
 - `SuitFit` misura i vertici del modello, centra, riduce a 0,85 (uguale per tutte, cosi' le teste combaciano) e accosta le braccia al corpo.
 - La teca per mech e' di 27 blocchi: la tuta sta nel blocco centrale del pavimento, l'energia entra da qualunque lato.
 
+## Energia (`energy/ChestReactor`, `SuitPowerHandler`, `ReactorGroup`, `WirelessGrid`)
+- Chi consuma o riceve energia da un giocatore usa `SuitEnergy.xxx(LivingEntity)`: sceglie da solo tra mech guidato, reattore nel petto e batteria della tuta.
+- `SuitCapabilities.of` risponde "niente" a tuta spenta. Per sapere cosa c'e' addosso si usano `mounted` e `wornSuit`.
+- Un gruppo di reattori vive solo in memoria: ogni blocco salva la sua parte uguale, quindi chunk scaricati e blocchi rotti non perdono e non duplicano.
+- `ReactorShapes` taglia il mucchio guardando solo le posizioni: prima il volume piu' grande, poi il piu' compatto, poi l'angolo piu' basso.
+- Per ricevere energia senza fili basta implementare `WirelessReceiver` e iscriversi a `WirelessGrid`.
+
+## Gadget (`gadget/Gadget`, `GadgetTrials`)
+- I collaudi contano per giocatore e per progetto, non per oggetto. `attempt` decide se l'uso riesce; i guasti non fanno mai danno.
+- La granata a impulso spegne tutto cio' che implementa `Disruptable`.
+
 ## Verifiche
 - `sh tools/check_visual.sh`: apre il gioco muto, recita le scene di `gametest/VisualCheck` e salva le schermate in `run-visual/screenshots`.
 - `sh tools/check_gametest.sh`: GameTest. `sh tools/check_server.sh`: avvio del server fino a "Done".

@@ -314,6 +314,58 @@ public final class VisualCheck {
         }));
     }
 
+    /** Bench, repeaters, glasses, drone, glove and grenade. STARK_GALLERY=gadgets. */
+    private static void gadgets() {
+        net.minecraft.core.BlockPos base = new net.minecraft.core.BlockPos(0, -60, 200);
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.setGameMode(GameType.CREATIVE);
+            p.serverLevel().setDayTime(6000L);
+            p.teleportTo(p.serverLevel(), 0.5, -60.0, 200.5, 0.0F, 14.0F);
+            com.starkarmory.data.StarkPlayerData.get(p).ifPresent(d -> java.util.Arrays.fill(d.trials(), 3));
+            p.serverLevel().setBlockAndUpdate(base.offset(-2, 0, 4), com.starkarmory.registry.ModBlocks.ARC_REACTOR.get().defaultBlockState());
+            p.serverLevel().setBlockAndUpdate(base.offset(0, 0, 4), com.starkarmory.registry.ModBlocks.PROTOTYPE_BENCH.get().defaultBlockState());
+            p.serverLevel().setBlockAndUpdate(base.offset(2, 0, 4), com.starkarmory.registry.ModBlocks.ENERGY_REPEATER.get().defaultBlockState());
+            p.serverLevel().setBlockAndUpdate(base.offset(40, 0, 0), com.starkarmory.registry.ModBlocks.ENERGY_REPEATER.get().defaultBlockState());
+            for (com.starkarmory.gadget.Gadget gadget : com.starkarmory.gadget.Gadget.values()) {
+                p.getInventory().add(gadget.result());
+            }
+
+            p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(com.starkarmory.gadget.Gadget.SCAN_GLASSES.item()));
+            com.starkarmory.entity.HelperDroneEntity.launch(p, 40000, false);
+        });
+        shoot(50, "gadgets_blocks");
+        at(52, () -> MC.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        shoot(62, "gadgets_worn");
+        at(64, () -> {
+            MC.options.setCameraType(CameraType.FIRST_PERSON);
+            com.starkarmory.client.screen.PrototypeBenchScreen.open(base.offset(0, 0, 4));
+        });
+        shoot(64, "gadgets_bench");
+        at(76, () -> MC.setScreen(null));
+        server(77, p -> {
+            p.serverLevel().setDayTime(18000L);
+            Gadgets.shoot(p);
+        });
+        shoot(80, "gadgets_glove");
+        server(82, p -> p.teleportTo(p.serverLevel(), 0.5, -60.0, 230.5, 0.0F, 25.0F));
+        shoot(125, "gadgets_drone_light");
+        server(127, p -> {
+            com.starkarmory.entity.PulseGrenadeEntity grenade = new com.starkarmory.entity.PulseGrenadeEntity(p.level(), p);
+            grenade.shootFromRotation(p, 40.0F, 0.0F, 0.0F, 0.8F, 0.0F);
+            p.level().addFreshEntity(grenade);
+        });
+        shoot(137, "gadgets_pulse");
+        shoot(150, "gadgets_drone_off");
+    }
+
+    private static final class Gadgets {
+        static void shoot(net.minecraft.server.level.ServerPlayer p) {
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.starkarmory.gadget.Gadget.PULSE_GLOVE.item()));
+            com.starkarmory.gadget.Gadget.PULSE_GLOVE.item().use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        }
+    }
+
     /** Reactor blocks alone and merged, one level per row. STARK_GALLERY=blocks. */
     private static void reactorBlocks() {
         int[][] sizes = {{1, 1, 1}, {3, 1, 1}, {1, 3, 1}, {2, 2, 2}, {4, 2, 1}, {3, 3, 3}, {5, 5, 5}};
@@ -442,6 +494,11 @@ public final class VisualCheck {
 
         if ("hall".equals(wanted)) {
             hall();
+            return;
+        }
+
+        if ("gadgets".equals(wanted)) {
+            gadgets();
             return;
         }
 

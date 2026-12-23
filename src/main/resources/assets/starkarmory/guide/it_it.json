@@ -333,10 +333,26 @@
             "I blocchi **dello stesso livello** che si toccano si fondono da soli in file, pannelli e cubi, fino a 5x5x5. Capacità e produzione si sommano. Un blocco rotto si porta via la sua parte di energia e la restituisce quando lo rimetti.",
             "---",
             "# Uso",
-            "- Dà energia ai blocchi che tocca.",
+            "- Dà energia a tutto quello che ha intorno: vedi {entry:energy/wireless|Energia senza fili}.",
             "- **Salici sopra**: il reattore nel petto si ricarica molto in fretta. Stando vicino, più piano.",
             "- Clic destro con una **corazza** in mano: la mette in carica. A mano vuota la riprendi.",
             "- Clic destro con altro: mostra livello, forma ed energia."
+          ]
+        },
+        {
+          "id": "wireless",
+          "title": "Energia senza fili",
+          "icon": "starkarmory:energy_repeater",
+          "content": [
+            "I reattori non hanno bisogno di cavi: danno energia a tutto quello che hanno intorno.",
+            "- un blocco solo arriva a **8 blocchi**, un cubo 5x5x5 a **48**;",
+            "- ricevono energia teche, stazione di riparazione, banco prototipi, il reattore nel petto e i gadget che hai addosso;",
+            "- stare **sopra** il reattore resta il modo più rapido per ricaricarsi.",
+            "---",
+            {
+              "recipe": "starkarmory:energy_repeater"
+            },
+            "Il **ripetitore** porta l'energia altri 16 blocchi più in là. Se ne possono mettere più di uno in fila. È acceso quando un reattore lo raggiunge."
           ]
         },
         {
@@ -377,6 +393,25 @@
             "# Quando finisce",
             "Il visore avvisa al 20% e al 10%. Al 3% la tuta **si spegne**: niente volo, armi, scudi, aria o visione notturna. Resta un guscio che protegge a metà e che puoi togliere. Riparte da sola al 10%, in due secondi.",
             "Un reattore del tutto vuoto pesa anche senza tuta: sei lento e debole finché non si riprende. Non uccide."
+          ]
+        },
+        {
+          "id": "gadgets",
+          "title": "Banco prototipi e gadget",
+          "icon": "starkarmory:prototype_bench",
+          "content": [
+            {
+              "recipe": "starkarmory:prototype_bench"
+            },
+            "Il banco costruisce i gadget con materiali e un po' di energia.",
+            "Ogni progetto nasce **instabile**: a volte fa qualcosa di buffo, mai di pericoloso. Dopo **3 collaudi riusciti** diventa definitivo, anche per i pezzi che costruirai dopo.",
+            "---",
+            "- {item:starkarmory:pulse_glove}: spara impulsi senza bisogno della tuta.",
+            "- {item:starkarmory:scan_glasses}: si indossano e descrivono quello che guardi.",
+            "- {item:starkarmory:helper_drone}: ti segue, illumina e raccoglie gli oggetti. Clic destro sul drone per riprenderlo.",
+            "- {item:starkarmory:pulse_grenade}: spegne i droni nel raggio di 7 blocchi per 10 secondi.",
+            "- {item:starkarmory:portable_battery}: tiene carichi gli altri gadget. Tieni premuto il tasto destro per versarla nel reattore o nella tuta.",
+            "I gadget si ricaricano vicino a un reattore, dalla batteria o dal reattore nel petto."
           ]
         },
         {

@@ -1,5 +1,8 @@
 package com.starkarmory.registry;
 
+import com.starkarmory.block.DroneLightBlock;
+import com.starkarmory.block.PrototypeBenchBlock;
+import com.starkarmory.block.RepeaterBlock;
 import com.starkarmory.block.ArcReactorBlock;
 import com.starkarmory.block.ContainmentBarsBlock;
 import com.starkarmory.block.GantryBlock;
@@ -53,6 +56,13 @@ public final class ModBlocks {
     );
     public static final RegistryObject<ArcReactorBlock> ARC_REACTOR = block(
         "arc_reactor", () -> new ArcReactorBlock(machine().lightLevel(ArcReactorBlock::light))
+    );
+    public static final RegistryObject<RepeaterBlock> ENERGY_REPEATER = block(
+        "energy_repeater", () -> new RepeaterBlock(machine().noOcclusion().lightLevel(state -> state.getValue(RepeaterBlock.LIT) ? 9 : 0))
+    );
+    public static final RegistryObject<PrototypeBenchBlock> PROTOTYPE_BENCH = block("prototype_bench", () -> new PrototypeBenchBlock(machine().noOcclusion().lightLevel(s -> 5)));
+    public static final RegistryObject<DroneLightBlock> DRONE_LIGHT = BLOCKS.register(
+        "drone_light", () -> new DroneLightBlock(Properties.of().replaceable().noCollission().noOcclusion().noLootTable().instabreak().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).lightLevel(s -> 14))
     );
     public static final RegistryObject<RepairStationBlock> REPAIR_STATION = block("repair_station", () -> new RepairStationBlock(machine().noOcclusion()));
     public static final RegistryObject<GantryBlock> GANTRY = block("gantry", () -> new GantryBlock(machine().noOcclusion()));

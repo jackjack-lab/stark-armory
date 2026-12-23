@@ -1,5 +1,7 @@
 package com.starkarmory.registry;
 
+import com.starkarmory.entity.PulseGrenadeEntity;
+import com.starkarmory.entity.HelperDroneEntity;
 import com.starkarmory.StarkArmory;
 import com.starkarmory.entity.DropPodEntity;
 import com.starkarmory.entity.MechEntity;
@@ -36,6 +38,23 @@ public final class ModEntities {
             .updateInterval(1)
             .noSave()
             .build(StarkArmory.id("micro_missile").toString())
+    );
+    public static final RegistryObject<EntityType<HelperDroneEntity>> HELPER_DRONE = ENTITIES.register(
+        "helper_drone",
+        () -> Builder.of(HelperDroneEntity::new, MobCategory.MISC)
+            .sized(0.6F, 0.4F)
+            .clientTrackingRange(8)
+            .updateInterval(2)
+            .fireImmune()
+            .build(StarkArmory.id("helper_drone").toString())
+    );
+    public static final RegistryObject<EntityType<PulseGrenadeEntity>> PULSE_GRENADE = ENTITIES.register(
+        "pulse_grenade",
+        () -> Builder.<PulseGrenadeEntity>of(PulseGrenadeEntity::new, MobCategory.MISC)
+            .sized(0.25F, 0.25F)
+            .clientTrackingRange(6)
+            .updateInterval(10)
+            .build(StarkArmory.id("pulse_grenade").toString())
     );
     public static final RegistryObject<EntityType<SuitPieceEntity>> SUIT_PIECE = ENTITIES.register(
         "suit_piece",

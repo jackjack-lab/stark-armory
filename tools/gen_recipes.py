@@ -40,3 +40,5 @@ for kind, first, second, third in (
     recipe(f"reactor_{kind}_1", "TXT/XRX/TXT", {"T": F + "ingots/titanium", "X": first, "R": F + "storage_blocks/redstone"}, S + "chest_reactor_1")
     recipe(f"reactor_{kind}_2", "AXA/RUR/AXA", {"A": S + "gold_titanium_alloy", "X": second, "R": F + "storage_blocks/redstone", "U": S + f"reactor_{kind}_1"}, S + f"reactor_{kind}_1")
     recipe(f"reactor_{kind}_3", "PXP/SUS/PXP", {"P": S + "alloy_plate", "X": third, "S": M + "echo_shard", "U": S + f"reactor_{kind}_2"}, S + f"reactor_{kind}_2")
+recipe("energy_repeater", "ENE/ T /TPT", {"E": F + "gems/amethyst", "N": S + "repulsor_node", "T": F + "ingots/titanium", "P": F + "ingots/palladium"}, S + "repulsor_node", folder="decorations")
+recipe("prototype_bench", "PCP/TWT/T T", {"P": S + "alloy_plate", "C": S + "hud_chip", "T": F + "ingots/titanium", "W": M + "crafting_table"}, S + "hud_chip", folder="decorations")

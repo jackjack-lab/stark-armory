@@ -1,5 +1,6 @@
 package com.starkarmory.data;
 
+import com.starkarmory.gadget.Gadget;
 import com.starkarmory.flight.BodyLean;
 import com.starkarmory.flight.SuitMotion;
 import com.starkarmory.ability.AbilityState;
@@ -26,6 +27,9 @@ public final class StarkPlayerData {
     private boolean nightVision;
     private int palladiumExposure;
     private final ChestReactor reactor = new ChestReactor();
+    /** Successful uses of each gadget, by its place in the list. */
+    private final int[] trials = new int[Gadget.values().length];
+    private int glassesTicks;
     private boolean implant;
     @Nullable
     private UUID lastSuit;
@@ -95,6 +99,18 @@ public final class StarkPlayerData {
 
     public ChestReactor reactor() {
         return this.reactor;
+    }
+
+    public int[] trials() {
+        return this.trials;
+    }
+
+    public int glassesTicks() {
+        return this.glassesTicks;
+    }
+
+    public void setGlassesTicks(int v) {
+        this.glassesTicks = v;
     }
 
     public boolean implant() {
@@ -215,6 +231,7 @@ public final class StarkPlayerData {
     public void copyFrom(StarkPlayerData other, boolean death) {
         this.nightVision = other.nightVision;
         this.reactor.copyFrom(other.reactor);
+        System.arraycopy(other.trials, 0, this.trials, 0, this.trials.length);
         this.palladiumExposure = other.palladiumExposure;
         this.abilities.copyFrom(other.abilities);
         this.implant = other.implant && (!death || CommonConfig.IMPLANT_KEPT_ON_DEATH.get());
@@ -230,6 +247,7 @@ public final class StarkPlayerData {
         tag.putBoolean("NightVision", this.nightVision);
         tag.putInt("PalladiumExposure", this.palladiumExposure);
         tag.put("ChestReactor", this.reactor.save());
+        tag.putIntArray("GadgetTrials", this.trials.clone());
         tag.put("Cooldowns", this.abilities.save());
         tag.putBoolean("Implant", this.implant);
         if (this.lastSuit != null) {
@@ -244,6 +262,8 @@ public final class StarkPlayerData {
         this.flightSpeedOverridden = tag.getBoolean("FlightSpeedOverridden");
         this.nightVision = tag.getBoolean("NightVision");
         this.palladiumExposure = tag.getInt("PalladiumExposure");
+        int[] known = tag.getIntArray("GadgetTrials");
+        System.arraycopy(known, 0, this.trials, 0, Math.min(known.length, this.trials.length));
         if (tag.contains("ChestReactor")) {
             this.reactor.load(tag.getCompound("ChestReactor"));
         } else if (tag.getBoolean("NewElementReactor")) {

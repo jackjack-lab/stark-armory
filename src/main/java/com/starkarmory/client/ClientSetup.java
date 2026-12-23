@@ -1,5 +1,8 @@
 package com.starkarmory.client;
 
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import com.starkarmory.client.render.HelperDroneRenderer;
+import com.starkarmory.client.hud.ClientGadgets;
 import net.minecraft.client.renderer.item.ItemProperties;
 import com.starkarmory.registry.ModBlocks;
 import com.starkarmory.block.ArcReactorBlock;
@@ -87,6 +90,7 @@ public final class ClientSetup {
     public static void registerOverlays(RegisterGuiOverlaysEvent event) {
         event.registerBelowAll("palladium_veins", PalladiumOverlay::render);
         event.registerBelowAll("chest_reactor", ReactorOverlay::render);
+        event.registerBelowAll("scan_glasses", ClientGadgets::render);
         event.registerBelowAll("visor", VisorOverlay::render);
         event.registerAboveAll("suit_hud", SuitHudOverlay::render);
         event.registerAboveAll("remote_pilot", RemoteView::render);
@@ -101,6 +105,8 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.MECH.get(), MechRenderer::new);
         event.registerEntityRenderer(ModEntities.DROP_POD.get(), context -> new PropRenderer<>(context, "drop_pod", 0.9F));
         event.registerEntityRenderer(ModEntities.SUITCASE.get(), context -> new PropRenderer<>(context, "suitcase", 0.3F));
+        event.registerEntityRenderer(ModEntities.HELPER_DRONE.get(), HelperDroneRenderer::new);
+        event.registerEntityRenderer(ModEntities.PULSE_GRENADE.get(), ThrownItemRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STARK_WORKBENCH.get(), StarkWorkbenchRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.HALL_OF_ARMOR.get(), HallOfArmorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.GANTRY.get(), GantryRenderer::new);
@@ -109,6 +115,7 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void registerLayerDefinitions(RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(HelperDroneRenderer.LAYER, HelperDroneRenderer::createLayer);
         event.registerLayerDefinition(MicroMissileModel.LAYER, MicroMissileModel::createLayer);
         event.registerLayerDefinition(NanoWeaponLayer.LAYER, NanoWeaponLayer::createLayer);
         event.registerLayerDefinition(GantryRenderer.ARM_LAYER, GantryRenderer::createArmLayer);

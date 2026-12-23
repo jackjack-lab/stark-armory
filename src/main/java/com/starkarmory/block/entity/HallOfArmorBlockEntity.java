@@ -1,5 +1,7 @@
 package com.starkarmory.block.entity;
 
+import com.starkarmory.energy.WirelessReceiver;
+import com.starkarmory.energy.WirelessGrid;
 import com.starkarmory.armory.ArmoryHalls;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.SuitRegistration;
@@ -35,7 +37,7 @@ import net.minecraftforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsContents {
+public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsContents, WirelessReceiver {
     public static final int CAPACITY = 200000;
     private static final int CHARGE_RATE = 2000;
     private static final int REFRESH_INTERVAL = 200;
@@ -248,5 +250,22 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
     @Override
     public AABB getRenderBoundingBox() {
         return this.big() ? new AABB(this.worldPosition).inflate(1.0, 0.0, 1.0).expandTowards(0.0, 2.0, 0.0) : new AABB(this.worldPosition).expandTowards(0.0, 1.0, 0.0);
+    }
+
+    @Override
+    public int receiveWireless(int amount) {
+        return this.energy.add(amount);
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        WirelessGrid.join(this.level, this);
+    }
+
+    @Override
+    public void setRemoved() {
+        WirelessGrid.leave(this.level, this);
+        super.setRemoved();
     }
 }

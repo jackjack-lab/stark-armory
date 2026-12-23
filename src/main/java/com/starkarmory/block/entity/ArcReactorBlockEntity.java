@@ -1,5 +1,6 @@
 package com.starkarmory.block.entity;
 
+import com.starkarmory.energy.WirelessGrid;
 import com.starkarmory.block.ArcReactorBlock;
 import com.starkarmory.block.ReactorTier;
 import com.starkarmory.energy.ReactorGroup;
@@ -142,7 +143,8 @@ public class ArcReactorBlockEntity extends StarkBlockEntity implements DropsCont
                     shape.x() + "x" + shape.y() + "x" + shape.z(),
                     reactor.output(),
                     reactor.energy().getEnergyStored() / 1000,
-                    reactor.energy().getMaxEnergyStored() / 1000
+                    reactor.energy().getMaxEnergyStored() / 1000,
+                    Math.round(WirelessGrid.radius(shape.volume()))
                 ),
                 true
             );

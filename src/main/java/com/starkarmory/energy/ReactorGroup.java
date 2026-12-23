@@ -29,7 +29,6 @@ public final class ReactorGroup {
     private static final int PUSH_INTERVAL = 5;
     private static final int PUSH_PER_SIDE = 4000;
     private static final int SUIT_CHARGE = 4000;
-    private static final int NEAR_CHARGE = 5000;
     private final Level level;
     private final ReactorShapes.Cuboid shape;
     private final ReactorTier tier;
@@ -120,7 +119,11 @@ public final class ReactorGroup {
                 }
             }
 
-            this.chargePlayers(now);
+            this.chargePlayers();
+            if (now % WirelessGrid.INTERVAL == 0L) {
+                WirelessGrid.of(this.level).feed(this.level, this);
+            }
+
             int charge = Math.round(this.energy.ratio() * 4.0F);
             if (now % 10L == 0L && charge != this.shownCharge) {
                 this.shownCharge = charge;
@@ -148,19 +151,13 @@ public final class ReactorGroup {
         }
     }
 
-    /** Standing on the reactor charges fast, being near it slowly. */
-    private void chargePlayers(long now) {
-        for (Player player : this.level.getEntitiesOfClass(Player.class, this.bounds().inflate(2.5))) {
+    /** Standing on the reactor charges much faster than through the air. */
+    private void chargePlayers() {
+        for (Player player : this.level.getEntitiesOfClass(Player.class, this.bounds().inflate(0.5))) {
             if (player.onGround() && this.contains(player.getOnPos())) {
-                this.charge(player, CommonConfig.ARC_REACTOR_FAST_CHARGE.get());
-            } else if (now % 10L == 0L) {
-                this.charge(player, NEAR_CHARGE);
+                this.energy.take(SuitEnergy.receive(player, Math.min(CommonConfig.ARC_REACTOR_FAST_CHARGE.get(), this.energy.getEnergyStored()), false));
             }
         }
-    }
-
-    private void charge(Player player, int amount) {
-        this.energy.take(SuitEnergy.receive(player, Math.min(amount, this.energy.getEnergyStored()), false));
     }
 
     /** The highest reactor block above this one: there suits can hover while they charge. */

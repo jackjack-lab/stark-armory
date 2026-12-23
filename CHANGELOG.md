@@ -1,5 +1,16 @@
 # Versioni
 
+## 0.5 (23/12/2026)
+
+- Reattore nel petto: quattro livelli con un disegno proprio, visibile sul corpo, più nove potenziamenti per capacità, produzione ed efficienza. È la fonte di energia delle tute indossate; alla tuta resta una piccola batteria.
+- Al 3% di energia la tuta si spegne: visore, luci, volo, armi, scudi e respirazione si fermano. Riparte da sola al 10%. Avvisi al 20% e al 10%.
+- Un reattore del tutto vuoto rende lenti e deboli finché non si riprende.
+- Le tute nanotech richiedono il reattore di livello 3.
+- Reattori a blocchi: quattro livelli. I blocchi vicini dello stesso livello si fondono in file, pannelli e cubi fino a 5x5x5, con un unico grande nucleo. Un blocco rotto si porta via la sua parte di energia.
+- Energia senza fili: ogni reattore alimenta ciò che ha intorno, da 8 a 48 blocchi. Nuovo Ripetitore per arrivare più lontano. Ricarica rapida stando sopra un reattore.
+- Nuovo Banco prototipi con cinque gadget: guanto a impulsi, occhiali di analisi, drone assistente, granata a impulso, batteria portatile. Ogni progetto è instabile finché non supera tre collaudi.
+- I reattori dei mondi già iniziati restano validi: quello col nuovo elemento diventa di livello 3.
+
 ## 0.4 (23/12/2026)
 
 - Sparo dal palmo: il braccio si alza, poi resta fermo e teso verso il mirino, in prima e terza persona, da fermi, in corsa, accovacciati e in volo. Luce e colpo partono dallo stesso palmo.

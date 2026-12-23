@@ -65,6 +65,7 @@ public final class ModCreativeTabs {
                 }
 
                 ModItems.REACTOR_UPGRADES.forEach(item -> output.accept(item.get()));
+                ModItems.GADGETS.values().forEach(item -> output.accept(item.get()));
                 for (ResearchProject project : ResearchProjects.all()) {
                     output.accept(BlueprintItem.of(project));
                 }

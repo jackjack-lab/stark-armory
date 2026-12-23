@@ -1,5 +1,7 @@
 package com.starkarmory.registry;
 
+import com.starkarmory.block.entity.PrototypeBenchBlockEntity;
+import com.starkarmory.block.entity.RepeaterBlockEntity;
 import com.starkarmory.block.entity.ArcReactorBlockEntity;
 import com.starkarmory.block.entity.GantryBlockEntity;
 import com.starkarmory.block.entity.HallOfArmorBlockEntity;
@@ -28,6 +30,12 @@ public final class ModBlockEntities {
     );
     public static final RegistryObject<BlockEntityType<RepairStationBlockEntity>> REPAIR_STATION = BLOCK_ENTITIES.register(
         "repair_station", () -> Builder.of(RepairStationBlockEntity::new, ModBlocks.REPAIR_STATION.get()).build(null)
+    );
+    public static final RegistryObject<BlockEntityType<RepeaterBlockEntity>> REPEATER = BLOCK_ENTITIES.register(
+        "energy_repeater", () -> Builder.of(RepeaterBlockEntity::new, ModBlocks.ENERGY_REPEATER.get()).build(null)
+    );
+    public static final RegistryObject<BlockEntityType<PrototypeBenchBlockEntity>> PROTOTYPE_BENCH = BLOCK_ENTITIES.register(
+        "prototype_bench", () -> Builder.of(PrototypeBenchBlockEntity::new, ModBlocks.PROTOTYPE_BENCH.get()).build(null)
     );
     public static final RegistryObject<BlockEntityType<GantryBlockEntity>> GANTRY = BLOCK_ENTITIES.register(
         "gantry", () -> Builder.of(GantryBlockEntity::new, ModBlocks.GANTRY.get()).build(null)

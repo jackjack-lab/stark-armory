@@ -58,7 +58,7 @@ Sessioni: A = 3, 11, 4, Hall. B = 6, 7, 8. C = 1, 2, 5, giostra. D = 10, 12. E =
 Piano: il reattore vive nei dati del giocatore e ogni consumo passa da `SuitEnergy.xxx(LivingEntity)`; `SuitCapabilities.of` risponde "niente" a tuta spenta, `mounted` dice cosa c'e' addosso. I blocchi reattore si raggruppano con un principale; l'energia arriva a tutto per raggio.
 - [x] 6. Reattore nel petto, 4 livelli, 3 potenziamenti, spegnimento al 3% e riavvio al 10%.
 - [x] 7. Reattori multiblocco: 4 livelli, forme fino a 5x5x5 (`ReactorShapes` decide, `ReactorGroup` lavora, ogni blocco salva la sua parte).
-- [ ] 8. Energia senza fili, ripetitore, banco prototipi e gadget.
+- [x] 8. Energia senza fili, ripetitore, banco prototipi e gadget.
 
 ### Note per le sessioni dopo
 - C: il volo lo calcola il client, il server dovra' controllare velocita' e barrel roll.

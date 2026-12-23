@@ -333,10 +333,26 @@
             "Touching blocks **of the same level** merge by themselves into rows, panels and cubes, up to 5x5x5. Capacity and output add up. A broken block takes its share of the energy with it and gives it back when you place it again.",
             "---",
             "# Use",
-            "- It powers the blocks it touches.",
+            "- It powers everything around it: see {entry:energy/wireless|Wireless Energy}.",
             "- **Stand on it**: your chest reactor recharges very fast. Standing near it works too, more slowly.",
             "- Right-click with a **chestplate** in hand: it goes on charge. Take it back with an empty hand.",
             "- Right-click with anything else: shows level, shape and energy."
+          ]
+        },
+        {
+          "id": "wireless",
+          "title": "Wireless Energy",
+          "icon": "starkarmory:energy_repeater",
+          "content": [
+            "Reactors need no cables: they power everything around them.",
+            "- a single block reaches **8 blocks**, a 5x5x5 cube **48**;",
+            "- Hall cases, the repair station, the prototype bench, your chest reactor and the gadgets you carry all receive energy;",
+            "- standing **on** the reactor is still the fastest way to recharge.",
+            "---",
+            {
+              "recipe": "starkarmory:energy_repeater"
+            },
+            "The **repeater** carries energy 16 blocks further. You can chain several. It is lit while a reactor reaches it."
           ]
         },
         {
@@ -377,6 +393,25 @@
             "# When it runs out",
             "The visor warns you at 20% and 10%. At 3% the suit **switches off**: no flight, weapons, shields, air or night vision. What is left is a shell that protects half as well and that you can take off. It restarts by itself at 10%, in two seconds.",
             "A completely empty reactor weighs on you even without a suit: you are slow and weak until it recovers. It never kills."
+          ]
+        },
+        {
+          "id": "gadgets",
+          "title": "Prototype Bench and Gadgets",
+          "icon": "starkarmory:prototype_bench",
+          "content": [
+            {
+              "recipe": "starkarmory:prototype_bench"
+            },
+            "The bench builds gadgets out of materials and a little energy.",
+            "Every design is born **unstable**: now and then it does something silly, never dangerous. After **3 successful trials** it becomes final, for the ones you build later too.",
+            "---",
+            "- {item:starkarmory:pulse_glove}: fires pulses without a suit.",
+            "- {item:starkarmory:scan_glasses}: wear them and they describe what you look at.",
+            "- {item:starkarmory:helper_drone}: follows you, gives light and picks up items. Right-click the drone to take it back.",
+            "- {item:starkarmory:pulse_grenade}: switches off drones within 7 blocks for 10 seconds.",
+            "- {item:starkarmory:portable_battery}: keeps your other gadgets charged. Hold right click to pour it into your reactor or suit.",
+            "Gadgets recharge near a reactor, from the battery or from your chest reactor."
           ]
         },
         {

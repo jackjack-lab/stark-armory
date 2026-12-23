@@ -44,6 +44,10 @@ public final class SuitServerEvents {
         if (event.phase == Phase.END && event.player instanceof ServerPlayer player) {
             StarkPlayerData.get(player).ifPresent(data -> {
                 SuitPowerHandler.tick(player, data);
+                if (!(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).getItem() instanceof com.starkarmory.item.ScanGlassesItem)) {
+                    data.setGlassesTicks(0);
+                }
+
                 FlightServer.tick(player, data);
                 SuitStatus.tick(player, data);
                 PalladiumHandler.tick(player, data);

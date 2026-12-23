@@ -39,6 +39,8 @@ public final class ModTagProviders {
                     ModBlocks.PALLADIUM_BLOCK.get(),
                     ModBlocks.STARK_WORKBENCH.get(),
                     ModBlocks.ARC_REACTOR.get(),
+                    ModBlocks.ENERGY_REPEATER.get(),
+                    ModBlocks.PROTOTYPE_BENCH.get(),
                     ModBlocks.HALL_OF_ARMOR.get(),
                     ModBlocks.MECH_CASE.get(),
                     ModBlocks.REPAIR_STATION.get(),

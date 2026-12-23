@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "starkarmory:alloy_plate"
+    },
+    "C": {
+      "item": "starkarmory:hud_chip"
+    },
+    "T": {
+      "tag": "forge:ingots/titanium"
+    },
+    "W": {
+      "item": "minecraft:crafting_table"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "TWT",
+    "T T"
+  ],
+  "result": {
+    "item": "starkarmory:prototype_bench"
+  },
+  "show_notification": true
+}
