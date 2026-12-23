@@ -8,11 +8,8 @@ import com.starkarmory.flight.FlightState;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.registry.ModParticles;
 import com.starkarmory.suit.SuitIntegrity;
-import java.util.HashMap;
-import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
@@ -25,9 +22,7 @@ import net.minecraft.world.phys.Vec3;
 public final class ThrusterEffects {
     private static final double EFFECT_RANGE_SQR = 9216.0;
     private static final double SPARK_RANGE_SQR = 1024.0;
-    private static final int MAX_SUIT_SOUNDS = 4;
     private static final float PIVOT = 0.9F;
-    private static final Map<Integer, ThrusterSound> SOUNDS = new HashMap<>();
     private static final EquipmentSlot[] ARMOR_SLOTS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final double[] SLOT_HEIGHT = new double[]{1.6, 1.1, 0.6, 0.15};
 
@@ -45,16 +40,9 @@ public final class ThrusterEffects {
                         boolean far = playerx instanceof SuitShellEntity && playerx.distanceToSqr(viewer) > 256.0;
                         spawnThrust(level, playerx, entry, reduced || far);
                     }
-
-                    ThrusterSound sound = SOUNDS.get(playerx.getId());
-                    if ((sound == null || sound.isStopped() || !sound.follows(playerx)) && audible(playerx, viewer)) {
-                        ThrusterSound fresh = new ThrusterSound(playerx);
-                        SOUNDS.put(playerx.getId(), fresh);
-                        mc.getSoundManager().play(fresh);
-                    }
                 }
             });
-            SOUNDS.values().removeIf(AbstractTickableSoundInstance::isStopped);
+            FlightSoundController.tick(mc, level, viewer);
 
             for (Player player : level.players()) {
                 if (player.distanceToSqr(viewer) <= 1024.0 && !player.isInvisible()) {
@@ -64,14 +52,8 @@ public final class ThrusterEffects {
         }
     }
 
-    /** A whole Legion in the air is a handful of voices, not sixteen. */
-    private static boolean audible(LivingEntity entity, Player viewer) {
-        return !(entity instanceof SuitShellEntity)
-            || entity.distanceToSqr(viewer) < 576.0 && SOUNDS.values().stream().filter(ThrusterSound::ofSuit).count() < MAX_SUIT_SOUNDS;
-    }
-
     public static void clear() {
-        SOUNDS.clear();
+        FlightSoundController.clear();
     }
 
     private static void spawnThrust(ClientLevel level, LivingEntity player, FlightVisuals.Entry entry, boolean reduced) {

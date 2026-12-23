@@ -12,6 +12,7 @@ public final class ClientConfig {
     public static final IntValue HUD_COLOR;
     public static final BooleanValue HUD_MINIMAL;
     public static final BooleanValue REDUCED_PARTICLES;
+    public static final DoubleValue FLIGHT_VOLUME;
 
     private ClientConfig() {
     }
@@ -26,6 +27,7 @@ public final class ClientConfig {
         b.pop();
         b.push("effects");
         REDUCED_PARTICLES = b.comment("Spawn fewer thruster and spark particles").define("reducedParticles", false);
+        FLIGHT_VOLUME = b.comment("Volume of the engines, on top of the players volume").defineInRange("flightVolume", 1.0, 0.0, 1.0);
         b.pop();
         SPEC = b.build();
     }

@@ -199,24 +199,119 @@ def split(buf, rng):
     hiss(buf, rng, 0.05, 0.6, 0.35, 700, 2400)
 
 
-SINGLE = ((cloak, 0.85), (uncloak, 0.6), (dash_burst, 0.45), (heavy_punch, 0.4), (claw_slash, 0.45), (boost_run, 1.4), (sonic_wave, 1.0),
+# Flight: loops made only of tones that fit a whole number of times in the file, so the end runs into the start by itself.
+LOOP = 5.0
+
+
+def tones(rng, low, high, count, slope):
+    """Dense tones with random phases: heard as steady noise between two pitches."""
+    out = []
+    for _ in range(count):
+        k = round(low * (high / low) ** rng.random() * LOOP)
+        out.append((k, rng.uniform(0, math.tau), (k / LOOP / low) ** slope))
+    return out
+
+
+def lay(parts):
+    n = int(LOOP * RATE)
+    buf = [0.0] * n
+    for k, phase, gain in parts:
+        # A rotating vector instead of a sine per sample: ten times faster.
+        step, x, y = math.tau * k / n, math.cos(phase) * gain, math.sin(phase) * gain
+        c, d = math.cos(step), math.sin(step)
+        for i in range(n):
+            buf[i] += y
+            x, y = x * c - y * d, x * d + y * c
+    return level(buf)
+
+
+def level(buf, window=0.12):
+    """Same loudness everywhere: the old loop pulsed, and the pulse came back every two seconds."""
+    n, half = len(buf), int(window * RATE / 2)
+    total = sum(buf[i % n] ** 2 for i in range(-half, half))
+    out = [0.0] * n
+    for i in range(n):
+        out[i] = buf[i] / math.sqrt(total / (2 * half) + 1e-12)
+        total += buf[(i + half) % n] ** 2 - buf[i - half] ** 2
+    return out
+
+
+def thrust(rng):
+    return tones(rng, 38, 130, 34, -0.2) + tones(rng, 130, 520, 46, -0.9)
+
+
+def turbine(rng):
+    base = 214
+    whine = [(round(base * m * LOOP) + d, rng.uniform(0, math.tau), g) for m, g in ((1, 1.0), (2, 0.55), (3, 0.3), (5, 0.12)) for d in (-1, 0, 2)]
+    return whine + [(k, p, g * 0.16) for k, p, g in tones(rng, 700, 2600, 50, -0.5)]
+
+
+def wind(rng):
+    return tones(rng, 260, 3200, 130, -0.6)
+
+
+def muffled(parts, cut=320):
+    """What gets through the helmet: the same tones, the high ones almost gone."""
+    return [(k, p, g / (1 + (k / LOOP / cut) ** 2)) for k, p, g in parts]
+
+
+def flight_ignite(buf, rng):
+    click(buf, rng, 0.0, 0.5)
+    pulse(buf, 0.0, 48, 150, 0.5, 0.8)
+    hiss(buf, rng, 0.02, 0.7, 0.4, 300, 1500)
+    ping(buf, 0.05, 640, 0.3, 0.1, bend=0.5)
+
+
+def flight_shutdown(buf, rng):
+    pulse(buf, 0.0, 210, 34, 0.85, 0.7)
+    hiss(buf, rng, 0.0, 0.8, 0.3, 1300, 180)
+    for k in range(4):
+        ping(buf, 0.45 + 0.1 * k, 900 - 90 * k, 0.08, 0.07)
+
+
+def boost_charge(buf, rng):
+    """Three seconds, three steps, each a fourth above the last."""
+    for k in range(3):
+        pulse(buf, k, 82 * 1.335 ** k, 82 * 1.335 ** (k + 1), 1.25, 0.35 + 0.15 * k)
+        ping(buf, k, 440 * 1.335 ** k, 0.35, 0.22)
+    hiss(buf, rng, 0.0, 2.98, 0.35, 250, 3600)
+
+
+def boost_launch(buf, rng):
+    click(buf, rng, 0.0, 0.9)
+    pulse(buf, 0.0, 150, 30, 0.7, 1.0)
+    hiss(buf, rng, 0.0, 1.1, 0.7, 2600, 320)
+    pulse(buf, 0.03, 420, 95, 0.35, 0.3)
+
+
+SINGLE = ((flight_ignite, 0.8), (flight_shutdown, 1.0), (boost_charge, 3.0), (boost_launch, 1.2), (cloak, 0.85), (uncloak, 0.6), (dash_burst, 0.45), (heavy_punch, 0.4), (claw_slash, 0.45), (boost_run, 1.4), (sonic_wave, 1.0),
           (sonar, 1.4), (torpedo, 0.95), (energy_blade, 0.75), (grapple, 0.6), (capture, 0.95), (drone_link, 0.95), (split, 0.7))
 JOBS = [(name, make, length, i) for name, make, length in (("nano_dress", dress, 1.75), ("nano_undress", undress, 1.1), ("nano_weapon", weapon, 0.7))
-        for i in (1, 2, 3)] + [(make.__name__, make, length, 0) for make, length in SINGLE]
+        for i in (1, 2, 3)] + [(make.__name__, make, length, 0) for make, length in SINGLE] + [
+    (name + inside, make, LOOP, 0) for name, make in (("thruster_loop", thrust), ("flight_turbine", turbine), ("flight_wind", wind))
+    for inside in ("", "_inside")]
 
 
 def build(job):
     name, make, length, variant = job
-    buf = [0.0] * int(length * RATE)
-    make(buf, random.Random(f"{name}{variant}"))
-    fade = int(0.02 * RATE)
-    for i in range(fade):
-        buf[-1 - i] *= i / fade
+    if length == LOOP:
+        parts = make(random.Random(make.__name__))
+        buf = lay(muffled(parts) if name.endswith("_inside") else parts)
+        # The file is cut where the wave rests near zero: there the encoder has nothing to get wrong.
+        near = [abs(v) + 40 * abs(v - buf[i - 1]) for i, v in enumerate(buf)]
+        calm = min(range(0, len(buf), 5), key=lambda i: sum(near[(i + d) % len(buf)] for d in range(-60, 61, 6)))
+        buf = buf[calm:] + buf[:calm]
+    else:
+        buf = [0.0] * int(length * RATE)
+        make(buf, random.Random(f"{name}{variant}"))
+        fade = int(0.02 * RATE)
+        for i in range(fade):
+            buf[-1 - i] *= i / fade
     top = max(map(abs, buf))
     data = array.array("h", (round(32767 * PEAK * v / top) for v in buf)).tobytes()
     path = OUT / (f"{name}_{variant}.ogg" if variant else f"{name}.ogg")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "-", "-map_metadata", "-1",
-                    "-c:a", "libvorbis", "-q:a", "5", str(path)], input=data, check=True)
+                    "-c:a", "libvorbis", "-q:a", "10" if length == LOOP else "5", str(path)], input=data, check=True)
     return path.name
 
 

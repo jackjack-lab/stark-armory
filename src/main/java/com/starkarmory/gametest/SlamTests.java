@@ -5,6 +5,7 @@ import static com.starkarmory.gametest.TestSuits.check;
 import com.starkarmory.data.StarkPlayerData;
 import com.starkarmory.flight.DiveSlam;
 import com.starkarmory.flight.FlightServer;
+import com.starkarmory.flight.FlightMix;
 import com.starkarmory.flight.FlightState;
 import com.starkarmory.recall.SuitPiece;
 import net.minecraft.core.BlockPos;
@@ -142,5 +143,41 @@ public final class SlamTests {
         check(DiveSlam.damage(1.5) > DiveSlam.damage(0.6) && DiveSlam.radius(1.5) > DiveSlam.radius(0.6), "speed does not matter");
         check(DiveSlam.damage(50.0) == DiveSlam.damage(5.0) && DiveSlam.knockback(50.0) == DiveSlam.knockback(5.0), "no cap");
         slanted.finish();
+    }
+
+    /** A turn, and a pilot going back and forth between hovering and flying, must not be heard as steps in the engine sound. */
+    @GameTest(template = "empty")
+    public static void engineSoundStaysSmoothInTurns(GameTestHelper helper) {
+        FlightMix straight = new FlightMix();
+        FlightMix turning = new FlightMix();
+        for (int tick = 0; tick < 300; tick++) {
+            // Uneven steps and flickering states, as the client really sees them.
+            double speed = tick < 100 ? 0.9 : 0.9 + (tick % 3 - 1) * 0.35;
+            FlightState state = tick < 100 || tick % 7 > 2 ? FlightState.FLY : FlightState.HOVER;
+            float[] before = levels(turning);
+            straight.tick(FlightState.FLY, 0.9, 0.0F);
+            turning.tick(state, speed, tick < 100 ? 0.0F : 14.0F);
+            float[] after = levels(turning);
+            for (int i = 0; i < after.length && tick > 100; i++) {
+                check(Math.abs(after[i] - before[i]) < 0.03F, "step of " + (after[i] - before[i]) + " in value " + i + " at tick " + tick);
+            }
+        }
+
+        for (int layer = 0; layer < FlightMix.LAYERS; layer++) {
+            float bend = Math.abs(turning.pitch(layer) / straight.pitch(layer) - 1.0F);
+            check(bend < 0.05F, "a turn bends layer " + layer + " by " + bend);
+            check(straight.volume(layer) > 0.02F, "layer " + layer + " is mute in flight");
+        }
+
+        for (int tick = 0; tick < 40; tick++) {
+            turning.tick(FlightState.NONE, 0.0, 0.0F);
+        }
+
+        check(turning.silent(), "the engines never go quiet");
+        helper.succeed();
+    }
+
+    private static float[] levels(FlightMix mix) {
+        return new float[]{mix.volume(0), mix.volume(1), mix.volume(2), mix.pitch(0), mix.pitch(1), mix.pitch(2)};
     }
 }

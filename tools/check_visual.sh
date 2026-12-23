@@ -1,12 +1,12 @@
 #!/bin/sh
-# Apre il gioco vero (audio muto), monta le scene di VisualCheck e salva le schermate in run-visual/screenshots.
+# Apre il gioco vero (audio impercettibile, non a zero: a zero i suoni non partono e non si possono contare), monta le scene di VisualCheck e salva le schermate in run-visual/screenshots.
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p run-visual build
 rm -rf run-visual/saves/visual run-visual/screenshots
 cat > run-visual/options.txt <<'O'
 version:3465
 onboardAccessibility:false
-soundCategory_master:0.0
+soundCategory_master:0.001
 pauseOnLostFocus:false
 tutorialStep:none
 renderDistance:6

@@ -226,10 +226,54 @@ public final class VisualCheck {
         }
     }
 
+    /** Take-off, straight flight, hard turns, view changes, landing: the log says how many engine sounds were started. STARK_GALLERY=sound. */
+    private static void sound() {
+        put(5, "mark_3");
+        view(6, CameraType.THIRD_PERSON_BACK, 0.0F);
+        count(25, "before take-off");
+        server(30, p -> p.teleportTo(p.getX(), p.getY() + 60.0, p.getZ()));
+        at(33, () -> {
+            MC.player.getAbilities().flying = true;
+            MC.player.onUpdateAbilities();
+            MC.options.keyUp.setDown(true);
+        });
+        count(70, "straight flight");
+        for (int t = 71; t < 170; t++) {
+            int side = t / 25 % 2 == 0 ? 1 : -1;
+            at(t, () -> MC.player.setYRot(MC.player.getYRot() + 14.0F * side));
+        }
+
+        count(170, "after 100 ticks of turns");
+        for (int i = 0; i < 6; i++) {
+            view(172 + 8 * i, i % 2 == 0 ? CameraType.FIRST_PERSON : CameraType.THIRD_PERSON_BACK, 0.0F);
+        }
+
+        count(222, "after 6 view changes");
+        at(223, () -> {
+            MC.options.keyUp.setDown(false);
+            MC.player.getAbilities().flying = false;
+            MC.player.onUpdateAbilities();
+        });
+        server(224, p -> p.teleportTo(p.getX(), -60.0, p.getZ()));
+        count(300, "landed");
+    }
+
+    private static void count(int tick, String when) {
+        at(tick, () -> com.starkarmory.StarkArmory.LOGGER.info(
+            "ENGINE {}: state {}, layers {}, started in all {}", when, com.starkarmory.client.flight.FlightVisuals.state(MC.player),
+            com.starkarmory.client.flight.FlightSoundController.layers(), com.starkarmory.client.flight.FlightSoundController.started()
+        ));
+    }
+
     private static void script() {
         String wanted = System.getenv("STARK_GALLERY");
         if ("aim".equals(wanted)) {
             aim();
+            return;
+        }
+
+        if ("sound".equals(wanted)) {
+            sound();
             return;
         }
 

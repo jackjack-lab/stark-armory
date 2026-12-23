@@ -2,7 +2,8 @@
   "thruster_loop": {
     "sounds": [
       {
-        "name": "starkarmory:thruster_loop"
+        "name": "starkarmory:thruster_loop",
+        "attenuation_distance": 40
       }
     ],
     "subtitle": "subtitles.starkarmory.thruster"
@@ -296,5 +297,77 @@
       }
     ],
     "subtitle": "subtitles.starkarmory.split"
+  },
+  "thruster_loop_inside": {
+    "sounds": [
+      {
+        "name": "starkarmory:thruster_loop_inside",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "flight_turbine": {
+    "sounds": [
+      {
+        "name": "starkarmory:flight_turbine",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "flight_turbine_inside": {
+    "sounds": [
+      {
+        "name": "starkarmory:flight_turbine_inside",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "flight_wind": {
+    "sounds": [
+      {
+        "name": "starkarmory:flight_wind",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "flight_wind_inside": {
+    "sounds": [
+      {
+        "name": "starkarmory:flight_wind_inside",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "flight_ignite": {
+    "sounds": [
+      {
+        "name": "starkarmory:flight_ignite"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.flight_ignite"
+  },
+  "flight_shutdown": {
+    "sounds": [
+      {
+        "name": "starkarmory:flight_shutdown"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.flight_shutdown"
+  },
+  "boost_charge": {
+    "sounds": [
+      {
+        "name": "starkarmory:boost_charge"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.boost_charge"
+  },
+  "boost_launch": {
+    "sounds": [
+      {
+        "name": "starkarmory:boost_launch"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.boost_launch"
   }
 }

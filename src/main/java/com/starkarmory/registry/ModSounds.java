@@ -10,6 +10,15 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, "starkarmory");
     public static final RegistryObject<SoundEvent> THRUSTER_LOOP = register("thruster_loop");
+    public static final RegistryObject<SoundEvent> THRUSTER_LOOP_INSIDE = register("thruster_loop_inside");
+    public static final RegistryObject<SoundEvent> FLIGHT_TURBINE = register("flight_turbine");
+    public static final RegistryObject<SoundEvent> FLIGHT_TURBINE_INSIDE = register("flight_turbine_inside");
+    public static final RegistryObject<SoundEvent> FLIGHT_WIND = register("flight_wind");
+    public static final RegistryObject<SoundEvent> FLIGHT_WIND_INSIDE = register("flight_wind_inside");
+    public static final RegistryObject<SoundEvent> FLIGHT_IGNITE = register("flight_ignite");
+    public static final RegistryObject<SoundEvent> FLIGHT_SHUTDOWN = register("flight_shutdown");
+    public static final RegistryObject<SoundEvent> BOOST_CHARGE = register("boost_charge");
+    public static final RegistryObject<SoundEvent> BOOST_LAUNCH = register("boost_launch");
     public static final RegistryObject<SoundEvent> FACEPLATE_OPEN = register("faceplate_open");
     public static final RegistryObject<SoundEvent> FACEPLATE_CLOSE = register("faceplate_close");
     public static final RegistryObject<SoundEvent> HUD_BEEP = register("hud_beep");
