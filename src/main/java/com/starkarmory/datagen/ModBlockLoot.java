@@ -44,6 +44,8 @@ public final class ModBlockLoot extends BlockLootSubProvider {
         }) {
             this.dropSelf(block);
         }
+
+        this.dropOther(ModBlocks.OLD_CAROUSEL.get(), ModBlocks.CAROUSEL.get());
     }
 
     @Override

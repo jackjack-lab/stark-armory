@@ -39,7 +39,7 @@ public record CarouselPacket(BlockPos middle, Action action, int seat) {
 
     public static void apply(ServerPlayer player, CarouselPacket packet) {
         if (packet.seat < 0 || packet.seat >= CarouselBlock.SEATS || player.isSpectator()
-            || player.distanceToSqr(Vec3.atCenterOf(packet.middle)) > 64.0 || !player.level().isLoaded(packet.middle)
+            || player.distanceToSqr(Vec3.atCenterOf(packet.middle)) > 144.0 || !player.level().isLoaded(packet.middle)
             || !(player.level().getBlockEntity(packet.middle) instanceof CarouselBlockEntity carousel)) {
             return;
         }

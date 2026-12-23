@@ -22,9 +22,9 @@ import com.starkarmory.item.SuitArmorItem;
 
 /** Which seat is in front, and the turn that brought it there. The suits themselves are in the seats. */
 public class CarouselBlockEntity extends StarkBlockEntity {
-    public static final float SCALE = 0.68F;
-    public static final float FLOOR = 0.2F;
-    private static final double RADIUS = 0.98;
+    public static final float FLOOR = 0.32F;
+    /** From the middle to the suits. The widest suit on foot needs 1.52 to stay in its sixth of the plate, arms and pack included. */
+    public static final double RADIUS = 2.3;
     private static final float STEP = 360.0F / CarouselBlock.SEATS;
     private int position;
     private boolean powered;
@@ -78,7 +78,11 @@ public class CarouselBlockEntity extends StarkBlockEntity {
     }
 
     public Vec3 feet(int seat, float partialTick) {
-        return Vec3.atBottomCenterOf(this.worldPosition).add(Vec3.directionFromRotation(0.0F, this.yaw(seat, partialTick)).scale(RADIUS)).add(0.0, FLOOR, 0.0);
+        return this.feet(seat, partialTick, RADIUS);
+    }
+
+    public Vec3 feet(int seat, float partialTick, double radius) {
+        return Vec3.atBottomCenterOf(this.worldPosition).add(Vec3.directionFromRotation(0.0F, this.yaw(seat, partialTick)).scale(radius)).add(0.0, FLOOR, 0.0);
     }
 
     public boolean turn(int by) {
@@ -189,6 +193,6 @@ public class CarouselBlockEntity extends StarkBlockEntity {
 
     @Override
     public AABB getRenderBoundingBox() {
-        return new AABB(this.worldPosition).inflate(1.0, 0.0, 1.0).expandTowards(0.0, 1.0, 0.0);
+        return new AABB(this.worldPosition).inflate(3.0, 0.0, 3.0).expandTowards(0.0, 3.0, 0.0);
     }
 }

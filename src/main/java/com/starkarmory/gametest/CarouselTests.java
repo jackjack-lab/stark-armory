@@ -1,5 +1,6 @@
 package com.starkarmory.gametest;
 
+import net.minecraft.server.level.ServerLevel;
 import static com.starkarmory.gametest.TestSuits.check;
 
 import com.starkarmory.armory.ArmoryRecord;
@@ -77,9 +78,9 @@ public final class CarouselTests {
             check(!carousel.turning(), "still turning");
             Vec3 ahead = carousel.feet(1, 1.0F).subtract(Vec3.atBottomCenterOf(carousel.getBlockPos()));
             check(ahead.z < -0.9 && Math.abs(ahead.x) < 0.01, "the second suit is not in front: " + ahead);
-            helper.setBlock(MIDDLE.offset(2, 0, 0), Blocks.REDSTONE_BLOCK);
+            helper.setBlock(MIDDLE.offset(4, 0, 0), Blocks.REDSTONE_BLOCK);
             check(carousel.position() == 2, "a pulse did not turn it by one: " + carousel.position());
-            helper.setBlock(MIDDLE.offset(2, 0, 1), Blocks.REDSTONE_BLOCK);
+            helper.setBlock(MIDDLE.offset(4, 0, 1), Blocks.REDSTONE_BLOCK);
         });
         helper.runAfterDelay(60L, () -> {
             check(carousel.position() == 2, "it turned again on the same signal");
@@ -130,10 +131,60 @@ public final class CarouselTests {
         helper.runAfterDelay(20L, () -> {
             check(SuitEnergy.get(carousel.seat(4).rack().get(EquipmentSlot.CHEST)) > before, "a seat does not charge");
             helper.getLevel().destroyBlock(carousel.getBlockPos().offset(0, 1, 0), true);
-            AABB area = new AABB(carousel.getBlockPos()).inflate(3.0);
+            AABB area = new AABB(carousel.getBlockPos()).inflate(5.0);
             check(helper.getLevel().getEntitiesOfClass(ItemEntity.class, area).size() == 5, "expected four pieces and one carousel");
             check(helper.getLevel().getEntitiesOfClass(ItemEntity.class, area).stream().filter(e -> e.getItem().getItem() instanceof SuitArmorItem).count() == 4L, "pieces lost");
             helper.succeed();
         });
+    }
+
+    /** A carousel from an older world, with a registered suit and an unregistered one: larger where it fits, else an item. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void oldCarouselGrowsOrGoesToTheDeposit(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer owner = TestSuits.player(helper);
+        owner.setPos(helper.absoluteVec(new Vec3(2.5, 40.0, 2.5)));
+        ArmorySavedData data = ArmorySavedData.get(level.getServer());
+        BlockPos middle = helper.absolutePos(MIDDLE);
+        for (boolean room : new boolean[]{true, false}) {
+            ModBlocks.OLD_CAROUSEL.get().build(level, middle, Direction.EAST);
+            NonNullList<ItemStack> items = TestSuits.items(TestSuits.suit("mark_42"));
+            UUID id = UUID.randomUUID();
+            items.forEach(stack -> SuitIds.stamp(stack, id));
+            ArmoryRecord record = data.create(id, owner.getUUID(), TestSuits.suit("mark_42"));
+            for (int seat : new int[]{2, 5}) {
+                BlockPos at = com.starkarmory.block.OldCarouselBlock.seat(middle, Direction.EAST, seat);
+                data.hallOwner(GlobalPos.of(level.dimension(), at), owner.getUUID(), false);
+                com.starkarmory.block.entity.SuitRack rack = ((com.starkarmory.block.entity.HallOfArmorBlockEntity)level.getBlockEntity(at)).rack();
+                for (EquipmentSlot slot : com.starkarmory.block.entity.SuitRack.SLOTS) {
+                    rack.set(slot, (seat == 2 ? items : TestSuits.items(TestSuits.suit("mark_3"))).get(com.starkarmory.block.entity.SuitRack.index(slot)));
+                }
+            }
+
+            if (!room) {
+                level.setBlockAndUpdate(middle.offset(3, 2, 0), Blocks.STONE.defaultBlockState());
+            }
+
+            check(com.starkarmory.block.OldCarouselBlock.convert(level, middle), "not converted");
+            java.util.List<ItemEntity> dropped = level.getEntitiesOfClass(ItemEntity.class, new AABB(middle).inflate(5.0));
+            if (room) {
+                CarouselBlockEntity large = (CarouselBlockEntity)level.getBlockEntity(middle);
+                check(large.getBlockState().is(ModBlocks.CAROUSEL.get()) && dropped.isEmpty(), "no large carousel, or something fell out");
+                check(large.seat(2).rack().isComplete() && large.seat(5).rack().isComplete(), "the suits are not on their seats");
+                check(record.state() == ArmoryState.HALL && record.pos().equals(CarouselBlock.seat(middle, Direction.EAST, 2)), "the armory does not know the new seat");
+                large.seat(2).rack().takeAll();
+                large.seat(5).rack().takeAll();
+                level.destroyBlock(middle, false);
+                check(ModBlocks.CAROUSEL.get().parts(middle, Direction.EAST).allMatch(level::isEmptyBlock), "parts left behind");
+            } else {
+                check(dropped.size() == 1 && dropped.get(0).getItem().is(ModBlocks.CAROUSEL.get().asItem()), "expected only the item, found " + dropped.size());
+                check(record.state() == ArmoryState.DEPOSIT && record.home() == null, "state " + record.state());
+                check(data.depositOf(owner.getUUID()).stream().mapToInt(entry -> entry.pieces().size()).sum() == 8, "not both suits in the deposit");
+                check(level.isEmptyBlock(middle) && level.isEmptyBlock(middle.offset(1, 1, 1)), "the old one still stands");
+            }
+        }
+
+        owner.discard();
+        helper.succeed();
     }
 }

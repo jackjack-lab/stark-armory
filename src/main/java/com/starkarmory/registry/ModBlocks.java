@@ -84,9 +84,9 @@ public final class ModBlocks {
     public static final RegistryObject<MechCaseBlock> MECH_CASE = block(
         "mech_case", () -> new MechCaseBlock(machine().noOcclusion().lightLevel(s -> 8).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
     );
-    public static final RegistryObject<CarouselBlock> CAROUSEL = block(
-        "carousel", () -> new CarouselBlock(machine().noOcclusion().lightLevel(s -> 8).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
-    );
+    public static final RegistryObject<CarouselBlock> CAROUSEL = registerCarousel();
+    /** What the carousels of before 0.9 are saved as; the item with this name places the large one. */
+    public static final RegistryObject<com.starkarmory.block.OldCarouselBlock> OLD_CAROUSEL = BLOCKS.register("carousel", () -> new com.starkarmory.block.OldCarouselBlock(carousel()));
     public static final RegistryObject<HoloTableBlock> HOLO_TABLE = block(
         "holo_table", () -> new HoloTableBlock(machine().noOcclusion().lightLevel(s -> 9).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
     );
@@ -117,6 +117,22 @@ public final class ModBlocks {
     private static <B extends Block> RegistryObject<B> retired(String name, Supplier<B> factory) {
         RegistryObject<B> block = BLOCKS.register(name, factory);
         ModItems.ITEMS.register(name, () -> new BlockItem(block.get(), new net.minecraft.world.item.Item.Properties()));
+        return block;
+    }
+
+    private static Properties carousel() {
+        return machine()
+            .noOcclusion()
+            .lightLevel(s -> 8)
+            .isSuffocating((state, level, pos) -> false)
+            .isViewBlocking((state, level, pos) -> false)
+            .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK);
+    }
+
+    private static RegistryObject<CarouselBlock> registerCarousel() {
+        RegistryObject<CarouselBlock> block = BLOCKS.register("carousel_large", () -> new CarouselBlock(carousel()));
+        ModItems.ITEMS.register("carousel", () -> new BlockItem(block.get(), new net.minecraft.world.item.Item.Properties()));
+        CREATIVE_ORDER.add(block);
         return block;
     }
 

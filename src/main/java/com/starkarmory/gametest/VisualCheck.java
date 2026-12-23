@@ -584,17 +584,44 @@ public final class VisualCheck {
             MC.options.setCameraType(CameraType.FIRST_PERSON);
         });
         java.util.function.Consumer<Integer> turn = t -> server(t, p -> ((com.starkarmory.block.entity.CarouselBlockEntity)p.serverLevel().getBlockEntity(middle)).turn(1));
-        server(10, p -> p.teleportTo(p.serverLevel(), 0.5, -60.2, 4.2, 180.0F, 8.0F));
+        server(10, p -> p.teleportTo(p.serverLevel(), 0.5, -59.6, 8.6, 180.0F, 4.0F));
+        at(20, () -> com.starkarmory.suit.ModSuits.all().stream().filter(suit -> !suit.mech()).forEach(suit -> {
+            var fit = com.starkarmory.client.render.block.SuitFit.of(suit, com.starkarmory.client.render.block.SuitFit.Room.OPEN);
+            if (fit.scale() != 0.9375F || fit.spacing() > com.starkarmory.block.entity.CarouselBlockEntity.RADIUS - 0.3) {
+                com.starkarmory.StarkArmory.LOGGER.warn("CAROUSEL too tight: {} {} {}", suit.id(), fit.scale(), fit.spacing());
+            }
+        }));
         shoot(40, "carousel_front");
         turn.accept(42);
         shoot(52, "carousel_turning");
         shoot(75, "carousel_second");
-        server(76, p -> p.teleportTo(p.serverLevel(), 3.6, -59.0, 3.6, 135.0F, 22.0F));
+        server(76, p -> p.teleportTo(p.serverLevel(), 6.6, -57.0, 6.6, 135.0F, 22.0F));
         shoot(90, "carousel_corner");
-        server(91, p -> p.serverLevel().setDayTime(18000L));
+        server(91, p -> {
+            // Beside the carousel, one block in front of a player wearing the same suit.
+            p.serverLevel().setDayTime(6000L);
+            p.teleportTo(p.serverLevel(), 0.5, -60.0, 4.6, 180.0F, 0.0F);
+            p.setGameMode(GameType.CREATIVE);
+            TestSuits.wear(p, TestSuits.suit("mark_42"), SuitPiece.BODY.toArray(new SuitPiece[0]));
+        });
+        at(93, () -> {
+            var eye = new net.minecraft.world.entity.decoration.ArmorStand(MC.level, 0.5, -60.3, 9.5);
+            eye.moveTo(6.5, -60.4, 3.6, 90.0F, 0.0F);
+            eye.yHeadRot = eye.yHeadRotO = 90.0F;
+            MC.setCameraEntity(eye);
+        });
+        shoot(97, "carousel_height");
+        at(98, () -> MC.setCameraEntity(MC.player));
+        server(98, p -> {
+            strip(p);
+            p.setGameMode(GameType.SPECTATOR);
+            p.teleportTo(p.serverLevel(), 6.6, -57.0, 6.6, 135.0F, 22.0F);
+            p.serverLevel().setDayTime(18000L);
+        });
         turn.accept(100);
         shoot(110, "carousel_night");
-        at(130, () -> {
+        shoot(129, "carousel_night_front");
+        at(134, () -> {
             com.starkarmory.client.screen.CarouselScreen.open(middle);
             shot = "carousel_screen";
         });

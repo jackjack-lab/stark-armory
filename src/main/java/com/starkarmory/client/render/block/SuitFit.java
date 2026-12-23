@@ -31,7 +31,9 @@ public record SuitFit(float scale, float armShift, Vector3f offset, Vector3f siz
     public enum Room {
         /** One scale for all: side by side, the heads must be the same size and at the same height. */
         SLIM(15.6F, 29.8F, 13.8F, MIN_SCALE),
-        BIG(43.0F, 44.0F, 42.0F, 1.5F);
+        BIG(43.0F, 44.0F, 42.0F, 1.5F),
+        /** Nothing around: as large as on a player, whom the game draws at fifteen sixteenths. */
+        OPEN(1000.0F, 1000.0F, 1000.0F, 0.9375F);
 
         final float width;
         final float height;
@@ -119,6 +121,12 @@ public record SuitFit(float scale, float armShift, Vector3f offset, Vector3f siz
     /** What the suit takes up once it is in the case. */
     public Vector3f shown() {
         return new Vector3f(this.size.x - 2.0F * this.armShift, this.size.y, this.size.z).mul(this.scale);
+    }
+
+    /** Blocks from the middle of a carousel at which it stays in its own sixth, however the plate turns. */
+    public double spacing() {
+        Vector3f shown = this.shown();
+        return (shown.z / 2.0F + shown.x / 2.0F / 0.57735F) / 16.0F;
     }
 
     public boolean fits(Room room) {

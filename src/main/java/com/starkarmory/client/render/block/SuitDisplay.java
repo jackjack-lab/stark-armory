@@ -102,7 +102,7 @@ public final class SuitDisplay {
             pose.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
             pose.scale(fit.scale(), fit.scale(), fit.scale());
             pose.translate(fit.offset().x / 16.0F, fit.offset().y / 16.0F, fit.offset().z / 16.0F);
-            SuitArmorRenderer.beginDisplay(fit.armShift());
+            SuitArmorRenderer.beginDisplay(fit.armShift(), room == SuitFit.Room.OPEN ? 0.07F : 0.0F);
 
             try {
                 render(level, pieces, 180.0F, partialTick, pose, buffers, light);

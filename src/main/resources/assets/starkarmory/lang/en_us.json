@@ -1128,5 +1128,9 @@
   "screen.starkarmory.deposit.at": "at %s %s %s",
   "screen.starkarmory.deposit.at_far": "at %s %s %s (%s)",
   "screen.starkarmory.deposit.held": "%s has them",
-  "screen.starkarmory.deposit.recall": "Recall"
+  "screen.starkarmory.deposit.recall": "Recall",
+  "block.starkarmory.carousel_large": "Armor carousel",
+  "message.starkarmory.needs_7x7": "It needs a free space of 7x7 blocks, 4 high",
+  "message.starkarmory.carousel_grown": "The carousel at %s %s %s is now 7x7 and shows the suits at full size",
+  "message.starkarmory.carousel_no_room": "There is no room for the new 7x7 carousel at %s %s %s: it became an item and the suits are in the deposit"
 }

@@ -53,6 +53,7 @@ public final class HallGallery {
     public static Set<BlockPos> touching(Level level, BlockPos base) {
         Set<BlockPos> cases = new LinkedHashSet<>();
         if (level.getBlockState(base).getBlock() instanceof SuitCase suitCase) {
+            cases.addAll(suitCase.together(level.getBlockState(base), base));
             int reach = suitCase.big() ? 1 : 0;
             for (Direction direction : Plane.HORIZONTAL) {
                 for (int along = -reach; along <= reach; along++) {

@@ -16,6 +16,11 @@ public interface SuitCase {
     /** Three blocks per side, for mechs only. */
     boolean big();
 
+    /** Other cases that count as side by side with this one. */
+    default java.util.List<BlockPos> together(BlockState state, BlockPos base) {
+        return java.util.List.of();
+    }
+
     /** Where the feet of the suit are now. */
     default Vec3 feet(Level level, BlockState state, BlockPos base) {
         return new Vec3(base.getX() + 0.5, base.getY() + 0.0625, base.getZ() + 0.5);

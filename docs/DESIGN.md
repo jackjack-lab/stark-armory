@@ -62,7 +62,10 @@
 ## Giostra (`block/CarouselBlock`, `CarouselBlockEntity`)
 - Sei blocchi del pavimento sono `HallOfArmorBlockEntity` come le teche: richiamo, ricarica, registrazione e ritorno funzionano senza codice in più. Il blocco centrale tiene solo la rotazione.
 - `SuitCase.feet` e `yaw` dicono dove sta davvero la tuta, così parte e torna dal punto giusto anche a piatto girato.
-- `SquareBlock`: base comune delle macchine 3x3 (piattaforma, giostra).
+- 7x7 blocchi, alta 4 (`carousel_large`, 196 blocchi invisibili). L'oggetto si chiama ancora `starkarmory:carousel`.
+- `SuitFit.Room.OPEN` = scala 0,9375, quella con cui il gioco disegna i giocatori. Le tute stanno a `RADIUS` 2,3 blocchi dal centro; `SuitFit.spacing` misura sul modello quanto serve per restare nel proprio sesto di piatto (la più larga: 1,52) e allarga il cerchio se un modello nuovo ne chiede di più.
+- `OldCarouselBlock` (id `carousel`, 3x3): si converte appena caricato. Aspetta se un chunk vicino manca o se qualcuno sta nello spazio nuovo.
+- `SquareBlock`: base comune delle macchine 3x3.
 
 ## Forme dei naniti (`ability/impl/Nano*`, `client/render/NanoShapesLayer`, `client/ability/NanoFields`)
 - `ModAbilities.nanoForms(suit)`: tutte le secondarie `nano_*` delle tute nanotech. Costi e danni in `data/starkarmory/suit_abilities/<tuta>.json`, il resto in config `nanotech`.

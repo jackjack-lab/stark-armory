@@ -27,6 +27,7 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
     private static int hologram;
     private static boolean displayed;
     private static float armShift;
+    private static float armAngle;
     private static final float CHAMELEON_STRENGTH = 0.75F;
     @Nullable
     private NanoFormation.Cut[] cuts;
@@ -35,9 +36,10 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
     /** Set while the crack layer draws: nanites that are still moving have no cracks. */
     boolean drawingCracks;
 
-    /** Until endDisplay every suit is drawn at rest, with the arms this many pixels closer to the body. */
-    public static void beginDisplay(float shift) {
+    /** Until endDisplay every suit is drawn at rest, with the arms this many pixels closer to the body and opened by this angle. */
+    public static void beginDisplay(float shift, float angle) {
         displayed = true;
+        armAngle = angle;
         armShift = shift;
     }
 
@@ -82,7 +84,7 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
             for (GeoBone root : new GeoBone[]{this.head, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg, this.rightBoot, this.leftBoot}) {
                 if (root != null) {
                     float side = root == this.rightArm ? armShift : (root == this.leftArm ? -armShift : 0.0F);
-                    root.updateRotation(0.0F, 0.0F, 0.0F);
+                    root.updateRotation(0.0F, 0.0F, root == this.rightArm ? armAngle : root == this.leftArm ? -armAngle : 0.0F);
                     root.updatePosition(side, 0.0F, 0.0F);
                 }
             }

@@ -44,6 +44,7 @@ public final class ModTagProviders {
                     ModBlocks.HALL_OF_ARMOR.get(),
                     ModBlocks.MECH_CASE.get(),
                     ModBlocks.CAROUSEL.get(),
+                    ModBlocks.OLD_CAROUSEL.get(),
                     ModBlocks.HOLO_TABLE.get(),
                     ModBlocks.REPAIR_STATION.get(),
                     ModBlocks.GANTRY.get(),

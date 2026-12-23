@@ -1,5 +1,26 @@
 package com.starkarmory.block;
 
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.StateDefinition.Builder;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.chat.Component;
+import java.util.stream.Stream;
+import java.util.stream.IntStream;
+import java.util.UUID;
+import java.util.List;
+import java.util.Comparator;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.block.entity.CarouselBlockEntity;
 import com.starkarmory.block.entity.HallOfArmorBlockEntity;
@@ -31,17 +52,125 @@ import net.minecraftforge.fml.DistExecutor;
  * Six suits on a turning plate. Six blocks of its floor are cases like any other, so recall, charging, registration and the
  * way home need nothing of their own; the middle turns them.
  */
-public class CarouselBlock extends SquareBlock implements SuitCase {
+public class CarouselBlock extends BaseEntityBlock implements SuitCase {
+    /** Blocks from the middle to the rim. */
+    public static final int REACH = 3;
+    public static final int HEIGHT = 4;
+    private static final int SIZE = 2 * REACH + 1;
+    private static final int PARTS = SIZE * SIZE * HEIGHT;
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    /** To the right of the front, up, and away from the front. */
+    public static final IntegerProperty SIDE = IntegerProperty.create("side", 0, SIZE - 1);
+    public static final IntegerProperty LAYER = IntegerProperty.create("layer", 0, HEIGHT - 1);
+    public static final IntegerProperty DEPTH = IntegerProperty.create("depth", 0, SIZE - 1);
+    private static final VoxelShape CORNER = Block.box(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
     public static final int SEATS = 6;
-    private static final int[][] CELLS = {{1, 0}, {2, 0}, {2, 2}, {1, 2}, {0, 2}, {0, 0}};
+    private static final int[][] CELLS = {{3, 1}, {5, 2}, {5, 4}, {3, 5}, {1, 4}, {1, 2}};
 
     public CarouselBlock(Properties properties) {
         super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(SIDE, REACH).setValue(LAYER, 0).setValue(DEPTH, REACH));
     }
 
     @Override
-    protected boolean tall() {
-        return true;
+    protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
+        builder.add(FACING, SIDE, LAYER, DEPTH);
+    }
+
+    public static BlockPos part(BlockPos middle, Direction facing, int side, int layer, int depth) {
+        return middle.relative(facing.getClockWise(), side - REACH).above(layer).relative(facing.getOpposite(), depth - REACH);
+    }
+
+    public static BlockPos middle(BlockState state, BlockPos pos) {
+        return part(pos.below(state.getValue(LAYER)), state.getValue(FACING), SIZE - 1 - state.getValue(SIDE), 0, SIZE - 1 - state.getValue(DEPTH));
+    }
+
+    private static boolean isMiddle(BlockState state) {
+        return state.getValue(SIDE) == REACH && state.getValue(DEPTH) == REACH && state.getValue(LAYER) == 0;
+    }
+
+    private BlockState state(Direction facing, int part) {
+        return this.defaultBlockState().setValue(FACING, facing).setValue(SIDE, part % SIZE).setValue(DEPTH, part / SIZE % SIZE).setValue(LAYER, part / (SIZE * SIZE));
+    }
+
+    private static BlockPos part(BlockPos middle, Direction facing, int part) {
+        return part(middle, facing, part % SIZE, part / (SIZE * SIZE), part / SIZE % SIZE);
+    }
+
+    public Stream<BlockPos> parts(BlockPos middle, Direction facing) {
+        return IntStream.range(0, PARTS).mapToObj(i -> part(middle, facing, i));
+    }
+
+    /** With its front edge at the clicked block if it can, else wherever it fits around it; never over somebody. */
+    @Nullable
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        Direction facing = context.getHorizontalDirection().getOpposite();
+        Level level = context.getLevel();
+        return IntStream.range(0, SIZE * SIZE)
+            .boxed()
+            .sorted(Comparator.comparingInt(i -> Math.abs(i % SIZE - REACH) + i / SIZE))
+            .map(i -> this.state(facing, i))
+            .filter(state -> {
+                BlockPos middle = middle(state, context.getClickedPos());
+                AABB space = new AABB(middle.offset(-REACH, 0, -REACH), middle.offset(REACH + 1, HEIGHT, REACH + 1));
+                return level.players().stream().noneMatch(player -> !player.isSpectator() && player.getBoundingBox().intersects(space))
+                    && this.parts(middle, facing).allMatch(pos -> level.isInWorldBounds(pos) && level.getWorldBorder().isWithinBounds(pos) && level.getBlockState(pos).canBeReplaced(context));
+            })
+            .findFirst()
+            .orElseGet(() -> {
+                if (level.isClientSide && context.getPlayer() != null) {
+                    context.getPlayer().displayClientMessage(Component.translatable("message.starkarmory.needs_7x7"), true);
+                }
+
+                return null;
+            });
+    }
+
+    /** Without telling the neighbours of every single block: the blocks of the carousel are all the same to each other. */
+    public void build(Level level, BlockPos middle, Direction facing) {
+        for (int i = 0; i < PARTS; i++) {
+            level.setBlock(part(middle, facing, i), this.state(facing, i), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+    }
+
+    public void claim(ServerLevel level, BlockPos middle, Direction facing, UUID owner) {
+        for (int i = 0; i < SEATS; i++) {
+            ArmorySavedData.get(level.getServer()).hallOwner(GlobalPos.of(level.dimension(), seat(middle, facing, i)), owner, false);
+        }
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock())) {
+            BlockPos middle = middle(state, pos);
+            this.emptyOut(level, middle, state.getValue(FACING));
+            super.onRemove(state, level, pos, newState, moved);
+            this.parts(middle, state.getValue(FACING)).forEach(other -> {
+                BlockState there = level.getBlockState(other);
+                if (there.is(this) && middle(there, other).equals(middle)) {
+                    level.setBlock(other, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+                }
+            });
+        }
+    }
+
+    /** The plate is round: over the corners of the base one can walk. */
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        int x = Math.abs(state.getValue(SIDE) - REACH);
+        int z = Math.abs(state.getValue(DEPTH) - REACH);
+        return x + z < 5 ? Shapes.block() : state.getValue(LAYER) == 0 ? CORNER : Shapes.empty();
+    }
+
+    @Override
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return state;
     }
 
     public static BlockPos seat(BlockPos middle, Direction facing, int seat) {
@@ -51,7 +180,7 @@ public class CarouselBlock extends SquareBlock implements SuitCase {
     /** The seat a block of the floor holds, or -1. */
     private static int seatOf(BlockState state) {
         for (int i = 0; i < SEATS; i++) {
-            if (layer(state) == 0 && state.getValue(SIDE) == CELLS[i][0] && state.getValue(DEPTH) == CELLS[i][1]) {
+            if (state.getValue(LAYER) == 0 && state.getValue(SIDE) == CELLS[i][0] && state.getValue(DEPTH) == CELLS[i][1]) {
                 return i;
             }
         }
@@ -65,9 +194,28 @@ public class CarouselBlock extends SquareBlock implements SuitCase {
             return pos;
         }
 
-        // Every other block leads to a seat beside it, so that from any of them all six are found.
-        int side = state.getValue(SIDE);
-        return part(middle(state, pos), state.getValue(FACING), side, 0, side == 1 ? 0 : 2);
+        // Every other block leads to the nearest seat.
+        BlockPos middle = middle(state, pos);
+        int nearest = 0;
+        for (int i = 1; i < SEATS; i++) {
+            if (away(state, i) < away(state, nearest)) {
+                nearest = i;
+            }
+        }
+
+        return seat(middle, state.getValue(FACING), nearest);
+    }
+
+    private static int away(BlockState state, int seat) {
+        int side = state.getValue(SIDE) - CELLS[seat][0];
+        int depth = state.getValue(DEPTH) - CELLS[seat][1];
+        return side * side + depth * depth;
+    }
+
+    /** From one seat all the others are found, though they do not touch. */
+    @Override
+    public List<BlockPos> together(BlockState state, BlockPos base) {
+        return IntStream.range(0, SEATS).mapToObj(i -> seat(middle(state, base), state.getValue(FACING), i)).toList();
     }
 
     @Override
@@ -96,16 +244,16 @@ public class CarouselBlock extends SquareBlock implements SuitCase {
 
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
-        super.setPlacedBy(level, pos, state, placer, stack);
-        if (placer instanceof ServerPlayer owner) {
-            for (int i = 0; i < SEATS; i++) {
-                ArmorySavedData.get(owner.server).hallOwner(GlobalPos.of(level.dimension(), seat(middle(state, pos), state.getValue(FACING), i)), owner.getUUID(), false);
+        if (level instanceof ServerLevel server) {
+            BlockPos middle = middle(state, pos);
+            this.build(level, middle, state.getValue(FACING));
+            if (placer instanceof ServerPlayer owner) {
+                this.claim(server, middle, state.getValue(FACING), owner.getUUID());
             }
         }
     }
 
-    @Override
-    protected void emptyOut(Level level, BlockPos middle, Direction facing) {
+    private void emptyOut(Level level, BlockPos middle, Direction facing) {
         for (int i = 0; i < SEATS; i++) {
             BlockPos seat = seat(middle, facing, i);
             if (level.getBlockEntity(seat) instanceof HallOfArmorBlockEntity hall) {

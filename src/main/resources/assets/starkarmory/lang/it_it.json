@@ -1128,5 +1128,9 @@
   "screen.starkarmory.deposit.at": "a %s %s %s",
   "screen.starkarmory.deposit.at_far": "a %s %s %s (%s)",
   "screen.starkarmory.deposit.held": "li ha %s",
-  "screen.starkarmory.deposit.recall": "Richiama"
+  "screen.starkarmory.deposit.recall": "Richiama",
+  "block.starkarmory.carousel_large": "Giostra delle armature",
+  "message.starkarmory.needs_7x7": "Serve uno spazio libero di 7x7 blocchi, alto 4",
+  "message.starkarmory.carousel_grown": "La giostra a %s %s %s ora è grande 7x7 e le armature sono a grandezza naturale",
+  "message.starkarmory.carousel_no_room": "Attorno alla giostra a %s %s %s non c'è posto per quella nuova, 7x7: è diventata un oggetto e le armature sono nel deposito"
 }
