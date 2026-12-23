@@ -188,8 +188,8 @@
   "message.starkarmory.gantry_undress": "Gantry engaged: removing the suit",
   "message.starkarmory.gantry_load": "Load all four pieces of a suit onto the gantry",
   "message.starkarmory.gantry_step_on": "Step onto the platform and stand still",
-  "message.starkarmory.reactor_status": "Output %s FE/t - stored %s / %s kFE",
-  "message.starkarmory.reactor_upgraded": "Core replaced: the reactor now runs on the new element",
+  "message.starkarmory.reactor_status": "Level %s, %s: +%s FE/t, %s / %s kFE",
+  "message.starkarmory.reactor_upgraded": "Core replaced: level %s reactor",
   "screen.starkarmory.workbench.research": "Research",
   "screen.starkarmory.workbench.researched": "Researched: fabricate the parts",
   "screen.starkarmory.workbench.in_progress": "Researching... %s%%",
@@ -833,5 +833,7 @@
   "item.starkarmory.reactor_generation_3": "Generation Coil III",
   "item.starkarmory.reactor_efficiency_1": "Flow Regulator I",
   "item.starkarmory.reactor_efficiency_2": "Flow Regulator II",
-  "item.starkarmory.reactor_efficiency_3": "Flow Regulator III"
+  "item.starkarmory.reactor_efficiency_3": "Flow Regulator III",
+  "message.starkarmory.reactor_upgrade_cost": "Each block takes %s x %s",
+  "tooltip.starkarmory.arc_reactor": "Touching blocks of the same level merge, up to 5x5x5"
 }

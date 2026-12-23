@@ -320,13 +320,23 @@
             {
               "recipe": "starkarmory:arc_reactor"
             },
-            "Il reattore produce energia (FE) da solo, senza combustibile: poca con il nucleo al palladio, quattro volte tanto con il nuovo elemento.",
+            "Il reattore produce energia (FE) da solo, senza carburante.",
             "---",
-            "- Spinge energia nei blocchi che tocca: stazione di riparazione, teche della Hall of Armor o qualunque blocco che accetti FE.",
-            "- Clic destro con una **corazza** in mano: la mette in carica. Clic destro a mano vuota: te la ridà.",
-            "- Chi indossa un'armatura a un paio di blocchi di distanza si ricarica senza fili.",
-            "- Clic destro con un {item:starkarmory:new_element}: il reattore passa al nuovo elemento.",
-            "- Clic destro con qualunque altra cosa: mostra produzione ed energia accumulata."
+            "# Livelli",
+            "Clic destro con il materiale giusto per cambiare il nucleo. Se ne hai abbastanza in mano cambia tutto il gruppo, altrimenti solo il blocco che tocchi.",
+            "- **1 Palladio**: 400k FE, +80 FE/t",
+            "- **2 Lega**: 800k FE, +160 FE/t, con 4 {item:starkarmory:gold_titanium_alloy}",
+            "- **3 Nuovo elemento**: 1,6M FE, +320 FE/t, con 1 {item:starkarmory:new_element}",
+            "- **4 Naniti**: 4M FE, +1000 FE/t, con 8 {item:starkarmory:nanites}",
+            "---",
+            "# Reattori grandi",
+            "I blocchi **dello stesso livello** che si toccano si fondono da soli in file, pannelli e cubi, fino a 5x5x5. Capacità e produzione si sommano. Un blocco rotto si porta via la sua parte di energia e la restituisce quando lo rimetti.",
+            "---",
+            "# Uso",
+            "- Dà energia ai blocchi che tocca.",
+            "- **Salici sopra**: il reattore nel petto si ricarica molto in fretta. Stando vicino, più piano.",
+            "- Clic destro con una **corazza** in mano: la mette in carica. A mano vuota la riprendi.",
+            "- Clic destro con altro: mostra livello, forma ed energia."
           ]
         },
         {

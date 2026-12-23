@@ -54,6 +54,12 @@ public final class ModCreativeTabs {
                     output.accept(item.get());
                 }
 
+                for (com.starkarmory.block.ReactorTier tier : com.starkarmory.block.ReactorTier.values()) {
+                    if (tier.level() > 1) {
+                        output.accept(com.starkarmory.block.ArcReactorBlock.stack(tier, 0));
+                    }
+                }
+
                 for (int level = 1; level <= com.starkarmory.energy.ChestReactor.LEVELS; level++) {
                     output.accept(com.starkarmory.item.ChestReactorItem.stack(level));
                 }

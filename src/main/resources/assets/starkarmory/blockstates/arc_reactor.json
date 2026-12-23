@@ -1,34 +1,28 @@
 {
   "variants": {
-    "facing=east,tier=new_element": {
-      "model": "starkarmory:block/arc_reactor_new_element",
-      "y": 90
-    },
-    "facing=east,tier=palladium": {
-      "model": "starkarmory:block/arc_reactor",
-      "y": 90
-    },
-    "facing=north,tier=new_element": {
-      "model": "starkarmory:block/arc_reactor_new_element"
-    },
-    "facing=north,tier=palladium": {
+    "formed=false,tier=palladium": {
       "model": "starkarmory:block/arc_reactor"
     },
-    "facing=south,tier=new_element": {
-      "model": "starkarmory:block/arc_reactor_new_element",
-      "y": 180
+    "formed=true,tier=palladium": {
+      "model": "starkarmory:block/arc_reactor_panel"
     },
-    "facing=south,tier=palladium": {
-      "model": "starkarmory:block/arc_reactor",
-      "y": 180
+    "formed=false,tier=alloy": {
+      "model": "starkarmory:block/arc_reactor_alloy"
     },
-    "facing=west,tier=new_element": {
-      "model": "starkarmory:block/arc_reactor_new_element",
-      "y": 270
+    "formed=true,tier=alloy": {
+      "model": "starkarmory:block/arc_reactor_panel"
     },
-    "facing=west,tier=palladium": {
-      "model": "starkarmory:block/arc_reactor",
-      "y": 270
+    "formed=false,tier=new_element": {
+      "model": "starkarmory:block/arc_reactor_new_element"
+    },
+    "formed=true,tier=new_element": {
+      "model": "starkarmory:block/arc_reactor_panel"
+    },
+    "formed=false,tier=nanite": {
+      "model": "starkarmory:block/arc_reactor_nanite"
+    },
+    "formed=true,tier=nanite": {
+      "model": "starkarmory:block/arc_reactor_panel"
     }
   }
 }

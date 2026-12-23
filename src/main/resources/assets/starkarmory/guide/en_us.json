@@ -320,13 +320,23 @@
             {
               "recipe": "starkarmory:arc_reactor"
             },
-            "The reactor makes energy (FE) by itself, with no fuel: a little with the palladium core, four times as much with the new element.",
+            "The reactor makes energy (FE) by itself, with no fuel.",
             "---",
-            "- It pushes energy into the blocks it touches: repair station, Hall of Armor cases or any block that takes FE.",
-            "- Right-click with a **chestplate** in hand: it goes on charge. Right-click with an empty hand: you get it back.",
-            "- Anyone wearing a suit within a couple of blocks charges wirelessly.",
-            "- Right-click with a {item:starkarmory:new_element}: the reactor switches to the new element.",
-            "- Right-click with anything else: shows output and stored energy."
+            "# Levels",
+            "Right-click with the right material to replace the core. With enough of it in hand the whole group changes, otherwise only the block you touch.",
+            "- **1 Palladium**: 400k FE, +80 FE/t",
+            "- **2 Alloy**: 800k FE, +160 FE/t, takes 4 {item:starkarmory:gold_titanium_alloy}",
+            "- **3 New element**: 1.6M FE, +320 FE/t, takes 1 {item:starkarmory:new_element}",
+            "- **4 Nanites**: 4M FE, +1000 FE/t, takes 8 {item:starkarmory:nanites}",
+            "---",
+            "# Big reactors",
+            "Touching blocks **of the same level** merge by themselves into rows, panels and cubes, up to 5x5x5. Capacity and output add up. A broken block takes its share of the energy with it and gives it back when you place it again.",
+            "---",
+            "# Use",
+            "- It powers the blocks it touches.",
+            "- **Stand on it**: your chest reactor recharges very fast. Standing near it works too, more slowly.",
+            "- Right-click with a **chestplate** in hand: it goes on charge. Take it back with an empty hand.",
+            "- Right-click with anything else: shows level, shape and energy."
           ]
         },
         {

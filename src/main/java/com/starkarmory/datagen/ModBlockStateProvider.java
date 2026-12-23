@@ -1,5 +1,6 @@
 package com.starkarmory.datagen;
 
+import net.minecraftforge.client.model.generators.ConfiguredModel;
 import com.starkarmory.block.ArcReactorBlock;
 import com.starkarmory.block.HallOfArmorBlock;
 import com.starkarmory.block.ReactorTier;
@@ -33,9 +34,17 @@ public final class ModBlockStateProvider extends BlockStateProvider {
             ModBlocks.CRUDE_WORKBENCH.get(), this.orientable("crude_workbench", "crude_workbench_top", "crude_workbench_front", "crude_workbench_side")
         );
         this.horizontalBlock(ModBlocks.JARVIS_CORE.get(), this.orientable("jarvis_core", "jarvis_core_top", "jarvis_core_front", "jarvis_core_side"));
-        ModelFile palladium = this.orientable("arc_reactor", "arc_reactor_top", "arc_reactor_front", "arc_reactor_side");
-        ModelFile newElement = this.orientable("arc_reactor_new_element", "arc_reactor_top_new_element", "arc_reactor_front", "arc_reactor_side");
-        this.horizontalBlock(ModBlocks.ARC_REACTOR.get(), state -> state.getValue(ArcReactorBlock.TIER) == ReactorTier.NEW_ELEMENT ? newElement : palladium);
+        ModelFile panel = this.models().cubeAll("arc_reactor_panel", this.modLoc("block/arc_reactor_panel"));
+        this.getVariantBuilder(ModBlocks.ARC_REACTOR.get())
+            .forAllStatesExcept(
+                state -> {
+                    ReactorTier tier = state.getValue(ArcReactorBlock.TIER);
+                    String name = tier == ReactorTier.PALLADIUM ? "arc_reactor" : "arc_reactor_" + tier.getSerializedName();
+                    ModelFile single = this.models().cubeAll(name, this.modLoc("block/arc_reactor_" + tier.getSerializedName()));
+                    return ConfiguredModel.builder().modelFile(state.getValue(ArcReactorBlock.FORMED) ? panel : single).build();
+                },
+                ArcReactorBlock.FACING
+            );
         this.hallOfArmor(ModBlocks.HALL_OF_ARMOR.get());
     }
 

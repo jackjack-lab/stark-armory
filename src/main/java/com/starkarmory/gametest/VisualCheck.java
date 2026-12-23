@@ -314,6 +314,43 @@ public final class VisualCheck {
         }));
     }
 
+    /** Reactor blocks alone and merged, one level per row. STARK_GALLERY=blocks. */
+    private static void reactorBlocks() {
+        int[][] sizes = {{1, 1, 1}, {3, 1, 1}, {1, 3, 1}, {2, 2, 2}, {4, 2, 1}, {3, 3, 3}, {5, 5, 5}};
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.setGameMode(GameType.SPECTATOR);
+            p.serverLevel().setDayTime(6000L);
+            int z = 300;
+            for (com.starkarmory.block.ReactorTier tier : com.starkarmory.block.ReactorTier.values()) {
+                int x = 0;
+                for (int[] size : sizes) {
+                    for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(x, -60, z, x + size[0] - 1, -61 + size[1], z + size[2] - 1)) {
+                        p.serverLevel()
+                            .setBlockAndUpdate(pos, com.starkarmory.registry.ModBlocks.ARC_REACTOR.get().defaultBlockState().setValue(com.starkarmory.block.ArcReactorBlock.TIER, tier));
+                    }
+
+                    x += size[0] + 2;
+                }
+
+                z += 14;
+            }
+        });
+        for (int row = 0; row < 4; row++) {
+            int z = 300 + row * 14;
+            server(3 + row * 40, p -> p.teleportTo(p.serverLevel(), 13.0, -54.0, z - 9.0, 0.0F, 18.0F));
+            shoot(38 + row * 40, "blocks_" + (row + 1));
+        }
+
+        server(164, p -> {
+            p.serverLevel().setDayTime(18000L);
+            p.teleportTo(p.serverLevel(), 36.0, -50.0, 292.0, 45.0F, 25.0F);
+        });
+        shoot(200, "blocks_night");
+        server(202, p -> p.serverLevel().destroyBlock(new net.minecraft.core.BlockPos(26, -56, 300), true));
+        shoot(222, "blocks_broken");
+    }
+
     /** The four chest reactors on the body, then a suit that goes dark and restarts, then the empty reactor. STARK_GALLERY=reactor. */
     private static void reactor() {
         server(1, p -> {
@@ -405,6 +442,11 @@ public final class VisualCheck {
 
         if ("hall".equals(wanted)) {
             hall();
+            return;
+        }
+
+        if ("blocks".equals(wanted)) {
+            reactorBlocks();
             return;
         }
 

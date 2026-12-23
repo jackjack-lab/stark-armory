@@ -1,5 +1,25 @@
 package com.starkarmory.gametest;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
+import java.util.Set;
+import java.util.Random;
+import java.util.Map;
+import java.util.List;
+import java.util.IdentityHashMap;
+import java.util.HashSet;
+import java.util.HashMap;
+import java.util.Collections;
+import java.util.Collection;
+import java.util.ArrayList;
+import com.starkarmory.registry.ModBlocks;
+import com.starkarmory.energy.ReactorShapes;
+import com.starkarmory.energy.ReactorGroup;
+import com.starkarmory.block.entity.ArcReactorBlockEntity;
+import com.starkarmory.block.ReactorTier;
+import com.starkarmory.block.ArcReactorBlock;
 import static com.starkarmory.gametest.TestSuits.check;
 
 import com.starkarmory.data.StarkPlayerData;
@@ -126,6 +146,111 @@ public final class ReactorTests {
         check(other.getHealth() == other.getMaxHealth() && owner.getHealth() == owner.getMaxHealth(), "somebody got hurt");
         done(helper, owner);
         other.discard();
+    }
+
+    private static Map<BlockPos, Integer> cut(Collection<BlockPos> heap) {
+        Map<BlockPos, Integer> owner = new HashMap<>();
+        for (ReactorShapes.Cuboid shape : ReactorShapes.split(heap)) {
+            check(shape.x() <= 5 && shape.y() <= 5 && shape.z() <= 5, "too big: " + shape);
+            for (BlockPos pos : shape.blocks()) {
+                check(owner.put(pos, shape.hashCode()) == null, "two shapes share " + pos);
+            }
+        }
+
+        check(owner.keySet().equals(new HashSet<>(heap)), "blocks left out");
+        return owner;
+    }
+
+    private static List<BlockPos> box(int x, int y, int z) {
+        return new ReactorShapes.Cuboid(BlockPos.ZERO, x, y, z).blocks();
+    }
+
+    @GameTest(template = "empty")
+    public static void shapesDependOnlyOnTheBlocks(GameTestHelper helper) {
+        for (int x = 1; x <= 5; x++) {
+            for (int y = 1; y <= 5; y++) {
+                for (int z = 1; z <= 5; z++) {
+                    check(ReactorShapes.split(box(x, y, z)).size() == 1, x + "x" + y + "x" + z + " is not one reactor");
+                }
+            }
+        }
+
+        check(ReactorShapes.split(box(7, 1, 1)).size() == 2, "a row of seven");
+        Random random = new Random(7L);
+        for (int round = 0; round < 40; round++) {
+            List<BlockPos> heap = new ArrayList<>(box(5, 4, 5));
+            heap.removeIf(pos -> random.nextInt(4) == 0);
+            Map<BlockPos, Integer> first = cut(heap);
+            Collections.shuffle(heap, random);
+            check(first.equals(cut(heap)), "the order of the blocks matters");
+        }
+
+        cut(new ReactorShapes.Cuboid(BlockPos.ZERO, 12, 5, 12).blocks());
+        helper.succeed();
+    }
+
+    private static ArcReactorBlockEntity reactor(GameTestHelper helper, BlockPos pos) {
+        return (ArcReactorBlockEntity)helper.getLevel().getBlockEntity(pos);
+    }
+
+    @GameTest(template = "empty")
+    public static void reactorsMergeAndSplitWithTheirEnergy(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = helper.absolutePos(new BlockPos(1, 1, 1));
+        List<BlockPos> cube = new ReactorShapes.Cuboid(base, 2, 2, 2).blocks();
+        for (BlockPos pos : cube) {
+            level.setBlockAndUpdate(pos, ModBlocks.ARC_REACTOR.get().defaultBlockState());
+        }
+
+        ReactorGroup group = reactor(helper, base.offset(1, 1, 1)).group();
+        check(group.shape().volume() == 8 && group.master().getBlockPos().equals(base), "the cube is " + group.shape());
+        check(group.energy().getMaxEnergyStored() == 8 * 400000 && group.output() == 8 * 80, "capacity or output do not add up");
+        check(level.getBlockState(base).getValue(ArcReactorBlock.FORMED), "the blocks do not look merged");
+        group.energy().set(1000003);
+
+        // What gets saved adds up to what there is.
+        int saved = cube.stream().mapToInt(pos -> reactor(helper, pos).saveWithoutMetadata().getInt("Energy")).sum();
+        check(saved == 1000003, "saved: " + saved);
+
+        BlockPos broken = base.offset(1, 1, 1);
+        ArcReactorBlockEntity gone = reactor(helper, broken);
+        List<ItemStack> drops = Block.getDrops(level.getBlockState(broken), level, broken, gone);
+        level.removeBlock(broken, false);
+        int carried = drops.get(0).getTagElement("BlockEntityTag").getInt("Energy");
+        check(carried == 125000 && gone.stored() == carried, "the broken block carries " + carried);
+        Set<ReactorGroup> groups = Collections.newSetFromMap(new IdentityHashMap<>());
+        cube.stream().filter(pos -> !pos.equals(broken)).forEach(pos -> groups.add(reactor(helper, pos).group()));
+        int left = groups.stream().mapToInt(g -> g.energy().getEnergyStored()).sum();
+        check(groups.size() == 3, "seven blocks make " + groups.size() + " reactors");
+        check(left + carried == 1000003, "energy lost or made: " + (left + carried));
+
+        // Put back with its energy, it closes the cube again.
+        level.setBlockAndUpdate(broken, ModBlocks.ARC_REACTOR.get().defaultBlockState());
+        BlockItem.updateCustomBlockEntityTag(level, null, broken, drops.get(0));
+        group = reactor(helper, broken).group();
+        check(group.shape().volume() == 8 && group.energy().getEnergyStored() == 1000003, "after placing it back: " + group.shape() + " " + group.energy().getEnergyStored());
+
+        // Another level does not mix in; all eight changed together do.
+        check(group.upgrade(reactor(helper, base), ReactorTier.ALLOY, 4) == 4, "one block should have been changed");
+        check(reactor(helper, base).group().shape().volume() == 1, "different levels merged");
+        for (BlockPos pos : cube) {
+            if (reactor(helper, pos).tier() == ReactorTier.PALLADIUM) {
+                reactor(helper, pos).group().upgrade(reactor(helper, pos), ReactorTier.ALLOY, 1000);
+            }
+        }
+
+        // The last one changed is the one that looks around, as it would on its next tick.
+        group = reactor(helper, broken).group();
+        check(group.shape().volume() == 8 && group.energy().getEnergyStored() == 1000003, "after the upgrade: " + group.shape() + " " + group.energy().getEnergyStored());
+
+        ServerPlayer player = TestSuits.player(helper);
+        data(player).reactor().install(1, 0);
+        player.setPos(base.getX() + 0.5, base.getY() + 2.0, base.getZ() + 0.5);
+        player.setOnGround(true);
+        group.tick();
+        check(data(player).reactor().energy() == 4000, "standing on it charges " + data(player).reactor().energy());
+        cube.forEach(pos -> level.removeBlock(pos, false));
+        done(helper, player);
     }
 
     @GameTest(template = "empty")

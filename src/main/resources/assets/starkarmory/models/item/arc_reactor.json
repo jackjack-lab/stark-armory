@@ -1,3 +1,23 @@
 {
-  "parent": "starkarmory:block/arc_reactor"
+  "parent": "starkarmory:block/arc_reactor",
+  "overrides": [
+    {
+      "predicate": {
+        "starkarmory:tier": 1
+      },
+      "model": "starkarmory:block/arc_reactor_alloy"
+    },
+    {
+      "predicate": {
+        "starkarmory:tier": 2
+      },
+      "model": "starkarmory:block/arc_reactor_new_element"
+    },
+    {
+      "predicate": {
+        "starkarmory:tier": 3
+      },
+      "model": "starkarmory:block/arc_reactor_nanite"
+    }
+  ]
 }

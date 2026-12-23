@@ -30,8 +30,10 @@ public final class CommonConfig {
     public static final DoubleValue ABILITY_COOLDOWN_MULTIPLIER;
     public static final BooleanValue EXPLOSIONS_BREAK_BLOCKS;
     public static final DoubleValue RESEARCH_TIME_MULTIPLIER;
-    public static final IntValue ARC_REACTOR_PALLADIUM_OUTPUT;
-    public static final IntValue ARC_REACTOR_NEW_ELEMENT_OUTPUT;
+    /** By level of the block, from palladium to nanites. */
+    public static final IntValue[] ARC_REACTOR_OUTPUT = new IntValue[4];
+    public static final IntValue[] ARC_REACTOR_CAPACITY = new IntValue[4];
+    public static final IntValue ARC_REACTOR_FAST_CHARGE;
     public static final IntValue NANITE_REPAIR_PER_ITEM;
     public static final IntValue RECALL_FAR_DISTANCE;
     public static final IntValue RECALL_SPAWN_DISTANCE;
@@ -161,10 +163,17 @@ public final class CommonConfig {
         b.push("workshop");
         RESEARCH_TIME_MULTIPLIER = b.comment("Multiplier on the time every research takes at the Stark Workbench")
             .defineInRange("researchTimeMultiplier", 1.0, 0.0, 100.0);
-        ARC_REACTOR_PALLADIUM_OUTPUT = b.comment("FE per tick made by an Arc Reactor with a palladium core")
-            .defineInRange("arcReactorPalladiumOutput", 80, 0, 1000000);
-        ARC_REACTOR_NEW_ELEMENT_OUTPUT = b.comment("FE per tick made by an Arc Reactor upgraded with the new element")
-            .defineInRange("arcReactorNewElementOutput", 320, 0, 1000000);
+        String[] cores = {"Palladium", "Alloy", "NewElement", "Nanite"};
+        int[] outputs = {80, 160, 320, 1000};
+        int[] capacities = {400000, 800000, 1600000, 4000000};
+        for (int i = 0; i < cores.length; i++) {
+            ARC_REACTOR_OUTPUT[i] = b.comment("FE per tick made by each reactor block of level " + (i + 1))
+                .defineInRange("arcReactor" + cores[i] + "Output", outputs[i], 0, 1000000);
+            ARC_REACTOR_CAPACITY[i] = b.comment("FE held by each reactor block of level " + (i + 1))
+                .defineInRange("arcReactor" + cores[i] + "Capacity", capacities[i], 1000, 16000000);
+        }
+
+        ARC_REACTOR_FAST_CHARGE = b.comment("FE per tick given to whoever stands on a reactor block").defineInRange("arcReactorFastCharge", 4000, 0, 1000000);
         NANITE_REPAIR_PER_ITEM = b.comment("Integrity points one nanite gives back to a worn nanotech suit (self-repair)")
             .defineInRange("naniteRepairPerItem", 200, 1, 100000);
         b.pop();

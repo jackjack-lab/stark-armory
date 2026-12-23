@@ -1,8 +1,6 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/cube_all",
   "textures": {
-    "front": "starkarmory:block/arc_reactor_front",
-    "side": "starkarmory:block/arc_reactor_side",
-    "top": "starkarmory:block/arc_reactor_top"
+    "all": "starkarmory:block/arc_reactor_palladium"
   }
 }

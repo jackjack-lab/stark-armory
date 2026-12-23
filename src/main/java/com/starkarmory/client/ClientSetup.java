@@ -1,5 +1,9 @@
 package com.starkarmory.client;
 
+import net.minecraft.client.renderer.item.ItemProperties;
+import com.starkarmory.registry.ModBlocks;
+import com.starkarmory.block.ArcReactorBlock;
+import com.starkarmory.StarkArmory;
 import com.starkarmory.client.render.ChestReactorLayer;
 import com.starkarmory.client.hud.ReactorOverlay;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -56,6 +60,7 @@ public final class ClientSetup {
         event.enqueueWork(() -> {
             MenuScreens.register(ModMenus.STARK_WORKBENCH.get(), StarkWorkbenchScreen::new);
             MenuScreens.register(ModMenus.REPAIR_STATION.get(), RepairStationScreen::new);
+            ItemProperties.register(ModBlocks.ARC_REACTOR.get().asItem(), StarkArmory.id("tier"), (stack, level, holder, seed) -> ArcReactorBlock.tier(stack).ordinal());
         });
     }
 

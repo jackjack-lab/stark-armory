@@ -188,8 +188,8 @@
   "message.starkarmory.gantry_undress": "Gantry attivo: rimozione dell'armatura",
   "message.starkarmory.gantry_load": "Carica sul gantry tutti e quattro i pezzi di un'armatura",
   "message.starkarmory.gantry_step_on": "Sali sulla piattaforma e resta fermo",
-  "message.starkarmory.reactor_status": "Produzione %s FE/t - accumulati %s / %s kFE",
-  "message.starkarmory.reactor_upgraded": "Nucleo sostituito: il reattore ora usa il nuovo elemento",
+  "message.starkarmory.reactor_status": "Livello %s, %s: +%s FE/t, %s / %s kFE",
+  "message.starkarmory.reactor_upgraded": "Nucleo sostituito: reattore di livello %s",
   "screen.starkarmory.workbench.research": "Ricerca",
   "screen.starkarmory.workbench.researched": "Ricercato: fabbrica i pezzi",
   "screen.starkarmory.workbench.in_progress": "Ricerca in corso... %s%%",
@@ -833,5 +833,7 @@
   "item.starkarmory.reactor_generation_3": "Bobina di generazione III",
   "item.starkarmory.reactor_efficiency_1": "Regolatore di flusso I",
   "item.starkarmory.reactor_efficiency_2": "Regolatore di flusso II",
-  "item.starkarmory.reactor_efficiency_3": "Regolatore di flusso III"
+  "item.starkarmory.reactor_efficiency_3": "Regolatore di flusso III",
+  "message.starkarmory.reactor_upgrade_cost": "Per ogni blocco servono %s x %s",
+  "tooltip.starkarmory.arc_reactor": "I blocchi vicini dello stesso livello si fondono, fino a 5x5x5"
 }
