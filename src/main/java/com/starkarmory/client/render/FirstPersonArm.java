@@ -27,6 +27,8 @@ public final class FirstPersonArm {
             PlayerModel<AbstractClientPlayer> body = renderer.getModel();
             body.attackTime = 0.0F;
             body.crouching = false;
+            // True until the player has been drawn once from outside: the suit came out child-sized and off the arm.
+            body.young = false;
             body.swimAmount = 0.0F;
             body.setupAnim(player, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
             (right ? body.rightArm : body.leftArm).xRot = 0.0F;

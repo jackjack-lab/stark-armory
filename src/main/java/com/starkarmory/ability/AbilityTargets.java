@@ -104,15 +104,9 @@ public final class AbilityTargets {
         return new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
     }
 
-    /** Palm of the raised arm: the further down the model's hand is, the further ahead it reaches. */
-    public static Vec3 handPos(SuitPoints points, Vec3 eye, Vec3 look, float yaw, boolean left) {
-        double reach = (22.0 - points.hand().y) * SuitPoints.UNIT;
-        double side = points.hand().x * SuitPoints.UNIT;
-        return eye.add(look.scale(reach)).add(right(yaw).scale(left ? -side : side)).add(0.0, -0.3 - points.hand().z * SuitPoints.UNIT, 0.0);
-    }
-
+    /** Palm of the raised arm. */
     public static Vec3 handPos(LivingEntity entity, boolean left) {
-        return handPos(SuitPoints.of(entity), entity.getEyePosition(), entity.getLookAngle(), entity.getYRot(), left);
+        return ArmAim.palm(entity, 1.0F, left);
     }
 
     public static Vec3 chestPos(SuitPoints points, Vec3 feet, float height, float bodyYaw) {

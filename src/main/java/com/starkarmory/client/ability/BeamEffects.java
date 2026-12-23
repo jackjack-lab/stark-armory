@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.starkarmory.ability.AbilityFx;
 import com.starkarmory.ability.AbilityTargets;
+import com.starkarmory.ability.ArmAim;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -107,8 +108,7 @@ public final class BeamEffects {
             float bodyYaw = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
             return AbilityTargets.chestPos(SuitPoints.of(entity), entity.getPosition(partialTick), entity.getBbHeight(), bodyYaw);
         } else {
-            return AbilityTargets.handPos(
-                SuitPoints.of(entity), entity.getEyePosition(partialTick), entity.getViewVector(partialTick), entity.getViewYRot(partialTick), true);
+            return ArmAim.palm(entity, partialTick, true);
         }
     }
 

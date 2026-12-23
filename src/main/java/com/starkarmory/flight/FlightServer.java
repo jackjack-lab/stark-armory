@@ -12,6 +12,7 @@ import com.starkarmory.suit.SuitDefinition;
 import com.starkarmory.suit.SuitPowers;
 import com.starkarmory.suit.SuitStats;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.phys.AABB;
 
@@ -164,6 +165,15 @@ public final class FlightServer {
             state = moving ? FlightState.FLY : FlightState.HOVER;
         }
 
+        double yaw = Math.toRadians(player.getYRot());
+        double forward = (-Math.sin(yaw) * motion.dirX() + Math.cos(yaw) * motion.dirZ()) * motion.speed();
+        data.setLean(
+            data.lean()
+                .towards(
+                    BodyLean.targetTilt(state, player.getXRot(), forward, player.tickCount),
+                    BodyLean.targetRoll(state, Mth.wrapDegrees(player.yBodyRot - player.yBodyRotO), motion.speed())
+                )
+        );
         if (state != previous || !data.flightStateSent()) {
             data.setLastFlightState(state);
             ModNetwork.sendToTrackingAndSelf(player, new FlightStatePacket(player.getId(), state));

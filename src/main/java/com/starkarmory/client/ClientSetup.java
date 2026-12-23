@@ -2,7 +2,9 @@ package com.starkarmory.client;
 
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
+import com.starkarmory.client.flight.FlightVisuals;
 import com.starkarmory.client.render.NanoFront;
+import com.starkarmory.flight.BodyLean;
 import com.starkarmory.client.hud.PalladiumOverlay;
 import com.starkarmory.client.hud.SuitHudOverlay;
 import com.starkarmory.client.hud.VisorOverlay;
@@ -48,6 +50,7 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
+        BodyLean.drawnBy(FlightVisuals::lean);
         event.enqueueWork(() -> {
             MenuScreens.register(ModMenus.STARK_WORKBENCH.get(), StarkWorkbenchScreen::new);
             MenuScreens.register(ModMenus.REPAIR_STATION.get(), RepairStationScreen::new);

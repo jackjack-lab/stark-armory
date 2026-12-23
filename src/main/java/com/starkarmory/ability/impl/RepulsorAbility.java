@@ -3,7 +3,7 @@ package com.starkarmory.ability.impl;
 import com.starkarmory.ability.Ability;
 import com.starkarmory.ability.AbilityContext;
 import com.starkarmory.ability.AbilitySlot;
-import com.starkarmory.ability.AbilityTargets;
+import com.starkarmory.ability.ArmAim;
 import com.starkarmory.ability.ActionPose;
 import com.starkarmory.ability.InputType;
 import com.starkarmory.config.CommonConfig;
@@ -16,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 /** Hold the key to aim and charge, click to fire, let go to call it off. */
 public final class RepulsorAbility extends Ability {
     private static final float BURST_CHARGE = 0.6F;
+    private static final double AIM_RANGE = 64.0;
 
     public RepulsorAbility() {
         super(Ability.Properties.of(AbilitySlot.REPULSOR, InputType.CHARGE).charge(24, 0.0F).pose(ActionPose.REPULSOR_RIGHT));
@@ -65,11 +66,12 @@ public final class RepulsorAbility extends Ability {
         float size = 0.18F + 0.32F * charge;
         float damage = 13.0F * power(charge) * ctx.damageScale() * ctx.repulsorPower(left);
         float burst = charge >= BURST_CHARGE ? 1.0F + 1.5F * (charge - BURST_CHARGE) / (1.0F - BURST_CHARGE) : 0.0F;
-        Vec3 velocity = player.getLookAngle().scale(2.2 + 0.8 * charge);
+        ArmAim.Shot shot = ArmAim.shot(player, left, AIM_RANGE);
+        Vec3 velocity = shot.direction().scale(2.2 + 0.8 * charge);
         ctx.level()
             .addFreshEntity(
                 RepulsorBlastEntity.create(
-                    ctx.level(), player, AbilityTargets.handPos(player, left), velocity, size, damage, burst, ctx.suit().palette().glow()
+                    ctx.level(), player, shot.from(), velocity, size, damage, burst, ctx.suit().palette().glow()
                 )
             );
         playSound(player, ModSounds.REPULSOR_FIRE.get(), 0.8F + 0.4F * charge, 1.3F - 0.5F * charge);

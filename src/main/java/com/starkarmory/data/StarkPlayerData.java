@@ -1,5 +1,6 @@
 package com.starkarmory.data;
 
+import com.starkarmory.flight.BodyLean;
 import com.starkarmory.flight.SuitMotion;
 import com.starkarmory.ability.AbilityState;
 import com.starkarmory.config.CommonConfig;
@@ -33,6 +34,7 @@ public final class StarkPlayerData {
     private FlightState lastFlightState = FlightState.NONE;
     private int landingTicks;
     private final SuitMotion suitMotion = new SuitMotion();
+    private BodyLean lean = BodyLean.NONE;
     private int touchdownTicks;
     private int diveTicks;
     private boolean slamPose;
@@ -150,6 +152,14 @@ public final class StarkPlayerData {
 
     public SuitMotion suitMotion() {
         return this.suitMotion;
+    }
+
+    public BodyLean lean() {
+        return this.lean;
+    }
+
+    public void setLean(BodyLean v) {
+        this.lean = v;
     }
 
     public int touchdownTicks() {

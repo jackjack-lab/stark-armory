@@ -3,6 +3,7 @@ package com.starkarmory.client.flight;
 import com.starkarmory.entity.MechEntity;
 import com.starkarmory.entity.SuitShellEntity;
 import net.minecraft.world.entity.LivingEntity;
+import com.starkarmory.flight.BodyLean;
 import com.starkarmory.flight.FlightState;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -15,11 +16,7 @@ import org.jetbrains.annotations.Nullable;
 
 public final class FlightVisuals {
     private static final Map<Integer, FlightVisuals.Entry> ENTRIES = new HashMap<>();
-    /** Nine tenths of any change of pose happen within five ticks. */
-    private static final float SMOOTHING = 0.38F;
-    private static final float ROLL_PER_DEGREE = 3.5F;
-    private static final float MAX_ROLL = 35.0F;
-    private static final double FULL_TILT_SPEED = 0.9;
+    private static final float SMOOTHING = BodyLean.SMOOTHING;
 
     private FlightVisuals() {
     }
@@ -86,17 +83,15 @@ public final class FlightVisuals {
         ENTRIES.clear();
     }
 
-    /** Leaning into the turns. */
     private static float targetRoll(LivingEntity entity, FlightState state) {
-        if (state != FlightState.FLY && state != FlightState.BOOST) {
-            return 0.0F;
-        }
-
-        float turn = Mth.wrapDegrees(entity.yBodyRot - entity.yBodyRotO);
         double dx = entity.getX() - entity.xo;
         double dz = entity.getZ() - entity.zo;
-        float share = Mth.clamp((float)Math.sqrt(dx * dx + dz * dz) / 0.6F, 0.0F, 1.0F);
-        return Mth.clamp(turn * ROLL_PER_DEGREE, -MAX_ROLL, MAX_ROLL) * share;
+        return BodyLean.targetRoll(state, Mth.wrapDegrees(entity.yBodyRot - entity.yBodyRotO), Math.sqrt(dx * dx + dz * dz));
+    }
+
+    public static BodyLean lean(LivingEntity entity, float partialTick) {
+        FlightVisuals.Entry entry = get(entity);
+        return entry == null ? BodyLean.NONE : new BodyLean(entry.tilt(partialTick), entry.roll(partialTick));
     }
 
     private static float landingTarget(FlightState state) {
@@ -109,21 +104,7 @@ public final class FlightVisuals {
     }
 
     private static float targetTilt(LivingEntity player, FlightState state) {
-        return switch (state) {
-            case FLY, BOOST -> {
-                double share = Mth.clamp(forwardSpeed(player) / 0.9, -0.3, 1.0);
-                if (state == FlightState.BOOST) {
-                    share = Math.max(share, 0.85);
-                }
-
-                yield share < 0.0 ? (float)(share * 50.0) : (float)(share * Mth.clamp(90.0F + player.getXRot(), 15.0F, 165.0F));
-            }
-            case HOVER -> (float)(Mth.clamp(forwardSpeed(player) / 0.9, -0.3, 1.0) * 20.0);
-            case ICED -> Mth.sin(player.tickCount * 0.4F) * 12.0F;
-            case LANDING, SLAM -> 22.0F;
-            case TOUCHDOWN -> 8.0F;
-            case NONE -> 0.0F;
-        };
+        return BodyLean.targetTilt(state, player.getXRot(), forwardSpeed(player), player.tickCount);
     }
 
     private static double forwardSpeed(LivingEntity player) {

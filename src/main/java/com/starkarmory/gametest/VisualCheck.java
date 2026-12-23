@@ -185,8 +185,54 @@ public final class VisualCheck {
         shoot(38, "creative_bottom");
     }
 
+    /** The aiming arm standing, running, crouching and flying, from the eyes and from outside: STARK_GALLERY=aim. */
+    private static void aim() {
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.serverLevel().setDayTime(6000L);
+            p.serverLevel().getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, p.getServer());
+        });
+        put(5, "mark_3");
+        view(6, CameraType.FIRST_PERSON, 0.0F);
+        ability(30, "repulsor", true);
+        shoot(32, "stand_first_raising");
+        int t = 40;
+        for (String how : new String[]{"stand", "run", "crouch", "fly", "dive"}) {
+            at(t, () -> {
+                MC.options.keyUp.setDown(!how.equals("stand") && !how.equals("crouch"));
+                MC.options.keyShift.setDown(how.equals("crouch"));
+            });
+            if (how.equals("fly")) {
+                server(t, p -> p.teleportTo(p.getX(), p.getY() + 60.0, p.getZ()));
+                at(t + 3, () -> {
+                    MC.player.getAbilities().flying = true;
+                    MC.player.onUpdateAbilities();
+                });
+            }
+
+            float pitch = how.equals("dive") ? 35.0F : 0.0F;
+            view(t + 4, CameraType.FIRST_PERSON, pitch);
+            for (int i = 0; i < 3; i++) {
+                shoot(t + 24 + i, how + "_first_" + i);
+            }
+
+            view(t + 28, CameraType.THIRD_PERSON_BACK, pitch);
+            shoot(t + 31, how + "_back");
+            view(t + 32, CameraType.THIRD_PERSON_FRONT, pitch);
+            shoot(t + 35, how + "_front");
+            server(t + 36, AbilityManager::fireAimed);
+            shoot(t + 38, how + "_shot");
+            t += 42;
+        }
+    }
+
     private static void script() {
         String wanted = System.getenv("STARK_GALLERY");
+        if ("aim".equals(wanted)) {
+            aim();
+            return;
+        }
+
         if ("creative".equals(wanted)) {
             creative();
             return;

@@ -4,7 +4,9 @@ import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.ability.AbilityTargets;
 import com.starkarmory.ability.AbilityToggles;
 import com.starkarmory.ability.ActionPose;
+import com.starkarmory.ability.ArmAim;
 import com.starkarmory.ability.ModAbilities;
+import com.starkarmory.entity.SuitShellEntity;
 import com.starkarmory.ability.impl.NanoShieldAbility;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.registry.ModParticles;
@@ -23,6 +25,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 public final class ActionPoses {
     private static final int MAX_HOLD = 600;
@@ -82,18 +87,35 @@ public final class ActionPoses {
         return left * left;
     }
 
-    private static void aimPose(HumanoidModel<?> model, LivingEntity entity, ActionPoses.Entry entry, float partialTick) {
-        float raise = Mth.clamp((gameTime() - entry.raised + partialTick) / RAISE_TICKS, 0.0F, 1.0F);
-        reach(model, entry.pose, raise * raise * (3.0F - 2.0F * raise), recoil(entity, partialTick));
+    /** How far up the aiming arm is, 0 to 1: four ticks up, then still; four ticks down. */
+    public static float raised(LivingEntity entity, float partialTick) {
+        ActionPoses.Entry entry = POSES.get(entity.getId());
+        if (entry != null) {
+            return entry.aiming() ? ease((gameTime() - entry.raised + partialTick) / RAISE_TICKS) : 0.0F;
+        }
+
+        ActionPoses.Lowering lowering = LOWERING.get(entity.getId());
+        return lowering == null ? 0.0F : ease(1.0F - (gameTime() - lowering.start + partialTick) / RAISE_TICKS);
+    }
+
+    /** The hand that is aiming, or was until a moment ago. */
+    public static boolean raisedLeft(LivingEntity entity) {
+        ActionPoses.Lowering lowering = LOWERING.get(entity.getId());
+        return leftHand(entity) || lowering != null && lowering.pose == ActionPose.REPULSOR_LEFT;
+    }
+
+    private static float ease(float share) {
+        float x = Mth.clamp(share, 0.0F, 1.0F);
+        return x * x * (3.0F - 2.0F * x);
     }
 
     /** Moves the arm from whatever it was doing to the line of sight. */
-    private static void reach(HumanoidModel<?> model, ActionPose pose, float amount, float recoil) {
-        boolean left = pose == ActionPose.REPULSOR_LEFT;
+    private static void stretch(HumanoidModel<?> model, LivingEntity entity, boolean left, float amount, float recoil, float partialTick) {
         ModelPart arm = left ? model.leftArm : model.rightArm;
-        arm.xRot = Mth.lerp(amount, arm.xRot, model.head.xRot - (float)(Math.PI / 2) - 0.45F * recoil);
-        arm.yRot = Mth.lerp(amount, arm.yRot, model.head.yRot + (left ? 0.1F : -0.1F));
-        arm.zRot = Mth.lerp(amount, arm.zRot, 0.0F);
+        Quaternionf pose = ArmAim.pose(entity, partialTick).rotateX(-0.3F * recoil);
+        Quaternionf now = new Quaternionf().rotationZYX(arm.zRot, arm.yRot, arm.xRot).slerp(pose, amount);
+        Vector3f angles = now.get(new Matrix3f()).getEulerAnglesZYX(new Vector3f());
+        arm.setRotation(angles.x, angles.y, angles.z);
     }
 
     public static void set(int entityId, ActionPose pose, int ticks, boolean charging, float aimYaw, float aimPitch) {
@@ -138,10 +160,13 @@ public final class ActionPoses {
             Map.Entry<Integer, ActionPoses.Entry> e = it.next();
             if (!(e.getValue().end > now && level.getEntity(e.getKey()) instanceof LivingEntity entity)) {
                 it.remove();
-            } else if (e.getValue().charging) {
-                if (!e.getValue().aiming() || level.random.nextFloat() < 0.25F + 0.75F * charge(entity, 0.0F)) {
-                    gather(level, entity, e.getValue().pose);
+            } else if (e.getValue().aiming()) {
+                // Light and sound tell the charge; the body turns with the arm so that the shoulder never gets in its way.
+                if (!(entity instanceof SuitShellEntity)) {
+                    entity.yBodyRot = Mth.rotLerp(0.5F, entity.yBodyRot, entity.yHeadRot);
                 }
+            } else if (e.getValue().charging) {
+                gather(level, entity, e.getValue().pose);
             }
         }
     }
@@ -157,16 +182,16 @@ public final class ActionPoses {
             if (entry != null && entry.pose == ActionPose.RECALL) {
                 recall(model, entity);
             } else if (entry != null && entry.aiming()) {
-                aimPose(model, entity, entry, Mth.frac(ageInTicks));
+                float partialTick = Mth.frac(ageInTicks);
+                stretch(model, entity, leftHand(entity), raised(entity, partialTick), recoil(entity, partialTick), partialTick);
             } else if (entry != null) {
-                pose(model, entry.pose);
+                float partialTick = Mth.frac(ageInTicks);
+                pose(model, entity, entry.pose, ease((gameTime() - entry.raised + partialTick) / RAISE_TICKS), partialTick);
             } else {
-                ActionPoses.Lowering lowering = LOWERING.get(entity.getId());
-                if (lowering != null) {
-                    float left = 1.0F - (gameTime() - lowering.start + Mth.frac(ageInTicks)) / RAISE_TICKS;
-                    if (left > 0.0F) {
-                        reach(model, lowering.pose, left, 0.0F);
-                    }
+                float partialTick = Mth.frac(ageInTicks);
+                float left = raised(entity, partialTick);
+                if (left > 0.0F) {
+                    stretch(model, entity, raisedLeft(entity), left, 0.0F, partialTick);
                 }
             }
 
@@ -178,23 +203,23 @@ public final class ActionPoses {
         }
     }
 
-    private static void pose(HumanoidModel<?> model, ActionPose pose) {
+    private static void pose(HumanoidModel<?> model, LivingEntity entity, ActionPose pose, float amount, float partialTick) {
         switch (pose) {
             case REPULSOR_RIGHT:
-                aim(model.rightArm, model.head, -0.1F);
+                stretch(model, entity, false, amount, 0.0F, partialTick);
                 break;
             case REPULSOR_LEFT:
             case LASER:
-                aim(model.leftArm, model.head, 0.1F);
+                stretch(model, entity, true, amount, 0.0F, partialTick);
                 break;
             case TWIN:
-                aim(model.rightArm, model.head, -0.25F);
-                aim(model.leftArm, model.head, 0.25F);
+                stretch(model, entity, false, amount, 0.0F, partialTick);
+                stretch(model, entity, true, amount, 0.0F, partialTick);
                 break;
             case HAMMER:
                 break;
             case CANNON:
-                aim(model.rightArm, model.head, -0.1F);
+                stretch(model, entity, false, amount, 0.0F, partialTick);
                 model.leftArm.xRot = model.head.xRot - 1.2F;
                 model.leftArm.yRot = model.head.yRot + 0.7F;
                 model.leftArm.zRot = 0.0F;
@@ -220,12 +245,6 @@ public final class ActionPoses {
             arm.yRot = aim[0] * (float) (Math.PI / 180.0);
             arm.zRot = 0.0F;
         }
-    }
-
-    private static void aim(ModelPart arm, ModelPart head, float yawOffset) {
-        arm.xRot = head.xRot - (float) (Math.PI / 2);
-        arm.yRot = head.yRot + yawOffset;
-        arm.zRot = 0.0F;
     }
 
     private static boolean shieldUp(LivingEntity entity) {

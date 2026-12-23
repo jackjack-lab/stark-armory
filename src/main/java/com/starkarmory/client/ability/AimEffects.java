@@ -1,10 +1,9 @@
 package com.starkarmory.client.ability;
 
-import com.starkarmory.suit.SuitPoints;
 import com.starkarmory.entity.SuitShellEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.starkarmory.ability.AbilityTargets;
+import com.starkarmory.ability.ArmAim;
 import com.starkarmory.registry.ModSounds;
 import com.starkarmory.suit.SuitAccess;
 import com.starkarmory.suit.SuitDefinition;
@@ -12,6 +11,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -49,27 +49,42 @@ public final class AimEffects {
             BufferSource buffers = mc.renderBuffers().bufferSource();
             VertexConsumer consumer = buffers.getBuffer(RenderType.lightning());
             ActionPoses.forEachAiming(level, (entity, left) -> {
-                float charge = ActionPoses.charge(entity, partialTick);
-                SuitDefinition suit = entity instanceof SuitShellEntity shell ? shell.suit() : SuitAccess.active(entity);
-                int rgb = suit == null ? 0x9FE8FF : suit.palette().glow();
-                Vec3 hand = AbilityTargets.handPos(
-                    SuitPoints.of(entity), entity.getEyePosition(partialTick), entity.getViewVector(partialTick), entity.getViewYRot(partialTick), left
+                if (entity == mc.player && mc.options.getCameraType().isFirstPerson()) {
+                    return;
+                }
+
+                Vec3 palm = ArmAim.palm(entity, partialTick, left).add(entity.getViewVector(partialTick).scale(0.04)).subtract(camera.getPosition());
+                glow(
+                    poseStack.last().pose(), consumer, palm.toVector3f(), camera.getUpVector(), camera.getLeftVector(),
+                    color(entity), ActionPoses.charge(entity, partialTick), ActionPoses.raised(entity, partialTick)
                 );
-                float flicker = 1.0F + 0.08F * Mth.sin((entity.tickCount + partialTick) * 1.9F);
-                float size = (0.05F + 0.13F * charge) * flicker;
-                disc(poseStack, consumer, camera, hand, size * 1.9F, rgb, 0.12F + 0.3F * charge);
-                disc(poseStack, consumer, camera, hand, size * 0.7F, 0xFFFFFF, 0.35F + 0.6F * charge);
             });
             buffers.endBatch(RenderType.lightning());
         }
     }
 
-    private static void disc(PoseStack poseStack, VertexConsumer consumer, Camera camera, Vec3 at, float radius, int rgb, float alpha) {
-        Vector3f center = at.subtract(camera.getPosition()).toVector3f();
-        Vector3f up = camera.getUpVector();
-        Vector3f side = camera.getLeftVector();
-        Matrix4f matrix = poseStack.last().pose();
+    /** The same light on the first-person hand, which is drawn in the space of the camera. */
+    public static void inHand(MultiBufferSource buffers, LivingEntity entity, Vector3f palm, float partialTick) {
+        glow(
+            new Matrix4f(), buffers.getBuffer(RenderType.lightning()), palm, new Vector3f(0.0F, 1.0F, 0.0F), new Vector3f(-1.0F, 0.0F, 0.0F),
+            color(entity), ActionPoses.charge(entity, partialTick), ActionPoses.raised(entity, partialTick)
+        );
+    }
 
+    private static int color(LivingEntity entity) {
+        SuitDefinition suit = entity instanceof SuitShellEntity shell ? shell.suit() : SuitAccess.active(entity);
+        return suit == null ? 0x9FE8FF : suit.palette().glow();
+    }
+
+    private static void glow(
+        Matrix4f matrix, VertexConsumer consumer, Vector3f at, Vector3f up, Vector3f side, int rgb, float charge, float raised
+    ) {
+        float size = 0.05F + 0.13F * charge;
+        disc(matrix, consumer, at, up, side, size * 1.9F, rgb, raised * (0.12F + 0.3F * charge));
+        disc(matrix, consumer, at, up, side, size * 0.7F, 0xFFFFFF, raised * (0.35F + 0.6F * charge));
+    }
+
+    private static void disc(Matrix4f matrix, VertexConsumer consumer, Vector3f center, Vector3f up, Vector3f side, float radius, int rgb, float alpha) {
         for (int i = 0; i < RAYS; i++) {
             Vector3f a = rim(center, up, side, radius, i);
             Vector3f b = rim(center, up, side, radius, i + 1);

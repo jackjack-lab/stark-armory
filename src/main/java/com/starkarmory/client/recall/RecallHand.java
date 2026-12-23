@@ -2,8 +2,11 @@ package com.starkarmory.client.recall;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.starkarmory.ability.ArmAim;
 import com.starkarmory.client.ability.ActionPoses;
+import com.starkarmory.client.ability.AimEffects;
 import com.starkarmory.client.render.NanoFormation;
+import com.starkarmory.suit.SuitPoints;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
@@ -12,6 +15,8 @@ import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraftforge.client.event.RenderHandEvent;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 public final class RecallHand {
     private static final float MAX_YAW = 35.0F;
@@ -24,21 +29,11 @@ public final class RecallHand {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player != null) {
-            if (ActionPoses.aiming(player)) {
+            float up = ActionPoses.raised(player, event.getPartialTick());
+            if (up > 0.0F) {
                 event.setCanceled(true);
                 if (event.getHand() == InteractionHand.MAIN_HAND) {
-                    boolean right = !ActionPoses.leftHand(player);
-                    float side = right ? 1.0F : -1.0F;
-                    float recoil = ActionPoses.recoil(player, event.getPartialTick());
-                    float shake = 0.004F * ActionPoses.charge(player, event.getPartialTick());
-                    float time = player.tickCount + event.getPartialTick();
-                    PoseStack pose = event.getPoseStack();
-                    pose.pushPose();
-                    pose.translate(Mth.sin(time * 2.7F) * shake, Mth.cos(time * 3.1F) * shake + 0.04F * recoil, 0.16F * recoil);
-                    pose.mulPose(Axis.XP.rotationDegrees(8.0F + 9.0F * recoil));
-                    armTransform(pose, side);
-                    renderArm(pose, event.getMultiBufferSource(), event.getPackedLight(), player, right);
-                    pose.popPose();
+                    aim(event, player, up);
                 }
 
                 return;
@@ -78,6 +73,32 @@ public final class RecallHand {
                     pose.popPose();
                 }
             }
+        }
+    }
+
+    /** The whole arm stretched towards the crosshair. It starts from a clean pose: walking and turning do not sway it. */
+    private static void aim(RenderHandEvent event, LocalPlayer player, float up) {
+        boolean right = !ActionPoses.raisedLeft(player);
+        float side = right ? 1.0F : -1.0F;
+        float recoil = ActionPoses.recoil(player, event.getPartialTick());
+        float down = 1.0F - up;
+        Vector3f shoulder = new Vector3f(side * 0.43F, -0.43F - 0.5F * down, -0.12F + 0.3F * down + 0.1F * recoil);
+        Vector3f sight = new Vector3f(side * -0.17F, 0.17F + 0.12F * recoil - 0.5F * down, -0.9F).normalize();
+        Vector3f above = new Vector3f(sight).mul(-sight.y).add(0.0F, 1.0F, 0.0F).normalize();
+        PoseStack pose = event.getPoseStack();
+        pose.pushPose();
+        pose.last().pose().identity();
+        pose.last().normal().identity();
+        pose.translate(shoulder.x, shoulder.y, shoulder.z);
+        pose.mulPose(new Quaternionf().setFromNormalized(ArmAim.stretched(sight, above)));
+        // Minecraft draws a resting arm a little outwards: undone here, or the palm would miss its light.
+        pose.mulPose(Axis.ZP.rotation(side * -0.1F));
+        pose.translate(side * 5.0F / 16.0F, -2.0F / 16.0F, 0.0F);
+        renderArm(pose, event.getMultiBufferSource(), event.getPackedLight(), player, right);
+        pose.popPose();
+        if (ActionPoses.aiming(player)) {
+            float reach = (float)(22.5 - SuitPoints.of(player).hand().y) / 16.0F;
+            AimEffects.inHand(event.getMultiBufferSource(), player, sight.mul(reach).add(shoulder), event.getPartialTick());
         }
     }
 
