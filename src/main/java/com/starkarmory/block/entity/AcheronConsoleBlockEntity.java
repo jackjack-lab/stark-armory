@@ -1,5 +1,6 @@
 package com.starkarmory.block.entity;
 
+import com.starkarmory.acheron.Feat;
 import com.starkarmory.acheron.AcheronBoss;
 import com.starkarmory.acheron.AcheronKind;
 import com.starkarmory.acheron.AcheronMob;
@@ -8,9 +9,6 @@ import com.starkarmory.config.CommonConfig;
 import com.starkarmory.registry.ModBlockEntities;
 import com.starkarmory.registry.ModEntities;
 import com.starkarmory.registry.ModSounds;
-import com.starkarmory.story.Chapter;
-import com.starkarmory.story.Story;
-import com.starkarmory.story.StoryProgress;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -58,7 +56,7 @@ public class AcheronConsoleBlockEntity extends BlockEntity {
         } else if (this.base == BaseKind.OUTPOST) {
             this.tell(player, Component.translatable("message.starkarmory.console.copied"));
             level.playSound(null, this.worldPosition, ModSounds.DRONE_LINK.get(), SoundSource.BLOCKS, 1.0F, 0.9F);
-            Story.record(level, player.position(), Chapter.OUTPOST, player.getUUID());
+            Feat.record(level, player.position(), Feat.OUTPOST, player.getUUID());
         } else {
             this.wake(player);
         }
@@ -70,7 +68,7 @@ public class AcheronConsoleBlockEntity extends BlockEntity {
         ServerLevel level = player.serverLevel();
         long now = level.getGameTime();
         if (level.getDifficulty() == Difficulty.PEACEFUL) {
-            this.tell(player, Component.translatable("story.starkarmory.peaceful"));
+            this.tell(player, Component.translatable("message.starkarmory.console.peaceful"));
         } else if (this.boss != null && level.getEntity(this.boss) != null) {
             this.tell(player, Component.translatable("message.starkarmory.console.awake"));
         } else if (now < this.readyAt) {
@@ -99,12 +97,11 @@ public class AcheronConsoleBlockEntity extends BlockEntity {
             return AcheronKind.SMELTER;
         }
 
-        StoryProgress story = Story.of(player);
-        if (story == null || !story.has(Chapter.DUEL)) {
+        if (!Feat.has(player, Feat.FLOCK)) {
             return AcheronKind.FLOCK;
         }
 
-        return !story.has(Chapter.AUDIT) || player.getRandom().nextBoolean() ? AcheronKind.AUDITOR : AcheronKind.FLOCK;
+        return !Feat.has(player, Feat.AUDITOR) || player.getRandom().nextBoolean() ? AcheronKind.AUDITOR : AcheronKind.FLOCK;
     }
 
     public void asleep(boolean beaten) {

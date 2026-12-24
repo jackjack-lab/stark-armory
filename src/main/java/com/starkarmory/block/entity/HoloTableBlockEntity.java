@@ -23,8 +23,7 @@ public class HoloTableBlockEntity extends StarkBlockEntity implements WirelessRe
     public static final int SUITS = 0;
     public static final int MAP = 1;
     public static final int ENERGY = 2;
-    public static final int MISSIONS = 3;
-    public static final int PAGES = 4;
+    public static final int PAGES = 3;
     private static final int MOST_REACTORS = 6;
     private static final int FORGET = 50;
     private int page;

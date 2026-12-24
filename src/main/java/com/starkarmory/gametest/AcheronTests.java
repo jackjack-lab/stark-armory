@@ -1,5 +1,7 @@
 package com.starkarmory.gametest;
 
+import com.starkarmory.data.StarkPlayerData;
+import com.starkarmory.acheron.Feat;
 import static com.starkarmory.gametest.TestSuits.check;
 
 import com.starkarmory.acheron.AcheronAuditor;
@@ -21,9 +23,6 @@ import com.starkarmory.ability.ModAbilities;
 import com.starkarmory.registry.ModBlocks;
 import com.starkarmory.registry.ModEntities;
 import com.starkarmory.registry.ModItems;
-import com.starkarmory.story.Chapter;
-import com.starkarmory.story.Story;
-import com.starkarmory.story.StoryProgress;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -88,53 +87,25 @@ public final class AcheronTests {
         return player.getInventory().hasAnyMatching(stack -> stack.is(item));
     }
 
-    /** In order, once each, and what was done early is not lost. */
+    /** Won once, paid once, for everybody around; players of the old story keep what they had won. */
     @GameTest(template = "empty")
-    public static void chaptersCloseInOrderAndPayOnce(GameTestHelper helper) {
+    public static void everyFeatPaysOnce(GameTestHelper helper) {
         ServerPlayer player = hero(helper, helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
-        StoryProgress story = Story.of(player);
-        Story.record(player, Chapter.FACTORY);
-        Story.check(player);
-        check(story.chapter() == Chapter.REACTOR, "started at " + story.chapter());
-        player.getInventory().add(new ItemStack(ModItems.ARC_REACTOR_CORE.get()));
-        Story.check(player);
-        check(story.chapter() == Chapter.THEFT && carries(player, ModItems.HUD_CHIP.get()), "the reactor did not count");
-        Story.record(player, Chapter.THEFT);
-        check(story.chapter() == Chapter.OUTPOST && !carries(player, Gadget.PORTABLE_BATTERY.item()), "after the theft: " + story.chapter());
-        Story.record(player, Chapter.OUTPOST);
-        check(story.chapter() == Chapter.DUEL && carries(player, Gadget.PORTABLE_BATTERY.item()), "the factory was forgotten: " + story.chapter());
-        int batteries = player.getInventory().countItem(Gadget.PORTABLE_BATTERY.item());
-        Story.record(player, Chapter.FACTORY);
-        check(batteries == 1 && player.getInventory().countItem(Gadget.PORTABLE_BATTERY.item()) == 1, "paid twice");
-        StoryProgress copy = new StoryProgress();
-        copy.load(story.save());
-        check(copy.chapter() == Chapter.DUEL && copy.has(Chapter.THEFT) && !copy.has(Chapter.AUDIT), "not saved");
-        Story.record(player, Chapter.DUEL);
-        Story.record(player, Chapter.AUDIT);
-        check(story.chapter() == null && carries(player, ModItems.NEW_ELEMENT.get()), "no end");
-        copy.load(new net.minecraft.nbt.CompoundTag());
-        check(copy.chapter() == Chapter.REACTOR, "old worlds start elsewhere");
+        StarkPlayerData data = StarkPlayerData.get(player).orElseThrow();
+        check(player.getInventory().isEmpty() && !Feat.has(player, Feat.SMELTER), "something at the start");
+        Feat.record(player, Feat.SMELTER);
+        Feat.record(player, Feat.SMELTER);
+        check(player.getInventory().countItem(Gadget.PORTABLE_BATTERY.item()) == 1, "batteries: " + player.getInventory().countItem(Gadget.PORTABLE_BATTERY.item()));
+        StarkPlayerData copy = new StarkPlayerData();
+        copy.load(data.save());
+        check(copy.feats() == data.feats() && copy.feats() != 0, "not saved");
+        net.minecraft.nbt.CompoundTag old = new net.minecraft.nbt.CompoundTag();
+        net.minecraft.nbt.CompoundTag story = new net.minecraft.nbt.CompoundTag();
+        story.putInt("Closed", 5);
+        old.put("Story", story);
+        data.load(old);
+        check(Feat.has(player, Feat.OUTPOST) && Feat.has(player, Feat.SMELTER) && Feat.has(player, Feat.FLOCK) && !Feat.has(player, Feat.AUDITOR), "old story: " + data.feats());
         player.discard();
-        helper.succeed();
-    }
-
-    /** Never close to home; its fall closes the chapter, for a friend nearby too. */
-    @GameTest(template = "empty")
-    public static void theThiefComesOnlyFarFromHome(GameTestHelper helper) {
-        ServerPlayer player = hero(helper, helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
-        ServerPlayer friend = hero(helper, player.position());
-        player.setRespawnPosition(player.level().dimension(), player.blockPosition(), 0.0F, true, false);
-        check(Story.nearHome(player) && Story.chase(player) == null, "a thief at home");
-        player.setRespawnPosition(player.level().dimension(), null, 0.0F, true, false);
-        AcheronScout thief = Story.chase(player);
-        check(thief != null && thief.cargo() && thief.robbed(player), "no thief");
-        check(Story.chase(player) == null, "two thieves");
-        thief.setPos(player.position().add(3.0, 3.0, 0.0));
-        thief.hurt(thief.damageSources().genericKill(), 1000.0F);
-        check(Story.of(player).has(Chapter.THEFT) && Story.of(friend).has(Chapter.THEFT), "the fall did not count");
-        thief.discard();
-        player.discard();
-        friend.discard();
         helper.succeed();
     }
 
@@ -155,11 +126,11 @@ public final class AcheronTests {
             ServerPlayer stranger = hero(helper, center.add(0.0, 1.0, 190.0));
             check(console.guards() == 6, "guards " + console.guards());
             console.use(player);
-            check(!Story.of(player).has(Chapter.OUTPOST), "copied under fire");
+            check(!Feat.has(player, Feat.OUTPOST), "copied under fire");
             clean(level, center);
             console.use(player);
-            check(Story.of(player).has(Chapter.OUTPOST) && Story.of(friend).has(Chapter.OUTPOST), "nothing copied");
-            check(!Story.of(stranger).has(Chapter.OUTPOST), "a stranger was paid");
+            check(Feat.has(player, Feat.OUTPOST) && Feat.has(friend, Feat.OUTPOST), "nothing copied");
+            check(!Feat.has(stranger, Feat.OUTPOST), "a stranger was paid");
             clean(level, center, player, friend, stranger);
         }).thenSucceed();
     }
@@ -212,7 +183,7 @@ public final class AcheronTests {
         }).thenIdle(45).thenExecute(() -> {
             boss[0].invulnerableTime = 0;
             boss[0].hurt(level.damageSources().playerAttack(player[0]), 100000.0F);
-            check(!boss[0].isAlive() && Story.of(player[0]).has(Chapter.FACTORY), "beaten for nothing");
+            check(!boss[0].isAlive() && Feat.has(player[0], Feat.SMELTER), "beaten for nothing");
             clean(level, center, player);
         }).thenSucceed();
     }
@@ -277,7 +248,7 @@ public final class AcheronTests {
             AcheronBoss first = console.wake(player);
             check(first instanceof AcheronFlock, "woke " + first);
             check(console.wake(player) == null, "two at once");
-            Story.record(player, Chapter.DUEL);
+            Feat.record(player, Feat.FLOCK);
             console.asleep(true);
             first.discard();
             check(console.wake(player) == null, "no rest");

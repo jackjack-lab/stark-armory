@@ -2,7 +2,6 @@ package com.starkarmory.acheron;
 
 import com.starkarmory.registry.ModEntities;
 import com.starkarmory.registry.ModSounds;
-import com.starkarmory.story.Chapter;
 import java.util.List;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -40,8 +39,8 @@ public class AcheronFlock extends AcheronBoss {
     }
 
     @Override
-    protected Chapter chapter() {
-        return Chapter.DUEL;
+    protected Feat feat() {
+        return Feat.FLOCK;
     }
 
     @Override

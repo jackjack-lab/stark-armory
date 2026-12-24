@@ -1,7 +1,6 @@
 package com.starkarmory.acheron;
 
 import com.starkarmory.registry.ModSounds;
-import com.starkarmory.story.Chapter;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -63,8 +62,8 @@ public class AcheronSmelter extends AcheronBoss {
     }
 
     @Override
-    protected Chapter chapter() {
-        return Chapter.FACTORY;
+    protected Feat feat() {
+        return Feat.SMELTER;
     }
 
     @Override

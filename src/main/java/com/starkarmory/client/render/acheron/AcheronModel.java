@@ -53,9 +53,6 @@ public class AcheronModel<T extends AcheronMob> extends HierarchicalModel<T> {
         this.part("fin_r").zRot = 0.12F + 0.1F * Mth.sin(age * 0.5F);
         this.part("fin_l").zRot = -0.12F - 0.1F * Mth.sin(age * 0.5F);
         this.root.y += Mth.sin(age * 0.15F);
-        ModelPart cargo = this.part("cargo");
-        cargo.visible = mob instanceof AcheronScout scout && scout.cargo();
-        cargo.zRot = 0.12F * Mth.sin(age * 0.2F);
     }
 
     private void person(T mob, float walk, float speed, float age, float yaw, float pitch) {

@@ -468,21 +468,6 @@ public final class VisualCheck {
             server(start + 196, p -> p.serverLevel().getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(com.starkarmory.acheron.AcheronMob.class), mob -> mob.getX() > 900.0).forEach(net.minecraft.world.entity.Entity::discard));
         }
 
-        for (int i = 0; i < 2; i++) {
-            int chapter = i == 0 ? 3 : 1;
-            server(1000 + i * 12, p -> {
-                var story = com.starkarmory.story.Story.of(p);
-                story.restart(chapter);
-                com.starkarmory.story.Story.sync(p);
-            });
-            int number = i;
-            at(1005 + i * 12, () -> {
-                var screen = new com.starkarmory.client.screen.VesperScreen(null);
-                MC.setScreen(screen);
-                screen.turnTo(com.starkarmory.block.entity.HoloTableBlockEntity.MISSIONS);
-                shot = "acheron_missions_" + number;
-            });
-        }
     }
 
     private static void vesper() {
@@ -533,10 +518,10 @@ public final class VisualCheck {
         });
         server(10, p -> p.teleportTo(p.serverLevel(), 1.9, -59.9, 4.0, 164.0F, 10.0F));
         shoot(60, "vesper_table_suits");
-        for (int page = 1; page < 4; page++) {
+        for (int page = 1; page < 3; page++) {
             int shown = page;
             server(40 + page * 25, p -> ((com.starkarmory.block.entity.HoloTableBlockEntity)p.serverLevel().getBlockEntity(main)).show(shown));
-            shoot(62 + page * 25, "vesper_table_" + new String[]{"", "map", "energy", "missions"}[page]);
+            shoot(62 + page * 25, "vesper_table_" + new String[]{"", "map", "energy"}[page]);
         }
 
         server(140, p -> ((com.starkarmory.block.entity.HoloTableBlockEntity)p.serverLevel().getBlockEntity(main)).show(0));

@@ -34,7 +34,6 @@ MODELS = {
         "body": ((0, 18, 0), [(-4, -3, -4, 8, 6, 8, IRON, {"front": "lens"}), (-3, -4, -3, 6, 1, 6, COPPER, {}), (-2, 3, -2, 4, 2, 4, BLACK, {"bottom": "lens"}), (-1, -7, 2, 2, 4, 1, COPPER, {})]),
         "fin_r": ((-4, 18, 0), [(-6, -1, -3, 6, 2, 6, COPPER, {"bottom": "vents"}), (-7, -3, -2, 1, 6, 4, BLACK, {})]),
         "fin_l": ((4, 18, 0), [(0, -1, -3, 6, 2, 6, COPPER, {"bottom": "vents"}), (6, -3, -2, 1, 6, 4, BLACK, {})]),
-        "cargo": ((0, 24, 0), [(-3, 0, -2, 6, 5, 4, IVORY, {"front": "straps", "back": "straps"})]),
     }),
     "turret": (VIOLET, {
         "base": ((0, 24, 0), [(-6, -3, -6, 12, 3, 12, IRON, {}), (-3, -10, -3, 6, 7, 6, BLACK, {"front": "seam", "back": "seam"}), (-7, -5, -2, 2, 5, 4, COPPER, {}), (5, -5, -2, 2, 5, 4, COPPER, {})]),

@@ -1,7 +1,5 @@
 package com.starkarmory.client.screen;
 
-import com.starkarmory.network.StoryTracePacket;
-import com.starkarmory.client.story.ClientStory;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -55,7 +53,7 @@ public class VesperScreen extends Screen {
     private static final int VIEW_HEIGHT = 90;
     private static final int IDLE_TICKS = 300;
     private static final String KEY = "screen.starkarmory.vesper.";
-    private static final String[] TABS = {"suits", "map", "energy", "missions"};
+    private static final String[] TABS = {"suits", "map", "energy"};
     @Nullable
     private final BlockPos table;
     private final Set<UUID> chosen = new LinkedHashSet<>();
@@ -136,10 +134,6 @@ public class VesperScreen extends Screen {
         this.name.setValue(typed);
         this.name.setTooltip(Tooltip.create(Component.translatable(KEY + "name.tooltip")));
         this.addRenderableWidget(this.name);
-        if (this.page == HoloTableBlockEntity.MISSIONS && ClientStory.chapter() != null && ClientStory.chapter().traceable()) {
-            this.addRenderableWidget(this.button("trace", this.left + 12, this.top + 158, 120, button -> ModNetwork.sendToServer(new StoryTracePacket())));
-        }
-
         if (this.page != 0) {
             return;
         }
@@ -367,7 +361,7 @@ public class VesperScreen extends Screen {
 
     /** A tablet has no room for the map and the energy. */
     private boolean shows(int tab) {
-        return this.table != null || tab == 0 || tab == HoloTableBlockEntity.MISSIONS || tab == TABS.length;
+        return this.table != null || tab == 0 || tab == TABS.length;
     }
 
     /** From right to left: the deposit, then the pages. */
@@ -414,7 +408,6 @@ public class VesperScreen extends Screen {
         switch (this.page) {
             case HoloTableBlockEntity.MAP -> this.map(graphics);
             case HoloTableBlockEntity.ENERGY -> this.energy(graphics);
-            case HoloTableBlockEntity.MISSIONS -> this.missions(graphics);
             default -> this.suitPage(graphics, mouseX, mouseY, partialTick);
         }
 
@@ -605,25 +598,5 @@ public class VesperScreen extends Screen {
         }
 
         graphics.drawString(this.font, Component.translatable(KEY + "energy.flow", VesperTexts.amount(made), VesperTexts.amount(spent)), this.left + 12, this.top + 26, HoloStyle.GOOD, false);
-    }
-
-    private void missions(GuiGraphics graphics) {
-        int y = this.top + 30;
-        for (Component line : VesperTexts.missions()) {
-            for (FormattedCharSequence part : this.font.split(line, WIDTH - 24)) {
-                graphics.drawString(this.font, part, this.left + 12, y, y == this.top + 30 ? HoloStyle.ACCENT : HoloStyle.TEXT, false);
-                y += 11;
-            }
-
-            y += 4;
-        }
-
-        Component reward = VesperTexts.reward();
-        if (reward != null) {
-            for (FormattedCharSequence part : this.font.split(reward, WIDTH - 24)) {
-                graphics.drawString(this.font, part, this.left + 12, y, HoloStyle.MUTED, false);
-                y += 11;
-            }
-        }
     }
 }

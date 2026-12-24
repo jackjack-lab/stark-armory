@@ -3,8 +3,6 @@ package com.starkarmory.acheron;
 import com.starkarmory.block.entity.AcheronConsoleBlockEntity;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.registry.ModSounds;
-import com.starkarmory.story.Chapter;
-import com.starkarmory.story.Story;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -48,7 +46,7 @@ public abstract class AcheronBoss extends AcheronMob {
         this.xpReward = 120;
     }
 
-    protected abstract Chapter chapter();
+    protected abstract Feat feat();
 
     /** One tick of the fight, with somebody to fight. */
     protected abstract void fight(ServerLevel level, LivingEntity target);
@@ -146,7 +144,7 @@ public abstract class AcheronBoss extends AcheronMob {
         super.die(source);
         if (this.level() instanceof ServerLevel level) {
             this.release(true);
-            Story.record(level, this.position(), this.chapter(), source.getEntity() instanceof ServerPlayer killer ? killer.getUUID() : null);
+            Feat.record(level, this.position(), this.feat(), source.getEntity() instanceof ServerPlayer killer ? killer.getUUID() : null);
         }
     }
 

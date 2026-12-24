@@ -162,18 +162,18 @@ public final class AcheronLayers {
             CubeListBuilder.create()
                 .texOffs(0, 0)
                 .addBox(-4.0F, -3.0F, -4.0F, 8.0F, 6.0F, 8.0F)
-                .texOffs(0, 14)
+                .texOffs(100, 0)
                 .addBox(-3.0F, -4.0F, -3.0F, 6.0F, 1.0F, 6.0F)
-                .texOffs(24, 14)
+                .texOffs(0, 14)
                 .addBox(-2.0F, 3.0F, -2.0F, 4.0F, 2.0F, 4.0F)
-                .texOffs(40, 14)
+                .texOffs(16, 14)
                 .addBox(-1.0F, -7.0F, 2.0F, 2.0F, 4.0F, 1.0F),
             PartPose.offset(0.0F, 18.0F, 0.0F)
         );
         root.addOrReplaceChild(
             "fin_r",
             CubeListBuilder.create()
-                .texOffs(72, 0)
+                .texOffs(52, 0)
                 .addBox(-6.0F, -1.0F, -3.0F, 6.0F, 2.0F, 6.0F)
                 .texOffs(32, 0)
                 .addBox(-7.0F, -3.0F, -2.0F, 1.0F, 6.0F, 4.0F),
@@ -182,18 +182,11 @@ public final class AcheronLayers {
         root.addOrReplaceChild(
             "fin_l",
             CubeListBuilder.create()
-                .texOffs(96, 0)
+                .texOffs(76, 0)
                 .addBox(0.0F, -1.0F, -3.0F, 6.0F, 2.0F, 6.0F)
                 .texOffs(42, 0)
                 .addBox(6.0F, -3.0F, -2.0F, 1.0F, 6.0F, 4.0F),
             PartPose.offset(4.0F, 18.0F, 0.0F)
-        );
-        root.addOrReplaceChild(
-            "cargo",
-            CubeListBuilder.create()
-                .texOffs(52, 0)
-                .addBox(-3.0F, 0.0F, -2.0F, 6.0F, 5.0F, 4.0F),
-            PartPose.offset(0.0F, 24.0F, 0.0F)
         );
         return LayerDefinition.create(mesh, 128, 64);
     }

@@ -70,7 +70,6 @@ public final class HoloTableRenderer implements BlockEntityRenderer<HoloTableBlo
         switch (table.page()) {
             case HoloTableBlockEntity.MAP -> map(level, BlockPos.containing(table.center()), time, partialTick, pose, buffers);
             case HoloTableBlockEntity.ENERGY -> energy(table, time, pose, buffers);
-            case HoloTableBlockEntity.MISSIONS -> missions(pose, buffers);
             default -> suits(level, time, partialTick, pose, buffers);
         }
 
@@ -239,18 +238,6 @@ public final class HoloTableRenderer implements BlockEntityRenderer<HoloTableBlo
         }
 
         label(pose, buffers, Component.translatable("screen.starkarmory.vesper.energy.flow", VesperTexts.amount(made), VesperTexts.amount(spent)), 0.0F, 1.5F, 0.0F, 0.01F, BLUE);
-    }
-
-    private static void missions(PoseStack pose, MultiBufferSource buffers) {
-        List<Component> lines = VesperTexts.missions();
-        float y = 1.75F;
-        for (int i = 0; i < lines.size(); i++) {
-            // The goal is long: over the table it goes on more lines.
-            for (net.minecraft.network.chat.FormattedText part : Minecraft.getInstance().font.getSplitter().splitLines(lines.get(i), 190, net.minecraft.network.chat.Style.EMPTY)) {
-                label(pose, buffers, Component.literal(part.getString()), 0.0F, y, 0.0F, i == 0 ? 0.013F : 0.009F, i == 0 ? BLUE : 0xFFFFFF);
-                y -= i == 0 ? 0.2F : 0.12F;
-            }
-        }
     }
 
     private static void quad(

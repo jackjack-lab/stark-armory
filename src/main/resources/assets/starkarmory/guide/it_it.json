@@ -827,7 +827,7 @@
             "- *Jarvis, tutte a casa*; *seguitemi*; *difendetemi*.",
             "- *Jarvis, house party*.",
             "- *Jarvis, presta la mark 5 a Nome*.",
-            "- *Jarvis, stato*; *deposito*; *missione*.",
+            "- *Jarvis, stato*; *deposito*.",
             "- *Jarvis, aiuto*: l'elenco completo.",
             "---",
             "Per l'autodistruzione e il Clean Slate chiede conferma: rispondi *Jarvis, conferma*.",
@@ -846,7 +846,6 @@
             "- **Tute**: le tue armature in grande, una alla volta, con le altre attorno;",
             "- **Mappa**: il terreno in rilievo entro 32 blocchi e dove si trovano le armature;",
             "- **Energia**: i reattori che arrivano fin lì, quanto sono pieni, quanto producono e quanto inviano senza fili;",
-            "- **Missioni**: quello che JARVIS ti ha affidato.",
             "Ogni giocatore che lo guarda ci vede le proprie armature."
           ]
         },
@@ -944,18 +943,6 @@
       "icon": "starkarmory:acheron_lamp",
       "entries": [
         {
-          "id": "story",
-          "title": "La storia",
-          "icon": "starkarmory:armory_tablet",
-          "content": [
-            "JARVIS ti affida sei incarichi, uno dopo l'altro. Li trovi nella scheda **Missioni** del tablet o del tavolo olografico.",
-            "Il pulsante **Cerca la traccia** fa uscire allo scoperto il ladro dei tuoi schizzi, o trova la base più vicina e ti dà le coordinate.",
-            "- I progressi sono di ogni giocatore, ma quello che si fa insieme vale per tutti quelli nei dintorni;",
-            "- quello che fai in anticipo conta quando arriva il suo capitolo;",
-            "- niente attacca mai la tua base: ogni scontro comincia perché lo hai cercato tu."
-          ]
-        },
-        {
           "id": "bases",
           "title": "Le basi",
           "icon": "starkarmory:acheron_console",
@@ -964,7 +951,8 @@
             "- **Avamposto**: mura, torri con torrette e un bunker con la console;",
             "- **Fabbrica**: sotto terra. In superficie c'è un casotto con una scala;",
             "- **Piattaforma**: sospesa in cielo. Ci si arriva volando.",
-            "La console risponde solo quando soldati e torrette lì attorno sono a terra. Quella di fabbrica e piattaforma sveglia un boss; dopo una vittoria riposa per 20 minuti."
+            "La console risponde solo quando soldati e torrette lì attorno sono a terra. Quella di fabbrica e piattaforma sveglia un boss; dopo una vittoria riposa per 20 minuti.",
+            "La prima volta che copi gli archivi di un avamposto o batti un boss ricevi progetti, materiali e gadget, tu e chi ti sta vicino."
           ]
         },
         {

@@ -197,16 +197,6 @@ public final class ModNetwork {
             .decoder(TablePagePacket::decode)
             .consumerMainThread(TablePagePacket::handle)
             .add();
-        CHANNEL.messageBuilder(SyncStoryPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
-            .encoder(SyncStoryPacket::encode)
-            .decoder(SyncStoryPacket::decode)
-            .consumerMainThread(SyncStoryPacket::handle)
-            .add();
-        CHANNEL.messageBuilder(StoryTracePacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
-            .encoder(StoryTracePacket::encode)
-            .decoder(StoryTracePacket::decode)
-            .consumerMainThread(StoryTracePacket::handle)
-            .add();
     }
 
     public static void sendToServer(Object packet) {

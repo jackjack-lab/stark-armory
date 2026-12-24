@@ -182,7 +182,7 @@ public final class ChatTests {
         check(player.heard("to_whom") && first.state() == ArmoryState.HALL, "sent to somebody who is not there: " + player.heard);
         write(player, "jarvis, call the hive");
         check(first.state() == ArmoryState.SHELL, "not called by nickname: " + player.heard);
-        for (String text : List.of("stato", "deposito", "pezzi", "missione", "aiuto", "", "bla bla bla", "conferma", "smetti di pilotare", "togli il reattore", "fammi uscire")) {
+        for (String text : List.of("stato", "deposito", "pezzi", "aiuto", "", "bla bla bla", "conferma", "smetti di pilotare", "togli il reattore", "fammi uscire")) {
             check(write(player, "jarvis " + text) && player.heard.size() >= 2, "no answer to " + text);
         }
 

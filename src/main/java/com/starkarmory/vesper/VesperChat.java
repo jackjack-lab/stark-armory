@@ -17,9 +17,6 @@ import com.starkarmory.protocol.SentryOrders;
 import com.starkarmory.recall.DeliveryManager;
 import com.starkarmory.recall.RecallService;
 import com.starkarmory.recall.SuitOffers;
-import com.starkarmory.story.Chapter;
-import com.starkarmory.story.Story;
-import com.starkarmory.story.StoryProgress;
 import com.starkarmory.suit.ModSuits;
 import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.suit.SuitDefinition;
@@ -62,8 +59,6 @@ public final class VesperChat {
     private static final Pattern NO = words("no", "annulla\\w*", "cancel", "rifiut\\w*", "decline", "refuse");
     private static final Pattern ACCEPT = words("accett\\w*", "accept", "si", "yes", "indossa\\w*", "wear");
     private static final Pattern HELP = words("aiuto", "help", "comandi", "commands", "cosa sai fare");
-    private static final Pattern MISSION = words("mission\\w*", "incaric\\w*", "tracci\\w*", "trail", "trace", "storia", "story");
-    private static final Pattern SEARCH = words("cerca\\w*", "trova\\w*", "tracci\\w*", "trail", "trace", "find", "search");
     private static final Pattern DEPOSIT = words("deposit\\w*", "storage");
     private static final Pattern TAKE = words("prend\\w*", "dammi", "ridammi", "take", "give", "get");
     private static final Pattern CASE = words("tec\\w+", "case", "casa", "home");
@@ -231,8 +226,6 @@ public final class VesperChat {
             reply(player, "help", Vesper.name(player));
         } else if (has(YES, text) && found.suits().isEmpty() && text.strip().indexOf(' ') < 0) {
             reply(player, "nothing_pending");
-        } else if (has(MISSION, text)) {
-            mission(player, has(SEARCH, text));
         } else if (has(REMOVE, text) && has(REACTOR, text)) {
             NanoReactors.removeToInventory(player);
         } else {
@@ -499,18 +492,6 @@ public final class VesperChat {
             MutableComponent lines = Component.translatable("vesper.starkarmory.chat.pieces");
             away.stream().limit(MOST_LINES).forEach(line -> lines.append("\n").append(line(line)));
             reply(player, lines);
-        }
-    }
-
-    private static void mission(ServerPlayer player, boolean search) {
-        StoryProgress story = Story.of(player);
-        Chapter chapter = story == null || !CommonConfig.STORY.get() ? null : story.chapter();
-        if (chapter == null) {
-            reply(player, Component.translatable("screen.starkarmory.vesper.missions." + (CommonConfig.STORY.get() ? "over" : "none")));
-        } else if (search) {
-            Story.trace(player);
-        } else {
-            reply(player, Component.translatable("screen.starkarmory.vesper.chapter", chapter.number(), Chapter.values().length, chapter.text("title")).append("\n").append(chapter.text("goal")));
         }
     }
 }

@@ -827,7 +827,7 @@
             "- *Jarvis, all go home*; *follow me*; *defend me*.",
             "- *Jarvis, house party*.",
             "- *Jarvis, lend the mark 5 to Name*.",
-            "- *Jarvis, status*; *deposit*; *mission*.",
+            "- *Jarvis, status*; *deposit*.",
             "- *Jarvis, help*: the whole list.",
             "---",
             "For self-destruction and Clean Slate it asks you to confirm: answer *Jarvis, confirm*.",
@@ -846,7 +846,6 @@
             "- **Suits**: your suits at full size, one at a time, with the others around;",
             "- **Map**: the ground in relief within 32 blocks and where the suits are;",
             "- **Energy**: the reactors that reach it, how full they are, how much they make and how much they send through the air;",
-            "- **Missions**: what JARVIS has entrusted to you.",
             "Every player looking at it sees their own suits."
           ]
         },
@@ -944,18 +943,6 @@
       "icon": "starkarmory:acheron_lamp",
       "entries": [
         {
-          "id": "story",
-          "title": "The story",
-          "icon": "starkarmory:armory_tablet",
-          "content": [
-            "JARVIS gives you six jobs, one after the other. You find them on the **Missions** tab of the tablet or the holographic table.",
-            "The **Search for the trail** button draws out the thief of your sketches, or finds the nearest base and gives you its coordinates.",
-            "- Progress belongs to each player, but what you do together counts for everybody around;",
-            "- what you do early counts when its chapter comes;",
-            "- nothing ever attacks your base: every fight starts because you went looking for it."
-          ]
-        },
-        {
           "id": "bases",
           "title": "The bases",
           "icon": "starkarmory:acheron_console",
@@ -964,7 +951,8 @@
             "- **Outpost**: walls, towers with turrets and a bunker with the console;",
             "- **Factory**: underground. On the surface there is a hut with a ladder;",
             "- **Platform**: hanging in the sky. You get there by flying.",
-            "The console answers only when the troopers and turrets around it are down. The ones in the factory and on the platform wake a boss; after a victory they rest for 20 minutes."
+            "The console answers only when the troopers and turrets around it are down. The ones in the factory and on the platform wake a boss; after a victory they rest for 20 minutes.",
+            "The first time you copy the archives of an outpost or beat a boss you get blueprints, materials and gadgets, you and whoever is close by."
           ]
         },
         {

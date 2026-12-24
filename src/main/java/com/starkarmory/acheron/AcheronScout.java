@@ -2,8 +2,6 @@ package com.starkarmory.acheron;
 
 import com.starkarmory.registry.ModEntities;
 import com.starkarmory.registry.ModSounds;
-import com.starkarmory.story.Chapter;
-import com.starkarmory.story.Story;
 import com.starkarmory.vesper.Vesper;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -21,8 +19,6 @@ import net.minecraft.world.phys.Vec3;
 
 /** A flying eye with a weak gun. It can also belong to the swarm of Flock, or run away with stolen papers. */
 public class AcheronScout extends AcheronMob implements AcheronMachine {
-    private static final EntityDataAccessor<Boolean> CARGO = SynchedEntityData.defineId(AcheronScout.class, EntityDataSerializers.BOOLEAN);
-    private static final int THIEF_TICKS = 3600;
     private static final int RAM_TICKS = 60;
     private int off;
     private int reload = 30;
@@ -31,7 +27,6 @@ public class AcheronScout extends AcheronMob implements AcheronMachine {
     private int place;
     private int ram;
     @Nullable
-    private UUID robbed;
 
     public AcheronScout(EntityType<? extends AcheronScout> type, Level level) {
         super(type, level);
@@ -46,7 +41,6 @@ public class AcheronScout extends AcheronMob implements AcheronMachine {
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(CARGO, false);
     }
 
     @Override
@@ -69,26 +63,6 @@ public class AcheronScout extends AcheronMob implements AcheronMachine {
         scout.toughen();
         level.addFreshEntity(scout);
         return scout;
-    }
-
-    /** The drone with the sketches of this player's first reactor. */
-    public static AcheronScout thief(ServerPlayer robbed, Vec3 at) {
-        AcheronScout scout = new AcheronScout(ModEntities.ACHERON_SCOUT.get(), robbed.level());
-        scout.robbed = robbed.getUUID();
-        scout.entityData.set(CARGO, true);
-        scout.setPos(at);
-        scout.toughen();
-        scout.setGlowingTag(true);
-        robbed.level().addFreshEntity(scout);
-        return scout;
-    }
-
-    public boolean cargo() {
-        return this.entityData.get(CARGO);
-    }
-
-    public boolean robbed(ServerPlayer player) {
-        return player.getUUID().equals(this.robbed);
     }
 
     public boolean follows(AcheronFlock flock) {
@@ -120,9 +94,7 @@ public class AcheronScout extends AcheronMob implements AcheronMachine {
         }
 
         LivingEntity target = this.getTarget();
-        if (this.robbed != null) {
-            this.flee();
-        } else if (this.leader >= 0) {
+        if (this.leader >= 0) {
             this.swarm(target);
         } else if (target != null) {
             this.circle(target);
@@ -175,41 +147,6 @@ public class AcheronScout extends AcheronMob implements AcheronMachine {
         }
     }
 
-    /** Runs from the player it robbed and keeps out of reach of a sword; it gives up its load only when it falls. */
-    private void flee() {
-        ServerPlayer owner = Vesper.online(this.getServer(), this.robbed);
-        if (owner == null || owner.level() != this.level() || this.tickCount > THIEF_TICKS || this.distanceToSqr(owner) > 110.0 * 110.0) {
-            if (owner != null) {
-                Vesper.say(owner, net.minecraft.network.chat.Component.translatable("story.starkarmory.thief.gone"), true);
-            }
-
-            this.discard();
-            return;
-        }
-
-        Vec3 away = this.position().subtract(owner.position()).multiply(1.0, 0.0, 1.0);
-        away = away.lengthSqr() < 0.01 ? new Vec3(1.0, 0.0, 0.0) : away.normalize();
-        double veer = Math.sin(this.tickCount * 0.05) * 0.9;
-        Vec3 way = away.yRot((float)veer);
-        Vec3 next = this.position().add(way.scale(8.0));
-        double height = Math.max(this.floor(next.add(0.0, 6.0, 0.0)), this.floor(this.position())) + 5.0;
-        // Fast when chased closely, slower when it has a lead: it can be caught on foot with a bow.
-        double speed = this.distanceTo(owner) < 14.0 ? 0.4 : 0.2;
-        this.steer(new Vec3(next.x, height, next.z), speed, 0.12);
-        this.face(next);
-        if (this.tickCount % 4 == 0 && this.level() instanceof ServerLevel level) {
-            level.sendParticles(ParticleTypes.WITCH, this.getX(), this.getY(), this.getZ(), 2, 0.15, 0.1, 0.15, 0.0);
-        }
-    }
-
-    @Override
-    public void die(DamageSource source) {
-        super.die(source);
-        if (this.robbed != null && this.level() instanceof ServerLevel level && !this.level().isClientSide) {
-            Story.record(level, this.position(), Chapter.THEFT, this.robbed);
-        }
-    }
-
     @Override
     protected boolean shouldDropLoot() {
         return this.leader < 0 && super.shouldDropLoot();
@@ -217,6 +154,6 @@ public class AcheronScout extends AcheronMob implements AcheronMachine {
 
     @Override
     public boolean shouldBeSaved() {
-        return this.leader < 0 && this.robbed == null && super.shouldBeSaved();
+        return this.leader < 0 && super.shouldBeSaved();
     }
 }

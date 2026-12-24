@@ -7,7 +7,6 @@ import com.starkarmory.network.HudMessagePacket;
 import com.starkarmory.network.ModNetwork;
 import com.starkarmory.registry.ModDamageTypes;
 import com.starkarmory.registry.ModSounds;
-import com.starkarmory.story.Chapter;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
@@ -62,8 +61,8 @@ public class AcheronAuditor extends AcheronBoss {
     }
 
     @Override
-    protected Chapter chapter() {
-        return Chapter.AUDIT;
+    protected Feat feat() {
+        return Feat.AUDITOR;
     }
 
     @Override
