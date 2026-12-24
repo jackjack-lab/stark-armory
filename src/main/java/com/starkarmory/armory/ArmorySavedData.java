@@ -1,5 +1,6 @@
 package com.starkarmory.armory;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.NbtUtils;
 import java.util.HashSet;
 import java.util.Set;
@@ -35,6 +36,8 @@ public final class ArmorySavedData extends SavedData {
     private final Map<UUID, GlobalPos> cores = new HashMap<>();
     /** Every known case, also in chunks that are not loaded. */
     private final Map<GlobalPos, Hall> halls = new LinkedHashMap<>();
+    /** Grows with every new case: the older ones come first in the names of the places. */
+    private long nextHall;
     private final Map<UUID, SuitDeposit> deposit = new LinkedHashMap<>();
     /** Suits from before the reactors that already became one: a piece of theirs found later cannot make a second. */
     private final Set<UUID> nano = new HashSet<>();
@@ -126,8 +129,46 @@ public final class ArmorySavedData extends SavedData {
         return hall == null ? null : hall.owner;
     }
 
+    private Hall hall(GlobalPos at) {
+        return this.halls.computeIfAbsent(at, k -> new Hall(this.nextHall++));
+    }
+
+    /** @param machine the carousel it is a seat of */
+    public record Case(GlobalPos at, @Nullable UUID owner, @Nullable BlockPos machine, long since) {
+    }
+
+    public List<Case> cases() {
+        return this.halls.entrySet().stream().map(e -> new Case(e.getKey(), e.getValue().owner, e.getValue().machine, e.getValue().since)).toList();
+    }
+
+    /** Since when there is a case here; a number larger than any other if there is none. */
+    public long hallSince(GlobalPos at) {
+        Hall hall = this.halls.get(at);
+        return hall == null ? Long.MAX_VALUE : hall.since;
+    }
+
+    /** The seats of a carousel that was changed are as old as the first ones it had. */
+    public void hallSince(GlobalPos at, long since) {
+        Hall hall = this.halls.get(at);
+        if (hall != null && since < hall.since) {
+            hall.since = since;
+            this.setDirty();
+        }
+    }
+
+    public void hallMachine(GlobalPos at, @Nullable BlockPos machine) {
+        Hall hall = this.halls.get(at);
+        if (hall != null && !java.util.Objects.equals(machine, hall.machine)) {
+            hall.machine = machine;
+            this.setDirty();
+            if (hall.owner != null) {
+                ArmorySync.markDirty(hall.owner);
+            }
+        }
+    }
+
     public void hallOwner(GlobalPos at, UUID owner, boolean big) {
-        Hall hall = this.halls.computeIfAbsent(at, k -> new Hall());
+        Hall hall = this.hall(at);
         hall.big = big;
         if (hall.owner == null) {
             hall.owner = owner;
@@ -136,7 +177,7 @@ public final class ArmorySavedData extends SavedData {
     }
 
     public void hallChanged(GlobalPos at, SuitRack rack, boolean big) {
-        Hall hall = this.halls.computeIfAbsent(at, k -> new Hall());
+        Hall hall = this.hall(at);
         hall.big = big;
         ArmoryRecord inside = this.inHall(at);
         hall.foreign = !rack.isEmpty() && inside == null;
@@ -204,6 +245,14 @@ public final class ArmorySavedData extends SavedData {
         /** Holds something that is no registered suit. */
         boolean foreign;
         boolean big;
+        /** First block of the carousel it is a seat of. */
+        @Nullable
+        BlockPos machine;
+        long since;
+
+        Hall(long since) {
+            this.since = since;
+        }
     }
 
     public void changed(ArmoryRecord record) {
@@ -234,6 +283,11 @@ public final class ArmorySavedData extends SavedData {
             entry.put("At", pos);
             entry.putBoolean("Foreign", hall.foreign);
             entry.putBoolean("Big", hall.big);
+            entry.putLong("Since", hall.since);
+            if (hall.machine != null) {
+                entry.putLong("Machine", hall.machine.asLong());
+            }
+
             if (hall.owner != null) {
                 entry.putUUID("Owner", hall.owner);
             }
@@ -274,7 +328,9 @@ public final class ArmorySavedData extends SavedData {
             for (Tag each : tag.getList("Halls", 10)) {
                 CompoundTag entry = (CompoundTag)each;
                 GlobalPos.CODEC.parse(NbtOps.INSTANCE, entry.get("At")).result().ifPresent(at -> {
-                    Hall hall = new Hall();
+                    Hall hall = new Hall(entry.contains("Since") ? entry.getLong("Since") : data.nextHall);
+                    hall.machine = entry.contains("Machine") ? BlockPos.of(entry.getLong("Machine")) : null;
+                    data.nextHall = Math.max(data.nextHall, hall.since + 1);
                     hall.foreign = entry.getBoolean("Foreign");
                     hall.big = entry.getBoolean("Big");
                     hall.owner = entry.hasUUID("Owner") ? entry.getUUID("Owner") : null;

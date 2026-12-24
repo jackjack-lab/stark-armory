@@ -101,7 +101,7 @@ public final class DressingTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 260)
-    public static void platformDressesInEightSeconds(GameTestHelper helper) {
+    public static void platformDressesAsFastAsItUndresses(GameTestHelper helper) {
         DressingPlatformBlockEntity platform = platform(helper, 0);
         platform.energy().set(DressingPlatformBlockEntity.CAPACITY);
         load(platform.rack(), "mark_3");
@@ -126,7 +126,8 @@ public final class DressingTests {
         helper.succeedWhen(() -> {
             check(begun[0] >= 0 && !platform.working() && SuitCapabilities.wornSuit(player) == suit, "not dressed yet");
             long took = helper.getTick() - begun[0];
-            check(took > 140 && took < 175, "took " + took + " ticks");
+            int undressing = new com.starkarmory.dressing.DressingPlan(com.starkarmory.dressing.DressingPlan.Mode.UNDRESS, Fitter.on(player, suit), 0, 0.0F).workEnd();
+            check(Math.abs(took - undressing) <= 6, "took " + took + " ticks, taking it off takes " + undressing);
             check(platform.rack().isEmpty() && platform.energy().getEnergyStored() < DressingPlatformBlockEntity.CAPACITY, "pieces left over, or work for free");
         });
     }
@@ -139,24 +140,24 @@ public final class DressingTests {
         ServerPlayer player = on(helper, platform.floor());
         SuitDefinition suit = TestSuits.suit("mark_4");
         int[] kept = {0};
-        helper.runAfterDelay(80L, () -> {
+        helper.runAfterDelay(45L, () -> {
             kept[0] = Fitter.on(player, suit);
-            check(platform.working() && kept[0] != 0, "nothing on after four seconds");
+            check(platform.working() && kept[0] != 0, "nothing on after two seconds");
             player.hurtTime = 10;
         });
-        helper.runAfterDelay(85L, () -> {
+        helper.runAfterDelay(50L, () -> {
             check(!platform.working() && Fitter.on(player, suit) == kept[0], "a hit did not stop the arms");
             player.hurtTime = 0;
         });
-        helper.runAfterDelay(150L, () -> {
+        helper.runAfterDelay(115L, () -> {
             check(platform.working(), "the work did not go on after the hit");
             player.setPos(platform.floor().add(6.0, 0.0, 0.0));
         });
-        helper.runAfterDelay(155L, () -> {
+        helper.runAfterDelay(120L, () -> {
             kept[0] = Fitter.on(player, suit);
             check(!platform.working() && SuitCapabilities.wornSuit(player) == null, "the arms went on without anybody there");
         });
-        helper.runAfterDelay(200L, () -> {
+        helper.runAfterDelay(165L, () -> {
             check(Fitter.on(player, suit) == kept[0], "pieces moved while the player was away");
             player.setPos(platform.floor());
             helper.succeedWhen(() -> check(SuitCapabilities.wornSuit(player) == suit && platform.rack().isEmpty(), "never finished"));

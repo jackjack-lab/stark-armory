@@ -341,6 +341,7 @@ public final class CarouselAssembly {
     private static void fill(ServerLevel level, Load load, @Nullable CarouselShape shape) {
         ArmorySavedData data = ArmorySavedData.get(level.getServer());
         List<BlockPos> seats = shape == null ? List.of() : shape.seatBlocks();
+        long since = load.kept.stream().mapToLong(kept -> data.hallSince(GlobalPos.of(level.dimension(), kept.at()))).min().orElse(Long.MAX_VALUE);
         Map<ArmoryRecord, Integer> away = new HashMap<>();
         for (int i = 0; i < load.kept.size(); i++) {
             GlobalPos old = GlobalPos.of(level.dimension(), load.kept.get(i).at());
@@ -391,6 +392,12 @@ public final class CarouselAssembly {
                 store(level, load.kept.get(0).at(), load.owner, suit);
                 stored++;
             }
+        }
+
+        for (BlockPos seat : seats) {
+            GlobalPos at = GlobalPos.of(level.dimension(), seat);
+            data.hallMachine(at, shape.origin());
+            data.hallSince(at, since);
         }
 
         ServerPlayer owner = load.owner == null || stored == 0 ? null : NanoReactors.online(level.getServer(), load.owner);

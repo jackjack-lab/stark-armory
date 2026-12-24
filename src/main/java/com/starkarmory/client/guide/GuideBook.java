@@ -259,6 +259,20 @@ final class GuideBook {
                 if (object.has("caption")) {
                     writer.paragraph(GuideText.parse(GsonHelper.getAsString(object, "caption"), 9416895));
                 }
+            } else if (object.has("drawings")) {
+                List<List<String>> drawings = new ArrayList<>();
+                for (JsonElement drawing : GsonHelper.getAsJsonArray(object, "drawings")) {
+                    List<String> rows = new ArrayList<>();
+                    drawing.getAsJsonArray().forEach(row -> rows.add(row.getAsString()));
+                    drawings.add(rows);
+                }
+
+                Map<Character, ItemStack> key = new HashMap<>();
+                GsonHelper.getAsJsonObject(object, "key").entrySet().forEach(letter -> key.put(letter.getKey().charAt(0), stack(letter.getValue().getAsString())));
+                writer.drawings(drawings, key);
+                if (object.has("caption")) {
+                    writer.paragraph(GuideText.parse(GsonHelper.getAsString(object, "caption"), 9416895));
+                }
             } else if (object.has("research")) {
                 String id = GsonHelper.getAsString(object, "research");
                 research(writer, ResearchProjects.get(StarkArmory.id(id)), id);

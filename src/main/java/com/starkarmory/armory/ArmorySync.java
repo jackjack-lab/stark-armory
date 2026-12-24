@@ -1,5 +1,6 @@
 package com.starkarmory.armory;
 
+import java.util.Map;
 import com.starkarmory.vesper.Vesper;
 import com.starkarmory.data.StarkPlayerData;
 import com.starkarmory.network.ModNetwork;
@@ -36,8 +37,11 @@ public final class ArmorySync {
 
     public static void send(ServerPlayer player) {
         ArmorySavedData data = ArmorySavedData.get(player.server);
-        List<ArmoryEntry> entries = data.owned(player.getUUID()).stream().map(record -> ArmoryEntry.of(player.server, record)).toList();
         StarkPlayerData stark = StarkPlayerData.get(player).orElse(null);
+        Map<UUID, SuitPlace> places = SuitPlace.of(data, player.getUUID());
+        List<ArmoryEntry> entries = data.owned(player.getUUID()).stream().map(record -> ArmoryEntry.of(
+            player.server, record, places.getOrDefault(record.id(), SuitPlace.NOWHERE), stark != null && stark.hiddenSuits().contains(record.id())
+        )).toList();
         boolean implant = stark != null && stark.implant();
         UUID last = stark == null ? null : stark.lastSuit();
         ModNetwork.sendToPlayer(player, new SyncArmoryPacket(implant, last, stark == null ? Vesper.defaultName() : stark.assistant(), entries));

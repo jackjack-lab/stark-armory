@@ -1,5 +1,6 @@
 package com.starkarmory.client.guide;
 
+import java.util.Map;
 import com.starkarmory.client.screen.HoloStyle;
 import java.util.ArrayList;
 import java.util.List;
@@ -127,6 +128,35 @@ final class GuideLayout {
                 int sx = x + 1 + i % this.perRow * 18;
                 int sy = y + 1 + i / this.perRow * 18;
                 GuideLayout.slot(graphics, font, this.stacks.get(i).get(), sx, sy, mouseX, mouseY, hover);
+            }
+        }
+    }
+
+    /** Drawings made of blocks, side by side and standing on the same line; a space leaves its place empty. */
+    record Drawings(List<List<String>> drawings, Map<Character, ItemStack> key) implements GuideLayout.Element {
+        @Override
+        public int height() {
+            return this.drawings.stream().mapToInt(List::size).max().orElse(0) * 18 + 2;
+        }
+
+        @Override
+        public void render(GuiGraphics graphics, Font font, int x, int y, int width, int mouseX, int mouseY, GuideLayout.Hover hover) {
+            int left = x + 1;
+            for (List<String> rows : this.drawings) {
+                int top = y + this.height() - 1 - rows.size() * 18;
+                int wide = 0;
+                for (int row = 0; row < rows.size(); row++) {
+                    String letters = rows.get(row);
+                    wide = Math.max(wide, letters.length());
+                    for (int column = 0; column < letters.length(); column++) {
+                        ItemStack stack = this.key.get(letters.charAt(column));
+                        if (stack != null) {
+                            GuideLayout.slot(graphics, font, stack, left + column * 18, top + row * 18, mouseX, mouseY, hover);
+                        }
+                    }
+                }
+
+                left += (wide + 1) * 18;
             }
         }
     }
@@ -285,6 +315,11 @@ final class GuideLayout {
                 this.elements.add(new GuideLayout.ItemRow(List.copyOf(stacks), Math.max(1, (this.width - 2) / 18)));
                 this.gap(3);
             }
+        }
+
+        void drawings(List<List<String>> drawings, Map<Character, ItemStack> key) {
+            this.elements.add(new GuideLayout.Drawings(drawings, key));
+            this.gap(3);
         }
 
         void recipe(Recipe<?> recipe) {

@@ -1,5 +1,9 @@
 package com.starkarmory.data;
 
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.ListTag;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import com.starkarmory.acheron.Feat;
 import com.starkarmory.vesper.Vesper;
 import com.starkarmory.flight.FlightControl;
@@ -41,6 +45,8 @@ public final class StarkPlayerData {
     private int feats;
     @Nullable
     private UUID lastSuit;
+    /** Suits the player took off the wheel. */
+    private final Set<UUID> hiddenSuits = new LinkedHashSet<>();
     private final AbilityState abilities = new AbilityState();
     private final MotionTracker motion = new MotionTracker();
     private boolean flightStateSent;
@@ -157,6 +163,10 @@ public final class StarkPlayerData {
         this.lastSuit = v;
     }
 
+    public Set<UUID> hiddenSuits() {
+        return this.hiddenSuits;
+    }
+
     public AbilityState abilities() {
         return this.abilities;
     }
@@ -267,6 +277,8 @@ public final class StarkPlayerData {
         this.abilities.copyFrom(other.abilities);
         this.implant = other.implant && (!death || CommonConfig.IMPLANT_KEPT_ON_DEATH.get());
         this.lastSuit = other.lastSuit;
+        this.hiddenSuits.clear();
+        this.hiddenSuits.addAll(other.hiddenSuits);
         this.assistant = other.assistant;
         this.feats = other.feats;
         this.flightGranted = !death && other.flightGranted;
@@ -285,6 +297,9 @@ public final class StarkPlayerData {
         tag.putBoolean("Implant", this.implant);
         tag.putString("AssistantName", this.assistant);
         tag.putInt("Feats", this.feats);
+        ListTag hidden = new ListTag();
+        this.hiddenSuits.forEach(id -> hidden.add(NbtUtils.createUUID(id)));
+        tag.put("HiddenSuits", hidden);
         if (this.lastSuit != null) {
             tag.putUUID("LastSuit", this.lastSuit);
         }
@@ -317,6 +332,8 @@ public final class StarkPlayerData {
         }
 
         this.feats = Feat.load(tag);
+        this.hiddenSuits.clear();
+        tag.getList("HiddenSuits", 11).forEach(id -> this.hiddenSuits.add(NbtUtils.loadUUID(id)));
         this.lastSuit = tag.hasUUID("LastSuit") ? tag.getUUID("LastSuit") : null;
     }
 

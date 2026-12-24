@@ -72,7 +72,7 @@ public final class VisualCheck {
                 script();
             }
 
-            if (!(MC.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen)) {
+            if (!(MC.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen || MC.screen instanceof com.starkarmory.client.screen.SuitWheelScreen)) {
                 MC.setScreen(null);
             }
 
@@ -678,6 +678,72 @@ public final class VisualCheck {
             com.starkarmory.client.screen.CarouselScreen.open(new net.minecraft.core.BlockPos(22, -60, -5));
             shot = "carousel_screen";
         });
+    }
+
+    /** The suit wheel by places, one of them open, a suit taken off it and put back. STARK_GALLERY=wheel. */
+    private static void wheel() {
+        String[] names = {"mark_7", "mark_17", "mark_24", "mark_42", "mark_35", "mark_22"};
+        server(1, p -> {
+            strip(p);
+            ServerLevel level = p.serverLevel();
+            StarkPlayerData.get(p).orElseThrow().setImplant(true);
+            int[] next = {0};
+            int[][] carousels = {{7, 7, 6}, {3, 3, 3}, {5, 5, 3}};
+            for (int i = 0; i < carousels.length; i++) {
+                var shape = new com.starkarmory.carousel.CarouselShape(new net.minecraft.core.BlockPos(-20 + 12 * i, -60, -20), carousels[i][0], carousels[i][1], carousels[i][2], net.minecraft.core.Direction.SOUTH);
+                com.starkarmory.carousel.CarouselAssembly.build(level, shape, p.getUUID());
+                shape.seatBlocks().forEach(seat -> SuitPlaceTests.put(level, seat, p.getUUID(), names[next[0]++ % names.length]));
+            }
+
+            SuitPlaceTests.inCase(level, new net.minecraft.core.BlockPos(0, -60, 8), p.getUUID(), "mark_3");
+            SuitPlaceTests.inCase(level, new net.minecraft.core.BlockPos(2, -60, 8), p.getUUID(), "mark_4");
+        });
+        at(20, () -> {
+            var screen = com.starkarmory.client.screen.SuitWheelScreen.create(null, null, false);
+            screen.stay();
+            MC.setScreen(screen);
+        });
+        shoot(26, "wheel_places");
+        at(30, () -> wheelClick(0, 4, 0));
+        shoot(34, "wheel_first");
+        at(36, () -> MC.screen.mouseScrolled(0.0, 0.0, -1.0));
+        shoot(42, "wheel_second_page");
+        at(44, () -> wheelClick(0, 7, 0));
+        at(48, () -> wheelClick(3, 4, 0));
+        at(52, () -> wheelClick(1, 3, 1));
+        shoot(64, "wheel_removed");
+        at(66, () -> wheelClick(0, 2, 0));
+        shoot(72, "wheel_places_hidden");
+        at(77, () -> wheelClick(4, 5, 0));
+        shoot(81, "wheel_hidden");
+        at(85, () -> wheelClick(1, 2, 0));
+        shoot(96, "wheel_back");
+        at(98, () -> wheelClick(1, 4, 0));
+        at(100, () -> wheelClick(1, 4, 0));
+        at(140, () -> com.starkarmory.StarkArmory.LOGGER.info("WHEEL closed {} called {}", MC.screen == null, com.starkarmory.client.armory.ClientArmory.suits().stream().filter(entry -> entry.state() != com.starkarmory.armory.ArmoryState.HALL).map(entry -> entry.suitId() + " " + entry.state()).toList()));
+    }
+
+    private static void wheelClick(int index, int count, int button) {
+        float angle = com.starkarmory.client.screen.RadialMenu.angle(index, count);
+        MC.screen.mouseClicked(MC.screen.width / 2.0 + Math.cos(angle) * 60.0, MC.screen.height / 2.0 + Math.sin(angle) * 60.0, button);
+    }
+
+    /** The pages of the manual about the carousel, in both languages. STARK_GALLERY=guide. */
+    private static void guide() {
+        String before = MC.getLanguageManager().getSelected();
+        for (int language = 0; language < 2; language++) {
+            String name = language == 0 ? "it_it" : "en_us";
+            for (int page = 0; page < 5; page++) {
+                int number = page;
+                at(20 + language * 60 + page * 10, () -> {
+                    MC.getLanguageManager().setSelected(name);
+                    com.starkarmory.client.guide.GuideScreen.open("energy/carousel", number);
+                    shot = "guide_" + name + "_" + number;
+                });
+            }
+        }
+
+        at(140, () -> MC.getLanguageManager().setSelected(before));
     }
 
     /** The arms at work, a walk over a row and the crude frame. */
@@ -1407,6 +1473,16 @@ public final class VisualCheck {
 
         if ("vesper".equals(wanted)) {
             vesper();
+            return;
+        }
+
+        if ("wheel".equals(wanted)) {
+            wheel();
+            return;
+        }
+
+        if ("guide".equals(wanted)) {
+            guide();
             return;
         }
 

@@ -62,17 +62,19 @@ public record ArmMotion(Vec3 base, Vec3 elbow, Vec3 wrist, Vec3 tip, Vec3 out, f
         float carried = Float.NaN;
         boolean screwing = false;
         if (mode.dressing()) {
-            if (t < 14.0F) {
-                tip = below.lerp(raised, smooth(t / 14.0F));
+            float up = mode.touch * 0.4F;
+            float there = mode.touch * 0.85F;
+            if (t < up) {
+                tip = below.lerp(raised, smooth(t / up));
                 aim = 0.0F;
                 carried = 150.0F;
-            } else if (t < 30.0F) {
-                float q = smooth((t - 14.0F) / 16.0F);
+            } else if (t < there) {
+                float q = smooth((t - up) / (there - up));
                 tip = raised.lerp(near, q).add(out.scale(0.25 * Mth.sin(q * Mth.PI)));
                 aim = q;
                 carried = 150.0F * (1.0F - q);
             } else if (t < mode.touch) {
-                tip = near.lerp(touch, (t - 30.0F) / (mode.touch - 30.0F));
+                tip = near.lerp(touch, (t - there) / (mode.touch - there));
                 aim = 1.0F;
                 carried = 0.0F;
             } else if (t < mode.release) {

@@ -1180,5 +1180,19 @@
   "message.starkarmory.carousel_made": "%sx%s carousel, floors: %s, places: %s",
   "message.starkarmory.carousel_blocked": "Something is in the space between the posts: clear it and the carousel completes itself",
   "message.starkarmory.carousel_step_out": "Step out of the space between the posts: the carousel completes itself",
-  "message.starkarmory.carousel_excess": "Suits without a place on the carousel, now in the deposit: %s"
+  "message.starkarmory.carousel_excess": "Suits without a place on the carousel, now in the deposit: %s",
+  "armory.starkarmory.place.carousel": "Carousel %s",
+  "armory.starkarmory.place.hall": "Hall of Armor %s",
+  "armory.starkarmory.place.platform": "Platforms",
+  "armory.starkarmory.place.elsewhere": "Elsewhere",
+  "armory.starkarmory.place.deposit": "Deposit",
+  "screen.starkarmory.suit_wheel.place.detail": "Suits: %s",
+  "screen.starkarmory.suit_wheel.hidden": "Off the wheel",
+  "screen.starkarmory.suit_wheel.hidden.detail": "Suits: %s. Open to put them back",
+  "screen.starkarmory.suit_wheel.back": "Back",
+  "screen.starkarmory.suit_wheel.back.detail": "Back to the places",
+  "screen.starkarmory.suit_wheel.hint_click": "Click to choose, Esc to close",
+  "screen.starkarmory.suit_wheel.hint_hidden": "Click a suit to put it back on the wheel",
+  "screen.starkarmory.suit_wheel.hint_hide": "Right-click a suit: take it off the wheel",
+  "screen.starkarmory.suit_wheel.page": "Page %s of %s, mouse wheel"
 }

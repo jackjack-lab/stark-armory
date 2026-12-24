@@ -512,11 +512,44 @@
               "recipe": "starkarmory:carousel_post"
             },
             "A turning display as large as you like: from 1x3 to 9x9 blocks, 3 to 9 high. The suits are life-size and never touch. Mechs do not fit.",
-            "- Make a full rectangle of modules and put a column of posts on each corner, at least two. The space between them has to be free.",
-            "- Square base: a turning plate. Rectangular: a track along the edge. One or two blocks deep: a moving row, whose last suit sinks into the floor and rises again on the other side.",
-            "- Every three blocks of height add a floor.",
-            "- To enlarge it add modules and posts around it. Take a piece off its edge and it shrinks by itself: suits that no longer fit go to the deposit.",
             "---",
+            "# How to build it",
+            "To begin with: 3x3 with one floor, from 9 modules and 8 posts.",
+            {
+              "drawings": [
+                [
+                  "PMP",
+                  "MMM",
+                  "PMP"
+                ],
+                [
+                  "P P",
+                  "P P",
+                  "MMM"
+                ]
+              ],
+              "key": {
+                "M": "starkarmory:carousel_module",
+                "P": "starkarmory:carousel_post"
+              },
+              "caption": "On the left from above, on the right from the side."
+            },
+            "- Lay the modules on the ground: a full rectangle, without holes.",
+            "- On each of the four corner modules put two posts, one on top of the other.",
+            "- Step off the base: it completes itself and tells you above the hotbar how many places it has.",
+            "---",
+            "# If it does not complete",
+            "- Check that all the modules are at the same height and that none is missing.",
+            "- Every corner needs at least two posts. The lowest corner counts.",
+            "- Nothing may be between the posts: no blocks and no players.",
+            "# Larger ones",
+            "- It works the same way up to 9x9: posts go on the corners only. If it is one block deep, the two ends are enough.",
+            "- There is a floor every three blocks of height, base included: 5 posts on each corner for two floors, 8 for three.",
+            "- To enlarge it add modules around it and posts on the new corners. Take a piece off its edge and it shrinks by itself: suits that no longer fit go to the deposit.",
+            "---",
+            "# How it moves",
+            "- Square base: a turning plate. Rectangular: a track along the edge. One or two blocks deep: a moving row, whose last suit sinks into the floor and rises again on the other side.",
+            "# How to use it",
             "- Right-click with a piece in hand: it joins the rest of its suit or takes the first free place.",
             "- Right-click with an empty hand, or a redstone pulse: one place ahead.",
             "- Sneak and right-click with an empty hand: choose which one to bring to the front, wear or register.",
@@ -632,7 +665,7 @@
             {
               "recipe": "starkarmory:dressing_platform"
             },
-            "The arms under the floor screw the suit onto you, from the boots to the helmet, in about eight seconds. You do not have to stand still: the arms follow you as long as you are on the platform.",
+            "The arms under the floor screw the suit onto you, from the boots to the helmet, in about six seconds. You do not have to stand still: the arms follow you as long as you are on the platform.",
             "The Mk1, Mk2, Mk3, Mk4, Mk6 and War Machine Mk1 go on and come off **only this way**. The others can use it if you like.",
             "- It takes 3x3 blocks: dig a hole one block deep and put it in, level with the floor.",
             "- Right-click with the pieces in hand to load them, then step on.",
@@ -698,13 +731,16 @@
           "content": [
             "With the implants and a registered suit:",
             "- tap {key:key.starkarmory.recall}: the last suit you used comes to you;",
-            "- hold {key:key.starkarmory.recall}: the **suit wheel** opens; pick the one to call and release;",
+            "- hold {key:key.starkarmory.recall}: the **suit wheel** opens, sorted by place; see below;",
             "- {key:key.sneak} + {key:key.starkarmory.recall} looking at another player within 32 blocks: you offer it to them, see {entry:protocols/lending|Lending a suit}.",
             "---",
             "A suit only answers if it is in a case, standing somewhere or folded into the nanotech reactor. In your inventory or in a chest it is **loose** and cannot fly to you. Pieces left on the ground gather after five seconds and go back by themselves: to the case, to the deposit, or onto you if you wear the rest.",
             "If it is very far away, it appears in the air a few dozen blocks from you and flies over.",
             "---",
             "# From the suit wheel",
+            "- Every carousel has its own entry, such as **Carousel 1**. Cases close to each other make one **Hall of Armor**. Then there are platforms, deposit and **Elsewhere**.",
+            "- Click a place, or release the key over it: its suits come out. Click one to call it. With one place only, you see them at once.",
+            "- Right-click a suit to take it off the wheel. The suit stays where it is. To put it back, open **Off the wheel** and click it.",
             "- **Send back to the Hall**: the suit you wear comes off and flies back to its case.",
             "- **Leave standing**: you step out and leave it there.",
             "- Orders, remote piloting and House Party: see {entry:protocols/orders|Orders to the Suits}.",

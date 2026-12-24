@@ -1,5 +1,20 @@
 # Versioni
 
+## 1.3 (24/12/2026)
+
+**Ruota delle armature**
+- Le armature sono divise per luogo: Giostra 1, Giostra 2, Hall of Armor 1, Piattaforme, Altrove, Deposito. Un clic sul luogo mostra le sue.
+- Le teche vicine tra loro formano una sola Hall of Armor. Con un luogo solo le armature si vedono subito.
+- Tasto destro su un'armatura: la toglie dalla ruota. Resta dov'è e si rimette da "Tolte dalla ruota".
+- Oltre 12 armature nello stesso luogo ci sono più pagine, con la rotella del mouse.
+
+**Piattaforma di vestizione**
+- Vestirsi richiede lo stesso tempo che spogliarsi: circa 6 secondi invece di 8.
+
+**Manuale**
+- La pagina della giostra spiega come costruirla da zero, con lo schema dei blocchi visto dall'alto e di lato.
+- Aggiunti cosa controllare se non si completa e quanti montanti servono per ogni piano.
+
 ## 1.2 (24/12/2026)
 
 Da questa versione serve anche **Curios API** (Forge 1.20.1), oltre a GeckoLib.

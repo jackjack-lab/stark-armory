@@ -60,6 +60,14 @@ public final class GuideScreen extends Screen {
         Minecraft.getInstance().setScreen(new GuideScreen());
     }
 
+    /** Opens the manual on a page of the given entry. */
+    public static void open(String target, int page) {
+        open();
+        if (Minecraft.getInstance().screen instanceof GuideScreen screen && screen.open(target)) {
+            screen.show(screen.chapter, screen.entry, page);
+        }
+    }
+
     @Override
     protected void init() {
         this.windowWidth = Math.min(this.width - 16, 480);

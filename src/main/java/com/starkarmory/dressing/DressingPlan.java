@@ -16,8 +16,8 @@ public final class DressingPlan {
     public static final int ARMS = 6;
 
     public enum Mode {
-        /** Bring up, carry, press, screw, go back. */
-        DRESS(8, 25, 36, 52, 66),
+        /** Bring up, carry, press, screw, go back; as quick as taking off. */
+        DRESS(8, 20, 18, 28, 46),
         /** Reach, unscrew, pull away, take down. */
         UNDRESS(8, 20, 24, 28, 46),
         /** Snatched from somebody walking over a row of platforms. */

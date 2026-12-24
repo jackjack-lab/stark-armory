@@ -198,11 +198,11 @@ public final class PlatformRowTests {
         SuitDefinition suit = TestSuits.suit("mark_4");
         ServerPlayer pilot = on(helper, row[1].floor());
         int[] kept = {0};
-        helper.runAfterDelay(80L, () -> {
+        helper.runAfterDelay(45L, () -> {
             check(row[0].working(), "not at work");
             pilot.setPos(row[1].floor().add(0.0, 0.0, 4.0));
         });
-        helper.runAfterDelay(90L, () -> {
+        helper.runAfterDelay(55L, () -> {
             kept[0] = Fitter.on(pilot, suit);
             check(!row[0].working() && kept[0] != 0, "the arms did not go back");
         });

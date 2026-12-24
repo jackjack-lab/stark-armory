@@ -399,4 +399,71 @@ public final class CarouselShapeTests {
             clear(level, origin);
         });
     }
+
+    /** The drawing in the manual, from above and from the side, built block by block as it is shown. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void theDrawingInTheManualMakesACarousel(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        int up = 200;
+        for (String language : List.of("it_it", "en_us")) {
+            com.google.gson.JsonObject drawing = drawing(language);
+            check(drawing != null, "no drawing in " + language);
+            List<String> top = rows(drawing, 0);
+            List<String> side = rows(drawing, 1);
+            int posts = (int)side.stream().filter(row -> row.contains("P")).count();
+            check(side.size() == posts + 1 && side.get(posts).equals("M".repeat(top.get(0).length())), "side " + side);
+            BlockPos origin = origin(helper, up);
+            up += 12;
+            for (int z = 0; z < top.size(); z++) {
+                for (int x = 0; x < top.get(z).length(); x++) {
+                    level.setBlockAndUpdate(origin.offset(x, 0, z), drawn(drawing, 'M'));
+                    for (int y = 1; top.get(z).charAt(x) == 'P' && y <= posts; y++) {
+                        level.setBlockAndUpdate(origin.offset(x, y, z), drawn(drawing, 'P'));
+                    }
+                }
+            }
+
+            CarouselAssembly.assemble(level, origin, UUID.randomUUID());
+            CarouselBlockEntity made = CarouselAssembly.at(level, origin);
+            check(made != null, "nothing made from " + top + side);
+            check(made.shape().x() == top.get(0).length() && made.shape().z() == top.size() && made.shape().height() == side.size(), "made " + made.shape());
+        }
+
+        helper.succeed();
+    }
+
+    private static com.google.gson.JsonObject drawing(String language) {
+        try (var in = new java.io.InputStreamReader(CarouselShapeTests.class.getResourceAsStream("/assets/starkarmory/guide/" + language + ".json"), java.nio.charset.StandardCharsets.UTF_8)) {
+            for (var chapter : com.google.gson.JsonParser.parseReader(in).getAsJsonObject().getAsJsonArray("chapters")) {
+                if (!chapter.getAsJsonObject().has("entries")) {
+                    continue;
+                }
+
+                for (var entry : chapter.getAsJsonObject().getAsJsonArray("entries")) {
+                    if (entry.getAsJsonObject().get("id").getAsString().equals("carousel")) {
+                        for (var block : entry.getAsJsonObject().getAsJsonArray("content")) {
+                            if (block.isJsonObject() && block.getAsJsonObject().has("drawings")) {
+                                return block.getAsJsonObject();
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (java.io.IOException problem) {
+            throw new net.minecraft.gametest.framework.GameTestAssertException(problem.toString());
+        }
+
+        return null;
+    }
+
+    private static List<String> rows(com.google.gson.JsonObject drawing, int index) {
+        List<String> rows = new ArrayList<>();
+        drawing.getAsJsonArray("drawings").get(index).getAsJsonArray().forEach(row -> rows.add(row.getAsString()));
+        return rows;
+    }
+
+    private static net.minecraft.world.level.block.state.BlockState drawn(com.google.gson.JsonObject drawing, char letter) {
+        String id = drawing.getAsJsonObject("key").get(String.valueOf(letter)).getAsString();
+        return net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(new net.minecraft.resources.ResourceLocation(id)).defaultBlockState();
+    }
 }

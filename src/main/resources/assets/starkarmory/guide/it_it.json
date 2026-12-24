@@ -512,11 +512,44 @@
               "recipe": "starkarmory:carousel_post"
             },
             "Un espositore che gira, grande quanto vuoi: da 1x3 a 9x9 blocchi, alto da 3 a 9. Le armature sono a grandezza naturale e non si toccano mai. I mech non ci stanno.",
-            "- Fai un rettangolo pieno di moduli e metti una colonna di montanti su ogni angolo, almeno due. Lo spazio in mezzo deve essere libero.",
-            "- Base quadrata: piatto che gira. Rettangolare: binario lungo il bordo. Profonda uno o due blocchi: fila che scorre, l'ultima scende nel pavimento e riappare dall'altro lato.",
-            "- Ogni tre blocchi di altezza c'è un piano in più.",
-            "- Per ingrandirla aggiungi moduli e montanti attorno. Se togli un pezzo del bordo si restringe da sola: le armature che non ci stanno più vanno nel deposito.",
             "---",
+            "# Come si costruisce",
+            "Per cominciare: 3x3 a un piano, con 9 moduli e 8 montanti.",
+            {
+              "drawings": [
+                [
+                  "PMP",
+                  "MMM",
+                  "PMP"
+                ],
+                [
+                  "P P",
+                  "P P",
+                  "MMM"
+                ]
+              ],
+              "key": {
+                "M": "starkarmory:carousel_module",
+                "P": "starkarmory:carousel_post"
+              },
+              "caption": "A sinistra vista dall'alto, a destra vista di lato."
+            },
+            "- Appoggia i moduli per terra: un rettangolo pieno, senza buchi.",
+            "- Sopra ognuno dei quattro moduli d'angolo metti due montanti, uno sull'altro.",
+            "- Esci dalla base: si completa da sola e sopra la barra degli oggetti leggi quanti posti ha.",
+            "---",
+            "# Se non si completa",
+            "- Controlla che i moduli siano tutti alla stessa altezza e che non ne manchi nessuno.",
+            "- Ogni angolo vuole almeno due montanti. Conta l'angolo più basso.",
+            "- Tra i montanti non deve esserci niente: né blocchi, né giocatori.",
+            "# Più grande",
+            "- Il metodo è lo stesso fino a 9x9: i montanti vanno solo sugli angoli. Se è profonda un blocco, bastano le due estremità.",
+            "- C'è un piano ogni tre blocchi di altezza, base compresa: 5 montanti per angolo per due piani, 8 per tre.",
+            "- Per ingrandirla aggiungi moduli attorno e montanti ai nuovi angoli. Se togli un pezzo del bordo si restringe da sola: le armature che non ci stanno più vanno nel deposito.",
+            "---",
+            "# Come si muove",
+            "- Base quadrata: piatto che gira. Rettangolare: binario lungo il bordo. Profonda uno o due blocchi: fila che scorre, l'ultima scende nel pavimento e riappare dall'altro lato.",
+            "# Come si usa",
             "- Clic destro con un pezzo in mano: va con il resto della sua armatura o nel primo posto libero.",
             "- Clic destro a mano vuota, o un impulso di redstone: avanti di un posto.",
             "- Accovacciato, clic destro a mano vuota: scegli quale portare davanti, indossare o registrare.",
@@ -632,7 +665,7 @@
             {
               "recipe": "starkarmory:dressing_platform"
             },
-            "I bracci sotto il pavimento ti avvitano addosso l'armatura, dagli stivali al casco, in circa otto secondi. Non devi stare fermo: i bracci ti seguono finché resti sulla piattaforma.",
+            "I bracci sotto il pavimento ti avvitano addosso l'armatura, dagli stivali al casco, in circa sei secondi. Non devi stare fermo: i bracci ti seguono finché resti sulla piattaforma.",
             "La Mk1, la Mk2, la Mk3, la Mk4, la Mk6 e la War Machine Mk1 si mettono e si tolgono **solo così**. Le altre possono usarla se vuoi.",
             "- Occupa 3x3 blocchi: scava una buca profonda uno e posala dentro, resta a filo del pavimento.",
             "- Clic destro con i pezzi in mano per caricarli, poi sali.",
@@ -698,13 +731,16 @@
           "content": [
             "Con gli impianti e un'armatura registrata:",
             "- tocca {key:key.starkarmory.recall}: arriva l'ultima armatura che hai usato;",
-            "- tieni premuto {key:key.starkarmory.recall}: si apre la **ruota delle armature**; scegli quella da chiamare e rilascia;",
+            "- tieni premuto {key:key.starkarmory.recall}: si apre la **ruota delle armature**, divisa per luogo; vedi sotto;",
             "- {key:key.sneak} + {key:key.starkarmory.recall} guardando un altro giocatore entro 32 blocchi: gliela offri, vedi {entry:protocols/lending|Prestare un'armatura}.",
             "---",
             "Un'armatura risponde solo se è in una teca, in piedi da qualche parte o riposta nel reattore nanotech. Se è nel tuo inventario o in una cassa è **sparsa** e non può volare da te. I pezzi lasciati a terra dopo cinque secondi si radunano e tornano da soli: nella teca, nel deposito, o addosso a te se indossi il resto.",
             "Se è molto lontana, compare in volo a qualche decina di blocchi da te e ti raggiunge.",
             "---",
             "# Dalla ruota delle armature",
+            "- Ogni giostra ha la sua voce, come **Giostra 1**. Le teche vicine tra loro formano una **Hall of Armor**. Poi ci sono piattaforme, deposito e **Altrove**.",
+            "- Clic su un luogo, o rilascia il tasto lì sopra: escono le sue armature. Clic su una per chiamarla. Se hai un luogo solo, le vedi subito.",
+            "- Tasto destro su un'armatura: la togli dalla ruota. L'armatura resta dov'è. Per rimetterla, apri **Tolte dalla ruota** e cliccala.",
             "- **Rimanda alla Hall**: l'armatura che indossi si stacca e torna in volo alla sua teca.",
             "- **Lascia in piedi**: esci e la lasci lì.",
             "- Ordini, pilotaggio remoto e House Party: vedi {entry:protocols/orders|Ordini alle armature}.",

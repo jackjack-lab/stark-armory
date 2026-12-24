@@ -11,7 +11,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
-public record ArmoryEntry(UUID id, String suitId, ArmoryState state, int energy, ResourceLocation dimension, BlockPos pos, boolean hasHome, String friend, int integrity) {
+public record ArmoryEntry(UUID id, String suitId, ArmoryState state, int energy, ResourceLocation dimension, BlockPos pos, boolean hasHome, String friend, int integrity,
+    SuitPlace place, boolean hidden) {
     /** Percent of one piece, from the head down; -1 when it is missing. */
     public int integrity(int piece) {
         return Integrity.piece(this.integrity, piece);
@@ -19,9 +20,14 @@ public record ArmoryEntry(UUID id, String suitId, ArmoryState state, int energy,
 
     /** {@link #friend} is the name of whoever has it on loan, or empty. */
     public static ArmoryEntry of(MinecraftServer server, ArmoryRecord record) {
+        return of(server, record, SuitPlace.NOWHERE, false);
+    }
+
+    /** @param hidden taken off the wheel by its owner */
+    public static ArmoryEntry of(MinecraftServer server, ArmoryRecord record, SuitPlace place, boolean hidden) {
         return new ArmoryEntry(
             record.id(), record.suitId(), record.state(), record.energy(), record.dimension().location(), record.pos(), record.home() != null,
-            record.lentTo() == null ? "" : nameOf(server, record.lentTo()), integrity(server, record)
+            record.lentTo() == null ? "" : nameOf(server, record.lentTo()), integrity(server, record), place, hidden
         );
     }
 
@@ -50,6 +56,8 @@ public record ArmoryEntry(UUID id, String suitId, ArmoryState state, int energy,
         buf.writeBoolean(this.hasHome);
         buf.writeUtf(this.friend);
         buf.writeInt(this.integrity);
+        this.place.write(buf);
+        buf.writeBoolean(this.hidden);
     }
 
     public static ArmoryEntry read(FriendlyByteBuf buf) {
@@ -62,7 +70,9 @@ public record ArmoryEntry(UUID id, String suitId, ArmoryState state, int energy,
             buf.readBlockPos(),
             buf.readBoolean(),
             buf.readUtf(),
-            buf.readInt()
+            buf.readInt(),
+            SuitPlace.read(buf),
+            buf.readBoolean()
         );
     }
 }

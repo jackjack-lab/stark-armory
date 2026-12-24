@@ -1,5 +1,6 @@
 package com.starkarmory.network;
 
+import com.starkarmory.armory.SuitPlace;
 import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.protocol.RemotePilot;
 import com.starkarmory.protocol.SentryOrders;
@@ -66,6 +67,12 @@ public record RecallActionPacket(RecallActionPacket.Action action, @Nullable UUI
                     break;
                 case REMOVE_REACTOR:
                     NanoReactors.removeToInventory(player);
+                    break;
+                case HIDE:
+                case SHOW:
+                    if (packet.suit != null) {
+                        SuitPlace.hide(player, packet.suit, packet.action == Action.HIDE);
+                    }
             }
         }
     }
@@ -82,7 +89,10 @@ public record RecallActionPacket(RecallActionPacket.Action action, @Nullable UUI
         ORDER_GUARD,
         ORDER_RETURN,
         /** The nanotech reactor out of the chest and into the inventory. */
-        REMOVE_REACTOR;
+        REMOVE_REACTOR,
+        /** Off the wheel, and back on it. */
+        HIDE,
+        SHOW;
 
         private static final RecallActionPacket.Action[] VALUES = values();
 

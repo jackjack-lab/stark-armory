@@ -1180,5 +1180,19 @@
   "message.starkarmory.carousel_made": "Giostra %sx%s, piani: %s, posti: %s",
   "message.starkarmory.carousel_blocked": "Qualcosa occupa lo spazio tra i montanti: liberalo e la giostra si completa",
   "message.starkarmory.carousel_step_out": "Esci dallo spazio tra i montanti: la giostra si completa da sola",
-  "message.starkarmory.carousel_excess": "Armature senza più un posto sulla giostra, ora nel deposito: %s"
+  "message.starkarmory.carousel_excess": "Armature senza più un posto sulla giostra, ora nel deposito: %s",
+  "armory.starkarmory.place.carousel": "Giostra %s",
+  "armory.starkarmory.place.hall": "Hall of Armor %s",
+  "armory.starkarmory.place.platform": "Piattaforme",
+  "armory.starkarmory.place.elsewhere": "Altrove",
+  "armory.starkarmory.place.deposit": "Deposito",
+  "screen.starkarmory.suit_wheel.place.detail": "Armature: %s",
+  "screen.starkarmory.suit_wheel.hidden": "Tolte dalla ruota",
+  "screen.starkarmory.suit_wheel.hidden.detail": "Armature: %s. Aprile per rimetterle",
+  "screen.starkarmory.suit_wheel.back": "Indietro",
+  "screen.starkarmory.suit_wheel.back.detail": "Torna ai luoghi",
+  "screen.starkarmory.suit_wheel.hint_click": "Clic per scegliere, Esc per chiudere",
+  "screen.starkarmory.suit_wheel.hint_hidden": "Clic su un'armatura per rimetterla sulla ruota",
+  "screen.starkarmory.suit_wheel.hint_hide": "Tasto destro su un'armatura: toglila dalla ruota",
+  "screen.starkarmory.suit_wheel.page": "Pagina %s di %s, rotella del mouse"
 }
