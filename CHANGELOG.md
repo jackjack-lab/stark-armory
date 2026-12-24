@@ -1,5 +1,29 @@
 # Versioni
 
+## 1.1 (24/12/2026)
+
+**Blocco reattore**
+- Corretto: la fusione in una forma più grande lasciava disegnate anche le forme vecchie, con facce sovrapposte.
+- Costruendo a mano, lo strato non ancora completo resta a blocchi singoli e si unisce quando è finito, con un impulso di luce.
+- Guardando un reattore si leggono dimensioni e carica. Il clic con un blocco in mano lo piazza.
+
+**Energia**
+- L'armatura indossata consuma solo il reattore nel petto. La batteria interna serve in Sentry, nel richiamo e nel pilotaggio remoto, oppure se nel petto non c'è un reattore.
+- La batteria si ricarica lentamente anche dal reattore di chi la indossa.
+- Nanotech: reattore e tuta sono la stessa riserva, anche quando la tuta agisce da sola.
+- L'HUD scrive REATTORE o BATTERIA, con la percentuale.
+
+**Propulsori**
+- Corretto: con soli stivali e gambali compariva il fuoco sulle mani. Ora fiamme, particelle e suoni partono solo dai pezzi montati, ogni mano e ogni piede per conto suo.
+- Tre pose di volo: in equilibrio a braccia aperte con i soli stivali, più stabile con i gambali, completa con torace e braccia.
+
+**Turbo**
+- Corretto: cambiando direzione l'armatura continuava dritta per molti secondi. Ora la spinta segue lo sguardo: un'inversione completa richiede da 1,2 secondi con le tute agili a 2,5 con le pesanti, senza ripetere il conto alla rovescia. La velocità massima non cambia.
+
+**Camera**
+- In virata corpo e camera si inclinano insieme, secondo velocità e strettezza della curva, fino a 65 gradi. In volo sospeso la vista resta dritta.
+- Nuova schermata "Stark Armory..." nelle opzioni del gioco: inclinazione della camera da 0 a 150%, volume dei propulsori, grandezza dell'HUD, meno particelle.
+
 ## 1.0 (23/12/2026)
 
 **JARVIS**

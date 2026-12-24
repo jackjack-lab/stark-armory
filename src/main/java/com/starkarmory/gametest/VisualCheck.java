@@ -1325,6 +1325,15 @@ public final class VisualCheck {
             return;
         }
 
+        if ("options".equals(wanted)) {
+            at(10, () -> MC.setScreen(new net.minecraft.client.gui.screens.OptionsScreen(null, MC.options)));
+            shoot(10, "options_game");
+            at(18, () -> MC.setScreen(new com.starkarmory.client.screen.OptionsScreen(null)));
+            shoot(18, "options_mod");
+            at(26, () -> MC.setScreen(null));
+            return;
+        }
+
         if ("turn".equals(wanted)) {
             turn();
             return;
