@@ -106,7 +106,11 @@ public final class FlightVisuals {
                 boolean free = free(living, entry);
                 entry.turnView();
                 entry.tilt = entry.tilt + (targetTilt(living, entry.state, free) - entry.tilt) * SMOOTHING;
-                entry.roll = entry.roll + ((free ? 0.0F : targetRoll(living, entry.state)) - entry.roll) * SMOOTHING;
+                float yaw = living instanceof SuitShellEntity ? living.yBodyRot : living.getYRot();
+                entry.turn = BodyLean.turning(entry.turn, entry.seen ? yaw - entry.lastYaw : 0.0F, living.getXRot());
+                entry.lastYaw = yaw;
+                entry.seen = true;
+                entry.roll = BodyLean.bank(entry.roll, free ? 0.0F : targetRoll(living, entry));
                 entry.boostTicks++;
                 entry.prevFins = entry.fins;
                 entry.fins = Mth.approach(entry.fins, entry.stabilized ? 1.0F : 0.0F, 1.0F / Stabilizers.OPEN_TICKS);
@@ -131,10 +135,9 @@ public final class FlightVisuals {
         ENTRIES.clear();
     }
 
-    private static float targetRoll(LivingEntity entity, FlightState state) {
-        double dx = entity.getX() - entity.xo;
-        double dz = entity.getZ() - entity.zo;
-        return BodyLean.targetRoll(state, Mth.wrapDegrees(entity.yBodyRot - entity.yBodyRotO), Math.sqrt(dx * dx + dz * dz));
+    private static float targetRoll(LivingEntity entity, FlightVisuals.Entry entry) {
+        double speed = entity.position().distanceTo(new net.minecraft.world.phys.Vec3(entity.xo, entity.yo, entity.zo));
+        return BodyLean.targetRoll(entry.state, Stance.of(entity), entry.turn, speed);
     }
 
     public static BodyLean lean(LivingEntity entity, float partialTick) {
@@ -188,6 +191,9 @@ public final class FlightVisuals {
         private float prevTilt;
         private float roll;
         private float prevRoll;
+        private float turn;
+        private float lastYaw;
+        private boolean seen;
         private float pose;
         private float prevPose;
         private float stretch;
@@ -252,7 +258,7 @@ public final class FlightVisuals {
         public float cameraRoll(float partialTick) {
             float nod = this.rollTicks >= FlightControl.ROLL_TICKS
                 ? 0.0F
-                : Mth.sin(Mth.PI * (this.rollTicks + partialTick) / FlightControl.ROLL_TICKS) * 45.0F * this.rollDirection;
+                : Mth.sin(Mth.PI * (this.rollTicks + partialTick) / FlightControl.ROLL_TICKS) * 16.0F * this.rollDirection;
             return this.roll(partialTick) + nod;
         }
 

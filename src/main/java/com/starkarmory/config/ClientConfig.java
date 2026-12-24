@@ -13,7 +13,7 @@ public final class ClientConfig {
     public static final BooleanValue HUD_MINIMAL;
     public static final BooleanValue REDUCED_PARTICLES;
     public static final DoubleValue FLIGHT_VOLUME;
-    public static final DoubleValue CAMERA_ROLL;
+    public static final DoubleValue CAMERA_BANK;
 
     private ClientConfig() {
     }
@@ -31,7 +31,7 @@ public final class ClientConfig {
         FLIGHT_VOLUME = b.comment("Volume of the engines, on top of the players volume").defineInRange("flightVolume", 1.0, 0.0, 1.0);
         b.pop();
         b.push("flight");
-        CAMERA_ROLL = b.comment("How much the camera leans in turns and barrel rolls; 0 turns it off").defineInRange("cameraRoll", 0.35, 0.0, 1.0);
+        CAMERA_BANK = b.comment("How much the camera leans in turns and barrel rolls: 1 = like the body, 0 turns it off").defineInRange("cameraBank", 1.0, 0.0, 1.5);
         b.pop();
         SPEC = b.build();
     }

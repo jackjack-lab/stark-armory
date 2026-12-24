@@ -22,7 +22,7 @@ public final class FlightCamera {
         float roll = FreeFlight.turned() ? FreeFlight.bank() : 0.0F;
         FlightVisuals.Entry entry = FlightVisuals.get(player);
         if (entry != null) {
-            roll += entry.cameraRoll(partialTick) * ClientConfig.CAMERA_ROLL.get().floatValue();
+            roll += entry.cameraRoll(partialTick) * ClientConfig.CAMERA_BANK.get().floatValue();
         }
 
         if (Math.abs(roll) > 0.01F) {

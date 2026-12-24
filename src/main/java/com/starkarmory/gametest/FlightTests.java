@@ -424,6 +424,43 @@ public final class FlightTests {
         helper.succeed();
     }
 
+    /** The bank a steady turn settles on. */
+    private static float bank(FlightState state, double speed, float degrees) {
+        float turn = 0.0F;
+        float roll = 0.0F;
+        float before = 0.0F;
+        for (int i = 0; i < 60; i++) {
+            turn = BodyLean.turning(turn, degrees, 0.0F);
+            roll = BodyLean.bank(roll, BodyLean.targetRoll(state, Stance.FULL, turn, speed));
+            check(Math.abs(roll - before) < 16.0F, "the bank jumps by " + (roll - before));
+            before = roll;
+        }
+
+        return roll;
+    }
+
+    @GameTest(template = "empty")
+    public static void banksWithSpeedAndTightness(GameTestHelper helper) {
+        float soft = bank(FlightState.FLY, 1.05, 2.4F);
+        float tight = bank(FlightState.BOOST, 3.5, 8.0F);
+        check(soft > 21.0F && soft < 29.0F, "a soft turn leans by " + soft);
+        check(tight > 62.0F && tight <= BodyLean.MAX_BANK, "a tight turn in a boost leans by " + tight);
+        near(-soft, bank(FlightState.FLY, 1.05, -2.4F), "left and right");
+        check(bank(FlightState.FLY, 1.05, 5.0F) > soft + 5.0F && bank(FlightState.FLY, 1.6, 2.4F) > soft + 3.0F, "neither tightness nor speed counts");
+        check(bank(FlightState.HOVER, 0.3, 10.0F) == 0.0F, "a hover leans");
+        Pilot pilot = new Pilot(helper, "mark_7");
+        pilot.player.setXRot(0.0F);
+        float yaw = 0.0F;
+        for (int i = 0; i < 40; i++) {
+            pilot.player.setYRot(yaw += 2.4F);
+            pilot.tick(1, pilot.player.getLookAngle().scale(1.05));
+        }
+
+        check(Math.abs(pilot.data.lean().roll() - soft) < 3.0F, "the server leans by " + pilot.data.lean().roll() + ", the screen by " + soft);
+        pilot.player.discard();
+        helper.succeed();
+    }
+
     private FlightTests() {
     }
 }

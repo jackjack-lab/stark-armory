@@ -1159,5 +1159,11 @@
   "hud.starkarmory.reactor_shape": "Reattore %s: %s blocchi",
   "hud.starkarmory.reactor_power": "%s kFE, +%s FE/t",
   "hud.starkarmory.energy_reactor": "REATTORE %s%%",
-  "hud.starkarmory.energy_battery": "BATTERIA %s%%"
+  "hud.starkarmory.energy_battery": "BATTERIA %s%%",
+  "screen.starkarmory.options": "Opzioni di Stark Armory",
+  "screen.starkarmory.options.open": "Stark Armory...",
+  "option.starkarmory.camera_bank": "Inclinazione camera",
+  "option.starkarmory.flight_volume": "Volume dei propulsori",
+  "option.starkarmory.hud_scale": "Grandezza HUD",
+  "option.starkarmory.reduced_particles": "Meno particelle"
 }

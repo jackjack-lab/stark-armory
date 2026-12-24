@@ -1124,6 +1124,12 @@ public final class VisualCheck {
         turning(375, 400, 60.0, "cruise_tight");
         hold(402, MC.options.keyUp, false);
         turning(470, 490, 60.0, "hover_turn");
+        for (int t = 180; t < 490; t += 3) {
+            at(t, () -> {
+                com.starkarmory.client.flight.FlightVisuals.Entry entry = com.starkarmory.client.flight.FlightVisuals.get(MC.player);
+                com.starkarmory.StarkArmory.LOGGER.info("BANK {} {} {}", clock, entry.state(), Math.round(entry.roll(1.0F)));
+            });
+        }
     }
 
     private static void turning(int from, int to, double mouse, String name) {

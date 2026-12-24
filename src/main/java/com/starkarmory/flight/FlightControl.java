@@ -33,6 +33,8 @@ public final class FlightControl {
     private int boostTicks;
     private BoostPhase phase = BoostPhase.OFF;
     private boolean stabilized;
+    private float turn;
+    private float lastYaw;
 
     /** The pilot asks for a roll: -1 left, 1 right. */
     public boolean roll(ServerPlayer player, int direction) {
@@ -96,7 +98,15 @@ public final class FlightControl {
         return this.regime.flying();
     }
 
+    /** Degrees per tick the pilot is turning, smoothed. */
+    public float turn() {
+        return this.turn;
+    }
+
     public void tick(ServerPlayer player, SuitCapabilities caps, boolean flying, Vec3 velocity) {
+        // Position packets overwrite the yaw of the tick before: it has to be kept here.
+        this.turn = BodyLean.turning(this.turn, player.getYRot() - this.lastYaw, player.getXRot());
+        this.lastYaw = player.getYRot();
         this.regime.update(flying, velocity, player.getLookAngle(), this.boosting() && this.boostHeld);
         if (!this.regime.flying()) {
             // Nobody hovers upside down, whatever the client says: there is just the time to come back upright.

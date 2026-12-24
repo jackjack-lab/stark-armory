@@ -15,8 +15,13 @@ public record BodyLean(float tilt, float roll, @Nullable Attitude attitude) {
     public static final float SMOOTHING = 0.38F;
     /** Height of the point the body turns around. */
     public static final float PIVOT = 0.9F;
-    private static final float ROLL_PER_DEGREE = 3.5F;
-    private static final float MAX_ROLL = 50.0F;
+    /** The most a body and the camera lean into a turn. */
+    public static final float MAX_BANK = 65.0F;
+    /** Pull of the turn, in blocks per tick squared, that brings the bank two thirds of the way: a soft turn at cruising speed leans by 25 degrees. */
+    private static final double BANK_PULL = 0.0926;
+    /** Turns are read and followed softly: the hand on the mouse is not steady. */
+    private static final float TURN_SMOOTHING = 0.3F;
+    private static final float BANK_SMOOTHING = 0.22F;
     private static final double FULL_TILT_SPEED = 0.9;
     private static BiFunction<LivingEntity, Float, BodyLean> drawn = (entity, partialTick) -> NONE;
 
@@ -38,7 +43,7 @@ public record BodyLean(float tilt, float roll, @Nullable Attitude attitude) {
     }
 
     public BodyLean towards(float targetTilt, float targetRoll, @Nullable Attitude attitude) {
-        return new BodyLean(this.tilt + (targetTilt - this.tilt) * SMOOTHING, this.roll + (targetRoll - this.roll) * SMOOTHING, attitude);
+        return new BodyLean(this.tilt + (targetTilt - this.tilt) * SMOOTHING, bank(this.roll, targetRoll), attitude);
     }
 
     /** The body in the world, front towards +z and head towards +y before turning. */
@@ -89,12 +94,22 @@ public record BodyLean(float tilt, float roll, @Nullable Attitude attitude) {
         return (Mth.sin(age * 0.13F) * 3.0F + Mth.sin(age * 0.31F) * 1.5F) * stance.wobble();
     }
 
-    /** Leaning into the turns. turn: degrees the body turned in this tick. */
-    public static float targetRoll(FlightState state, float turn, double horizontalSpeed) {
+    /** Leaning into the turns: the faster and the tighter, the more. turn: degrees per tick, smoothed; speed: blocks per tick. */
+    public static float targetRoll(FlightState state, Stance stance, float turn, double speed) {
         if (state != FlightState.FLY && state != FlightState.BOOST) {
             return 0.0F;
         }
 
-        return Mth.clamp(turn * ROLL_PER_DEGREE, -MAX_ROLL, MAX_ROLL) * Mth.clamp((float)horizontalSpeed / 0.6F, 0.0F, 1.0F);
+        double pull = speed * Math.abs(turn) * Mth.DEG_TO_RAD;
+        return Math.signum(turn) * MAX_BANK * (float)(1.0 - Math.exp(-pull / BANK_PULL)) * (1.0F - 0.6F * stance.wobble());
+    }
+
+    /** One tick more of a turn. Near the vertical the yaw runs while the path hardly bends. */
+    public static float turning(float turn, float yawChange, float pitch) {
+        return turn + (Mth.wrapDegrees(yawChange) * Mth.cos(pitch * Mth.DEG_TO_RAD) - turn) * TURN_SMOOTHING;
+    }
+
+    public static float bank(float roll, float target) {
+        return roll + (target - roll) * BANK_SMOOTHING;
     }
 }

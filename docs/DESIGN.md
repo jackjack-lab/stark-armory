@@ -40,6 +40,7 @@
 - In turbo si usa `FlightModel.boost`: velocita' divisa in parte lungo lo sguardo e parte laterale. La prima cresce verso la massima, con controspinta `boostCounter` finche' e' opposta; la seconda cala di `boostSlip*` a tick. I tempi di inversione sono `boostTurnAgile` e `boostTurnHeavy`; il limite accorcia la velocita' senza cambiarne la direzione. Passare da fermi mentre si inverte resta VOLO.
 - Volo libero e schivate solo in VOLO: il server azzera il rollio 15 tick (+5 di margine) dopo il ritorno in HOVER.
 - `Attitude` = imbardata, beccheggio, rollio. Nel volo libero l'orientamento vero è un quaternione, i tre angoli si leggono da lì: `getLookAngle` resta giusto e mira, slam e abilità non sanno nulla del volo libero.
+- Inclinazione in virata (`BodyLean.targetRoll`): cresce con velocita' per strettezza della curva, 25 gradi circa in quelle dolci, tetto 65. Corpo e camera usano lo stesso numero; la camera lo moltiplica per `cameraBank` (0-150%, schermata `OptionsScreen`). In HOVER e' zero.
 - `BodyLean.world` è l'unica formula per l'assetto del corpo: la usano modello, propulsori e `ArmAim`.
 - Boost: `BoostPhase` OFF, CHARGING, ON, decisa dal server. Velocità in `boost_speed` di ogni tuta, tetto in config.
 - Stabilizzatori: `suit/Stabilizers`, 13 tute con il bonus nel boost. Alette visibili solo su quelle di nanotecnologia, disegnate da `StabilizerLayer`.

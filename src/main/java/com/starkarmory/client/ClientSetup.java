@@ -1,5 +1,8 @@
 package com.starkarmory.client;
 
+import com.starkarmory.client.screen.OptionsScreen;
+import net.minecraftforge.client.ConfigScreenHandler;
+import net.minecraftforge.fml.ModLoadingContext;
 import com.starkarmory.client.hud.ReactorLook;
 import com.starkarmory.client.render.acheron.AcheronRenderer;
 import com.starkarmory.acheron.AcheronKind;
@@ -70,6 +73,9 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void clientSetup(FMLClientSetupEvent event) {
         BodyLean.drawnBy(FlightVisuals::lean);
+        ModLoadingContext.get().registerExtensionPoint(
+            ConfigScreenHandler.ConfigScreenFactory.class, () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new OptionsScreen(parent))
+        );
         event.enqueueWork(() -> {
             MenuScreens.register(ModMenus.STARK_WORKBENCH.get(), StarkWorkbenchScreen::new);
             MenuScreens.register(ModMenus.REPAIR_STATION.get(), RepairStationScreen::new);

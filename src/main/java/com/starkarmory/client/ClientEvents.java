@@ -1,5 +1,9 @@
 package com.starkarmory.client;
 
+import com.starkarmory.client.screen.OptionsScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.client.gui.components.Button;
+import net.minecraftforge.client.event.ScreenEvent;
 import com.starkarmory.client.ability.NanoFields;
 import net.minecraftforge.event.TickEvent.RenderTickEvent;
 import com.starkarmory.client.flight.FreeFlight;
@@ -94,6 +98,17 @@ public final class ClientEvents {
     public static void onRenderTick(RenderTickEvent event) {
         if (event.phase == Phase.START) {
             FreeFlight.frame(Minecraft.getInstance(), Minecraft.getInstance().getDeltaFrameTime());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onOptions(ScreenEvent.Init.Post event) {
+        if (event.getScreen() instanceof net.minecraft.client.gui.screens.OptionsScreen screen) {
+            event.addListener(
+                Button.builder(Component.translatable("screen.starkarmory.options.open"), button -> Minecraft.getInstance().setScreen(new OptionsScreen(screen)))
+                    .bounds(6, screen.height - 26, 90, 20)
+                    .build()
+            );
         }
     }
 
