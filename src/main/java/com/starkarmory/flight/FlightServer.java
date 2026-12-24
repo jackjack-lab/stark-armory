@@ -168,7 +168,7 @@ public final class FlightServer {
         data.setLean(
             data.lean()
                 .towards(
-                    free ? BodyLean.freeTilt(state, player.getXRot(), forward) : BodyLean.targetTilt(state, player.getXRot(), forward, player.tickCount),
+                    free ? BodyLean.freeTilt(state, Stance.of(caps), player.getXRot(), forward) : BodyLean.targetTilt(state, Stance.of(caps), player.getXRot(), forward, player.tickCount),
                     free ? 0.0F : BodyLean.targetRoll(state, Mth.wrapDegrees(player.yBodyRot - player.yBodyRotO), motion.speed()),
                     data.flight().attitude(player)
                 )

@@ -1,5 +1,6 @@
 package com.starkarmory.client.flight;
 
+import com.starkarmory.flight.Stance;
 import com.starkarmory.suit.Stabilizers;
 import com.starkarmory.network.BoostPacket;
 import com.starkarmory.flight.BoostPhase;
@@ -112,7 +113,10 @@ public final class FlightVisuals {
                 entry.rollTicks = Math.min(entry.rollTicks + 1, FlightControl.ROLL_TICKS);
                 entry.pose = entry.pose + ((entry.state.thrusting() ? 1.0F : 0.0F) - entry.pose) * SMOOTHING;
                 boolean stretched = entry.state == FlightState.FLY || entry.state == FlightState.BOOST;
-                entry.stretch = entry.stretch + ((stretched ? 1.0F : 0.0F) - entry.stretch) * SMOOTHING;
+                Stance stance = Stance.of(living);
+                entry.stretch = entry.stretch + ((stretched ? stance.lean() : 0.0F) - entry.stretch) * SMOOTHING;
+                entry.prevWobble = entry.wobble;
+                entry.wobble = entry.wobble + (stance.wobble() - entry.wobble) * SMOOTHING;
                 entry.landing = entry.landing + (landingTarget(entry.state) - entry.landing) * SMOOTHING;
                 if (entry.settled()) {
                     it.remove();
@@ -170,8 +174,8 @@ public final class FlightVisuals {
 
     private static float targetTilt(LivingEntity player, FlightState state, boolean free) {
         return free
-            ? BodyLean.freeTilt(state, player.getXRot(), forwardSpeed(player))
-            : BodyLean.targetTilt(state, player.getXRot(), forwardSpeed(player), player.tickCount);
+            ? BodyLean.freeTilt(state, Stance.of(player), player.getXRot(), forwardSpeed(player))
+            : BodyLean.targetTilt(state, Stance.of(player), player.getXRot(), forwardSpeed(player), player.tickCount);
     }
 
     private static double forwardSpeed(LivingEntity player) {
@@ -188,6 +192,8 @@ public final class FlightVisuals {
         private float prevPose;
         private float stretch;
         private float prevStretch;
+        private float wobble;
+        private float prevWobble;
         private float landing;
         private float prevLanding;
         private boolean free;
@@ -273,6 +279,11 @@ public final class FlightVisuals {
 
         public float stretch(float partialTick) {
             return Mth.lerp(partialTick, this.prevStretch, this.stretch);
+        }
+
+        /** 1 = balancing on the boots alone, 0 = the whole flight pose. */
+        public float wobble(float partialTick) {
+            return Mth.lerp(partialTick, this.prevWobble, this.wobble);
         }
 
         public float landing(float partialTick) {

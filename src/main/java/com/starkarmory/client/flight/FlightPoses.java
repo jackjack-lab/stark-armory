@@ -20,7 +20,7 @@ public final class FlightPoses {
                 float pose = entry.pose(partialTick);
                 float landing = entry.landing(partialTick);
                 if (pose > 0.001F) {
-                    applyFlight(model, entry.state(), pose, entry.stretch(partialTick), ageInTicks + entity.getId() * 7.3F);
+                    applyFlight(model, entry.state(), pose, entry.stretch(partialTick), entry.wobble(partialTick), ageInTicks + entity.getId() * 7.3F);
                 }
 
                 if (landing > 0.001F) {
@@ -41,13 +41,28 @@ public final class FlightPoses {
         }
     }
 
-    private static void applyFlight(HumanoidModel<?> model, FlightState state, float pose, float stretch, float age) {
+    private static void applyFlight(HumanoidModel<?> model, FlightState state, float pose, float stretch, float wobble, float age) {
         float bob = Mth.sin(age * 0.1F) * 0.04F * (1.0F - stretch);
         float armX = Mth.lerp(stretch, -0.15F, 0.28F);
         float armZ = Mth.lerp(stretch, 0.42F, 0.1F) + bob;
         float rightLegX = Mth.lerp(stretch, 0.08F, 0.12F);
         float leftLegX = Mth.lerp(stretch, -0.12F, 0.06F);
         float legZ = Mth.lerp(stretch, 0.06F, 0.02F);
+        if (wobble > 0.001F) {
+            // Arms wide like on a rope, each side correcting on its own; the feet stay under the body.
+            float left = Mth.sin(age * 0.17F) * 0.16F + Mth.sin(age * 0.29F) * 0.08F;
+            float right = Mth.sin(age * 0.19F + 1.7F) * 0.16F + Mth.sin(age * 0.33F) * 0.08F;
+            rightLegX = Mth.lerp(wobble, rightLegX, 0.05F + right * 0.5F);
+            leftLegX = Mth.lerp(wobble, leftLegX, -0.05F + left * 0.5F);
+            blend(model.rightArm, pose, Mth.lerp(wobble, armX, left * 0.6F), 0.0F, Mth.lerp(wobble, armZ, 1.3F + right));
+            blend(model.leftArm, pose, Mth.lerp(wobble, armX, right * 0.6F), 0.0F, -Mth.lerp(wobble, armZ, 1.3F + left));
+            blend(model.rightLeg, pose, rightLegX, 0.0F, legZ);
+            blend(model.leftLeg, pose, leftLegX, 0.0F, -legZ);
+            if (state != FlightState.ICED) {
+                return;
+            }
+        }
+
         if (state == FlightState.ICED) {
             armX += Mth.sin(age * 0.9F) * 0.5F;
             armZ += 0.4F + Mth.cos(age * 0.7F) * 0.2F;

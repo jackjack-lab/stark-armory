@@ -1,5 +1,6 @@
 package com.starkarmory.client.flight;
 
+import com.starkarmory.flight.Thrusters;
 import com.starkarmory.config.ClientConfig;
 import com.starkarmory.entity.SuitShellEntity;
 import com.starkarmory.flight.FlightMix;
@@ -120,6 +121,8 @@ public final class FlightSoundController {
             double dx = this.entity.getX() - this.entity.xo;
             double dy = this.entity.getY() - this.entity.yo;
             double dz = this.entity.getZ() - this.entity.zo;
+            Thrusters mounted = Thrusters.of(this.entity);
+            this.mix.engines(mounted.count() == 0 ? 1.0F : mounted.loudness(), mounted.count() == 0 || mounted.back());
             this.mix.tick(state, Math.sqrt(dx * dx + dy * dy + dz * dz), Mth.wrapDegrees(this.entity.yBodyRot - this.entity.yBodyRotO));
             this.events(level, state);
             this.gate = Mth.approach(this.gate, heard && !this.entity.isRemoved() ? 1.0F : 0.0F, 1.0F / VIEW_FADE_TICKS);
@@ -225,7 +228,9 @@ public final class FlightSoundController {
 
         private void follow() {
             this.x = this.entity.getX();
-            this.y = this.entity.getY() + 0.6;
+            // From where the nozzles are: the feet, as long as the boots are alone.
+            Thrusters mounted = Thrusters.of(this.entity);
+            this.y = this.entity.getY() + (mounted.leftHand() || mounted.rightHand() || mounted.back() ? 0.6 : 0.1);
             this.z = this.entity.getZ();
         }
 

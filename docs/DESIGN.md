@@ -42,6 +42,7 @@
 - `BodyLean.world` è l'unica formula per l'assetto del corpo: la usano modello, propulsori e `ArmAim`.
 - Boost: `BoostPhase` OFF, CHARGING, ON, decisa dal server. Velocità in `boost_speed` di ogni tuta, tetto in config.
 - Stabilizzatori: `suit/Stabilizers`, 13 tute con il bonus nel boost. Alette visibili solo su quelle di nanotecnologia, disegnate da `StabilizerLayer`.
+- `Thrusters.of` dice quali ugelli ci sono (mani, piedi, schiena), letto da `SuitCapabilities`: fiamme, particelle e suoni chiedono solo a lui. `Stance` decide la posa: BALANCE (solo stivali), STEADY (stivali e gambali), FULL (torace e braccia). Le armature da sole hanno sempre tutto.
 - Fiamme (`thruster_flame`): viaggiano con la tuta e nascono un tick avanti, perché il motore mostra le particelle nuove un tick dopo.
 
 ## Vestizione (`dressing/`, `suit/PlatformSuits`)

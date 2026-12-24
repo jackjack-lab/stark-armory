@@ -1,5 +1,6 @@
 package com.starkarmory.gametest;
 
+import com.starkarmory.data.StarkPlayerData;
 import com.starkarmory.ability.AbilityContext;
 import com.starkarmory.ability.AbilityManager;
 import com.starkarmory.entity.SuitShellEntity;
@@ -1081,6 +1082,40 @@ public final class VisualCheck {
         shoot(222, "blocks_broken");
     }
 
+    /** Flying with some of the pieces: fire only where there is a nozzle. STARK_GALLERY=partial. */
+    private static void partial() {
+        com.starkarmory.recall.SuitPiece[][] sets = {
+            {com.starkarmory.recall.SuitPiece.LEFT_BOOT, com.starkarmory.recall.SuitPiece.RIGHT_BOOT},
+            {com.starkarmory.recall.SuitPiece.LEFT_BOOT, com.starkarmory.recall.SuitPiece.RIGHT_BOOT, com.starkarmory.recall.SuitPiece.LEFT_LEG, com.starkarmory.recall.SuitPiece.RIGHT_LEG},
+            {com.starkarmory.recall.SuitPiece.LEFT_BOOT, com.starkarmory.recall.SuitPiece.RIGHT_BOOT, com.starkarmory.recall.SuitPiece.CHEST, com.starkarmory.recall.SuitPiece.LEFT_ARM},
+            com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0])
+        };
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.serverLevel().setDayTime(13500L);
+            p.teleportTo(p.serverLevel(), 0.5, -30.0, 300.5, 0.0F, 0.0F);
+        });
+        for (int i = 0; i < sets.length; i++) {
+            int start = 4 + i * 80;
+            com.starkarmory.recall.SuitPiece[] set = sets[i];
+            server(start, p -> {
+                TestSuits.wear(p, TestSuits.suit("mark_7"), set);
+                StarkPlayerData.get(p).orElseThrow().reactor().install(4, 1000000);
+            });
+            server(start + 6, p -> {
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+            });
+            view(start + 10, CameraType.THIRD_PERSON_BACK, 0.0F);
+            shoot(start + 34, "partial_" + (i + 1) + "_hover");
+            hold(start + 35, MC.options.keyUp, true);
+            shoot(start + 62, "partial_" + (i + 1) + "_fly");
+            at(start + 63, () -> MC.options.setCameraType(CameraType.FIRST_PERSON));
+            shoot(start + 70, "partial_" + (i + 1) + "_inside");
+            hold(start + 71, MC.options.keyUp, false);
+        }
+    }
+
     /** A reactor built by hand, block after block: no face left over from the smaller shapes. STARK_GALLERY=fuse. */
     private static void fuse() {
         java.util.List<net.minecraft.core.BlockPos> cube = new com.starkarmory.energy.ReactorShapes.Cuboid(new net.minecraft.core.BlockPos(0, -60, 300), 2, 2, 2).blocks();
@@ -1226,6 +1261,11 @@ public final class VisualCheck {
 
         if ("boost".equals(wanted)) {
             boost();
+            return;
+        }
+
+        if ("partial".equals(wanted)) {
+            partial();
             return;
         }
 

@@ -18,6 +18,14 @@ public final class FlightMix {
     private float thrust;
     private float speed;
     private float strain;
+    private float engines = 1.0F;
+    private float turbine = 1.0F;
+
+    /** With only some of the nozzles there is less to hear, and without the chest no turbine at all. */
+    public void engines(float loudness, boolean turbine) {
+        this.engines += (loudness - this.engines) * 0.2F;
+        this.turbine += ((turbine ? 1.0F : 0.0F) - this.turbine) * 0.2F;
+    }
 
     /** speed: blocks per tick; turn: degrees the body turned in this tick. */
     public void tick(FlightState state, double speed, float turn) {
@@ -41,8 +49,8 @@ public final class FlightMix {
     public float volume(int layer) {
         float rush = this.rush();
         return switch (layer) {
-            case THRUST -> this.thrust * (0.6F + 0.2F * rush);
-            case TURBINE -> this.thrust * (0.16F + 0.2F * rush);
+            case THRUST -> this.engines * this.thrust * (0.6F + 0.2F * rush);
+            case TURBINE -> this.turbine * this.thrust * (0.16F + 0.2F * rush);
             default -> Math.min(1.0F, this.thrust * 3.0F) * 0.55F * rush * Mth.sqrt(rush);
         };
     }

@@ -1,5 +1,6 @@
 package com.starkarmory.client.hud;
 
+import com.starkarmory.suit.SuitCapabilities;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.data.StarkPlayerData;
@@ -38,7 +39,7 @@ public final class ReactorOverlay {
 
             if (reactor.power() != ChestReactor.Power.ON) {
                 waiting(graphics, mc, player, reactor, width, height);
-            } else if (reactor.installed() && reactor.ratio() < 0.995F && !HudState.visorActive(mc)) {
+            } else if (reactor.installed() && reactor.ratio() < 0.995F && !HudState.visorActive(mc) && !SuitCapabilities.mounted(player).any()) {
                 int color = HudWidgets.levelColor(reactor.ratio(), 0x9FE8FF);
                 Component text = Component.translatable("hud.starkarmory.chest_reactor", Math.round(reactor.ratio() * 100.0F));
                 graphics.drawString(mc.font, text, width / 2 - 98 - mc.font.width(text), height - 12, HudWidgets.argb(color, 210), true);

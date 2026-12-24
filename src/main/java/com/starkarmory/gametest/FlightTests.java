@@ -1,5 +1,7 @@
 package com.starkarmory.gametest;
 
+import com.starkarmory.flight.Stance;
+import com.starkarmory.flight.Thrusters;
 import com.starkarmory.flight.FlightTuning;
 import com.starkarmory.suit.SuitDefinition;
 import com.starkarmory.suit.SuitCapabilities;
@@ -312,6 +314,41 @@ public final class FlightTests {
 
         check(climb.length() < top - 0.05 && dive.length() > top + 0.05, "climb " + climb.length() + ", dive " + dive.length());
         check(climb.length() * 20.0 > CommonConfig.FLIGHT_ABOVE.get(), "a climb stalls");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void onlyMountedPiecesPush(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.player(helper);
+        SuitDefinition suit = TestSuits.suit("mark_7");
+        SuitPiece[] nozzles = {SuitPiece.LEFT_ARM, SuitPiece.RIGHT_ARM, SuitPiece.LEFT_BOOT, SuitPiece.RIGHT_BOOT};
+        for (int mask = 0; mask < 16; mask++) {
+            java.util.List<SuitPiece> worn = new java.util.ArrayList<>(java.util.List.of(SuitPiece.CHEST));
+            for (int i = 0; i < 4; i++) {
+                if ((mask >> i & 1) != 0) {
+                    worn.add(nozzles[i]);
+                }
+            }
+
+            TestSuits.wear(player, suit, worn.toArray(new SuitPiece[0]));
+            Thrusters on = Thrusters.of(player);
+            boolean[] lit = {on.hand(true), on.hand(false), on.foot(true), on.foot(false)};
+            for (int i = 0; i < 4; i++) {
+                check(lit[i] == ((mask >> i & 1) != 0), nozzles[i] + " with " + worn + ": " + lit[i]);
+            }
+        }
+
+        TestSuits.wear(player, suit, SuitPiece.LEFT_BOOT, SuitPiece.RIGHT_BOOT);
+        check(Thrusters.of(player).equals(new Thrusters(false, false, true, true, false)) && Stance.of(player) == Stance.BALANCE, "boots alone: " + Thrusters.of(player));
+        check(Math.abs(BodyLean.targetTilt(FlightState.FLY, Stance.of(player), 0.0F, 0.9, 7)) < 6.0F, "on the boots alone the body lies down");
+        TestSuits.wear(player, suit, SuitPiece.LEFT_BOOT, SuitPiece.RIGHT_BOOT, SuitPiece.LEFT_LEG, SuitPiece.RIGHT_LEG);
+        check(Thrusters.of(player).equals(new Thrusters(false, false, true, true, false)) && Stance.of(player) == Stance.STEADY, "boots and legs: " + Thrusters.of(player));
+        float steady = BodyLean.targetTilt(FlightState.FLY, Stance.of(player), 0.0F, 0.9, 7);
+        check(steady > 15.0F && steady < 40.0F, "boots and legs lean by " + steady);
+        TestSuits.wear(player, suit, SuitPiece.BODY.toArray(new SuitPiece[0]));
+        check(Thrusters.of(player).equals(Thrusters.ALL) && Stance.of(player) == Stance.FULL, "the whole suit: " + Thrusters.of(player));
+        near(90.0, BodyLean.targetTilt(FlightState.FLY, Stance.FULL, 0.0F, 0.9, 7), "whole suit at full speed");
+        player.discard();
         helper.succeed();
     }
 

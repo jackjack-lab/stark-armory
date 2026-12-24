@@ -1,5 +1,6 @@
 package com.starkarmory.client.flight;
 
+import com.starkarmory.flight.Thrusters;
 import com.starkarmory.flight.FlightModifiers;
 import com.starkarmory.flight.BodyLean;
 import com.starkarmory.suit.SuitPoints;
@@ -73,8 +74,13 @@ public final class ThrusterEffects {
             SuitPoints points = SuitPoints.of(player);
             float push = boost ? 1.0F : 0.35F + 0.65F * entry.charge(1.0F);
             Vec3 down = new Vec3(0.0, -1.0, 0.0);
+            Thrusters mounted = Thrusters.of(player);
             boolean single = FlightModifiers.megaThruster(player);
             for (Vec3 boot : points.boots()) {
+                if (!mounted.foot(boot.x > 0.0)) {
+                    continue;
+                }
+
                 Vec3 at = single ? new Vec3(0.0, boot.y - 1.5, boot.z) : boot;
                 jet(level, player, tilt, local(at), down, motion, reduced ? 1 : Math.round(2.0F + 3.0F * push), (0.13 + 0.17 * push) * (single ? 1.5 : 1.0), random);
                 emit(level, player, tilt, local(at).add(0.0, -0.45 - 0.6 * push, 0.0), down, motion, steps, ModParticles.THRUSTER.get(), random);
@@ -82,12 +88,16 @@ public final class ThrusterEffects {
 
             if (!reduced) {
                 Vec3 behind = new Vec3(0.0, -1.0, -0.25);
-                for (Vec3 at : points.back()) {
+                for (Vec3 at : mounted.back() ? points.back() : java.util.List.<Vec3>of()) {
                     jet(level, player, tilt, local(at), behind, motion, boost ? 2 : 1, 0.1 + 0.14 * push, random);
                     emit(level, player, tilt, local(at).add(behind.scale(0.4 + 0.4 * push)), behind, motion, boost ? 2 : 1, ModParticles.THRUSTER.get(), random);
                 }
 
                 for (int side = -1; side <= 1; side += 2) {
+                    if (!mounted.hand(side > 0)) {
+                        continue;
+                    }
+
                     Vec3 hand = new Vec3(side * Mth.lerp(stretch, 0.62, 0.39), Mth.lerp(stretch, 0.69, 0.65), Mth.lerp(stretch, 0.0, -0.18));
                     Vec3 handDir = new Vec3(side * Mth.lerp(stretch, 0.35, 0.05), -1.0, Mth.lerp(stretch, 0.0, -0.2)).normalize();
                     jet(level, player, tilt, hand, handDir, motion, 1, 0.1 + 0.08 * push, random);

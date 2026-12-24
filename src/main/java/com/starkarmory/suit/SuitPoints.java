@@ -37,7 +37,7 @@ public record SuitPoints(Vec3 hand, Vec3 core, List<Vec3> boots, List<Vec3> back
     }
 
     public static SuitPoints of(LivingEntity entity) {
-        return of(entity instanceof SuitShellEntity shell ? shell.suit() : SuitArmorItem.suitIn(entity, EquipmentSlot.CHEST));
+        return of(entity instanceof SuitShellEntity shell ? shell.suit() : SuitCapabilities.mounted(entity).suit());
     }
 
     private static Map<String, SuitPoints> load() {
