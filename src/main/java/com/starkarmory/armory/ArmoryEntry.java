@@ -1,5 +1,8 @@
 package com.starkarmory.armory;
 
+import com.starkarmory.block.entity.SuitRack;
+import net.minecraft.world.item.ItemStack;
+import java.util.List;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.MinecraftServer;
@@ -8,13 +11,24 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 
-public record ArmoryEntry(UUID id, String suitId, ArmoryState state, int energy, ResourceLocation dimension, BlockPos pos, boolean hasHome, String friend) {
+public record ArmoryEntry(UUID id, String suitId, ArmoryState state, int energy, ResourceLocation dimension, BlockPos pos, boolean hasHome, String friend, int integrity) {
+    /** Percent of one piece, from the head down; -1 when it is missing. */
+    public int integrity(int piece) {
+        return Integrity.piece(this.integrity, piece);
+    }
+
     /** {@link #friend} is the name of whoever has it on loan, or empty. */
     public static ArmoryEntry of(MinecraftServer server, ArmoryRecord record) {
         return new ArmoryEntry(
             record.id(), record.suitId(), record.state(), record.energy(), record.dimension().location(), record.pos(), record.home() != null,
-            record.lentTo() == null ? "" : nameOf(server, record.lentTo())
+            record.lentTo() == null ? "" : nameOf(server, record.lentTo()), integrity(server, record)
         );
+    }
+
+    private static int integrity(MinecraftServer server, ArmoryRecord record) {
+        ServerPlayer wearer = record.state() == ArmoryState.WORN && record.holder() != null ? server.getPlayerList().getPlayer(record.holder()) : null;
+        List<ItemStack> kept = record.copySnapshot();
+        return Integrity.of(slot -> wearer == null ? kept.get(SuitRack.index(slot)) : wearer.getItemBySlot(slot));
     }
 
     static String nameOf(MinecraftServer server, UUID id) {
@@ -35,6 +49,7 @@ public record ArmoryEntry(UUID id, String suitId, ArmoryState state, int energy,
         buf.writeBlockPos(this.pos);
         buf.writeBoolean(this.hasHome);
         buf.writeUtf(this.friend);
+        buf.writeInt(this.integrity);
     }
 
     public static ArmoryEntry read(FriendlyByteBuf buf) {
@@ -46,7 +61,8 @@ public record ArmoryEntry(UUID id, String suitId, ArmoryState state, int energy,
             buf.readResourceLocation(),
             buf.readBlockPos(),
             buf.readBoolean(),
-            buf.readUtf()
+            buf.readUtf(),
+            buf.readInt()
         );
     }
 }

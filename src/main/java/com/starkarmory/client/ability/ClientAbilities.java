@@ -1,5 +1,7 @@
 package com.starkarmory.client.ability;
 
+import com.starkarmory.gadget.Glasses;
+import com.starkarmory.client.glasses.GlassesConsole;
 import com.starkarmory.ability.Ability;
 import com.starkarmory.ability.AbilityContext;
 import com.starkarmory.ability.AbilitySlot;
@@ -34,6 +36,7 @@ import org.jetbrains.annotations.Nullable;
 
 public final class ClientAbilities {
     private static final int WHEEL_HOLD_TICKS = 5;
+    private static int nanoTicks = -1;
     private static final Map<String, ResourceLocation> SELECTED = new HashMap<>();
     private static final Map<AbilitySlot, Ability> PRESSED = new EnumMap<>(AbilitySlot.class);
     private static final Set<AbilitySlot> HANDLED = EnumSet.noneOf(AbilitySlot.class);
@@ -207,21 +210,59 @@ public final class ClientAbilities {
         }
     }
 
-    /** The nanites have their own wheel: letting go of a shape builds it at once. */
+    /**
+     * The nanites have their own wheel: letting go of a shape builds it at once. On the same key as the glasses, a tap is for the glasses
+     * and only a longer press opens the wheel.
+     */
     private static void nanoWheel(Minecraft mc, @Nullable SuitDefinition suit) {
+        boolean clicked = clicked(SuitKeys.NANO_WHEEL);
+        boolean glasses = clicked(SuitKeys.GLASSES);
+        boolean worn = !Glasses.worn(mc.player).isEmpty();
+        boolean nano = suit != null && !ModAbilities.nanoForms(suit).isEmpty();
+        if (worn && nano && SuitKeys.NANO_WHEEL.getKey().equals(SuitKeys.GLASSES.getKey())) {
+            if (clicked && nanoTicks < 0) {
+                nanoTicks = 0;
+            }
+
+            if (nanoTicks >= 0 && !SuitKeys.NANO_WHEEL.isDown()) {
+                if (nanoTicks < WHEEL_HOLD_TICKS) {
+                    GlassesConsole.toggle();
+                }
+
+                nanoTicks = -1;
+            } else if (nanoTicks >= 0 && ++nanoTicks == WHEEL_HOLD_TICKS) {
+                openNanoWheel(mc, suit);
+            }
+
+            return;
+        }
+
+        nanoTicks = -1;
+        if (glasses && worn) {
+            GlassesConsole.toggle();
+        }
+
+        if (clicked && suit != null && mc.screen == null && !(glasses && worn && !nano)) {
+            openNanoWheel(mc, suit);
+        }
+    }
+
+    private static boolean clicked(KeyMapping key) {
         boolean clicked = false;
 
-        while (SuitKeys.NANO_WHEEL.consumeClick()) {
+        while (key.consumeClick()) {
             clicked = true;
         }
 
-        if (clicked && suit != null && mc.screen == null) {
-            List<Ability> forms = ModAbilities.nanoForms(suit);
-            if (forms.isEmpty()) {
-                HudMessages.add(Component.translatable("hud.starkarmory.no_nano_forms"), false);
-            } else {
-                mc.setScreen(new AbilityWheelScreen(suit, forms, null, SuitKeys.NANO_WHEEL));
-            }
+        return clicked;
+    }
+
+    private static void openNanoWheel(Minecraft mc, SuitDefinition suit) {
+        List<Ability> forms = ModAbilities.nanoForms(suit);
+        if (forms.isEmpty()) {
+            HudMessages.add(Component.translatable("hud.starkarmory.no_nano_forms"), false);
+        } else if (mc.screen == null) {
+            mc.setScreen(new AbilityWheelScreen(suit, forms, null, SuitKeys.NANO_WHEEL));
         }
     }
 

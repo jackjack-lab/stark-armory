@@ -56,6 +56,10 @@ mixin {
 
 repositories {
     maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
+    maven {
+        url = 'https://maven.theillusivec4.top/'
+        content { includeGroup 'top.theillusivec4.curios' }
+    }
     mavenCentral()
     flatDir { dir 'libs' }
 }
@@ -65,6 +69,7 @@ configurations { recovered }
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
+    implementation fg.deobf("top.theillusivec4.curios:curios-forge:${curios_version}")
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     recovered fg.deobf('blank:starkarmory-original:0.1.0')
 }

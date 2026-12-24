@@ -70,8 +70,15 @@ public abstract class GadgetItem extends Item {
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        if (entity instanceof ServerPlayer player) {
+            this.topUp(stack, player);
+        }
+    }
+
+    /** From the portable batteries first, then from the reactor in the chest. */
+    protected void topUp(ItemStack stack, ServerPlayer player) {
         int room = capacity(stack) - energy(stack);
-        if (room > 0 && this.gadget != Gadget.PORTABLE_BATTERY && entity instanceof ServerPlayer player && player.tickCount % 20 == 0) {
+        if (room > 0 && this.gadget != Gadget.PORTABLE_BATTERY && player.tickCount % 20 == 0) {
             int wanted = Math.min(room, TOP_UP);
             for (ItemStack other : player.getInventory().items) {
                 if (wanted > 0 && other.getItem() instanceof PortableBatteryItem) {

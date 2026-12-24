@@ -17,8 +17,24 @@ art("item/portable_battery.png", """
 ................ ....kkk..kkk.... ....kgk..kgk.... ...kkkkkkkkkk... ..kmhhhhhhhhmk.. ..kmkkkkkkkkmk.. ..kmkssssskkmk.. ..kmkswwsskkmk..
 ..kmkssssskkmk.. ..kmkkkkkkkkmk.. ..kmmmmmmmmmmk.. ..kdorrdddoodk.. ..kddddddddddk.. ..kkkkkkkkkkkk.. ................ ................""", INK)
 art("item/scan_glasses.png", """
-kmmmmmmkkmmmmmmk moooooommoooooom mowwooommowwooom moooooommoooooom moooooommoooooom kmmmmmmkkmmmmmmk ................ ................
-mmmmmmmmmmmmmmmm dddddddddddddddd ................ ................ ................ ................ ................ ................""", INK)
+................ ................ ................ ................ .hkkkkkkkkkkkkh. hmmmmmmmmmmmmmmh hksssssskkssssskk mksswssskkswsssk
+.kswsssskkwssssk ..kssssk..kssssk ...kkkk....kkkk. ................ ................ ................ ................ ................""", INK)
+EMPTY = {".": (0, 0, 0, 0), "e": (86, 86, 86, 255)}
+art("slot/empty_glasses_slot.png", """
+................ ................ ................ ................ ................ .eeeeeeeeeeeeee. e.e....ee....e.e ..e....ee....e..
+..e....ee....e.. ...eeee..eeee... ................ ................ ................ ................ ................ ................""", EMPTY)
+
+
+def glasses(x, y):
+    """Left the metal, right the lens (see-through, with a band of light) and the lamps."""
+    if x < 16:
+        return (*mix((44, 50, 60), (96, 106, 118), max(0, 1 - y / 9) * 0.8 + 0.2 * ((x * 7 + y * 3) % 5) / 5), 255)
+    if y >= 16:
+        return (255, 255, 255, 255)
+    return (*mix((150, 200, 214), (255, 255, 255), 1 if (x + y) % 16 in (5, 6, 9) else 0.1), 176 if y in (0, 15) else 132)
+
+
+save("entity/glasses.png", 32, 32, glasses)
 
 
 def metal(x, y, base=(104, 112, 124)):

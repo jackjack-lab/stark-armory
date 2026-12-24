@@ -1,5 +1,11 @@
 package com.starkarmory.client;
 
+import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
+import com.starkarmory.gadget.Glasses;
+import com.starkarmory.gadget.Gadget;
+import com.starkarmory.client.render.GlassesRenderer;
+import com.starkarmory.client.hud.GlassesHud;
+import com.starkarmory.client.armory.ClientArmory;
 import com.starkarmory.client.screen.OptionsScreen;
 import net.minecraftforge.client.ConfigScreenHandler;
 import net.minecraftforge.fml.ModLoadingContext;
@@ -76,7 +82,9 @@ public final class ClientSetup {
         ModLoadingContext.get().registerExtensionPoint(
             ConfigScreenHandler.ConfigScreenFactory.class, () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new OptionsScreen(parent))
         );
+        Glasses.readBy(ClientArmory::assistant);
         event.enqueueWork(() -> {
+            CuriosRendererRegistry.register(Gadget.SCAN_GLASSES.item(), GlassesRenderer::new);
             MenuScreens.register(ModMenus.STARK_WORKBENCH.get(), StarkWorkbenchScreen::new);
             MenuScreens.register(ModMenus.REPAIR_STATION.get(), RepairStationScreen::new);
             ItemProperties.register(ModBlocks.ARC_REACTOR.get().asItem(), StarkArmory.id("tier"), (stack, level, holder, seed) -> ArcReactorBlock.tier(stack).ordinal());
@@ -110,6 +118,7 @@ public final class ClientSetup {
         event.registerBelowAll("scan_glasses", ClientGadgets::render);
         event.registerBelowAll("visor", VisorOverlay::render);
         event.registerAboveAll("suit_hud", SuitHudOverlay::render);
+        event.registerAboveAll("glasses", GlassesHud::render);
         event.registerAboveAll("reactor_look", ReactorLook::render);
         event.registerAboveAll("boost_ring", BoostRing::render);
         event.registerAboveAll("remote_pilot", RemoteView::render);

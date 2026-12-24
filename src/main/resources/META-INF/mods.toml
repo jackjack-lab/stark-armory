@@ -32,6 +32,13 @@ Unofficial fan-made mod, not affiliated with or endorsed by Marvel, Disney, Moja
     side="BOTH"
 
 [[dependencies.starkarmory]]
+    modId="curios"
+    mandatory=true
+    versionRange="[5.14,6)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.starkarmory]]
     modId="jei"
     mandatory=false
     versionRange="[15,)"

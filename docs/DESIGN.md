@@ -187,6 +187,13 @@
 - ID, NBT e ricetta del nucleo restano `jarvis_core` / `Jarvis`: servono ai mondi esistenti.
 - Tavolo: le tute proiettate sono quelle di chi guarda (`ClientArmory`), i reattori glieli racconta `WirelessReceiver.reactorNear`, la mappa la legge il client (`ZoneMap`).
 
+## Occhiali (`gadget/Glasses`, `client/glasses/GlassesConsole`, `client/hud/GlassesHud`)
+- L'oggetto resta `scan_glasses`: quelli dei mondi vecchi sono gia' i nuovi, e `Glasses.convert` toglie dalla testa quelli ancora indossati come casco. Slot Curios `glasses`, definito nei dati.
+- Accesi valgono come un tablet (`Vesper.linked`): il client manda lo stesso `VesperOrderPacket` e decide sempre il server.
+- CTRL e' anche il tasto del boost: `BoostKey` lo annulla appena si muove la rotella, finche' non viene rilasciato.
+- X e' condiviso con la ruota dei naniti: tocco = occhiali, tenuto = ruota. Se i due tasti sono diversi funzionano separati.
+- `ArmoryEntry.integrity` porta lo stato dei quattro pezzi in un solo numero (`Integrity`).
+
 ## Consorzio Acheron (`acheron`)
 - `AcheronMob` e' la base di tutti: un posto da difendere (`guard`), nessun danno tra di loro, colpi lenti. Chi vola ridefinisce `flies()` e usa `steer`, senza percorsi.
 - `AcheronKind` ha misure e forza di ognuno; modelli, texture e bagliori li scrive `tools/gen_acheron.py` (anche `AcheronLayers.java`: non si modifica a mano).

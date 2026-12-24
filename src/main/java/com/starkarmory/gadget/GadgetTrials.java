@@ -1,5 +1,6 @@
 package com.starkarmory.gadget;
 
+import com.starkarmory.vesper.Vesper;
 import com.starkarmory.block.entity.PrototypeBenchBlockEntity;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.data.StarkPlayerData;
@@ -53,7 +54,7 @@ public final class GadgetTrials {
 
         int[] trials = StarkPlayerData.get(player).orElseThrow().trials();
         int done = ++trials[gadget.ordinal()];
-        Component name = Component.translatable("item.starkarmory." + gadget.id());
+        Component name = gadget == Gadget.SCAN_GLASSES ? Glasses.title(Vesper.name(player)) : Component.translatable("item.starkarmory." + gadget.id());
         int needed = CommonConfig.GADGET_TRIALS.get();
         if (done >= needed) {
             player.displayClientMessage(Component.translatable("message.starkarmory.gadget_definitive", name).withStyle(ChatFormatting.GREEN), true);

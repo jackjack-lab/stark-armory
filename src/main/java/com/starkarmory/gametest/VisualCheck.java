@@ -470,6 +470,61 @@ public final class VisualCheck {
 
     }
 
+    /** The glasses alone, under a visor, on the other side, on the face, and their orders. */
+    private static void glasses() {
+        String[] suits = {"mark_7", "mark_42", "war_machine_mk1", "mark_50", "mark_17", "mark_5", "mark_3", "mark_85", "mark_1", "mark_39"};
+        server(1, p -> {
+            p.getInventory().clearContent();
+            strip(p);
+            p.setGameMode(GameType.CREATIVE);
+            p.serverLevel().setDayTime(6000L);
+            p.teleportTo(p.serverLevel(), 0.5, -60.0, 300.5, 0.0F, 4.0F);
+            com.starkarmory.data.StarkPlayerData.get(p).ifPresent(d -> {
+                java.util.Arrays.fill(d.trials(), 3);
+                d.reactor().install(4, 1000000);
+            });
+            var data = com.starkarmory.armory.ArmorySavedData.get(p.server);
+            for (int i = 0; i < suits.length; i++) {
+                var suit = TestSuits.suit(suits[i]);
+                var record = data.create(UUID.randomUUID(), p.getUUID(), suit);
+                var pieces = TestSuits.items(suit);
+                com.starkarmory.suit.SuitIntegrity.set(pieces.get(1), com.starkarmory.suit.SuitIntegrity.max(pieces.get(1)) * (10 - i) / 10);
+                record.setHall(p.level().dimension(), new net.minecraft.core.BlockPos(40 * i, -60, 260), pieces);
+                data.changed(record);
+            }
+
+            var pair = new ItemStack(com.starkarmory.gadget.Gadget.SCAN_GLASSES.item());
+            com.starkarmory.gadget.Glasses.wear(p, pair);
+        });
+        view(4, CameraType.THIRD_PERSON_FRONT, 0.0F);
+        shoot(30, "glasses_face_off");
+        server(31, com.starkarmory.gadget.Glasses::toggle);
+        shoot(50, "glasses_face_on");
+        view(51, CameraType.FIRST_PERSON, 4.0F);
+        shoot(60, "glasses_hud");
+        at(61, () -> com.starkarmory.client.glasses.GlassesConsole.scroll(5));
+        shoot(68, "glasses_scrolled");
+        at(72, () -> {
+            MC.setScreen(new com.starkarmory.client.screen.SuitOrdersScreen());
+            shot = "glasses_orders";
+        });
+        server(76, p -> TestSuits.wear(p, TestSuits.suit("mark_7"), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0])));
+        shoot(110, "glasses_visor");
+        at(111, () -> com.starkarmory.config.ClientConfig.SUIT_LIST_LEFT.set(true));
+        shoot(118, "glasses_visor_left");
+        server(119, VisualCheck::strip);
+        shoot(140, "glasses_left");
+        at(142, () -> {
+            com.starkarmory.config.ClientConfig.SUIT_LIST_LEFT.set(false);
+            MC.setScreen(new com.starkarmory.client.screen.OptionsScreen(null));
+            shot = "glasses_options";
+        });
+        at(150, () -> {
+            var icon = MC.getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS).apply(com.starkarmory.StarkArmory.id("slot/empty_glasses_slot"));
+            com.mojang.logging.LogUtils.getLogger().info("slot icon: {}", icon.contents().name());
+        });
+    }
+
     private static void vesper() {
         net.minecraft.core.BlockPos main = new net.minecraft.core.BlockPos(0, -60, 0);
         String[] suits = {"mark_7", "mark_42", "war_machine_mk1", "mark_50", "mark_17", "mark_5", "mark_3", "mark_85", "mark_1"};
@@ -1330,6 +1385,11 @@ public final class VisualCheck {
 
         if ("acheron".equals(wanted)) {
             acheron();
+            return;
+        }
+
+        if ("glasses".equals(wanted)) {
+            glasses();
             return;
         }
 

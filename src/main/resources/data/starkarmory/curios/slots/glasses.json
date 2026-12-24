@@ -1,0 +1,8 @@
+{
+  "size": 1,
+  "order": 45,
+  "icon": "starkarmory:slot/empty_glasses_slot",
+  "validators": [
+    "curios:tag"
+  ]
+}

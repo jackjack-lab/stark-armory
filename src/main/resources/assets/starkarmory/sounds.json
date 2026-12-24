@@ -481,5 +481,21 @@
       }
     ],
     "subtitle": "subtitles.starkarmory.emergency_brake"
+  },
+  "glasses_on": {
+    "sounds": [
+      {
+        "name": "starkarmory:glasses_on"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.glasses_on"
+  },
+  "glasses_off": {
+    "sounds": [
+      {
+        "name": "starkarmory:glasses_off"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.glasses_off"
   }
 }

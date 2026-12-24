@@ -1,5 +1,6 @@
 package com.starkarmory.client.flight;
 
+import com.starkarmory.flight.BoostKey;
 import com.starkarmory.flight.Thrusters;
 import com.starkarmory.network.BrakeInputPacket;
 import com.starkarmory.config.CommonConfig;
@@ -46,6 +47,7 @@ public final class LocalFlightController {
     private static boolean rightDown;
     private static int lastTap;
     private static int sinceTap = 100;
+    private static final BoostKey BOOST_KEY = new BoostKey();
     private static boolean boostHeld;
     private static boolean brakeHeld;
     private static boolean braking;
@@ -171,10 +173,23 @@ public final class LocalFlightController {
     }
 
     private static void boostKey(LocalPlayer player) {
-        boolean held = Minecraft.getInstance().options.keySprint.isDown() && suitFlightActive(player);
+        boolean held = BOOST_KEY.held(Minecraft.getInstance().options.keySprint.isDown()) && suitFlightActive(player);
         if (held != boostHeld) {
             boostHeld = held;
             ModNetwork.sendToServer(new BoostInputPacket(held));
+        }
+    }
+
+    /** In the middle of a boost: the list of the glasses stands still. */
+    public static boolean boosting() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return player != null && boosting(player);
+    }
+
+    /** The wheel moved while the key of the boost was down: whoever plays is choosing a suit. */
+    public static void cancelCountdown() {
+        if (boostHeld && !boosting()) {
+            BOOST_KEY.cancel();
         }
     }
 

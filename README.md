@@ -10,6 +10,7 @@ Mod per Minecraft **1.20.1 (Forge)**: le armature di Iron Man, dalla Mk1 alla Mk
 
 - Minecraft 1.20.1 con Forge 47 (provata con 47.4.32)
 - [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) per Forge 1.20.1 (provata con 4.8.6)
+- [Curios API](https://www.curseforge.com/minecraft/mc-mods/curios) per Forge 1.20.1 (provata con 5.14.1), per lo slot degli occhiali
 
 ## Compilare
 

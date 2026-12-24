@@ -27,6 +27,7 @@ public final class ArmoryTracker {
                 } else if (player.tickCount % 40 == 0) {
                     changed = record.track(player.level().dimension(), player.blockPosition());
                     changed |= record.updateEnergy(SuitEnergy.ratio(player));
+                    changed |= record.updateIntegrity(Integrity.of(player::getItemBySlot));
                 }
 
                 if (changed) {

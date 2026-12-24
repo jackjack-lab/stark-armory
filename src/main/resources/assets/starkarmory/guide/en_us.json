@@ -64,6 +64,7 @@
             "- {key:key.starkarmory.faceplate}: opens and closes the faceplate. Nanotech suits pull back the whole helmet.",
             "- {key:key.starkarmory.toggle_hud}: shows or hides the visor HUD.",
             "- {key:key.starkarmory.night_vision}: night vision, if the helmet has it.",
+            "- {key:key.starkarmory.glasses}: switches the {entry:protocols/glasses|glasses} on and off.",
             "---",
             "# Recall",
             "- {key:key.starkarmory.recall} tapped: calls the last suit you used. Wearing a nanotech suit, it folds it back into the reactor.",
@@ -408,7 +409,7 @@
             "Every design is born **unstable**: now and then it does something silly, never dangerous. After **3 successful trials** it becomes final, for the ones you build later too.",
             "---",
             "- {item:starkarmory:pulse_glove}: fires pulses without a suit.",
-            "- {item:starkarmory:scan_glasses}: wear them and they describe what you look at.",
+            "- {item:starkarmory:scan_glasses}: list of the suits, orders and a word on whatever you look at. See {entry:protocols/glasses|The glasses}.",
             "- {item:starkarmory:helper_drone}: follows you, gives light and picks up items. Right-click the drone to take it back.",
             "- {item:starkarmory:pulse_grenade}: switches off drones within 7 blocks for 10 seconds.",
             "- {item:starkarmory:portable_battery}: keeps your other gadgets charged. Hold right click to pour it into your reactor or suit.",
@@ -815,6 +816,22 @@
             "- **Self-destruct**: hold for 2 seconds. After a countdown the suit blows up and hits only hostile mobs nearby: no damage to blocks, players or animals. The suit is lost, its blueprint stays unlocked.",
             "---",
             "The same orders work from the {item:starkarmory:holo_table}, and only for suits of yours."
+          ]
+        },
+        {
+          "id": "glasses",
+          "title": "The glasses",
+          "icon": "starkarmory:scan_glasses",
+          "content": [
+            "The {item:starkarmory:scan_glasses} are built at the {item:starkarmory:prototype_bench} and worn in the **glasses** slot (right click with them in hand). Under a closed helmet they disappear and the list moves to the visor.",
+            "{key:key.starkarmory.glasses} switches them on and off. With a nanotech suit whose wheel is on the same key: **tap** for the glasses, **hold** for the wheel.",
+            "---",
+            "Lit, they show the reactor, your suits and the chosen one as a hologram, with state, distance, position, charge and how whole its pieces are. They also describe what you look at.",
+            "- **CTRL + wheel**: scroll the list. In flight it cancels the countdown of the boost; during a boost the list stands still.",
+            "- {key:key.pickItem} tapped: calls the chosen suit.",
+            "- {key:key.pickItem} held: all the orders, the same as on the tablet.",
+            "---",
+            "When they are off the middle button is the usual one. The list can move to the left from the options of the mod."
           ]
         },
         {

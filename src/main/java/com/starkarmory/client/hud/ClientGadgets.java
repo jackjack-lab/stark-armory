@@ -59,8 +59,7 @@ public final class ClientGadgets {
             return;
         }
 
-        ItemStack glasses = player.getItemBySlot(EquipmentSlot.HEAD);
-        if (glasses.getItem() instanceof ScanGlassesItem && GadgetItem.energy(glasses) > 0) {
+        if (GlassesHud.speaks(player)) {
             List<Component> lines = describe(mc, player, partialTick);
             int x = width / 2 + 16;
             int y = height / 2 - 4;

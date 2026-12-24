@@ -499,6 +499,11 @@ public class VesperScreen extends Screen {
 
     /** Feet at the given point; yaw turns it on itself, pitch looks at it from above or below. */
     static void drawSuit(GuiGraphics graphics, SuitDefinition suit, int x, int feet, float scale, float yaw, float pitch, float partialTick) {
+        drawSuit(graphics, suit, x, feet, scale, yaw, pitch, partialTick, 0);
+    }
+
+    /** As a see-through projection when argb is not zero. */
+    public static void drawSuit(GuiGraphics graphics, SuitDefinition suit, int x, int feet, float scale, float yaw, float pitch, float partialTick, int argb) {
         Minecraft mc = Minecraft.getInstance();
         float size = suit.mech() ? scale * 0.7F : scale;
         float middle = suit.mech() ? 1.35F : 0.93F;
@@ -511,7 +516,7 @@ public class VesperScreen extends Screen {
         pose.mulPose(Axis.XP.rotationDegrees(pitch));
         pose.translate(0.0F, -middle, 0.0F);
         Lighting.setupForEntityInInventory();
-        SuitDisplay.model(mc.level, suit, yaw, partialTick, pose, graphics.bufferSource(), 0);
+        SuitDisplay.model(mc.level, suit, yaw, partialTick, pose, graphics.bufferSource(), argb);
         graphics.flush();
         pose.popPose();
         Lighting.setupFor3DItems();

@@ -53,7 +53,7 @@ public final class VesperTests {
     }
 
     /** A registered suit in a case of its own. */
-    private static ArmoryRecord stored(GameTestHelper helper, ServerPlayer owner, String suit, BlockPos spot) {
+    static ArmoryRecord stored(GameTestHelper helper, ServerPlayer owner, String suit, BlockPos spot) {
         BlockPos pos = helper.absolutePos(spot);
         helper.getLevel().setBlock(pos, ModBlocks.HALL_OF_ARMOR.get().defaultBlockState(), 3);
         HallOfArmorBlockEntity hall = (HallOfArmorBlockEntity)helper.getLevel().getBlockEntity(pos);
@@ -86,7 +86,7 @@ public final class VesperTests {
             : 0;
     }
 
-    private static void end(GameTestHelper helper, ServerPlayer... players) {
+    static void end(GameTestHelper helper, ServerPlayer... players) {
         for (ServerPlayer player : players) {
             for (ArmoryRecord record : ArmorySavedData.get(player.server).owned(player.getUUID())) {
                 SuitShellEntity shell = Deploy.find(player, record);

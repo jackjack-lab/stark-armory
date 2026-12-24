@@ -315,6 +315,20 @@ def emergency_brake(buf, rng):
         ping(buf, 0.85 + 0.07 * k, 620 - 70 * k, 0.09, 0.08)
 
 
+def glasses_on(buf, rng):
+    """A tiny coil that wakes up and three glassy notes climbing."""
+    pulse(buf, 0.0, 420, 1250, 0.22, 0.22)
+    for k in range(3):
+        ping(buf, 0.06 + 0.07 * k, 1180 + 390 * k, 0.16, 0.2)
+
+
+def glasses_off(buf, rng):
+    """The same, folding up."""
+    pulse(buf, 0.0, 1100, 260, 0.2, 0.2)
+    for k in range(2):
+        ping(buf, 0.03 + 0.08 * k, 1500 - 560 * k, 0.12, 0.18)
+
+
 def suit_power_down(buf, rng):
     """Everything that hummed runs down at once; three relays let go behind it."""
     pulse(buf, 0.0, 330, 28, 1.5, 0.8)
@@ -410,7 +424,7 @@ def molten_splash(buf, rng):
         click(buf, rng, 0.05 + 0.7 * rng.random(), 0.25)
 
 
-SINGLE = ((nano_helmet_open, 0.62), (nano_helmet_close, 0.66), (acheron_shot, 0.35), (acheron_alarm, 1.3), (boss_phase, 1.6), (molten_splash, 1.0), (shield_hit, 0.6), (shield_break, 1.1), (carousel_turn, 1.25), (platform_open, 0.8), (platform_screw, 0.8), (suit_power_down, 1.6), (suit_power_up, 2.2), (flight_ignite, 0.8), (flight_shutdown, 1.0), (boost_charge, 3.0), (boost_launch, 1.2), (emergency_brake, 1.25), (cloak, 0.85), (uncloak, 0.6), (dash_burst, 0.45), (heavy_punch, 0.4), (claw_slash, 0.45), (boost_run, 1.4), (sonic_wave, 1.0),
+SINGLE = ((nano_helmet_open, 0.62), (nano_helmet_close, 0.66), (acheron_shot, 0.35), (acheron_alarm, 1.3), (boss_phase, 1.6), (molten_splash, 1.0), (shield_hit, 0.6), (shield_break, 1.1), (carousel_turn, 1.25), (platform_open, 0.8), (platform_screw, 0.8), (suit_power_down, 1.6), (suit_power_up, 2.2), (flight_ignite, 0.8), (flight_shutdown, 1.0), (boost_charge, 3.0), (boost_launch, 1.2), (emergency_brake, 1.25), (glasses_on, 0.5), (glasses_off, 0.35), (cloak, 0.85), (uncloak, 0.6), (dash_burst, 0.45), (heavy_punch, 0.4), (claw_slash, 0.45), (boost_run, 1.4), (sonic_wave, 1.0),
           (sonar, 1.4), (torpedo, 0.95), (energy_blade, 0.75), (grapple, 0.6), (capture, 0.95), (drone_link, 0.95), (split, 0.7))
 JOBS = [(name, make, length, i) for name, make, length in (("nano_dress", dress, 1.75), ("nano_undress", undress, 1.1), ("nano_weapon", weapon, 0.7))
         for i in (1, 2, 3)] + [(make.__name__, make, length, 0) for make, length in SINGLE] + [

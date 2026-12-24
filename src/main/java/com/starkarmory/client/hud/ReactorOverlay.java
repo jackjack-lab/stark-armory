@@ -39,7 +39,7 @@ public final class ReactorOverlay {
 
             if (reactor.power() != ChestReactor.Power.ON) {
                 waiting(graphics, mc, player, reactor, width, height);
-            } else if (reactor.installed() && reactor.ratio() < 0.995F && !HudState.visorActive(mc) && !SuitCapabilities.mounted(player).any()) {
+            } else if (reactor.installed() && reactor.ratio() < 0.995F && !GlassesHud.speaks(player) && !HudState.visorActive(mc) && !SuitCapabilities.mounted(player).any()) {
                 int color = HudWidgets.levelColor(reactor.ratio(), 0x9FE8FF);
                 Component text = Component.translatable("hud.starkarmory.chest_reactor", Math.round(reactor.ratio() * 100.0F));
                 if (reactor.selfCharging()) {

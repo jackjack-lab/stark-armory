@@ -33,7 +33,12 @@ public final class OptionsScreen extends Screen {
             CycleButton.onOffBuilder(ClientConfig.REDUCED_PARTICLES.get())
                 .create(x, y + 78, WIDTH, 20, Component.translatable("option.starkarmory.reduced_particles"), (button, on) -> ClientConfig.REDUCED_PARTICLES.set(on))
         );
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).bounds(x, y + 116, WIDTH, 20).build());
+        this.addRenderableWidget(
+            CycleButton.booleanBuilder(Component.translatable("option.starkarmory.suit_list.left"), Component.translatable("option.starkarmory.suit_list.right"))
+                .withInitialValue(ClientConfig.SUIT_LIST_LEFT.get())
+                .create(x, y + 104, WIDTH, 20, Component.translatable("option.starkarmory.suit_list"), (button, left) -> ClientConfig.SUIT_LIST_LEFT.set(left))
+        );
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).bounds(x, y + 142, WIDTH, 20).build());
     }
 
     private void slider(int x, int y, String name, int least, int most, double value, DoubleConsumer change) {

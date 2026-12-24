@@ -1,5 +1,6 @@
 package com.starkarmory.client.input;
 
+import net.minecraftforge.client.settings.IKeyConflictContext;
 import com.starkarmory.client.flight.FreeFlight;
 import com.mojang.blaze3d.platform.InputConstants.Type;
 import com.starkarmory.client.hud.HudState;
@@ -25,7 +26,20 @@ public final class SuitKeys {
     public static final KeyMapping UNIBEAM = key("unibeam", 71);
     public static final KeyMapping MISSILES = key("missiles", 77);
     public static final KeyMapping WHEEL = key("ability_wheel", 90);
-    public static final KeyMapping NANO_WHEEL = key("nano_wheel", 88);
+    /** One key for the nanites, held, and for the glasses, tapped: not a conflict between the two, only with the rest. */
+    private static final IKeyConflictContext SHARED = new IKeyConflictContext() {
+        @Override
+        public boolean isActive() {
+            return KeyConflictContext.IN_GAME.isActive();
+        }
+
+        @Override
+        public boolean conflicts(IKeyConflictContext other) {
+            return other == KeyConflictContext.IN_GAME || other == KeyConflictContext.UNIVERSAL;
+        }
+    };
+    public static final KeyMapping NANO_WHEEL = new KeyMapping("key.starkarmory.nano_wheel", SHARED, Type.KEYSYM, 88, CATEGORY);
+    public static final KeyMapping GLASSES = new KeyMapping("key.starkarmory.glasses", SHARED, Type.KEYSYM, 88, CATEGORY);
     public static final KeyMapping RECALL = key("recall", 66);
     public static final KeyMapping LEAVE_SUIT = key("leave_suit", 78);
 
@@ -47,6 +61,7 @@ public final class SuitKeys {
         event.register(MISSILES);
         event.register(WHEEL);
         event.register(NANO_WHEEL);
+        event.register(GLASSES);
         event.register(RECALL);
         event.register(LEAVE_SUIT);
         event.register(FREE_FLIGHT);

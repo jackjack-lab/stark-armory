@@ -1,5 +1,6 @@
 package com.starkarmory.vesper;
 
+import com.starkarmory.gadget.Glasses;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.MinecraftServer;
@@ -103,9 +104,9 @@ public final class Vesper {
         }
     }
 
-    /** Orders need a tablet in the inventory, or a core or holographic table close by, or to be written in the chat. */
+    /** Orders need a tablet in the inventory or lit glasses on the nose, or a core or holographic table close by, or to be written in the chat. */
     public static boolean linked(ServerPlayer player) {
-        if (VesperChat.speaking(player)) {
+        if (VesperChat.speaking(player) || Glasses.on(player)) {
             return true;
         }
 

@@ -1,5 +1,6 @@
 package com.starkarmory.suit;
 
+import com.starkarmory.gadget.Glasses;
 import com.starkarmory.data.StarkPlayerData;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.network.HudMessagePacket;
@@ -23,6 +24,9 @@ public final class SuitActions {
                 break;
             case NIGHT_VISION:
                 toggleNightVision(player);
+                break;
+            case GLASSES:
+                Glasses.toggle(player);
         }
     }
 

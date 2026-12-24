@@ -32,6 +32,8 @@ public final class ArmoryRecord {
     private UUID holder;
     private final NonNullList<ItemStack> snapshot = NonNullList.withSize(4, ItemStack.EMPTY);
     private int energy;
+    /** While it is worn; see Integrity. Only to notice a change. */
+    private int integrity;
     /** The friend it was sent to, until it is home again. */
     @Nullable
     private UUID lentTo;
@@ -156,6 +158,13 @@ public final class ArmoryRecord {
 
     public boolean updateEnergy(ItemStack chest) {
         return this.updateEnergy(chest.isEmpty() ? 0.0F : SuitEnergy.ratio(chest));
+    }
+
+    /** True when a piece of the suit somebody wears was damaged or mended since the last time. */
+    public boolean updateIntegrity(int now) {
+        boolean changed = now != this.integrity;
+        this.integrity = now;
+        return changed;
     }
 
     public boolean updateEnergy(float ratio) {
