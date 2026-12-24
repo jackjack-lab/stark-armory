@@ -30,6 +30,7 @@ public final class Vesper {
         HELLO(4),
         CALLED(3),
         HOME(3),
+        PLATFORM(3),
         FOLLOW(3),
         DEFEND(3),
         OFFERED(2),

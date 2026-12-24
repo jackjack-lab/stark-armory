@@ -102,7 +102,7 @@ public class CrudeFrameBlockEntity extends StarkBlockEntity implements DropsCont
         this.turns++;
         this.level.playSound(null, this.worldPosition, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.7F, 0.6F + 0.1F * (this.turns % 4));
         if (this.turns % CommonConfig.FRAME_TURNS.get() == 0) {
-            boolean moved = this.undressing ? Fitter.detach(pilot, suit, piece, this.rack::insert) : Fitter.attach(pilot, this.rack, suit, piece);
+            boolean moved = this.undressing ? Fitter.detach(pilot, piece, this.rack::insert) : Fitter.attach(pilot, this.rack, suit, piece);
             if (moved) {
                 Vec3 at = piece.anchor(pilot);
                 ((ServerLevel)this.level).sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 6, 0.15, 0.1, 0.15, 0.1);

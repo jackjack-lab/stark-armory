@@ -2,7 +2,7 @@ package com.starkarmory.client.render.block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
+import net.minecraft.core.Direction.Axis;
 import com.starkarmory.StarkArmory;
 import com.starkarmory.block.entity.DressingPlatformBlockEntity;
 import com.starkarmory.client.render.Boxes;
@@ -32,6 +32,10 @@ public final class DressingPlatformRenderer implements BlockEntityRenderer<Dress
     private static final Skin ROD = new Skin(0.5F, 0.0F, 1.0F, 0.5F);
     private static final Skin JOINT = new Skin(0.0F, 0.5F, 0.5F, 1.0F);
     private static final Skin PIT = new Skin(0.5F, 0.5F, 1.0F, 1.0F);
+    /** The dark part of the pit, without its rim. */
+    private static final Skin SHAFT = new Skin(0.68F, 0.68F, 0.82F, 0.82F);
+    /** From the edge of the row to the end of the rails. */
+    private static final float END = 0.28F;
     /** Half the side of a hatch. */
     private static final float HATCH = 0.27F;
     private static final Map<SuitPiece, SuitPieceEntity> CARRIED = new HashMap<>();
@@ -41,6 +45,7 @@ public final class DressingPlatformRenderer implements BlockEntityRenderer<Dress
 
     @Override
     public void render(DressingPlatformBlockEntity platform, float partialTick, PoseStack pose, MultiBufferSource buffers, int blockLight, int overlay) {
+        landing(platform, partialTick, pose, buffers);
         float open = platform.open(partialTick);
         if (open <= 0.0F || platform.plan() == null) {
             return;
@@ -53,11 +58,16 @@ public final class DressingPlatformRenderer implements BlockEntityRenderer<Dress
         Vec3 floor = platform.floor();
         pose.pushPose();
         pose.translate(0.5, 1.0, 0.5);
-        for (int arm = 0; arm < DressingPlan.ARMS; arm++) {
+        Axis axis = platform.part().axis();
+        if (axis != null) {
+            rails(pose, metal, platform, axis, open, floor, light);
+        }
+
+        for (int arm = 0; axis == null && arm < DressingPlan.ARMS; arm++) {
             pose.pushPose();
             Vec3 base = DressingPlan.base(arm, platform.front());
             pose.translate(base.x, 0.0, base.z);
-            pose.mulPose(Axis.YP.rotationDegrees(180.0F - platform.front().toYRot()));
+            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F - platform.front().toYRot()));
             hatch(pose, metal, open, light);
             pose.popPose();
         }
@@ -73,13 +83,71 @@ public final class DressingPlatformRenderer implements BlockEntityRenderer<Dress
         // The pieces come last: their own buffers would end the one of the arms.
         for (Step step : platform.plan().steps()) {
             ArmMotion motion = ArmMotion.of(platform, step, partialTick);
-            if (motion != null && !Float.isNaN(motion.carried()) && platform.suit() != null) {
+            if (motion != null && !Float.isNaN(motion.carried()) && platform.suit(step) != null) {
                 Vec3 at = motion.tip().subtract(motion.out().scale(ArmMotion.half(step.piece()))).subtract(floor);
-                piece(level, platform.suit(), step.piece(), at, platform.bodyYaw() + motion.carried(), partialTick, pose, buffers, light);
+                piece(level, platform.suit(step), step.piece(), at, platform.bodyYaw() + motion.carried(), partialTick, pose, buffers, light);
             }
         }
 
         pose.popPose();
+    }
+
+    /** On a row the floor opens along two slots, and the arms slide in them. */
+    private static void rails(PoseStack pose, VertexConsumer metal, DressingPlatformBlockEntity platform, Axis axis, float open, Vec3 floor, int light) {
+        int blocks = platform.row().size() * 3;
+        Vec3 middle = platform.carriage().subtract(floor);
+        double along = axis == Axis.X ? middle.x : middle.z;
+        pose.pushPose();
+        // Seen from above with the row going down.
+        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(axis == Axis.X ? 90.0F : 0.0F));
+        for (int side = -1; side <= 1; side += 2) {
+            float x = side * 1.0625F;
+            float half = 0.19F * open;
+            for (int i = 0; i < blocks; i++) {
+                float from = Math.max(-1.5F + i, -1.5F + END);
+                float to = Math.min(-0.5F + i, blocks - 1.5F - END);
+                Boxes.quad(pose, metal, SHAFT, light, 0, 1, 0, x - half, 0.004F, from, x - half, 0.004F, to, x + half, 0.004F, to, x + half, 0.004F, from);
+                Boxes.box(pose, metal, x - half - 0.03F, 0.002F, from, x - half, 0.02F, to, ROD, light);
+                Boxes.box(pose, metal, x + half, 0.002F, from, x + half + 0.03F, 0.02F, to, ROD, light);
+            }
+
+            for (int arm = -1; arm <= 1; arm++) {
+                float at = (float)along + arm * 0.875F;
+                Boxes.box(pose, metal, x - half, 0.005F, at - 0.2F, x + half, 0.03F, at + 0.2F, CASING, light);
+            }
+        }
+
+        pose.popPose();
+    }
+
+    /** A suit that has just flown in goes down through the middle of its platform; the solid floor hides what is already below. */
+    private static void landing(DressingPlatformBlockEntity platform, float partialTick, PoseStack pose, MultiBufferSource buffers) {
+        SuitDefinition suit = platform.landed(partialTick);
+        if (suit == null) {
+            return;
+        }
+
+        Level level = platform.getLevel();
+        int light = LevelRenderer.getLightColor(level, platform.getBlockPos().above());
+        float time = platform.sunk(partialTick);
+        float open = Mth.clamp(Math.min(time / 0.2F, (1.0F - time) / 0.15F), 0.0F, 1.0F);
+        float down = Mth.clamp((time - 0.2F) / 0.65F, 0.0F, 1.0F);
+        pose.pushPose();
+        pose.translate(0.5, 1.0, 0.5);
+        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180.0F - platform.front().toYRot()));
+        pose.pushPose();
+        pose.scale(2.3F, 1.0F, 2.3F);
+        hatch(pose, buffers.getBuffer(METAL), open, light);
+        pose.popPose();
+        pose.translate(0.0, -2.3F * down * down * (3.0F - 2.0F * down), 0.0);
+        java.util.Map<net.minecraft.world.entity.EquipmentSlot, net.minecraft.world.item.ItemStack> pieces = SuitDisplay.pieces(suit);
+        SuitDisplay.renderInCase(level, suit, SuitFit.Room.OPEN, pieces::get, 180.0F, partialTick, pose, buffers, light);
+        pose.popPose();
+    }
+
+    @Override
+    public boolean shouldRenderOffScreen(DressingPlatformBlockEntity platform) {
+        return platform.part().axis() != null;
     }
 
     /** Two leaves folding up over a dark pit painted just above the floor; the solid floor hides the rest of the arm. */
@@ -89,7 +157,7 @@ public final class DressingPlatformRenderer implements BlockEntityRenderer<Dress
         for (int side = -1; side <= 1; side += 2) {
             pose.pushPose();
             pose.translate(0.0, 0.0, side * HATCH);
-            pose.mulPose(Axis.XP.rotationDegrees(side * 105.0F * open));
+            pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(side * 105.0F * open));
             float inner = -side * HATCH;
             Boxes.box(pose, metal, -HATCH, 0.008F, Math.min(0.0F, inner), HATCH, 0.04F, Math.max(0.0F, inner), CASING, light);
             pose.popPose();
@@ -114,15 +182,15 @@ public final class DressingPlatformRenderer implements BlockEntityRenderer<Dress
         pose.mulPose(new org.joml.Quaternionf().rotationTo(new org.joml.Vector3f(0.0F, 1.0F, 0.0F), tip.subtract(palm).normalize().toVector3f()));
         float length = (float)tip.distanceTo(palm);
         pose.pushPose();
-        pose.mulPose(Axis.YP.rotationDegrees(motion.screwing() ? time * 70.0F : 0.0F));
+        pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(motion.screwing() ? time * 70.0F : 0.0F));
         Boxes.box(pose, metal, -0.018F, 0.0F, -0.018F, 0.018F, length + (motion.screwing() ? 0.05F : 0.0F), 0.018F, ROD, light);
         pose.popPose();
         float grip = Float.isNaN(motion.carried()) ? 12.0F : 28.0F;
         for (int i = 0; i < 3; i++) {
             pose.pushPose();
-            pose.mulPose(Axis.YP.rotationDegrees(120.0F * i));
+            pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(120.0F * i));
             pose.translate(0.0F, 0.0F, 0.045F);
-            pose.mulPose(Axis.XP.rotationDegrees(grip));
+            pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(grip));
             Boxes.box(pose, metal, -0.02F, 0.0F, -0.015F, 0.02F, length, 0.015F, CASING, light);
             pose.popPose();
         }

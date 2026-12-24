@@ -142,6 +142,11 @@ public final class ArmoryRecord {
         this.takeSnapshot(pieces);
     }
 
+    public void setPlatform(ResourceKey<Level> dim, BlockPos at, List<ItemStack> pieces) {
+        this.move(ArmoryState.PLATFORM, dim, at, null);
+        this.takeSnapshot(pieces);
+    }
+
     public void forgetHome() {
         this.home = null;
     }

@@ -1,5 +1,11 @@
 package com.starkarmory.vesper;
 
+import com.starkarmory.network.PlatformChoicePacket;
+import com.starkarmory.network.ModNetwork;
+import com.starkarmory.dressing.Platforms;
+import com.starkarmory.dressing.PlatformBook;
+import com.starkarmory.block.entity.DressingPlatformBlockEntity;
+import net.minecraft.core.GlobalPos;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.ArmoryState;
@@ -43,7 +49,7 @@ public final class VesperOrders {
     public static final int HOLD_TICKS = 40;
     private static final int HOLD_AT_LEAST = 34;
     private static final int HOLD_AT_MOST = 200;
-    private static final String DONE = "";
+    static final String DONE = "";
     private static final Map<UUID, Armed> ARMED = new HashMap<>();
 
     public enum Order {
@@ -54,7 +60,8 @@ public final class VesperOrders {
         SEND,
         /** The self-destruct button went down. */
         ARM,
-        DESTRUCT;
+        DESTRUCT,
+        PLATFORM;
 
         private static final Order[] VALUES = values();
 
@@ -70,13 +77,30 @@ public final class VesperOrders {
     private VesperOrders() {
     }
 
-    /** Returns how many suits obeyed. */
     public static int give(ServerPlayer player, Order order, List<UUID> wanted, @Nullable UUID friendId) {
+        return give(player, order, wanted, friendId, null);
+    }
+
+    /**
+     * Returns how many suits obeyed.
+     *
+     * @param platform where to, for {@link Order#PLATFORM}; null leaves the choice to the player if there is one to make
+     */
+    public static int give(ServerPlayer player, Order order, List<UUID> wanted, @Nullable UUID friendId, @Nullable GlobalPos platform) {
         if (!Vesper.linked(player)) {
             RecallFx.say(player, "message.starkarmory.vesper_no_link");
             return 0;
         }
 
+        return obey(player, order, wanted, friendId, platform);
+    }
+
+    /** Asked for at a platform itself: no tablet needed. */
+    public static int bring(ServerPlayer player, UUID suit, GlobalPos platform) {
+        return obey(player, Order.PLATFORM, List.of(suit), null, platform);
+    }
+
+    private static int obey(ServerPlayer player, Order order, List<UUID> wanted, @Nullable UUID friendId, @Nullable GlobalPos platform) {
         ArmorySavedData data = ArmorySavedData.get(player.server);
         Set<UUID> ids = new LinkedHashSet<>(wanted.subList(0, Math.min(wanted.size(), MOST_SUITS)));
         List<ArmoryRecord> suits = new ArrayList<>();
@@ -93,6 +117,8 @@ public final class VesperOrders {
         }
 
         switch (order) {
+            case PLATFORM:
+                return toPlatform(player, data, suits, platform);
             case SEND:
                 return offer(player, suits, friendId);
             case ARM:
@@ -175,12 +201,12 @@ public final class VesperOrders {
         return ids;
     }
 
-    private static String unreachable(ArmoryRecord record) {
+    static String unreachable(ArmoryRecord record) {
         return "message.starkarmory.suit_unreachable_" + record.state().name().toLowerCase(Locale.ROOT);
     }
 
     /** Lets a friend out of it first. False if that cannot be done right now. */
-    private static boolean fromFriend(ServerPlayer owner, ArmoryRecord record) {
+    static boolean fromFriend(ServerPlayer owner, ArmoryRecord record) {
         if (record.state() != ArmoryState.WORN || record.heldBy(owner.getUUID())) {
             return true;
         }
@@ -194,7 +220,50 @@ public final class VesperOrders {
         return true;
     }
 
+    /** Without a platform in the order, the only one there is; if there are more the player gets a list. */
+    private static int toPlatform(ServerPlayer player, ArmorySavedData data, List<ArmoryRecord> suits, @Nullable GlobalPos wanted) {
+        List<PlatformBook.Place> places = PlatformBook.get(player.server).placesFor(player);
+        if (wanted == null && places.size() > 1) {
+            ModNetwork.sendToPlayer(player, new PlatformChoicePacket(suits.stream().map(ArmoryRecord::id).toList(), places));
+            return 0;
+        }
+
+        GlobalPos at = wanted != null ? wanted : places.isEmpty() ? null : places.get(0).at();
+        DressingPlatformBlockEntity platform = places.stream().anyMatch(place -> place.at().equals(at)) ? Platforms.at(player.server, at) : null;
+        if (platform == null) {
+            RecallFx.say(player, "message.starkarmory.platform_none");
+            return 0;
+        }
+
+        int done = 0;
+        String problem = null;
+        for (ArmoryRecord record : suits) {
+            String result = PlatformDelivery.send(player, record, platform);
+            if (DONE.equals(result)) {
+                done++;
+                data.changed(record);
+            } else if (problem == null) {
+                problem = result;
+            }
+        }
+
+        if (done == 0) {
+            RecallFx.say(player, problem);
+        } else {
+            Vesper.remark(player, Vesper.Line.PLATFORM, done);
+            if (done < suits.size()) {
+                RecallFx.say(player, "message.starkarmory.vesper_partly", done, suits.size(), Component.translatable(problem));
+            }
+        }
+
+        return done;
+    }
+
     private static String call(ServerPlayer player, ArmoryRecord record, int index, boolean toWear) {
+        if (Platforms.wear(player, record)) {
+            return DONE;
+        }
+
         if (record.state() == ArmoryState.WORN && record.heldBy(player.getUUID())) {
             return "message.starkarmory.suit_already_worn";
         }
@@ -247,6 +316,15 @@ public final class VesperOrders {
                 return fly(player, record);
             case SHELL:
                 return fly(player, record);
+            case PLATFORM:
+                SuitShellEntity shell = record.home() == null ? null : Deploy.near(player, record, 0);
+                if (shell == null) {
+                    return record.home() == null ? "message.starkarmory.suit_no_home" : unreachable(record);
+                }
+
+                record.lend(null);
+                shell.flyHome(record.home(), 15);
+                return DONE;
             case LOOSE:
                 return Lending.sendHome(player, record) ? DONE : unreachable(record);
             case DEPOSIT:

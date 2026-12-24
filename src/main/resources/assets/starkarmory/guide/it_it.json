@@ -625,17 +625,22 @@
             {
               "recipe": "starkarmory:dressing_platform"
             },
-            "I bracci sotto il pavimento ti avvitano addosso l'armatura, dagli stivali al casco, in circa otto secondi.",
+            "I bracci sotto il pavimento ti avvitano addosso l'armatura, dagli stivali al casco, in circa otto secondi. Non devi stare fermo: i bracci ti seguono finché resti sulla piattaforma.",
             "La Mk1, la Mk2, la Mk3, la Mk4, la Mk6 e la War Machine Mk1 si mettono e si tolgono **solo così**. Le altre possono usarla se vuoi.",
             "- Occupa 3x3 blocchi: scava una buca profonda uno e posala dentro, resta a filo del pavimento.",
-            "- Clic destro con i pezzi in mano per caricarli, poi sali e resta fermo.",
-            "- Per smontare l'armatura sali su una piattaforma vuota e resta fermo un secondo.",
+            "- Clic destro con i pezzi in mano per caricarli, poi sali.",
+            "- Per smontare l'armatura sali su una piattaforma vuota.",
             "- Accovacciato, clic destro a mano vuota: riprendi i pezzi.",
             "---",
             "Se esci o vieni colpito i bracci si ritirano. Tieni i pezzi già montati e il lavoro riprende quando torni.",
             "Con l'energia di un reattore vicino lavora a piena velocità, senza a metà.",
             "Una di queste armature, se registrata e chiamata, vola fino alla piattaforma libera più vicina.",
-            "**In fila**: affianca più piattaforme e camminaci sopra con l'armatura addosso, i bracci te la tolgono al volo. Se corri ti lasciano stare."
+            "Clic destro a mano vuota: il pannello. Da lì le dai un nome, scegli l'armatura da indossare, cambi quella che hai addosso o fai arrivare le altre.",
+            "---",
+            "**In fila**: fino a cinque piattaforme in linea diventano una sola macchina, con energia e armature in comune. I bracci corrono sui binari e ti seguono mentre cammini, in un senso e nell'altro.",
+            "- Se corri rallentano, se esci si ritirano e riprendono quando torni.",
+            "- **Cambio al volo**: scegli un'altra armatura dal pannello, i bracci tolgono un pezzo vecchio e montano il nuovo, uno alla volta.",
+            "- **Vai alla piattaforma**: da occhiali, tablet o tavolo olografico mandi un'armatura alla piattaforma che vuoi; scende da un portello e ti aspetta pronta. La Mk1 non vola, mech e nanotecnologia non ci vanno."
           ]
         },
         {

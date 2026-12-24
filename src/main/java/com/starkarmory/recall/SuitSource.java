@@ -1,5 +1,9 @@
 package com.starkarmory.recall;
 
+import net.minecraft.core.GlobalPos;
+import com.starkarmory.armory.SuitIds;
+import com.starkarmory.dressing.Platforms;
+import com.starkarmory.block.entity.DressingPlatformBlockEntity;
 import net.minecraft.server.level.ServerPlayer;
 import com.starkarmory.energy.ChestReactor;
 import com.starkarmory.suit.NanoReactors;
@@ -48,6 +52,22 @@ public record SuitSource(@Nullable NonNullList<ItemStack> items, @Nullable Vec3 
                 }
 
                 return snapshot(record, where);
+            case PLATFORM:
+                // Never from the copy: the pieces may be on somebody's body by now.
+                DressingPlatformBlockEntity platform = Platforms.at(server, GlobalPos.of(record.dimension(), record.pos()));
+                if (platform == null || !record.id().equals(SuitIds.common(platform.rack().stacks()))) {
+                    return null;
+                }
+
+                NonNullList<ItemStack> ready = NonNullList.withSize(4, ItemStack.EMPTY);
+                for (EquipmentSlot slot : SuitRack.SLOTS) {
+                    ready.set(SuitRack.index(slot), platform.rack().get(slot));
+                }
+
+                record.setInFlight(record.dimension(), record.pos());
+                platform.rack().takeAll();
+                Vec3 floor = platform.floor();
+                return new SuitSource(ready, sameDim ? floor : null, platform.front().toYRot(), true, sameDim && floor.distanceTo(wearer.position()) <= far, null);
             case SHELL:
                 if ((there != null && record.holder() != null ? there.getEntity(record.holder()) : null) instanceof SuitShellEntity shell && shell.isAlive()) {
                     boolean near = sameDim && shell.distanceTo(wearer) <= far;

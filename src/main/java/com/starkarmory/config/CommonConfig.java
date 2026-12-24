@@ -15,6 +15,7 @@ public final class CommonConfig {
     public static final IntValue PLATFORM_COST;
     public static final BooleanValue PLATFORM_ROW_WALK;
     public static final IntValue PLATFORM_CALL_RANGE;
+    public static final DoubleValue PLATFORM_RUN_RATE;
     public static final IntValue FRAME_TURNS;
     public static final DoubleValue ENERGY_MULTIPLIER;
     public static final DoubleValue SUIT_WEAR_MULTIPLIER;
@@ -304,8 +305,9 @@ public final class CommonConfig {
             )
             .define("platformRequired", true);
         PLATFORM_COST = b.comment("FE used each time the arms come out; without it they work at half speed").defineInRange("platformCost", 2000, 0, 40000);
-        PLATFORM_ROW_WALK = b.comment("Platforms side by side undress whoever walks over them; runners are left alone").define("platformRowWalk", true);
+        PLATFORM_ROW_WALK = b.comment("Platforms also start on somebody who keeps moving over them; without it they have to stand still for a moment first").define("platformRowWalk", true);
         PLATFORM_CALL_RANGE = b.comment("How far from the pilot a called suit that needs a platform looks for a free one").defineInRange("platformCallRange", 64, 4, 512);
+        PLATFORM_RUN_RATE = b.comment("Speed of the arms on a row of platforms while the pilot runs (1 = as usual)").defineInRange("platformRunRate", 0.4, 0.05, 1.0);
         FRAME_TURNS = b.comment("Turns of the crank for each piece at the crude frame").defineInRange("frameTurns", 4, 1, 40);
         b.pop();
         b.push("recall");

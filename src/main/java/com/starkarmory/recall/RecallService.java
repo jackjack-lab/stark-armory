@@ -1,5 +1,6 @@
 package com.starkarmory.recall;
 
+import net.minecraft.util.Mth;
 import com.starkarmory.energy.ChestReactor;
 import com.starkarmory.suit.NanoReactors;
 import java.util.List;
@@ -122,6 +123,9 @@ public final class RecallService {
         SuitDefinition suit = record == null ? null : record.suit();
         if (record != null && suit != null && record.owner().equals(caller.getUUID())) {
             LivingEntity wearer = ally != null ? ally : caller;
+            if (ally == null && Platforms.wear(caller, record)) {
+                return;
+            }
             if (NanoReactors.applies(suit) && ally == null && record.state().recallable() && !DeliveryManager.isBusy(recordId) && !NanoReactors.worn(caller)) {
                 ChestReactor reactor = NanoReactors.reactor(caller);
                 if (reactor == null || !recordId.equals(reactor.nanoId())) {
@@ -161,11 +165,18 @@ public final class RecallService {
                 boolean ok;
                 if (PlatformSuits.needs(suit)) {
                     DressingPlatformBlockEntity platform = Platforms.nearestFree(level, wearer.position(), CommonConfig.PLATFORM_CALL_RANGE.get());
+                    if (record.state() == ArmoryState.PLATFORM && record.dimension().equals(level.dimension())
+                        && record.pos().distToCenterSqr(wearer.position()) <= Mth.square(CommonConfig.PLATFORM_CALL_RANGE.get().doubleValue())) {
+                        RecallFx.say(caller, "message.starkarmory.platform_waiting", Component.translatable(suit.translationKey()));
+                        return;
+                    }
+
                     if (platform == null) {
                         RecallFx.say(caller, "message.starkarmory.no_free_platform", Component.translatable(suit.translationKey()));
                         return;
                     }
 
+                    platform.reserve();
                     ok = flyShell(caller, wearer, record, suit, level, false, platform);
                 } else if (suit.deployType() == DeployType.EXTREMIS) {
                     if (!(wearer instanceof Player body) || !feedExtremis(body)) {

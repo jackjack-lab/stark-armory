@@ -1,5 +1,6 @@
 package com.starkarmory.recall;
 
+import com.starkarmory.dressing.Platforms;
 import com.starkarmory.block.entity.DressingPlatformBlockEntity;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
@@ -54,8 +55,9 @@ public final class ShellHome {
         DressingPlatformBlockEntity platform = platform(level, home);
         if (platform != null && platform.receive(items)) {
             if (record != null) {
-                record.setLoose(level.dimension(), platform.getBlockPos());
+                record.setPlatform(level.dimension(), platform.getBlockPos(), platform.rack().stacks());
                 data.changed(record);
+                Platforms.ready(level.getServer(), record, platform);
             }
         } else if (record != null) {
             Homecoming.suit(level.getServer(), record, items);

@@ -9,7 +9,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL_VERSION = "18";
+    private static final String PROTOCOL_VERSION = "19";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(StarkArmory.id("main"), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
 
     private ModNetwork() {
@@ -196,6 +196,21 @@ public final class ModNetwork {
             .encoder(TablePagePacket::encode)
             .decoder(TablePagePacket::decode)
             .consumerMainThread(TablePagePacket::handle)
+            .add();
+        CHANNEL.messageBuilder(PlatformInfoPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(PlatformInfoPacket::encode)
+            .decoder(PlatformInfoPacket::decode)
+            .consumerMainThread(PlatformInfoPacket::handle)
+            .add();
+        CHANNEL.messageBuilder(PlatformChoicePacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(PlatformChoicePacket::encode)
+            .decoder(PlatformChoicePacket::decode)
+            .consumerMainThread(PlatformChoicePacket::handle)
+            .add();
+        CHANNEL.messageBuilder(PlatformActionPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+            .encoder(PlatformActionPacket::encode)
+            .decoder(PlatformActionPacket::decode)
+            .consumerMainThread(PlatformActionPacket::handle)
             .add();
     }
 

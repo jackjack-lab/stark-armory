@@ -39,6 +39,11 @@ public abstract class SquareBlock extends BaseEntityBlock {
     /** Whether it takes a second layer; the same for every block of the kind. */
     protected abstract boolean tall();
 
+    /** Whether this is the place where it goes on with others of its kind; tried before the rest. */
+    protected boolean lines(Level level, BlockPos middle) {
+        return false;
+    }
+
     /** Gives back what is inside, while all of it still stands. */
     protected abstract void emptyOut(Level level, BlockPos middle, Direction facing);
 
@@ -78,8 +83,11 @@ public abstract class SquareBlock extends BaseEntityBlock {
         Level level = context.getLevel();
         return IntStream.range(0, 9)
             .boxed()
-            .sorted(Comparator.comparingInt(i -> Math.abs(i % 3 - 1) + Math.abs(i / 3 - 1)))
             .map(i -> this.defaultBlockState().setValue(FACING, facing).setValue(SIDE, i % 3).setValue(DEPTH, i / 3))
+            .sorted(
+                Comparator.<BlockState>comparingInt(state -> this.lines(level, middle(state, context.getClickedPos())) ? 0 : 1)
+                    .thenComparingInt(state -> Math.abs(state.getValue(SIDE) - 1) + Math.abs(state.getValue(DEPTH) - 1))
+            )
             .filter(state -> this.parts(middle(state, context.getClickedPos()), facing)
                 .allMatch(pos -> level.isInWorldBounds(pos) && level.getWorldBorder().isWithinBounds(pos) && level.getBlockState(pos).canBeReplaced(context)))
             .findFirst()

@@ -1,139 +1,895 @@
 {
   "variants": {
-    "depth=0,facing=north,side=0": {
+    "depth=0,facing=north,row=single,side=0": {
       "model": "starkarmory:block/dressing_platform_00"
     },
-    "depth=0,facing=east,side=0": {
-      "model": "starkarmory:block/dressing_platform_00",
+    "depth=0,facing=north,row=x_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_02",
       "y": 90
     },
-    "depth=0,facing=south,side=0": {
-      "model": "starkarmory:block/dressing_platform_00",
-      "y": 180
-    },
-    "depth=0,facing=west,side=0": {
-      "model": "starkarmory:block/dressing_platform_00",
-      "y": 270
-    },
-    "depth=0,facing=north,side=1": {
-      "model": "starkarmory:block/dressing_platform_10"
-    },
-    "depth=0,facing=east,side=1": {
-      "model": "starkarmory:block/dressing_platform_10",
+    "depth=0,facing=north,row=x_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_02",
       "y": 90
     },
-    "depth=0,facing=south,side=1": {
-      "model": "starkarmory:block/dressing_platform_10",
-      "y": 180
-    },
-    "depth=0,facing=west,side=1": {
-      "model": "starkarmory:block/dressing_platform_10",
-      "y": 270
-    },
-    "depth=0,facing=north,side=2": {
-      "model": "starkarmory:block/dressing_platform_20"
-    },
-    "depth=0,facing=east,side=2": {
-      "model": "starkarmory:block/dressing_platform_20",
+    "depth=0,facing=north,row=x_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_02",
       "y": 90
     },
-    "depth=0,facing=south,side=2": {
-      "model": "starkarmory:block/dressing_platform_20",
-      "y": 180
+    "depth=0,facing=north,row=z_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_00"
     },
-    "depth=0,facing=west,side=2": {
-      "model": "starkarmory:block/dressing_platform_20",
-      "y": 270
+    "depth=0,facing=north,row=z_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_00"
     },
-    "depth=1,facing=north,side=0": {
+    "depth=0,facing=north,row=z_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_00"
+    },
+    "depth=1,facing=north,row=single,side=0": {
       "model": "starkarmory:block/dressing_platform_01"
     },
-    "depth=1,facing=east,side=0": {
-      "model": "starkarmory:block/dressing_platform_01",
+    "depth=1,facing=north,row=x_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_12",
       "y": 90
     },
-    "depth=1,facing=south,side=0": {
-      "model": "starkarmory:block/dressing_platform_01",
-      "y": 180
-    },
-    "depth=1,facing=west,side=0": {
-      "model": "starkarmory:block/dressing_platform_01",
-      "y": 270
-    },
-    "depth=1,facing=north,side=1": {
-      "model": "starkarmory:block/dressing_platform_11"
-    },
-    "depth=1,facing=east,side=1": {
-      "model": "starkarmory:block/dressing_platform_11",
+    "depth=1,facing=north,row=x_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_12",
       "y": 90
     },
-    "depth=1,facing=south,side=1": {
-      "model": "starkarmory:block/dressing_platform_11",
-      "y": 180
-    },
-    "depth=1,facing=west,side=1": {
-      "model": "starkarmory:block/dressing_platform_11",
-      "y": 270
-    },
-    "depth=1,facing=north,side=2": {
-      "model": "starkarmory:block/dressing_platform_21"
-    },
-    "depth=1,facing=east,side=2": {
-      "model": "starkarmory:block/dressing_platform_21",
+    "depth=1,facing=north,row=x_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_12",
       "y": 90
     },
-    "depth=1,facing=south,side=2": {
-      "model": "starkarmory:block/dressing_platform_21",
-      "y": 180
+    "depth=1,facing=north,row=z_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_01"
     },
-    "depth=1,facing=west,side=2": {
-      "model": "starkarmory:block/dressing_platform_21",
-      "y": 270
+    "depth=1,facing=north,row=z_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_01"
     },
-    "depth=2,facing=north,side=0": {
+    "depth=1,facing=north,row=z_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_01"
+    },
+    "depth=2,facing=north,row=single,side=0": {
       "model": "starkarmory:block/dressing_platform_02"
     },
-    "depth=2,facing=east,side=0": {
-      "model": "starkarmory:block/dressing_platform_02",
+    "depth=2,facing=north,row=x_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_22",
       "y": 90
     },
-    "depth=2,facing=south,side=0": {
-      "model": "starkarmory:block/dressing_platform_02",
-      "y": 180
+    "depth=2,facing=north,row=x_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_22",
+      "y": 90
     },
-    "depth=2,facing=west,side=0": {
-      "model": "starkarmory:block/dressing_platform_02",
-      "y": 270
+    "depth=2,facing=north,row=x_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_22",
+      "y": 90
     },
-    "depth=2,facing=north,side=1": {
+    "depth=2,facing=north,row=z_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_02"
+    },
+    "depth=2,facing=north,row=z_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_02"
+    },
+    "depth=2,facing=north,row=z_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_02"
+    },
+    "depth=0,facing=north,row=single,side=1": {
+      "model": "starkarmory:block/dressing_platform_10"
+    },
+    "depth=0,facing=north,row=x_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_01",
+      "y": 90
+    },
+    "depth=0,facing=north,row=x_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_01",
+      "y": 90
+    },
+    "depth=0,facing=north,row=x_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_01",
+      "y": 90
+    },
+    "depth=0,facing=north,row=z_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_10"
+    },
+    "depth=0,facing=north,row=z_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_10"
+    },
+    "depth=0,facing=north,row=z_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_10"
+    },
+    "depth=1,facing=north,row=single,side=1": {
+      "model": "starkarmory:block/dressing_platform_11"
+    },
+    "depth=1,facing=north,row=x_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_11",
+      "y": 90
+    },
+    "depth=1,facing=north,row=x_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_11",
+      "y": 90
+    },
+    "depth=1,facing=north,row=x_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_11",
+      "y": 90
+    },
+    "depth=1,facing=north,row=z_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_11"
+    },
+    "depth=1,facing=north,row=z_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_11"
+    },
+    "depth=1,facing=north,row=z_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_11"
+    },
+    "depth=2,facing=north,row=single,side=1": {
       "model": "starkarmory:block/dressing_platform_12"
     },
-    "depth=2,facing=east,side=1": {
-      "model": "starkarmory:block/dressing_platform_12",
+    "depth=2,facing=north,row=x_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_21",
       "y": 90
     },
-    "depth=2,facing=south,side=1": {
-      "model": "starkarmory:block/dressing_platform_12",
-      "y": 180
+    "depth=2,facing=north,row=x_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_21",
+      "y": 90
     },
-    "depth=2,facing=west,side=1": {
-      "model": "starkarmory:block/dressing_platform_12",
-      "y": 270
+    "depth=2,facing=north,row=x_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_21",
+      "y": 90
     },
-    "depth=2,facing=north,side=2": {
+    "depth=2,facing=north,row=z_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_12"
+    },
+    "depth=2,facing=north,row=z_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_12"
+    },
+    "depth=2,facing=north,row=z_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_12"
+    },
+    "depth=0,facing=north,row=single,side=2": {
+      "model": "starkarmory:block/dressing_platform_20"
+    },
+    "depth=0,facing=north,row=x_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_00",
+      "y": 90
+    },
+    "depth=0,facing=north,row=x_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_00",
+      "y": 90
+    },
+    "depth=0,facing=north,row=x_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_00",
+      "y": 90
+    },
+    "depth=0,facing=north,row=z_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_20"
+    },
+    "depth=0,facing=north,row=z_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_20"
+    },
+    "depth=0,facing=north,row=z_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_20"
+    },
+    "depth=1,facing=north,row=single,side=2": {
+      "model": "starkarmory:block/dressing_platform_21"
+    },
+    "depth=1,facing=north,row=x_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_10",
+      "y": 90
+    },
+    "depth=1,facing=north,row=x_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_10",
+      "y": 90
+    },
+    "depth=1,facing=north,row=x_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_10",
+      "y": 90
+    },
+    "depth=1,facing=north,row=z_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_21"
+    },
+    "depth=1,facing=north,row=z_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_21"
+    },
+    "depth=1,facing=north,row=z_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_21"
+    },
+    "depth=2,facing=north,row=single,side=2": {
       "model": "starkarmory:block/dressing_platform_22"
     },
-    "depth=2,facing=east,side=2": {
+    "depth=2,facing=north,row=x_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_20",
+      "y": 90
+    },
+    "depth=2,facing=north,row=x_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_20",
+      "y": 90
+    },
+    "depth=2,facing=north,row=x_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_20",
+      "y": 90
+    },
+    "depth=2,facing=north,row=z_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_22"
+    },
+    "depth=2,facing=north,row=z_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_22"
+    },
+    "depth=2,facing=north,row=z_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_22"
+    },
+    "depth=0,facing=east,row=single,side=0": {
+      "model": "starkarmory:block/dressing_platform_00",
+      "y": 90
+    },
+    "depth=0,facing=east,row=x_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_00",
+      "y": 90
+    },
+    "depth=0,facing=east,row=x_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_00",
+      "y": 90
+    },
+    "depth=0,facing=east,row=x_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_00",
+      "y": 90
+    },
+    "depth=0,facing=east,row=z_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_20"
+    },
+    "depth=0,facing=east,row=z_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_20"
+    },
+    "depth=0,facing=east,row=z_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_20"
+    },
+    "depth=1,facing=east,row=single,side=0": {
+      "model": "starkarmory:block/dressing_platform_01",
+      "y": 90
+    },
+    "depth=1,facing=east,row=x_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_01",
+      "y": 90
+    },
+    "depth=1,facing=east,row=x_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_01",
+      "y": 90
+    },
+    "depth=1,facing=east,row=x_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_01",
+      "y": 90
+    },
+    "depth=1,facing=east,row=z_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_10"
+    },
+    "depth=1,facing=east,row=z_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_10"
+    },
+    "depth=1,facing=east,row=z_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_10"
+    },
+    "depth=2,facing=east,row=single,side=0": {
+      "model": "starkarmory:block/dressing_platform_02",
+      "y": 90
+    },
+    "depth=2,facing=east,row=x_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_02",
+      "y": 90
+    },
+    "depth=2,facing=east,row=x_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_02",
+      "y": 90
+    },
+    "depth=2,facing=east,row=x_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_02",
+      "y": 90
+    },
+    "depth=2,facing=east,row=z_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_00"
+    },
+    "depth=2,facing=east,row=z_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_00"
+    },
+    "depth=2,facing=east,row=z_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_00"
+    },
+    "depth=0,facing=east,row=single,side=1": {
+      "model": "starkarmory:block/dressing_platform_10",
+      "y": 90
+    },
+    "depth=0,facing=east,row=x_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_10",
+      "y": 90
+    },
+    "depth=0,facing=east,row=x_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_10",
+      "y": 90
+    },
+    "depth=0,facing=east,row=x_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_10",
+      "y": 90
+    },
+    "depth=0,facing=east,row=z_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_21"
+    },
+    "depth=0,facing=east,row=z_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_21"
+    },
+    "depth=0,facing=east,row=z_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_21"
+    },
+    "depth=1,facing=east,row=single,side=1": {
+      "model": "starkarmory:block/dressing_platform_11",
+      "y": 90
+    },
+    "depth=1,facing=east,row=x_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_11",
+      "y": 90
+    },
+    "depth=1,facing=east,row=x_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_11",
+      "y": 90
+    },
+    "depth=1,facing=east,row=x_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_11",
+      "y": 90
+    },
+    "depth=1,facing=east,row=z_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_11"
+    },
+    "depth=1,facing=east,row=z_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_11"
+    },
+    "depth=1,facing=east,row=z_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_11"
+    },
+    "depth=2,facing=east,row=single,side=1": {
+      "model": "starkarmory:block/dressing_platform_12",
+      "y": 90
+    },
+    "depth=2,facing=east,row=x_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_12",
+      "y": 90
+    },
+    "depth=2,facing=east,row=x_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_12",
+      "y": 90
+    },
+    "depth=2,facing=east,row=x_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_12",
+      "y": 90
+    },
+    "depth=2,facing=east,row=z_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_01"
+    },
+    "depth=2,facing=east,row=z_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_01"
+    },
+    "depth=2,facing=east,row=z_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_01"
+    },
+    "depth=0,facing=east,row=single,side=2": {
+      "model": "starkarmory:block/dressing_platform_20",
+      "y": 90
+    },
+    "depth=0,facing=east,row=x_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_20",
+      "y": 90
+    },
+    "depth=0,facing=east,row=x_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_20",
+      "y": 90
+    },
+    "depth=0,facing=east,row=x_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_20",
+      "y": 90
+    },
+    "depth=0,facing=east,row=z_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_22"
+    },
+    "depth=0,facing=east,row=z_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_22"
+    },
+    "depth=0,facing=east,row=z_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_22"
+    },
+    "depth=1,facing=east,row=single,side=2": {
+      "model": "starkarmory:block/dressing_platform_21",
+      "y": 90
+    },
+    "depth=1,facing=east,row=x_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_21",
+      "y": 90
+    },
+    "depth=1,facing=east,row=x_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_21",
+      "y": 90
+    },
+    "depth=1,facing=east,row=x_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_21",
+      "y": 90
+    },
+    "depth=1,facing=east,row=z_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_12"
+    },
+    "depth=1,facing=east,row=z_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_12"
+    },
+    "depth=1,facing=east,row=z_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_12"
+    },
+    "depth=2,facing=east,row=single,side=2": {
       "model": "starkarmory:block/dressing_platform_22",
       "y": 90
     },
-    "depth=2,facing=south,side=2": {
+    "depth=2,facing=east,row=x_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_22",
+      "y": 90
+    },
+    "depth=2,facing=east,row=x_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_22",
+      "y": 90
+    },
+    "depth=2,facing=east,row=x_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_22",
+      "y": 90
+    },
+    "depth=2,facing=east,row=z_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_02"
+    },
+    "depth=2,facing=east,row=z_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_02"
+    },
+    "depth=2,facing=east,row=z_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_02"
+    },
+    "depth=0,facing=south,row=single,side=0": {
+      "model": "starkarmory:block/dressing_platform_00",
+      "y": 180
+    },
+    "depth=0,facing=south,row=x_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_20",
+      "y": 90
+    },
+    "depth=0,facing=south,row=x_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_20",
+      "y": 90
+    },
+    "depth=0,facing=south,row=x_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_20",
+      "y": 90
+    },
+    "depth=0,facing=south,row=z_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_22"
+    },
+    "depth=0,facing=south,row=z_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_22"
+    },
+    "depth=0,facing=south,row=z_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_22"
+    },
+    "depth=1,facing=south,row=single,side=0": {
+      "model": "starkarmory:block/dressing_platform_01",
+      "y": 180
+    },
+    "depth=1,facing=south,row=x_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_10",
+      "y": 90
+    },
+    "depth=1,facing=south,row=x_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_10",
+      "y": 90
+    },
+    "depth=1,facing=south,row=x_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_10",
+      "y": 90
+    },
+    "depth=1,facing=south,row=z_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_21"
+    },
+    "depth=1,facing=south,row=z_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_21"
+    },
+    "depth=1,facing=south,row=z_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_21"
+    },
+    "depth=2,facing=south,row=single,side=0": {
+      "model": "starkarmory:block/dressing_platform_02",
+      "y": 180
+    },
+    "depth=2,facing=south,row=x_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_00",
+      "y": 90
+    },
+    "depth=2,facing=south,row=x_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_00",
+      "y": 90
+    },
+    "depth=2,facing=south,row=x_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_00",
+      "y": 90
+    },
+    "depth=2,facing=south,row=z_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_20"
+    },
+    "depth=2,facing=south,row=z_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_20"
+    },
+    "depth=2,facing=south,row=z_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_20"
+    },
+    "depth=0,facing=south,row=single,side=1": {
+      "model": "starkarmory:block/dressing_platform_10",
+      "y": 180
+    },
+    "depth=0,facing=south,row=x_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_21",
+      "y": 90
+    },
+    "depth=0,facing=south,row=x_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_21",
+      "y": 90
+    },
+    "depth=0,facing=south,row=x_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_21",
+      "y": 90
+    },
+    "depth=0,facing=south,row=z_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_12"
+    },
+    "depth=0,facing=south,row=z_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_12"
+    },
+    "depth=0,facing=south,row=z_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_12"
+    },
+    "depth=1,facing=south,row=single,side=1": {
+      "model": "starkarmory:block/dressing_platform_11",
+      "y": 180
+    },
+    "depth=1,facing=south,row=x_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_11",
+      "y": 90
+    },
+    "depth=1,facing=south,row=x_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_11",
+      "y": 90
+    },
+    "depth=1,facing=south,row=x_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_11",
+      "y": 90
+    },
+    "depth=1,facing=south,row=z_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_11"
+    },
+    "depth=1,facing=south,row=z_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_11"
+    },
+    "depth=1,facing=south,row=z_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_11"
+    },
+    "depth=2,facing=south,row=single,side=1": {
+      "model": "starkarmory:block/dressing_platform_12",
+      "y": 180
+    },
+    "depth=2,facing=south,row=x_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_01",
+      "y": 90
+    },
+    "depth=2,facing=south,row=x_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_01",
+      "y": 90
+    },
+    "depth=2,facing=south,row=x_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_01",
+      "y": 90
+    },
+    "depth=2,facing=south,row=z_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_10"
+    },
+    "depth=2,facing=south,row=z_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_10"
+    },
+    "depth=2,facing=south,row=z_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_10"
+    },
+    "depth=0,facing=south,row=single,side=2": {
+      "model": "starkarmory:block/dressing_platform_20",
+      "y": 180
+    },
+    "depth=0,facing=south,row=x_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_22",
+      "y": 90
+    },
+    "depth=0,facing=south,row=x_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_22",
+      "y": 90
+    },
+    "depth=0,facing=south,row=x_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_22",
+      "y": 90
+    },
+    "depth=0,facing=south,row=z_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_02"
+    },
+    "depth=0,facing=south,row=z_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_02"
+    },
+    "depth=0,facing=south,row=z_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_02"
+    },
+    "depth=1,facing=south,row=single,side=2": {
+      "model": "starkarmory:block/dressing_platform_21",
+      "y": 180
+    },
+    "depth=1,facing=south,row=x_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_12",
+      "y": 90
+    },
+    "depth=1,facing=south,row=x_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_12",
+      "y": 90
+    },
+    "depth=1,facing=south,row=x_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_12",
+      "y": 90
+    },
+    "depth=1,facing=south,row=z_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_01"
+    },
+    "depth=1,facing=south,row=z_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_01"
+    },
+    "depth=1,facing=south,row=z_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_01"
+    },
+    "depth=2,facing=south,row=single,side=2": {
       "model": "starkarmory:block/dressing_platform_22",
       "y": 180
     },
-    "depth=2,facing=west,side=2": {
+    "depth=2,facing=south,row=x_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_02",
+      "y": 90
+    },
+    "depth=2,facing=south,row=x_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_02",
+      "y": 90
+    },
+    "depth=2,facing=south,row=x_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_02",
+      "y": 90
+    },
+    "depth=2,facing=south,row=z_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_00"
+    },
+    "depth=2,facing=south,row=z_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_00"
+    },
+    "depth=2,facing=south,row=z_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_00"
+    },
+    "depth=0,facing=west,row=single,side=0": {
+      "model": "starkarmory:block/dressing_platform_00",
+      "y": 270
+    },
+    "depth=0,facing=west,row=x_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_22",
+      "y": 90
+    },
+    "depth=0,facing=west,row=x_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_22",
+      "y": 90
+    },
+    "depth=0,facing=west,row=x_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_22",
+      "y": 90
+    },
+    "depth=0,facing=west,row=z_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_02"
+    },
+    "depth=0,facing=west,row=z_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_02"
+    },
+    "depth=0,facing=west,row=z_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_02"
+    },
+    "depth=1,facing=west,row=single,side=0": {
+      "model": "starkarmory:block/dressing_platform_01",
+      "y": 270
+    },
+    "depth=1,facing=west,row=x_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_21",
+      "y": 90
+    },
+    "depth=1,facing=west,row=x_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_21",
+      "y": 90
+    },
+    "depth=1,facing=west,row=x_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_21",
+      "y": 90
+    },
+    "depth=1,facing=west,row=z_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_12"
+    },
+    "depth=1,facing=west,row=z_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_12"
+    },
+    "depth=1,facing=west,row=z_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_12"
+    },
+    "depth=2,facing=west,row=single,side=0": {
+      "model": "starkarmory:block/dressing_platform_02",
+      "y": 270
+    },
+    "depth=2,facing=west,row=x_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_20",
+      "y": 90
+    },
+    "depth=2,facing=west,row=x_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_20",
+      "y": 90
+    },
+    "depth=2,facing=west,row=x_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_20",
+      "y": 90
+    },
+    "depth=2,facing=west,row=z_start,side=0": {
+      "model": "starkarmory:block/dressing_platform_front_22"
+    },
+    "depth=2,facing=west,row=z_middle,side=0": {
+      "model": "starkarmory:block/dressing_platform_middle_22"
+    },
+    "depth=2,facing=west,row=z_end,side=0": {
+      "model": "starkarmory:block/dressing_platform_back_22"
+    },
+    "depth=0,facing=west,row=single,side=1": {
+      "model": "starkarmory:block/dressing_platform_10",
+      "y": 270
+    },
+    "depth=0,facing=west,row=x_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_12",
+      "y": 90
+    },
+    "depth=0,facing=west,row=x_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_12",
+      "y": 90
+    },
+    "depth=0,facing=west,row=x_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_12",
+      "y": 90
+    },
+    "depth=0,facing=west,row=z_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_01"
+    },
+    "depth=0,facing=west,row=z_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_01"
+    },
+    "depth=0,facing=west,row=z_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_01"
+    },
+    "depth=1,facing=west,row=single,side=1": {
+      "model": "starkarmory:block/dressing_platform_11",
+      "y": 270
+    },
+    "depth=1,facing=west,row=x_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_11",
+      "y": 90
+    },
+    "depth=1,facing=west,row=x_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_11",
+      "y": 90
+    },
+    "depth=1,facing=west,row=x_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_11",
+      "y": 90
+    },
+    "depth=1,facing=west,row=z_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_11"
+    },
+    "depth=1,facing=west,row=z_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_11"
+    },
+    "depth=1,facing=west,row=z_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_11"
+    },
+    "depth=2,facing=west,row=single,side=1": {
+      "model": "starkarmory:block/dressing_platform_12",
+      "y": 270
+    },
+    "depth=2,facing=west,row=x_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_10",
+      "y": 90
+    },
+    "depth=2,facing=west,row=x_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_10",
+      "y": 90
+    },
+    "depth=2,facing=west,row=x_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_10",
+      "y": 90
+    },
+    "depth=2,facing=west,row=z_start,side=1": {
+      "model": "starkarmory:block/dressing_platform_front_21"
+    },
+    "depth=2,facing=west,row=z_middle,side=1": {
+      "model": "starkarmory:block/dressing_platform_middle_21"
+    },
+    "depth=2,facing=west,row=z_end,side=1": {
+      "model": "starkarmory:block/dressing_platform_back_21"
+    },
+    "depth=0,facing=west,row=single,side=2": {
+      "model": "starkarmory:block/dressing_platform_20",
+      "y": 270
+    },
+    "depth=0,facing=west,row=x_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_02",
+      "y": 90
+    },
+    "depth=0,facing=west,row=x_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_02",
+      "y": 90
+    },
+    "depth=0,facing=west,row=x_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_02",
+      "y": 90
+    },
+    "depth=0,facing=west,row=z_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_00"
+    },
+    "depth=0,facing=west,row=z_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_00"
+    },
+    "depth=0,facing=west,row=z_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_00"
+    },
+    "depth=1,facing=west,row=single,side=2": {
+      "model": "starkarmory:block/dressing_platform_21",
+      "y": 270
+    },
+    "depth=1,facing=west,row=x_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_01",
+      "y": 90
+    },
+    "depth=1,facing=west,row=x_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_01",
+      "y": 90
+    },
+    "depth=1,facing=west,row=x_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_01",
+      "y": 90
+    },
+    "depth=1,facing=west,row=z_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_10"
+    },
+    "depth=1,facing=west,row=z_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_10"
+    },
+    "depth=1,facing=west,row=z_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_10"
+    },
+    "depth=2,facing=west,row=single,side=2": {
       "model": "starkarmory:block/dressing_platform_22",
       "y": 270
+    },
+    "depth=2,facing=west,row=x_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_00",
+      "y": 90
+    },
+    "depth=2,facing=west,row=x_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_00",
+      "y": 90
+    },
+    "depth=2,facing=west,row=x_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_00",
+      "y": 90
+    },
+    "depth=2,facing=west,row=z_start,side=2": {
+      "model": "starkarmory:block/dressing_platform_front_20"
+    },
+    "depth=2,facing=west,row=z_middle,side=2": {
+      "model": "starkarmory:block/dressing_platform_middle_20"
+    },
+    "depth=2,facing=west,row=z_end,side=2": {
+      "model": "starkarmory:block/dressing_platform_back_20"
     }
   }
 }

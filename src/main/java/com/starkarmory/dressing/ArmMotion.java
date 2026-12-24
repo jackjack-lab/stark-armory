@@ -34,15 +34,14 @@ public record ArmMotion(Vec3 base, Vec3 elbow, Vec3 wrist, Vec3 tip, Vec3 out, f
 
     @Nullable
     public static ArmMotion of(DressingPlatformBlockEntity platform, Step step, float partialTick) {
-        DressingPlan plan = platform.plan();
-        Mode mode = plan.mode();
+        Mode mode = step.mode();
         float now = platform.elapsed(partialTick) - step.start();
         float stop = platform.working() ? Float.MAX_VALUE : platform.stopped() - step.start();
         if (now <= 0.0F || stop <= 0.0F) {
             return null;
         }
 
-        Vec3 base = platform.floor().add(DressingPlan.base(step.arm(), platform.front()));
+        Vec3 base = platform.carriage().add(DressingPlan.base(step.arm(), platform.direction()));
         Vec3 out = DressingPlan.side(step.piece(), platform.bodyYaw()).normalize();
         Vec3 touch = step.piece().anchor(platform.feet(), platform.bodyYaw()).add(out.scale(half(step.piece())));
         if (stop < mode.touch) {

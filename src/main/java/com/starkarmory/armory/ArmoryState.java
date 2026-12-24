@@ -9,7 +9,9 @@ public enum ArmoryState {
     LOOSE,
     DESTROYED,
     // Saved by position: new states only at the end.
-    DEPOSIT;
+    DEPOSIT,
+    /** Under the floor of a dressing platform, ready to be put on. */
+    PLATFORM;
 
     private static final ArmoryState[] VALUES = values();
 
@@ -18,6 +20,6 @@ public enum ArmoryState {
     }
 
     public boolean recallable() {
-        return this == HALL || this == SHELL || this == STOWED;
+        return this == HALL || this == SHELL || this == STOWED || this == PLATFORM;
     }
 }

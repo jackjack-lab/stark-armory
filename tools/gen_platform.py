@@ -35,6 +35,36 @@ def top(x, y):
     return (*base, 255)
 
 
+def strip(front, back):
+    """A platform in a row that runs from top to bottom; only its two ends have an edge."""
+    def draw(x, y):
+        edges = [(x, 1), (47 - x, 1)] + ([(y, 1)] if front else []) + ([(47 - y, 1)] if back else [])
+        edge = min(e for e, _ in edges)
+        if edge == 0:
+            return (*mix(STEEL, (255, 255, 255), 0.12), 255)
+        if edge == 1:
+            return (*DARK, 255)
+        for rail in (7, 41):
+            far, end = abs(x + 0.5 - rail), (front and y < 4) or (back and y > 43)
+            if end and far < 5.6 and ((front and y == 3) or (back and y == 44)):
+                return (*(ORANGE if x % 4 < 2 else DARK), 255)
+            if not end and far < 3.2:
+                return (*(DARK if far > 2.4 or far < 0.6 else mix(STEEL, DARK, 0.2 + 0.1 * grain(x, y, 3))), 255)
+            if not end and far < 4.6:
+                return (*(ORANGE if (x + y) % 4 < 2 else DARK), 255)
+        if x in (15, 32):
+            return (*DARK, 255)
+        if 15 < x < 32:
+            r = math.hypot(x + 0.5 - 24, y + 0.5 - 24)
+            if 5.2 < r < 6.2:
+                return (150, 214, 236, 255)
+            tread = (x // 2 + y // 2) % 2
+            return (*mix(STEEL, DARK, 0.25 + (0.25 if tread else 0.0)), 255)
+        # Seams every block, also across the joint between two platforms.
+        return (*(DARK if y % 16 == 15 else mix(STEEL, DARK, 0.42 + 0.1 * grain(x, y))), 255)
+    return draw
+
+
 def side(x, y):
     if y == 0 or x == 0:
         return (*STEEL, 255)
@@ -78,6 +108,8 @@ def icon(x, y):
 
 
 save("block/dressing_platform_top.png", 48, 48, top)
+for part, ends in (("front", (True, False)), ("middle", (False, False)), ("back", (False, True))):
+    save(f"block/dressing_platform_{part}.png", 48, 48, strip(*ends))
 save("block/dressing_platform_side.png", 16, 16, side)
 save("entity/platform_arm.png", 32, 32, arm)
 save("block/crude_frame.png", 16, 16, rust)
@@ -160,3 +192,42 @@ def holo_table_icon(x, y):
 
 save("entity/holo_table.png", 32, 32, holo_table)
 save("item/holo_table.png", 16, 16, holo_table_icon)
+
+
+def platform_models():
+    """Rows: the picture follows the row, whichever way each platform looks."""
+    import json, pathlib
+    base = pathlib.Path(__file__).parent.parent / "src/main/resources/assets/starkarmory"
+    turn = {"north": 0, "east": 90, "south": 180, "west": 270}
+    right = {"north": (1, 0), "east": (0, 1), "south": (-1, 0), "west": (0, -1)}
+    back = {"north": (0, 1), "east": (-1, 0), "south": (0, -1), "west": (1, 0)}
+    for part in ("front", "middle", "back"):
+        for side in range(3):
+            for depth in range(3):
+                model = json.loads((base / f"models/block/dressing_platform_{side}{depth}.json").read_text())
+                model["textures"]["top"] = f"starkarmory:block/dressing_platform_{part}"
+                (base / f"models/block/dressing_platform_{part}_{side}{depth}.json").write_text(json.dumps(model, indent=2) + "\n", newline="\n")
+    variants = {}
+    # The top of the picture is where the row begins along Z, and where it ends along X.
+    rows = {"single": None, "x_start": ("east", "back"), "x_middle": ("east", "middle"), "x_end": ("east", "front"),
+            "z_start": ("north", "front"), "z_middle": ("north", "middle"), "z_end": ("north", "back")}
+    for facing in turn:
+        for side in range(3):
+            for depth in range(3):
+                for row, seen in rows.items():
+                    name, look, s, d = "", facing, side, depth
+                    if seen:
+                        look, part = seen
+                        x = right[facing][0] * (side - 1) + back[facing][0] * (depth - 1)
+                        z = right[facing][1] * (side - 1) + back[facing][1] * (depth - 1)
+                        s = right[look][0] * x + right[look][1] * z + 1
+                        d = back[look][0] * x + back[look][1] * z + 1
+                        name = part + "_"
+                    entry = {"model": f"starkarmory:block/dressing_platform_{name}{s}{d}"}
+                    if turn[look]:
+                        entry["y"] = turn[look]
+                    variants[f"depth={depth},facing={facing},row={row},side={side}"] = entry
+    (base / "blockstates/dressing_platform.json").write_text(json.dumps({"variants": variants}, indent=2) + "\n", newline="\n")
+
+
+platform_models()

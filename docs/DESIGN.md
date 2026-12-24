@@ -52,7 +52,10 @@
 - `PlatformSuits.needs`: le sei tute che si montano solo a macchina. Lo slot le rifiuta (`canEquip`), clic destro e distributori pure; per toglierle a mano il gioco le vede come vincolate (`getEnchantmentLevel`), senza incantesimo vero.
 - `DressingPlan`: stesso piano su server e client da pochi numeri (modo, pezzi, imbardata). Il server sposta il pezzo quando il braccio tocca, il client disegna. `ArmMotion` calcola gomito e polso in cinematica inversa con segmenti telescopici.
 - `Fitter`: sposta un pezzo tra rastrelliera e corpo. Quello che resta addosso a metà segue le regole delle tute parziali.
-- Piattaforme affiancate = fila (`Platforms.row`): la tuta tolta finisce tutta nella stessa rastrelliera.
+- Fila (`PlatformRow`, proprieta' `row` del blocco): fino a 5 piattaforme in linea. Chi sta con chi e' scritto nei blocchi, quindi server e client leggono lo stesso; una piattaforma si aggiunge quando la posi o, nei mondi vecchi, al primo caricamento. Lavora la prima della fila (`leader`); energia, nome e armature sono di tutte, ogni piattaforma tiene un'armatura.
+- Bracci: `carriage()` e' il punto tra i sei bracci, all'altezza del pilota lungo la fila, mai oltre i binari. Se il pilota si gira i passi non ancora iniziati cambiano braccio (`DressingPlan.assign`). La piattaforma non muove mai il pilota e non chiede di stare fermi: parte anche su chi cammina (`platformRowWalk`), dopo un tempo piu' lungo di un attraversamento. Se corre `platformRunRate`; se esce si fermano e un `Goal` ricorda cosa stavano facendo.
+- Cambio al volo (`Mode.SWAP`): per ogni parte prima via il vecchio, poi su il nuovo. Senza posti liberi il vecchio aspetta in `outgoing`.
+- `Platforms` = quelle caricate, `PlatformBook` (file `starkarmory_platforms`) = tutte, per scegliere dove mandare. `Order.PLATFORM` passa da `PlatformDelivery`: volo se qualcuno puo' vederlo, altrimenti l'armatura e' gia' li'. Stato `ArmoryState.PLATFORM`; i pezzi si riprendono solo dalla rastrelliera, mai dalla copia.
 - Una tuta che ha bisogno della piattaforma, se chiamata, vola a quella libera più vicina.
 
 ## Recupero dei pezzi (`armory/LostPieces`, `PieceBook`)

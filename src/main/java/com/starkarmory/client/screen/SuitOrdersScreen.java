@@ -27,6 +27,7 @@ public final class SuitOrdersScreen extends Screen {
         new Choice(Order.CALL, () -> new ItemStack(ModItems.RECALL_IMPLANT.get())),
         new Choice(Order.FOLLOW, () -> new ItemStack(Items.LEAD)),
         new Choice(Order.DEFEND, () -> new ItemStack(Items.SHIELD)),
+        new Choice(Order.PLATFORM, () -> new ItemStack(ModBlocks.DRESSING_PLATFORM.get())),
         new Choice(Order.HOME, () -> new ItemStack(ModBlocks.HALL_OF_ARMOR.get()))
     );
     private int hovered = -1;

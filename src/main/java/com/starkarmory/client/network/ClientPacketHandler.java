@@ -1,5 +1,9 @@
 package com.starkarmory.client.network;
 
+import com.starkarmory.network.PlatformInfoPacket;
+import com.starkarmory.network.PlatformChoicePacket;
+import com.starkarmory.client.screen.PlatformScreen;
+import com.starkarmory.client.screen.PlatformPickScreen;
 import com.starkarmory.network.BoostPacket;
 import com.starkarmory.client.flight.LocalFlightController;
 import com.starkarmory.network.AttitudePacket;
@@ -110,5 +114,13 @@ public final class ClientPacketHandler {
 
     public static void remoteView(int shellId) {
         RemoteView.view(shellId);
+    }
+
+    public static void showPlatform(PlatformInfoPacket packet) {
+        PlatformScreen.show(packet);
+    }
+
+    public static void choosePlatform(PlatformChoicePacket packet) {
+        Minecraft.getInstance().setScreen(new PlatformPickScreen(packet));
     }
 }

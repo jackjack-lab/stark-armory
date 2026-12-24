@@ -1403,6 +1403,11 @@ public final class VisualCheck {
             return;
         }
 
+        if ("row".equals(wanted)) {
+            platformRow();
+            return;
+        }
+
         if ("platform".equals(wanted)) {
             platform();
             return;
@@ -1739,5 +1744,111 @@ public final class VisualCheck {
             strip(p);
             TestSuits.wear(p, TestSuits.suit(id), SuitPiece.BODY.toArray(new SuitPiece[0]));
         });
+    }
+
+    /** Five platforms along X and two along Z, a walk with the arms behind, a change of suits, a landing, the panels. */
+    private static void platformRow() {
+        net.minecraft.core.BlockPos first = new net.minecraft.core.BlockPos(0, -61, 0);
+        server(1, p -> {
+            net.minecraft.server.level.ServerLevel level = p.serverLevel();
+            for (int i = 0; i < 7; i++) {
+                net.minecraft.core.BlockPos middle = i < 5 ? first.offset(3 * i, 0, 0) : first.offset(6, 0, 6 + 3 * (i - 5));
+                com.starkarmory.registry.ModBlocks.DRESSING_PLATFORM.get().build(level, middle, net.minecraft.core.Direction.from2DDataValue(i));
+                rowModule(p, middle).energy().set(com.starkarmory.block.entity.DressingPlatformBlockEntity.CAPACITY);
+            }
+
+            rowSuit(p, first, "mark_3");
+            rowModule(p, first).rename("Officina");
+            rowModule(p, first.offset(6, 0, 6)).rename("Tetto");
+            rowModule(p, first).setOwner(p.getUUID());
+            rowModule(p, first.offset(6, 0, 6)).setOwner(p.getUUID());
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.teleportTo(level, 6.5, -51.0, 9.5, 180.0F, 62.0F);
+        });
+        at(2, () -> MC.options.hideGui = true);
+        view(20, CameraType.FIRST_PERSON, 62.0F);
+        shoot(26, "row_rest");
+        server(28, p -> {
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            p.teleportTo(p.serverLevel(), 0.0, -60.0, 0.5, -90.0F, 20.0F);
+        });
+        view(29, CameraType.THIRD_PERSON_BACK, 25.0F);
+        // Walked with the keys, up and down: the platform follows, it does not lead.
+        hold(32, MC.options.keyUp, true);
+        for (int turn = 0; turn < 4; turn++) {
+            float yaw = turn % 2 == 0 ? 90.0F : -90.0F;
+            at(82 + turn * 46, () -> MC.player.setYRot(yaw));
+        }
+
+        for (int t = 32; t <= 246; t += 6) {
+            int tick = t;
+            server(t, p -> {
+                var row = rowModule(p, first);
+                com.mojang.logging.LogUtils.getLogger().info("ROW WALK tick {} x {} arms {} working {} at {} pieces {}", tick, String.format("%.2f", p.getX()), String.format("%.2f", row.carriage().x),
+                    row.working(), row.elapsed(0.0F), Integer.toBinaryString(com.starkarmory.dressing.Fitter.on(p, TestSuits.suit("mark_3"))));
+            });
+        }
+
+        hold(248, MC.options.keyUp, false);
+        for (int t = 66; t <= 206; t += 20) {
+            shoot(t, String.format("row_walk_%03d", t));
+        }
+
+        server(252, p -> {
+            rowSuit(p, first.offset(3, 0, 0), "mark_6");
+            p.teleportTo(p.serverLevel(), 6.5, -60.0, 0.5, 0.0F, 20.0F);
+            rowModule(p, first).wish(p, first.offset(3, 0, 0));
+        });
+        view(254, CameraType.THIRD_PERSON_FRONT, 15.0F);
+        for (int t = 290; t <= 420; t += 26) {
+            shoot(t, String.format("row_swap_%03d", t));
+        }
+
+        server(450, p -> {
+            p.teleportTo(p.serverLevel(), 6.5, -59.0, 13.5, 180.0F, 25.0F);
+            NonNullList<ItemStack> items = TestSuits.items(TestSuits.suit("mark_7"));
+            rowModule(p, first.offset(6, 0, 6)).receive(items);
+        });
+        view(451, CameraType.FIRST_PERSON, 25.0F);
+        for (int t = 462; t <= 492; t += 10) {
+            shoot(t, String.format("row_land_%03d", t));
+        }
+
+        at(500, () -> MC.options.hideGui = false);
+        // The level answers only on its own thread.
+        Object[] seen = new Object[2];
+        server(495, p -> {
+            seen[0] = com.starkarmory.network.PlatformInfoPacket.of(rowModule(p, first), p);
+            seen[1] = new com.starkarmory.network.PlatformChoicePacket(java.util.List.of(), com.starkarmory.dressing.PlatformBook.get(p.server).placesFor(p));
+        });
+        at(503, () -> {
+            com.starkarmory.client.screen.PlatformScreen.show((com.starkarmory.network.PlatformInfoPacket)seen[0]);
+            shot = "row_panel";
+        });
+        at(512, () -> {
+            MC.setScreen(new com.starkarmory.client.screen.PlatformPickScreen((com.starkarmory.network.PlatformChoicePacket)seen[1]));
+            shot = "row_pick";
+        });
+        at(520, () -> {
+            com.starkarmory.client.screen.VesperScreen.open(null);
+            shot = "row_tablet";
+        });
+        at(530, () -> {
+            MC.setScreen(new com.starkarmory.client.screen.SuitOrdersScreen());
+            shot = "row_orders";
+        });
+    }
+
+    private static com.starkarmory.block.entity.DressingPlatformBlockEntity rowModule(ServerPlayer p, net.minecraft.core.BlockPos middle) {
+        return (com.starkarmory.block.entity.DressingPlatformBlockEntity)p.serverLevel().getBlockEntity(middle);
+    }
+
+    private static void rowSuit(ServerPlayer p, net.minecraft.core.BlockPos middle, String suit) {
+        NonNullList<ItemStack> items = TestSuits.items(TestSuits.suit(suit));
+        for (EquipmentSlot slot : com.starkarmory.block.entity.SuitRack.SLOTS) {
+            rowModule(p, middle).rack().set(slot, items.get(com.starkarmory.block.entity.SuitRack.index(slot)));
+        }
     }
 }

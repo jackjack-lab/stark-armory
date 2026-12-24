@@ -144,18 +144,19 @@ public class VesperScreen extends Screen {
         }
 
         int x = this.left + VIEW_LEFT;
-        int y = this.top + 116;
+        int y = this.top + 117;
         this.order(Order.CALL, x, y, false);
         this.order(Order.HOME, x + 72, y, false);
-        this.order(Order.FOLLOW, x, y + 18, true);
-        this.order(Order.DEFEND, x + 72, y + 18, true);
-        this.orders.add(this.addRenderableWidget(this.button("send", x, y + 36, 60, button -> {
+        this.order(Order.FOLLOW, x, y + 16, true);
+        this.order(Order.DEFEND, x + 72, y + 16, true);
+        this.orders.add(this.addRenderableWidget(this.button("platform", x, y + 32, 142, button -> this.send(Order.PLATFORM, null))));
+        this.orders.add(this.addRenderableWidget(this.button("send", x, y + 48, 60, button -> {
             this.choosingFriend = true;
             this.friendScroll = 0;
             this.rebuildWidgets();
         })));
         this.destruct = this.addRenderableWidget(
-            new HoldButton(x + 62, y + 36, 80, 16, Component.translatable(KEY + "destruct"), VesperOrders.HOLD_TICKS, () -> this.send(Order.ARM, null), () -> this.send(Order.DESTRUCT, null))
+            new HoldButton(x + 62, y + 48, 80, 16, Component.translatable(KEY + "destruct"), VesperOrders.HOLD_TICKS, () -> this.send(Order.ARM, null), () -> this.send(Order.DESTRUCT, null))
         );
         this.destruct.setTooltip(Tooltip.create(Component.translatable(KEY + "destruct.tooltip")));
         this.refresh();

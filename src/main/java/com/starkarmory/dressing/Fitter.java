@@ -70,6 +70,20 @@ public final class Fitter {
         return mask;
     }
 
+    /** Pieces of any suit but this one, as far as machines can take them off. */
+    public static int others(Player player, @Nullable SuitDefinition but) {
+        int mask = 0;
+        for (SuitPiece piece : SuitPiece.BODY) {
+            EquipmentSlot slot = piece.slots()[0];
+            ItemStack worn = stack(player, piece, null);
+            if (worn.getItem() instanceof SuitArmorItem item && item.definition() != but && !NanoReactors.applies(item.definition()) && SuitAssembly.has(worn, slot, piece)) {
+                mask |= piece.bit();
+            }
+        }
+
+        return mask;
+    }
+
     /** Pieces that can still go on: those in the rack and those missing from half built parts. */
     public static int missing(Player player, SuitRack rack, SuitDefinition suit) {
         int mask = 0;
@@ -104,9 +118,9 @@ public final class Fitter {
     }
 
     /** Takes a piece off; the part goes to the store when its last piece is gone, to the player's hands if there is no room. */
-    public static boolean detach(Player player, SuitDefinition suit, SuitPiece piece, Predicate<ItemStack> store) {
+    public static boolean detach(Player player, SuitPiece piece, Predicate<ItemStack> store) {
         EquipmentSlot slot = piece.slots()[0];
-        ItemStack worn = stack(player, piece, suit);
+        ItemStack worn = stack(player, piece, null);
         if (worn.isEmpty() || !SuitAssembly.has(worn, slot, piece)) {
             return false;
         }

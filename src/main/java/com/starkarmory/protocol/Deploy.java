@@ -36,7 +36,7 @@ public final class Deploy {
 
     @Nullable
     public static SuitShellEntity near(ServerPlayer player, ArmoryRecord record, int index) {
-        if (record.state() != ArmoryState.SHELL && record.state() != ArmoryState.HALL) {
+        if (record.state() != ArmoryState.SHELL && record.state() != ArmoryState.HALL && record.state() != ArmoryState.PLATFORM) {
             return null;
         }
 

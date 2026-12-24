@@ -1,5 +1,6 @@
 package com.starkarmory.dressing;
 
+import com.google.common.collect.Lists;
 import com.starkarmory.recall.SuitPiece;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,7 +21,9 @@ public final class DressingPlan {
         /** Reach, unscrew, pull away, take down. */
         UNDRESS(8, 20, 24, 28, 46),
         /** Snatched from somebody walking over a row of platforms. */
-        WALK(0, 6, 6, 7, 20);
+        WALK(0, 6, 6, 7, 20),
+        /** One part after the other: the old one goes, the new one comes. Its steps are of the first two kinds. */
+        SWAP(8, 0, 0, 0, 0);
 
         private final int lead;
         private final int every;
@@ -42,33 +45,99 @@ public final class DressingPlan {
         }
     }
 
-    public record Step(SuitPiece piece, int arm, int start) {
+    public record Step(SuitPiece piece, int arm, int start, Mode mode) {
     }
 
+    private static final int SWAP_OFF = 10;
+    private static final int SWAP_ON = 14;
+    /** What shares a piece of armor has to be off before any of the new one can go on. */
+    private static final List<List<List<SuitPiece>>> PARTS = List.of(
+        List.of(Fitter.ORDER.get(0)), List.of(Fitter.ORDER.get(1)), List.of(Fitter.ORDER.get(2), Fitter.ORDER.get(3)), List.of(Fitter.ORDER.get(4))
+    );
     private final Mode mode;
     private final List<Step> steps = new ArrayList<>();
 
-    /** @param yaw of the body relative to the platform, so that every piece gets an arm on its own side */
-    public DressingPlan(Mode mode, int pieces, float yaw) {
+    /**
+     * @param off pieces to take away
+     * @param on pieces to put on
+     * @param yaw of the body relative to the machine, so that every piece gets an arm on its own side
+     */
+    public DressingPlan(Mode mode, int off, int on, float yaw) {
         this.mode = mode;
-        int[] busy = new int[ARMS];
-        int start = mode.lead;
-        int groups = Fitter.ORDER.size();
-        for (int i = 0; i < groups; i++) {
-            boolean any = false;
-            for (SuitPiece piece : Fitter.ORDER.get(mode.dressing() ? i : groups - 1 - i)) {
-                if ((pieces & piece.bit()) != 0) {
-                    int arm = nearestFree(busy, start, side(piece, yaw));
-                    busy[arm] = start + mode.end;
-                    this.steps.add(new Step(piece, arm, start));
-                    any = true;
+        this.lay(off, on);
+        this.assign(yaw, -1.0F);
+    }
+
+    /** The plan of somebody else, with the arms already chosen. */
+    public DressingPlan(Mode mode, int off, int on, byte[] arms) {
+        this.mode = mode;
+        this.lay(off, on);
+        for (int i = 0; i < Math.min(arms.length, this.steps.size()); i++) {
+            Step step = this.steps.get(i);
+            this.steps.set(i, new Step(step.piece(), Mth.clamp(arms[i], 0, ARMS - 1), step.start(), step.mode()));
+        }
+    }
+
+    private void lay(int off, int on) {
+        int start = this.mode.lead;
+        if (this.mode == Mode.SWAP) {
+            for (List<List<SuitPiece>> part : PARTS) {
+                int freed = 0;
+                for (List<SuitPiece> group : Lists.reverse(part)) {
+                    if (this.add(group, off, start, Mode.UNDRESS)) {
+                        freed = start + Mode.UNDRESS.touch;
+                        start += SWAP_OFF;
+                    }
+                }
+
+                for (List<SuitPiece> group : part) {
+                    int at = Math.max(start, freed + 4 - Mode.DRESS.touch);
+                    if (this.add(group, on, at, Mode.DRESS)) {
+                        start = at + SWAP_ON;
+                    }
                 }
             }
 
-            if (any) {
-                start += mode.every;
+            return;
+        }
+
+        for (List<SuitPiece> group : this.mode.dressing() ? Fitter.ORDER : Lists.reverse(Fitter.ORDER)) {
+            if (this.add(group, this.mode.dressing() ? on : off, start, this.mode)) {
+                start += this.mode.every;
             }
         }
+    }
+
+    private boolean add(List<SuitPiece> group, int pieces, int start, Mode how) {
+        boolean any = false;
+        for (SuitPiece piece : group) {
+            if ((pieces & piece.bit()) != 0) {
+                this.steps.add(new Step(piece, 0, start, how));
+                any = true;
+            }
+        }
+
+        return any;
+    }
+
+    /** Arms for everything that has not begun yet; the others are already on their way. */
+    public void assign(float yaw, float now) {
+        int[] busy = new int[ARMS];
+        for (int i = 0; i < this.steps.size(); i++) {
+            Step step = this.steps.get(i);
+            int arm = step.start() <= now ? step.arm() : nearestFree(busy, step.start(), side(step.piece(), yaw));
+            busy[arm] = step.start() + step.mode().end;
+            this.steps.set(i, new Step(step.piece(), arm, step.start(), step.mode()));
+        }
+    }
+
+    public byte[] arms() {
+        byte[] arms = new byte[this.steps.size()];
+        for (int i = 0; i < arms.length; i++) {
+            arms[i] = (byte)this.steps.get(i).arm();
+        }
+
+        return arms;
     }
 
     private static int nearestFree(int[] busy, int start, Vec3 side) {
@@ -116,10 +185,10 @@ public final class DressingPlan {
 
     /** When the last screw is in: the pilot is free to go. */
     public int workEnd() {
-        return this.steps.isEmpty() ? 0 : this.steps.get(this.steps.size() - 1).start() + this.mode.release;
+        return this.steps.stream().mapToInt(step -> step.start() + step.mode().release).max().orElse(0);
     }
 
     public int end() {
-        return this.steps.isEmpty() ? 0 : this.steps.get(this.steps.size() - 1).start() + this.mode.end;
+        return this.steps.stream().mapToInt(step -> step.start() + step.mode().end).max().orElse(0);
     }
 }
