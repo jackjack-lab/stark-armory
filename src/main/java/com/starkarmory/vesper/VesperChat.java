@@ -74,6 +74,7 @@ public final class VesperChat {
     private static final Pattern LEAVE = words("esco", "uscire", "fammi uscire", "lasciami uscire", "step out", "let me out", "get me out");
     private static final Pattern DEFEND = words("dife[ns]\\w*", "protegg\\w*", "guardia", "defend\\w*", "protect\\w*", "guard");
     private static final Pattern FOLLOW = words("segu\\w*", "scort\\w*", "follow\\w*", "escort");
+    private static final Pattern STAY = words("resta\\w*", "rimani\\w*", "rimang\\w*", "ferm\\w*", "stai li", "aspetta\\w*", "stay", "wait", "hold");
     private static final Pattern HERE = words("torna da me", "torna qui", "vieni\\w*", "come here", "come to me", "come back to me");
     private static final Pattern HOME = words("casa", "home", "torna\\w*", "rientr\\w*", "rimanda\\w*", "riponi", "teca", "teche", "return", "go back");
     private static final Pattern CALL = words(
@@ -268,6 +269,8 @@ public final class VesperChat {
             } else {
                 SentryOrders.give(player, defend ? SentryOrders.Order.GUARD : SentryOrders.Order.FOLLOW);
             }
+        } else if (has(STAY, text) && wanted.named()) {
+            give(player, Order.STAY, wanted, record -> record.state() == ArmoryState.SHELL, null);
         } else if (has(HOME, text) && !has(HERE, text)) {
             home(player, wanted);
         } else if (has(CALL, text) || has(HERE, text) || wanted.named()) {

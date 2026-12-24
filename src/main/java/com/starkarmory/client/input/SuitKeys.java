@@ -1,5 +1,6 @@
 package com.starkarmory.client.input;
 
+import net.minecraftforge.client.settings.KeyModifier;
 import net.minecraftforge.client.settings.IKeyConflictContext;
 import com.starkarmory.client.flight.FreeFlight;
 import com.mojang.blaze3d.platform.InputConstants.Type;
@@ -40,6 +41,8 @@ public final class SuitKeys {
     };
     public static final KeyMapping NANO_WHEEL = new KeyMapping("key.starkarmory.nano_wheel", SHARED, Type.KEYSYM, 88, CATEGORY);
     public static final KeyMapping GLASSES = new KeyMapping("key.starkarmory.glasses", SHARED, Type.KEYSYM, 88, CATEGORY);
+    /** With CTRL, like the wheel that scrolls the list. */
+    public static final KeyMapping GLASSES_ORDERS = new KeyMapping("key.starkarmory.glasses_orders", KeyConflictContext.IN_GAME, KeyModifier.CONTROL, Type.KEYSYM, 257, CATEGORY);
     public static final KeyMapping RECALL = key("recall", 66);
     public static final KeyMapping LEAVE_SUIT = key("leave_suit", 78);
 
@@ -62,6 +65,7 @@ public final class SuitKeys {
         event.register(WHEEL);
         event.register(NANO_WHEEL);
         event.register(GLASSES);
+        event.register(GLASSES_ORDERS);
         event.register(RECALL);
         event.register(LEAVE_SUIT);
         event.register(FREE_FLIGHT);

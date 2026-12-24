@@ -61,7 +61,9 @@ public final class VesperOrders {
         /** The self-destruct button went down. */
         ARM,
         DESTRUCT,
-        PLATFORM;
+        PLATFORM,
+        /** Stops where it is and does nothing. */
+        STAY;
 
         private static final Order[] VALUES = values();
 
@@ -155,6 +157,7 @@ public final class VesperOrders {
                 case HOME -> home(player, record);
                 case FOLLOW -> post(player, record, done, true);
                 case DEFEND -> post(player, record, done, false);
+                case STAY -> stay(player, record);
                 default -> destruct(player, record, done);
             };
             if (DONE.equals(result)) {
@@ -173,6 +176,7 @@ public final class VesperOrders {
                 case HOME -> Vesper.Line.HOME;
                 case FOLLOW -> Vesper.Line.FOLLOW;
                 case DEFEND -> Vesper.Line.DEFEND;
+                case STAY -> Vesper.Line.STAY;
                 default -> Vesper.Line.DESTRUCT;
             };
             Vesper.remark(player, line, done);
@@ -392,6 +396,28 @@ public final class VesperOrders {
             shell.guard(player.position().add(ring(index + 1)));
         }
 
+        return DONE;
+    }
+
+    private static String stay(ServerPlayer player, ArmoryRecord record) {
+        if (record.state() == ArmoryState.WORN && record.heldBy(player.getUUID())) {
+            return "message.starkarmory.suit_already_worn";
+        }
+
+        if (DeliveryManager.isBusy(record.id())) {
+            return "message.starkarmory.suit_on_its_way";
+        }
+
+        if (record.state() == ArmoryState.HALL || record.state() == ArmoryState.PLATFORM) {
+            return "message.starkarmory.vesper_not_out";
+        }
+
+        SuitShellEntity shell = Deploy.find(player, record);
+        if (shell == null || !Deploy.free(shell)) {
+            return unreachable(record);
+        }
+
+        shell.stand();
         return DONE;
     }
 

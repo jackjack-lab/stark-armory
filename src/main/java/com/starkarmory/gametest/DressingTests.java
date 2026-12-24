@@ -166,7 +166,7 @@ public final class DressingTests {
     }
 
     /** Walked over twice, once to put the suit on and once to take it off, from the moment of stepping on. */
-    @GameTest(template = "empty", timeoutTicks = 500, batch = "rowspeed")
+    @GameTest(template = "empty", timeoutTicks = 500, batch = "row")
     public static void aRowDressesAsFastAsItUndresses(GameTestHelper helper) {
         DressingPlatformBlockEntity[] row = new DressingPlatformBlockEntity[5];
         for (int i = 0; i < row.length; i++) {

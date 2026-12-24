@@ -514,12 +514,22 @@ public final class VisualCheck {
         shoot(118, "glasses_visor_left");
         server(119, VisualCheck::strip);
         shoot(140, "glasses_left");
-        at(142, () -> {
+        at(141, () -> {
             com.starkarmory.config.ClientConfig.SUIT_LIST_LEFT.set(false);
+            com.starkarmory.client.glasses.GlassesConsole.confirm();
+            com.starkarmory.client.glasses.GlassesConsole.scroll(2);
+        });
+        shoot(152, "glasses_actions");
+        // The third line is "follow me".
+        at(154, com.starkarmory.client.glasses.GlassesConsole::confirm);
+        at(170, () -> com.mojang.logging.LogUtils.getLogger().info("GLASSES menu {} suit {}", com.starkarmory.client.glasses.GlassesConsole.menu().open(), com.starkarmory.client.glasses.GlassesConsole.selected().state()));
+        at(172, () -> com.starkarmory.client.glasses.GlassesConsole.scroll(4));
+        shoot(182, "glasses_end");
+        at(186, () -> {
             MC.setScreen(new com.starkarmory.client.screen.OptionsScreen(null));
             shot = "glasses_options";
         });
-        at(150, () -> {
+        at(190, () -> {
             var icon = MC.getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS).apply(com.starkarmory.StarkArmory.id("slot/empty_glasses_slot"));
             com.mojang.logging.LogUtils.getLogger().info("slot icon: {}", icon.contents().name());
         });

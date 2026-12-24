@@ -145,10 +145,11 @@ public class VesperScreen extends Screen {
 
         int x = this.left + VIEW_LEFT;
         int y = this.top + 117;
-        this.order(Order.CALL, x, y, false);
-        this.order(Order.HOME, x + 72, y, false);
-        this.order(Order.FOLLOW, x, y + 16, true);
-        this.order(Order.DEFEND, x + 72, y + 16, true);
+        this.order(Order.CALL, x, y, 70, false);
+        this.order(Order.HOME, x + 72, y, 70, false);
+        this.order(Order.FOLLOW, x, y + 16, 46, true);
+        this.order(Order.DEFEND, x + 48, y + 16, 46, true);
+        this.order(Order.STAY, x + 96, y + 16, 46, false);
         this.orders.add(this.addRenderableWidget(this.button("platform", x, y + 32, 142, button -> this.send(Order.PLATFORM, null))));
         this.orders.add(this.addRenderableWidget(this.button("send", x, y + 48, 60, button -> {
             this.choosingFriend = true;
@@ -169,8 +170,8 @@ public class VesperScreen extends Screen {
             .build();
     }
 
-    private void order(Order order, int x, int y, boolean needsMind) {
-        Button button = this.addRenderableWidget(this.button(order.name().toLowerCase(java.util.Locale.ROOT), x, y, 70, pressed -> this.send(order, null)));
+    private void order(Order order, int x, int y, int width, boolean needsMind) {
+        Button button = this.addRenderableWidget(this.button(order.name().toLowerCase(java.util.Locale.ROOT), x, y, width, pressed -> this.send(order, null)));
         this.orders.add(button);
         if (needsMind) {
             this.alone.add(button);

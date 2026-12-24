@@ -1196,5 +1196,16 @@
   "screen.starkarmory.suit_wheel.hint_hide": "Right-click a suit: take it off the wheel",
   "screen.starkarmory.suit_wheel.page": "Page %s of %s, mouse wheel",
   "screen.starkarmory.carousel.name": "Type a name for the carousel",
-  "screen.starkarmory.carousel.name.hint": "The name shows on the suit wheel. It is saved when you close"
+  "screen.starkarmory.carousel.name.hint": "The name shows on the suit wheel. It is saved when you close",
+  "key.starkarmory.glasses_orders": "Glasses: actions for the chosen suit / confirm",
+  "screen.starkarmory.suit_orders.stay": "Stay there",
+  "screen.starkarmory.suit_orders.back": "Back to the list",
+  "hud.starkarmory.glasses.orders": "%s: actions",
+  "hud.starkarmory.glasses.confirm": "%s: confirm",
+  "screen.starkarmory.vesper.stay": "Stay",
+  "screen.starkarmory.vesper.stay.tooltip": "Stops where it is and does not fight",
+  "message.starkarmory.vesper_not_out": "It is in its place: call it first",
+  "vesper.starkarmory.stay.1": "Standing still: %s. They make fine coat racks.",
+  "vesper.starkarmory.stay.2": "Waiting: %s. Not a bolt is moving.",
+  "vesper.starkarmory.stay.3": "Staying put: %s. Do remember where you left them."
 }

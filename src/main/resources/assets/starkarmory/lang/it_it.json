@@ -1196,5 +1196,16 @@
   "screen.starkarmory.suit_wheel.hint_hide": "Tasto destro su un'armatura: toglila dalla ruota",
   "screen.starkarmory.suit_wheel.page": "Pagina %s di %s, rotella del mouse",
   "screen.starkarmory.carousel.name": "Scrivi un nome per la giostra",
-  "screen.starkarmory.carousel.name.hint": "Il nome compare nella ruota delle armature. Si salva quando chiudi"
+  "screen.starkarmory.carousel.name.hint": "Il nome compare nella ruota delle armature. Si salva quando chiudi",
+  "key.starkarmory.glasses_orders": "Occhiali: azioni dell'armatura scelta / conferma",
+  "screen.starkarmory.suit_orders.stay": "Resta sul posto",
+  "screen.starkarmory.suit_orders.back": "Torna all'elenco",
+  "hud.starkarmory.glasses.orders": "%s: azioni",
+  "hud.starkarmory.glasses.confirm": "%s: conferma",
+  "screen.starkarmory.vesper.stay": "Resta",
+  "screen.starkarmory.vesper.stay.tooltip": "Si ferma dov'è e non combatte",
+  "message.starkarmory.vesper_not_out": "È al suo posto: prima chiamala",
+  "vesper.starkarmory.stay.1": "Ferme sul posto: %s. Ottime come attaccapanni.",
+  "vesper.starkarmory.stay.2": "In attesa: %s. Non un bullone si muove.",
+  "vesper.starkarmory.stay.3": "Restano lì: %s. Ricordati dove le hai lasciate."
 }

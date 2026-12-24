@@ -1,5 +1,15 @@
 # Versioni
 
+## 1.6 (24/12/2026)
+
+**Occhiali**
+- L'ologramma mostra l'armatura com'è davvero, con i suoi colori e i suoi dettagli, ed è più grande.
+- L'elenco mostra tre nomi interi. Un nome a metà sopra o sotto indica che continua.
+- CTRL + Invio: al posto dell'elenco compaiono le azioni per l'armatura scelta. CTRL + rotella le scorre, CTRL + Invio conferma. Il tasto si cambia dalle opzioni.
+
+**Ordini**
+- Nuovo ordine "Resta sul posto": l'armatura si ferma dov'è e non combatte. Si dà da occhiali, tablet, tavolo olografico e chat.
+
 ## 1.5 (24/12/2026)
 
 **Piattaforma di vestizione**

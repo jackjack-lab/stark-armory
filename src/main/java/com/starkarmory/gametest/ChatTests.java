@@ -159,6 +159,7 @@ public final class ChatTests {
         check(one.heard("JARVIS") && one.heard("vesper.starkarmory.follow."), "no answer: " + one.heard);
         check(two.heard.isEmpty(), "the other player heard " + two.heard);
         check(mode(one, first) == ShellMode.LEGION, "does not follow: " + first.state());
+        check(write(one, "Jarvis, mark 7 resta li") && mode(one, first) == ShellMode.STANDING, "does not stay: " + one.heard);
         check(second.state() == ArmoryState.HALL, "the suit of another player left");
         check(write(two, "friday difendi con la mark 7") && mode(two, second) == ShellMode.SENTRY, "the chosen name does not work: " + two.heard);
         check(two.heard("Friday") && !two.heard("JARVIS"), "wrong name in the answer: " + two.heard);

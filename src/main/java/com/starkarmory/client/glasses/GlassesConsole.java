@@ -1,5 +1,7 @@
 package com.starkarmory.client.glasses;
 
+import com.starkarmory.client.input.SuitKeys;
+import com.starkarmory.gadget.GlassesMenu;
 import com.starkarmory.armory.ArmoryEntry;
 import com.starkarmory.armory.ArmoryState;
 import com.starkarmory.client.armory.ClientArmory;
@@ -31,16 +33,30 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import org.jetbrains.annotations.Nullable;
 
-/** What the glasses do with the mouse: CTRL and the wheel choose a suit, the middle button calls it or, held, opens the orders. */
+/**
+ * What the glasses do with the hands: CTRL and the wheel choose a suit, CTRL and Enter put its orders in place of the list, the middle
+ * button calls it or, held, opens the orders around the pointer.
+ */
 @EventBusSubscriber(modid = "starkarmory", value = Dist.CLIENT)
 public final class GlassesConsole {
     private static final int HOLD_TICKS = 6;
     private static final float UNFOLD = 1.0F / 8.0F;
+    private static final float ASK = 1.0F / 6.0F;
     @Nullable
     private static UUID chosen;
     private static int pressed;
     private static float open;
     private static float opened;
+    public static final int NAMES = 3;
+    private static final GlassesMenu MENU = new GlassesMenu();
+    /** Whose orders are shown. */
+    @Nullable
+    private static UUID asked;
+    private static float asking;
+    private static float askingBefore;
+    /** The first name in sight, on its way to where it should be. */
+    private static float first;
+    private static float firstBefore;
 
     private GlassesConsole() {
     }
@@ -73,6 +89,36 @@ public final class GlassesConsole {
         return Mth.lerp(partialTick, opened, open);
     }
 
+    public static GlassesMenu menu() {
+        return MENU;
+    }
+
+    /** From the list, 0, to the orders, 1. */
+    public static float asking(float partialTick) {
+        return Mth.lerp(partialTick, askingBefore, asking);
+    }
+
+    public static float first(float partialTick) {
+        return Mth.lerp(partialTick, firstBefore, first);
+    }
+
+    /** Opens the orders of the chosen suit; the second time gives the marked one. */
+    public static void confirm() {
+        ArmoryEntry suit = selected();
+        if (suit == null) {
+            order(Order.CALL);
+            return;
+        }
+
+        asked = suit.id();
+        Order order = MENU.confirm();
+        if (order != null) {
+            order(order);
+        }
+
+        beep(MENU.open() ? 1.3F : 1.0F);
+    }
+
     /** The same order a tablet would give; the server checks it the same way. */
     public static void order(Order order) {
         ArmoryEntry suit = selected();
@@ -94,6 +140,27 @@ public final class GlassesConsole {
         boolean active = active();
         opened = open;
         open = Mth.clamp(open + (active ? UNFOLD : -UNFOLD), 0.0F, 1.0F);
+        ArmoryEntry suit = active ? selected() : null;
+        if (suit == null || !suit.id().equals(asked)) {
+            MENU.close();
+        }
+
+        askingBefore = asking;
+        asking = Mth.clamp(asking + (MENU.open() ? ASK : -ASK), 0.0F, 1.0F);
+        firstBefore = first;
+        if (suit != null) {
+            List<ArmoryEntry> suits = suits();
+            int wanted = SuitChoice.first(suits.indexOf(suit), suits.size(), NAMES);
+            first = Math.abs(wanted - first) < 0.02F ? wanted : Mth.lerp(0.5F, first, wanted);
+        }
+
+        while (SuitKeys.GLASSES_ORDERS.consumeClick()) {
+            if (active && mc.screen == null && !LocalFlightController.boosting()) {
+                LocalFlightController.cancelCountdown();
+                confirm();
+            }
+        }
+
         if (!active || mc.screen != null) {
             pressed = 0;
             return;
@@ -133,10 +200,19 @@ public final class GlassesConsole {
     }
 
     public static void scroll(int steps) {
+        if (MENU.scroll(steps)) {
+            beep(1.6F);
+            return;
+        }
+
         UUID before = chosen;
         chosen = SuitChoice.next(suits().stream().map(ArmoryEntry::id).toList(), chosen, steps);
         if (chosen != null && !chosen.equals(before)) {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.HUD_BEEP.get(), 1.6F, 0.2F));
+            beep(1.6F);
         }
+    }
+
+    private static void beep(float pitch) {
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.HUD_BEEP.get(), pitch, 0.2F));
     }
 }

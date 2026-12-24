@@ -1,5 +1,10 @@
 package com.starkarmory.client.hud;
 
+import org.jetbrains.annotations.Nullable;
+import java.util.Locale;
+import com.starkarmory.vesper.VesperOrders.Order;
+import com.starkarmory.client.input.SuitKeys;
+import com.starkarmory.gadget.GlassesMenu;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.starkarmory.armory.ArmoryEntry;
 import com.starkarmory.armory.ArmoryState;
@@ -29,11 +34,12 @@ import net.minecraftforge.client.gui.overlay.ForgeGui;
 
 /** What the glasses write in the air: the suits one can call, the chosen one as a hologram, the reactor. Under a closed helmet its visor shows the list. */
 public final class GlassesHud {
-    private static final int ROWS = 7;
-    private static final int ROW = 10;
-    private static final int WIDEST = 134;
-    private static final int HOLO_WIDTH = 44;
-    private static final int HOLO_HEIGHT = 54;
+    private static final int ROW = 12;
+    private static final int ORDER_ROW = 11;
+    /** What is seen of the names before and after the whole ones. */
+    private static final int HALF = ROW / 2;
+    private static final int HOLO_WIDTH = 58;
+    private static final int HOLO_HEIGHT = 72;
 
     private GlassesHud() {
     }
@@ -80,10 +86,19 @@ public final class GlassesHud {
             boolean left = ClientConfig.SUIT_LIST_LEFT.get();
             // A visor has its own things along the edges: the list stands beside them.
             int margin = !visor ? 8 : left ? 78 : 24;
-            int wide = Math.min(WIDEST, 8 + suits.stream().mapToInt(suit -> mc.font.width(name(suit))).max().orElse(0));
-            list(graphics, mc.font, suits, chosen, left ? margin : w - margin - wide, h / 2 - 36, wide, left, color, open);
+            // Not as far as what is written beside the crosshair.
+            int wide = Math.min(w * 3 / 10, 12 + suits.stream().mapToInt(suit -> mc.font.width(name(suit))).max().orElse(0));
+            int x = left ? margin : w - margin - wide;
+            float asking = GlassesConsole.asking(partialTick);
+            int top = h / 2 - 22;
+            if (asking < 0.5F) {
+                list(graphics, mc.font, suits, chosen, x, top, wide, left, color, open * (1.0F - asking * 2.0F), scale, partialTick);
+            } else {
+                orders(graphics, mc.font, chosen, x, top, wide, left, color, open * (asking * 2.0F - 1.0F));
+            }
+
             boolean effects = !left && player.getActiveEffects().stream().anyMatch(MobEffectInstance::showIcon);
-            chosen(graphics, mc.font, player, chosen, w, visor && left ? 32 : effects ? 26 : 6, left, color, open, partialTick, effects ? 0.6F : 1.0F);
+            chosen(graphics, mc.font, player, chosen, w, visor && left ? 32 : effects ? 26 : 6, left, color, open, partialTick, effects ? 0.6F : visor && left ? 0.75F : 1.0F);
         }
 
         graphics.pose().popPose();
@@ -124,38 +139,101 @@ public final class GlassesHud {
         return Component.translatable(ModSuits.byId(entry.suitId()).translationKey()).getString();
     }
 
-    /** Names only. */
-    private static void list(GuiGraphics graphics, Font font, List<ArmoryEntry> suits, ArmoryEntry chosen, int x, int y, int wide, boolean left, int color, float open) {
+    /** Three names, and half of the one before and of the one after: there is more that way. */
+    private static void list(
+        GuiGraphics graphics, Font font, List<ArmoryEntry> suits, ArmoryEntry chosen, int x, int y, int wide, boolean left, int color, float open, float scale, float partialTick
+    ) {
+        int shown = Math.min(GlassesConsole.NAMES, suits.size());
         int at = suits.indexOf(chosen);
-        int first = Mth.clamp(at - ROWS / 2, 0, Math.max(0, suits.size() - ROWS));
-        for (int i = 0; i < ROWS && first + i < suits.size(); i++) {
-            boolean picked = first + i == at;
-            // One line after the other.
-            float shown = Mth.clamp(open * 2.0F - (float)i / ROWS, 0.0F, 1.0F);
-            int alpha = Math.round((picked ? 255.0F : 200.0F - 32.0F * Math.min(4, Math.abs(first + i - at))) * shown);
-            if (alpha < 8) {
-                continue;
-            }
-
-            String name = font.plainSubstrByWidth(name(suits.get(first + i)), wide - 8);
-            int row = y + i * ROW;
-            int slide = Math.round((1.0F - shown) * 14.0F) * (left ? -1 : 1);
-            if (picked) {
-                int far = Math.round(wide * shown);
-                graphics.fill(left ? x : x + wide - far, row - 1, left ? x + far : x + wide, row + 9, HudWidgets.argb(color, 46));
-                graphics.fill(left ? x : x + wide - 2, row - 1, left ? x + 2 : x + wide, row + 9, HudWidgets.argb(color, 230));
-            }
-
-            graphics.drawString(font, name, slide + (left ? x + 6 : x + wide - 6 - font.width(name)), row, HudWidgets.argb(picked ? 0xFFFFFF : color, alpha), true);
+        float first = Mth.clamp(GlassesConsole.first(partialTick), 0.0F, suits.size() - shown);
+        int slide = Math.round((1.0F - open) * 14.0F) * (left ? -1 : 1);
+        int bottom = y + shown * ROW;
+        // The window knows nothing of the size of the display.
+        graphics.enableScissor(
+            Mth.floor((x - 16) * scale), Mth.floor((y - HALF) * scale), Mth.ceil((x + wide + 16) * scale), Mth.ceil((bottom + HALF) * scale)
+        );
+        for (int i = Math.max(0, Mth.floor(first) - 1); i < suits.size() && i <= first + shown + 1.0F; i++) {
+            float row = y + (i - first) * ROW;
+            // Fades towards the halves.
+            float out = Mth.clamp(Math.max(y - row, row + ROW - bottom) / ROW, 0.0F, 1.0F);
+            line(graphics, font, name(suits.get(i)), x + slide, row, wide, ROW, left, i == at, color, open * (1.0F - 0.45F * out));
         }
 
-        if (suits.size() > ROWS) {
-            int track = ROWS * ROW;
-            int size = Math.max(6, track * ROWS / suits.size());
-            int top = y - 1 + (track - size) * first / (suits.size() - ROWS);
+        graphics.disableScissor();
+        if (suits.size() > shown) {
+            int track = shown * ROW;
+            int size = Math.max(6, track * shown / suits.size());
+            int top = y + Math.round((track - size) * first / (suits.size() - shown));
             int edge = left ? x - 3 : x + wide + 2;
             graphics.fill(edge, top, edge + 1, top + size, HudWidgets.argb(color, Math.round(150.0F * open)));
         }
+
+        hint(graphics, font, "hud.starkarmory.glasses.orders", x, bottom + HALF + 5, wide, left, color, open);
+    }
+
+    /** In place of the list, under the name of the suit; what it cannot do now is dim, and asked anyway it says why. */
+    private static void orders(GuiGraphics graphics, Font font, ArmoryEntry chosen, int x, int y, int wide, boolean left, int color, float open) {
+        int slide = Math.round((1.0F - open) * 14.0F) * (left ? -1 : 1);
+        line(graphics, font, name(chosen), x + slide, y - ROW, wide, ROW, left, false, 0xFFFFFF, open);
+        graphics.fill(x, y - 1, x + wide, y, HudWidgets.argb(color, Math.round(150.0F * open)));
+        for (int i = 0; i < GlassesMenu.LINES; i++) {
+            Order order = i < GlassesMenu.ORDERS.size() ? GlassesMenu.ORDERS.get(i) : null;
+            Component text = Component.translatable("screen.starkarmory.suit_orders." + (order == null ? "back" : order.name().toLowerCase(Locale.ROOT)));
+            line(
+                graphics, font, text.getString(), x + slide, y + 2 + i * ORDER_ROW, wide, ORDER_ROW, left, i == GlassesConsole.menu().at(), color, open * (possible(chosen, order) ? 1.0F : 0.45F)
+            );
+        }
+
+        hint(graphics, font, "hud.starkarmory.glasses.confirm", x, y + 7 + GlassesMenu.LINES * ORDER_ROW, wide, left, color, open);
+    }
+
+    private static boolean possible(ArmoryEntry suit, @Nullable Order order) {
+        if (order == null) {
+            return true;
+        }
+
+        return switch (order) {
+            case FOLLOW, DEFEND -> ModSuits.byId(suit.suitId()).sentry();
+            case STAY -> suit.state() == ArmoryState.SHELL;
+            case HOME -> suit.state() != ArmoryState.HALL;
+            default -> true;
+        };
+    }
+
+    /** One line of either; a name too long for it is written smaller, never cut. */
+    private static void line(GuiGraphics graphics, Font font, String text, int x, float y, int wide, int high, boolean left, boolean picked, int color, float open) {
+        int alpha = Math.round((picked ? 255.0F : 190.0F) * open);
+        if (alpha < 8) {
+            return;
+        }
+
+        float size = Math.min(1.0F, (wide - 12.0F) / Math.max(1, font.width(text)));
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0.0F);
+        if (picked) {
+            graphics.fill(0, 0, wide, high, HudWidgets.argb(color, Math.round(46.0F * open)));
+            graphics.fill(left ? 0 : wide - 2, 0, left ? 2 : wide, high, HudWidgets.argb(color, Math.round(230.0F * open)));
+        }
+
+        graphics.pose().translate(left ? 6.0F : wide - 6.0F - font.width(text) * size, (high - 8.0F * size) / 2.0F, 0.0F);
+        graphics.pose().scale(size, size, 1.0F);
+        graphics.drawString(font, text, 0, 0, HudWidgets.argb(picked ? 0xFFFFFF : color, alpha), true);
+        graphics.pose().popPose();
+    }
+
+    /** Which key goes on from here. */
+    private static void hint(GuiGraphics graphics, Font font, String key, int x, int y, int wide, boolean left, int color, float open) {
+        int alpha = Math.round(130.0F * open);
+        if (alpha < 8) {
+            return;
+        }
+
+        Component text = Component.translatable(key, SuitKeys.GLASSES_ORDERS.getTranslatedKeyMessage());
+        graphics.pose().pushPose();
+        graphics.pose().translate(left ? x + 6.0F : x + wide - 6.0F - font.width(text) * 0.75F, y, 0.0F);
+        graphics.pose().scale(0.75F, 0.75F, 1.0F);
+        graphics.drawString(font, text, 0, 0, HudWidgets.argb(color, alpha), true);
+        graphics.pose().popPose();
     }
 
     /** The hologram and, beside it, what there is to know. */
@@ -168,11 +246,19 @@ public final class GlassesHud {
         int half = Math.round(HOLO_WIDTH * 0.36F * open);
         graphics.fill(middle - half, feet, middle + half, feet + 1, HudWidgets.argb(color, Math.round(200.0F * open)));
         graphics.fill(middle - half / 2, feet + 2, middle + half / 2, feet + 3, HudWidgets.argb(color, Math.round(110.0F * open)));
+        int top = feet - Math.round((HOLO_HEIGHT - 4) * size * open);
+        graphics.fillGradient(middle - half, top, middle + half, feet, 0x00FFFFFF & color, HudWidgets.argb(color, Math.round(56.0F * open)));
         if (open > 0.3F) {
             float turn = (player.tickCount + partialTick) * 2.0F % 360.0F;
-            VesperScreen.drawSuit(graphics, suit, middle, feet, 26.0F * size * Mth.clamp(open * 1.4F - 0.4F, 0.05F, 1.0F), turn, 6.0F, partialTick, 0xB0000000 | 0x8FDCFF);
+            VesperScreen.drawSuit(graphics, suit, middle, feet, 35.0F * size * Mth.clamp(open * 1.4F - 0.4F, 0.05F, 1.0F), turn, 6.0F, partialTick, 0);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
+            // The beam that draws it goes up and down in front.
+            int beam = Mth.floor(Mth.lerp(0.5F - 0.5F * Mth.cos((player.tickCount + partialTick) * 0.06F), (float)top, feet - 1.0F));
+            graphics.pose().pushPose();
+            graphics.pose().translate(0.0F, 0.0F, 260.0F);
+            graphics.fill(middle - half, beam, middle + half, beam + 1, HudWidgets.argb(color, Math.round(120.0F * open)));
+            graphics.pose().popPose();
         }
 
         int alpha = Math.round(255.0F * open);

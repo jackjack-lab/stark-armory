@@ -1,5 +1,9 @@
 package com.starkarmory.gametest;
 
+import com.starkarmory.protocol.Deploy;
+import com.starkarmory.entity.SuitShellEntity;
+import com.starkarmory.entity.ShellMode;
+import com.starkarmory.gadget.GlassesMenu;
 import com.starkarmory.suit.SuitIntegrity;
 import static com.starkarmory.gametest.TestSuits.check;
 
@@ -112,5 +116,55 @@ public final class GlassesTests {
         check(SuitChoice.next(suits, suits.get(2), 1).equals(suits.get(0)) && SuitChoice.next(suits, suits.get(0), -1).equals(suits.get(2)), "does not go round");
         check(SuitChoice.next(List.of(), suits.get(0), 1) == null, "chose nothing");
         helper.succeed();
+    }
+
+    /** Three whole names: at the ends of the list there is nothing more on one side. */
+    @GameTest(template = "empty")
+    public static void theListShowsThatItGoesOn(GameTestHelper helper) {
+        int[] expected = {0, 0, 1, 2, 3, 3};
+        for (int at = 0; at < 6; at++) {
+            check(SuitChoice.first(at, 6, 3) == expected[at], "at " + at + " starts from " + SuitChoice.first(at, 6, 3));
+        }
+
+        check(SuitChoice.first(1, 2, 3) == 0 && SuitChoice.first(0, 1, 3) == 0, "a short list moves");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theOrdersTakeThePlaceOfTheList(GameTestHelper helper) {
+        GlassesMenu menu = new GlassesMenu();
+        check(!menu.open() && !menu.scroll(1), "open on its own");
+        check(menu.confirm() == null && menu.open() && menu.at() == 0, "does not open on the first order");
+        check(menu.scroll(1) && GlassesMenu.ORDERS.get(menu.at()) == Order.STAY, "does not scroll");
+        check(menu.confirm() == Order.STAY && !menu.open(), "wrong order, or still open");
+        menu.confirm();
+        check(menu.at() == 0 && menu.scroll(-1) && menu.at() == GlassesMenu.LINES - 1, "remembers the last one, or does not go round");
+        check(menu.confirm() == null && !menu.open(), "the way back gave an order");
+        menu.confirm();
+        menu.close();
+        check(!menu.open(), "does not close");
+        helper.succeed();
+    }
+
+    /** From following to standing still, wherever it is; a suit in its case is not sent out for that. */
+    @GameTest(template = "empty")
+    public static void aSuitStaysWhereItIs(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.rider(helper);
+        player.setPos(helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
+        player.setItemSlot(EquipmentSlot.HEAD, glasses());
+        TestSuits.tick(player);
+        Glasses.toggle(player);
+        ArmoryRecord record = VesperTests.stored(helper, player, "mark_7", new BlockPos(0, 1, 0));
+        List<UUID> suit = List.of(record.id());
+        check(VesperOrders.give(player, Order.STAY, suit, null) == 0 && record.state() == ArmoryState.HALL, "left its case to stay");
+        VesperOrders.give(player, Order.FOLLOW, suit, null);
+        SuitShellEntity shell = Deploy.find(player, record);
+        check(shell.mode() == ShellMode.LEGION, "does not follow");
+        Vec3 at = shell.position();
+        check(VesperOrders.give(player, Order.STAY, suit, null) == 1 && shell.mode() == ShellMode.STANDING, "does not stay: " + shell.mode());
+        helper.runAfterDelay(30L, () -> {
+            check(shell.isAlive() && shell.mode() == ShellMode.STANDING && Math.hypot(shell.getX() - at.x, shell.getZ() - at.z) < 0.5, "went on: " + shell.mode());
+            VesperTests.end(helper, player);
+        });
     }
 }

@@ -25,6 +25,7 @@ public final class SuitOrdersScreen extends Screen {
     private static final int OUTER = 92;
     private static final List<Choice> CHOICES = List.of(
         new Choice(Order.CALL, () -> new ItemStack(ModItems.RECALL_IMPLANT.get())),
+        new Choice(Order.STAY, () -> new ItemStack(Items.ARMOR_STAND)),
         new Choice(Order.FOLLOW, () -> new ItemStack(Items.LEAD)),
         new Choice(Order.DEFEND, () -> new ItemStack(Items.SHIELD)),
         new Choice(Order.PLATFORM, () -> new ItemStack(ModBlocks.DRESSING_PLATFORM.get())),
