@@ -97,7 +97,7 @@ public final class FlightControl {
     }
 
     public void tick(ServerPlayer player, SuitCapabilities caps, boolean flying, Vec3 velocity) {
-        this.regime.update(flying, velocity, player.getLookAngle());
+        this.regime.update(flying, velocity, player.getLookAngle(), this.boosting() && this.boostHeld);
         if (!this.regime.flying()) {
             // Nobody hovers upside down, whatever the client says: there is just the time to come back upright.
             this.free = false;

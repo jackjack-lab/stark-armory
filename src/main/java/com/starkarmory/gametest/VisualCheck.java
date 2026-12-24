@@ -1082,6 +1082,61 @@ public final class VisualCheck {
         shoot(222, "blocks_broken");
     }
 
+    /** The real controls in a boost: right round with the key held, then soft and tight turns. STARK_GALLERY=turn. */
+    private static void turn() {
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.serverLevel().setDayTime(3000L);
+            p.teleportTo(p.serverLevel(), 0.5, 0.0, 300.5, 0.0F, 0.0F);
+            TestSuits.wear(p, TestSuits.suit("mark_7"), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0]));
+            StarkPlayerData.get(p).orElseThrow().reactor().install(4, 1000000);
+        });
+        server(8, p -> {
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        });
+        view(12, CameraType.THIRD_PERSON_BACK, 0.0F);
+        hold(14, MC.options.keySprint, true);
+        for (int t = 120; t < 124; t++) {
+            at(t, () -> MC.player.turn(300.0, 0.0));
+        }
+
+        for (int t = 116; t < 175; t++) {
+            at(t, () -> {
+                com.starkarmory.client.flight.FlightVisuals.Entry entry = com.starkarmory.client.flight.FlightVisuals.get(MC.player);
+                com.starkarmory.StarkArmory.LOGGER.info(
+                    "TURN {} ahead {} speed {} {} {}", clock, String.format("%.1f", MC.player.getDeltaMovement().dot(MC.player.getLookAngle()) * 20.0),
+                    String.format("%.1f", MC.player.getDeltaMovement().length() * 20.0), entry.boost(), entry.state()
+                );
+            });
+        }
+
+        shoot(126, "turn_round");
+        shoot(134, "turn_push");
+        shoot(170, "turn_off");
+        at(178, () -> MC.options.setCameraType(CameraType.FIRST_PERSON));
+        turning(180, 205, 16.0, "turn_soft");
+        turning(225, 250, 60.0, "turn_tight");
+        shoot(290, "turn_level");
+        hold(292, MC.options.keySprint, false);
+        hold(293, MC.options.keyUp, true);
+        turning(330, 355, 16.0, "cruise_soft");
+        turning(375, 400, 60.0, "cruise_tight");
+        hold(402, MC.options.keyUp, false);
+        turning(470, 490, 60.0, "hover_turn");
+    }
+
+    private static void turning(int from, int to, double mouse, String name) {
+        for (int t = from; t < to; t++) {
+            at(t, () -> MC.player.turn(mouse, 0.0));
+        }
+
+        shoot(to - 5, name + "_inside");
+        at(to - 4, () -> MC.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        shoot(to - 1, name + "_outside");
+        at(to + 2, () -> MC.options.setCameraType(CameraType.FIRST_PERSON));
+    }
+
     /** Flying with some of the pieces: fire only where there is a nozzle. STARK_GALLERY=partial. */
     private static void partial() {
         com.starkarmory.recall.SuitPiece[][] sets = {
@@ -1261,6 +1316,11 @@ public final class VisualCheck {
 
         if ("boost".equals(wanted)) {
             boost();
+            return;
+        }
+
+        if ("turn".equals(wanted)) {
+            turn();
             return;
         }
 

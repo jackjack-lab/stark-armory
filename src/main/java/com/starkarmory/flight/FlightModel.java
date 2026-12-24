@@ -19,6 +19,9 @@ public final class FlightModel {
     private static final double FOLLOW = 0.3;
     /** How slowly the speed won in a dive goes away. */
     private static final double OVERSPEED = 0.02;
+    /** Agility from which a suit counts as one of the heaviest, and as one of the quickest. */
+    private static final double HEAVY_AGILITY = 0.55;
+    private static final double QUICK_AGILITY = 1.4;
 
     private FlightModel() {
     }
@@ -72,6 +75,30 @@ public final class FlightModel {
         }
 
         return path.scale(Mth.clamp(speed, 0.0, Math.max(top, velocity.length() * 0.97) * CommonConfig.DIVE_SPEED.get()));
+    }
+
+    /**
+     * One tick of boost. The thrust is always where the pilot looks: the speed along the sight grows towards the top one, the speed
+     * across it fades, and what still goes the other way is pushed back harder. Turning right round is one curve: slower, round, off again.
+     */
+    public static Vec3 boost(Vec3 velocity, Vec3 nose, double top, double agility) {
+        double quick = Mth.clamp((agility - HEAVY_AGILITY) / (QUICK_AGILITY - HEAVY_AGILITY), 0.0, 1.0);
+        double counter = CommonConfig.BOOST_COUNTER.get();
+        // From full speed one way to nine tenths of it the other way in the ticks of the config: first the stop, then the new start.
+        double push = (1.0 / counter + Math.log(10.0)) / Mth.lerp(quick, CommonConfig.BOOST_TURN_HEAVY.get(), CommonConfig.BOOST_TURN_AGILE.get());
+        double along = velocity.dot(nose);
+        Vec3 across = velocity.subtract(nose.scale(along)).scale(1.0 - Mth.lerp(quick, CommonConfig.BOOST_SLIP_HEAVY.get(), CommonConfig.BOOST_SLIP_AGILE.get()));
+        if (along < 0.0) {
+            along = Math.min(along + counter * push * top, push * top);
+        } else {
+            along += (top - along) * (along < top ? Math.min(1.0, push) : OVERSPEED);
+        }
+
+        along -= CommonConfig.DIVE_PULL.get() * nose.y;
+        Vec3 next = nose.scale(along).add(across);
+        // The limit shortens the speed as a whole: the new direction stays.
+        double most = Math.max(top * CommonConfig.DIVE_SPEED.get(), velocity.length() * 0.97);
+        return next.lengthSqr() > most * most ? next.normalize().scale(most) : next;
     }
 
     private static Vec3 turned(Vec3 path, Vec3 nose, double angle, double turn) {

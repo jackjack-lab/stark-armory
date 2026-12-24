@@ -352,6 +352,78 @@ public final class FlightTests {
         helper.succeed();
     }
 
+    /** Turning right round with the boost held, for every suit: in time, without ever stopping the boost or losing the top speed. */
+    @GameTest(template = "empty")
+    public static void boostTurnsRightRound(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.player(helper);
+        int agile = CommonConfig.BOOST_TURN_AGILE.get();
+        int heavy = CommonConfig.BOOST_TURN_HEAVY.get();
+        int least = 1000;
+        int most = 0;
+        for (SuitDefinition suit : ModSuits.all()) {
+            if (suit.mech() || !suit.stats().canFly()) {
+                continue;
+            }
+
+            TestSuits.wear(player, suit, SuitPiece.BODY.toArray(new SuitPiece[0]));
+            SuitCapabilities caps = SuitCapabilities.of(player);
+            boolean fins = Stabilizers.has(suit);
+            double top = FlightModel.boostSpeed(player, caps, fins);
+            double agility = FlightModel.agility(player, caps, fins);
+            for (Vec3 back : new Vec3[]{new Vec3(-1.0, 0.0, 0.0), new Vec3(-1.0, 0.0, 0.05).normalize()}) {
+                Vec3 velocity = new Vec3(top, 0.0, 0.0);
+                int ticks = 0;
+                double before = velocity.dot(back);
+                while (velocity.dot(back) < top * 0.9 && ticks < 400) {
+                    velocity = FlightModel.boost(velocity, back, top, agility);
+                    check(velocity.dot(back) > before, suit.id() + " stops pushing on tick " + ticks);
+                    before = velocity.dot(back);
+                    ticks++;
+                }
+
+                check(ticks >= agile - 2 && ticks <= heavy + 3, suit.id() + " turned round in " + ticks + " ticks");
+                least = Math.min(least, ticks);
+                most = Math.max(most, ticks);
+                for (int i = 0; i < 200; i++) {
+                    velocity = FlightModel.boost(velocity, back, top, agility);
+                }
+
+                check(velocity.dot(back) > top * 0.99 && velocity.length() < top * 1.01, suit.id() + " ends at " + velocity.length() + " of " + top);
+            }
+        }
+
+        com.starkarmory.StarkArmory.LOGGER.info("BOOST TURN from {} to {} ticks", least, most);
+        check(least < agile + 4 && most > heavy - 12, "quick and heavy suits turn alike: " + least + " and " + most);
+        player.discard();
+        helper.succeed();
+    }
+
+    /** The server sees the pilot come to a stop and go back: the boost goes on, with no second countdown. */
+    @GameTest(template = "empty")
+    public static void turningKeepsTheBoost(GameTestHelper helper) {
+        Pilot pilot = new Pilot(helper, "mark_7");
+        FlightControl flight = pilot.data.flight();
+        pilot.player.setYRot(0.0F);
+        pilot.player.setXRot(0.0F);
+        flight.holdBoost(true);
+        pilot.tick(CommonConfig.BOOST_CHARGE_TICKS.get() + 1, new Vec3(0.0, 0.0, 0.8));
+        SuitCapabilities caps = SuitCapabilities.of(pilot.player);
+        double top = FlightModel.boostSpeed(pilot.player, caps, flight.stabilized());
+        double agility = FlightModel.agility(pilot.player, caps, flight.stabilized());
+        Vec3 velocity = new Vec3(0.0, 0.0, top);
+        pilot.tick(3, velocity);
+        pilot.player.setYRot(180.0F);
+        for (int i = 0; i < 40; i++) {
+            velocity = FlightModel.boost(velocity, pilot.player.getLookAngle(), top, agility);
+            pilot.tick(1, velocity);
+            check(flight.boosting() && flight.cruising() && pilot.data.lastFlightState() == FlightState.BOOST, "tick " + i + ": " + flight.boost() + ", " + pilot.data.lastFlightState());
+        }
+
+        check(velocity.z < -top * 0.9, "still not going back: " + velocity);
+        pilot.player.discard();
+        helper.succeed();
+    }
+
     private FlightTests() {
     }
 }

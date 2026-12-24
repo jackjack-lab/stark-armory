@@ -13,8 +13,15 @@ public final class FlightRegime {
 
     /** velocity: blocks per tick. A suit that climbs or slides sideways is still hovering: only going forward is flying. */
     public void update(boolean airborne, Vec3 velocity, Vec3 look) {
+        this.update(airborne, velocity, look, false);
+    }
+
+    /** boosting: turning round in a boost goes through standing still, and is flying all the same. */
+    public void update(boolean airborne, Vec3 velocity, Vec3 look, boolean boosting) {
         if (!airborne) {
             this.flying = false;
+        } else if (this.flying && boosting) {
+            this.flying = true;
         } else if (this.flying) {
             this.flying = velocity.length() * 20.0 >= CommonConfig.HOVER_BELOW.get();
         } else {

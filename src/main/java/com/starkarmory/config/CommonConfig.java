@@ -110,6 +110,11 @@ public final class CommonConfig {
     public static final IntValue BOOST_CHARGE_TICKS;
     public static final DoubleValue BOOST_COST;
     public static final DoubleValue BOOST_MAX_SPEED;
+    public static final IntValue BOOST_TURN_AGILE;
+    public static final IntValue BOOST_TURN_HEAVY;
+    public static final DoubleValue BOOST_SLIP_AGILE;
+    public static final DoubleValue BOOST_SLIP_HEAVY;
+    public static final DoubleValue BOOST_COUNTER;
     public static final DoubleValue HOVER_BELOW;
     public static final DoubleValue FLIGHT_ABOVE;
     public static final IntValue GLIDE_TICKS;
@@ -232,6 +237,11 @@ public final class CommonConfig {
         BOOST_CHARGE_TICKS = b.comment("Ticks the sprint key has to be held in flight before the boost starts").defineInRange("boostChargeTicks", 60, 1, 600);
         BOOST_COST = b.comment("Energy multiplier of the boost, on top of the boost_factor of the suit").defineInRange("boostCost", 2.0, 0.0, 100.0);
         BOOST_MAX_SPEED = b.comment("Blocks per second no boost goes beyond").defineInRange("boostMaxSpeed", 90.0, 5.0, 180.0);
+        BOOST_TURN_AGILE = b.comment("Ticks the quickest suits take to turn right round in a boost, back to nine tenths of the speed").defineInRange("boostTurnAgile", 24, 4, 400);
+        BOOST_TURN_HEAVY = b.comment("The same for the heaviest suits").defineInRange("boostTurnHeavy", 50, 4, 400);
+        BOOST_SLIP_AGILE = b.comment("Share of the sideways speed the quickest suits lose each tick in a boost").defineInRange("boostSlipAgile", 0.2, 0.01, 1.0);
+        BOOST_SLIP_HEAVY = b.comment("The same for the heaviest suits").defineInRange("boostSlipHeavy", 0.12, 0.01, 1.0);
+        BOOST_COUNTER = b.comment("How much stronger the thrust is while a boosting suit still moves backwards").defineInRange("boostCounter", 3.0, 1.0, 20.0);
         HOVER_BELOW = b.comment("Blocks per second under which a flying suit goes back to hovering, upright").defineInRange("hoverBelow", 7.0, 1.0, 60.0);
         FLIGHT_ABOVE = b.comment("Forward speed, in blocks per second, over which a hovering suit starts to fly like a plane").defineInRange("flightAbove", 10.0, 1.0, 60.0);
         GLIDE_TICKS = b.comment("Ticks a suit without thrust glides from full speed to hovering").defineInRange("glideTicks", 60, 5, 1200);

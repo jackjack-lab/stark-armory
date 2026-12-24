@@ -70,10 +70,17 @@ public final class LocalFlightController {
             lastPosition = player.position();
             // The sidestep of a roll lies on top of the flight: it leaves no speed behind.
             current = current.subtract(rollMoved);
-            REGIME.update(true, current, player.getLookAngle());
+            boolean boosted = boosting(player) && player.input.forwardImpulse >= 0.0F;
+            REGIME.update(true, current, player.getLookAngle(), boosted);
             boolean ramming = player.hasEffect(ModEffects.BOOST_RUN.get());
             Vec3 next;
-            if (REGIME.flying() && !ramming && player.getY() <= FlightModifiers.maxAltitude(player, suit.stats())) {
+            boolean tooHigh = player.getY() > FlightModifiers.maxAltitude(player, suit.stats());
+            if (boosted && !ramming && !tooHigh) {
+                thrust = 1.0;
+                next = FlightModel.boost(
+                    current, nose(player), FlightModel.boostSpeed(player, caps, stabilized(player)), FlightModel.agility(player, caps, stabilized(player))
+                );
+            } else if (REGIME.flying() && !ramming && !tooHigh) {
                 next = cruise(player, caps, current);
             } else {
                 thrust = Math.max(0.0, player.input.forwardImpulse);
@@ -103,13 +110,7 @@ public final class LocalFlightController {
         boolean brake = input.forwardImpulse < 0.0F;
         boolean push = !brake && (boosting || input.forwardImpulse > 0.0F || FlightModifiers.cruise(player));
         thrust = brake ? 0.0 : Mth.clamp(thrust + (push ? THROTTLE : -2.0 * THROTTLE), 0.0, 1.0);
-        Vec3 nose = player.getLookAngle();
-        double vertical = (input.jumping ? 1 : 0) - (input.shiftKeyDown ? 1 : 0);
-        if (vertical != 0.0) {
-            Vec3 up = FreeFlight.active() ? new Vec3(FreeFlight.attitude(1.0F).up()) : new Vec3(0.0, 1.0, 0.0);
-            nose = nose.add(up.scale(vertical * FlightTuning.VERTICAL)).normalize();
-        }
-
+        Vec3 nose = nose(player);
         double agility = FlightModel.agility(player, caps, stabilized(player));
         double acceleration = caps.suit().stats().acceleration();
         if (boosting) {
@@ -119,6 +120,18 @@ public final class LocalFlightController {
 
         double top = boosting ? FlightModel.boostSpeed(player, caps, stabilized(player)) : FlightModel.speed(player, caps);
         return FlightModel.fly(current, nose, thrust, brake, top, acceleration, agility);
+    }
+
+    /** Where the thrust goes: along the sight, bent by the keys for up and down. */
+    private static Vec3 nose(LocalPlayer player) {
+        Vec3 nose = player.getLookAngle();
+        double vertical = (player.input.jumping ? 1 : 0) - (player.input.shiftKeyDown ? 1 : 0);
+        if (vertical != 0.0) {
+            Vec3 up = FreeFlight.active() ? new Vec3(FreeFlight.attitude(1.0F).up()) : new Vec3(0.0, 1.0, 0.0);
+            nose = nose.add(up.scale(vertical * FlightTuning.VERTICAL)).normalize();
+        }
+
+        return nose;
     }
 
     private static Vec3 step(LocalPlayer player, Vec3 current, Vec3 target, double acceleration) {

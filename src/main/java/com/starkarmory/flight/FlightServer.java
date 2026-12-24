@@ -157,7 +157,7 @@ public final class FlightServer {
             state = FlightState.NONE;
         } else if (player.getY() > FlightModifiers.maxAltitude(player, caps.suit().stats())) {
             state = FlightState.ICED;
-        } else if (data.flight().boosting() && motion.velocity().length() > BOOST_SPEED) {
+        } else if (data.flight().boosting() && (motion.velocity().length() > BOOST_SPEED || previous == FlightState.BOOST)) {
             state = FlightState.BOOST;
         } else {
             state = data.flight().cruising() ? FlightState.FLY : FlightState.HOVER;

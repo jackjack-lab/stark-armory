@@ -96,3 +96,4 @@ Piano, nell'ordine 1, 2, 3, 5, 4: 1 = due regimi di volo con modello da aereo. 2
 - [x] 1. Blocco reattore. Cause: il blocco che smetteva di guidare una forma mandava dati vuoti, ignorati dal client, e continuava a disegnarla; il clic veniva sempre preso dalle informazioni. Ora si piazza senza Shift, gli strati incompleti restano singoli, impulso e messaggio alla fusione, dati vicino al mirino.
 - [x] 2. Fonte di energia: la regola c'era gia' per la tuta indossata, mancava per le nanotech lasciate sole (usavano una batteria a parte, riempita dal reattore). HUD con REATTORE o BATTERIA e percentuale.
 - [x] 3. Propulsori. Causa: le fiamme delle mani nascevano sempre, senza guardare i pezzi. Ora ogni ugello, suono e posa dipende dai pezzi montati.
+- [x] 4. Turbo. Causa: la traiettoria poteva solo ruotare verso lo sguardo, tanto piu' piano quanto piu' si andava veloci; invertire richiedeva da 5 a 18 secondi. Ora da 1,2 a 2,5.
