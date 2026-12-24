@@ -61,6 +61,7 @@ public final class CommonConfig {
     public static final IntValue RECALL_FAR_DISTANCE;
     public static final IntValue RECALL_SPAWN_DISTANCE;
     public static final IntValue OFFER_SECONDS;
+    public static final ForgeConfigSpec.ConfigValue<String> ASSISTANT_NAME;
     public static final BooleanValue VESPER_REMARKS;
     public static final IntValue SELF_DESTRUCT_DAMAGE;
     public static final IntValue SELF_DESTRUCT_RADIUS;
@@ -348,7 +349,7 @@ public final class CommonConfig {
         b.pop();
         b.push("protocols");
         LEGION_MAX = b.comment("Most Legion suits the House Party protocol deploys at once").defineInRange("legionMax", 16, 1, 64);
-        LEGION_MIN_FOR_HOUSE_PARTY = b.comment("Registered Legion suits needed before JARVIS starts the House Party protocol")
+        LEGION_MIN_FOR_HOUSE_PARTY = b.comment("Registered Legion suits needed before the assistant starts the House Party protocol")
             .defineInRange("legionMinimum", 6, 1, 64);
         DESTROYED_SUITS_LEAVE_SCRAP = b.comment(
                 "A suit destroyed while fighting on its own drops its pieces as scrap to repair;", "when false the suit is lost"
@@ -364,7 +365,8 @@ public final class CommonConfig {
             .defineInRange("remotePilotRange", 96, 16, 256);
         b.pop();
         b.push("assistant");
-        VESPER_REMARKS = b.comment("Whether JARVIS comments on what happens to the suits").define("remarks", true);
+        ASSISTANT_NAME = b.comment("Name of the assistant for whoever has not chosen one; empty takes the one of the language file").define("defaultName", "");
+        VESPER_REMARKS = b.comment("Whether the assistant comments on what happens to the suits").define("remarks", true);
         CHAT_ORDERS = b.comment("Whether chat messages that start with the name of the assistant are orders, seen by nobody else").define("chatOrders", true);
         OFFER_SECONDS = b.comment("Seconds a player has to accept a suit sent by a friend").defineInRange("offerSeconds", 45, 5, 600);
         SELF_DESTRUCT_DAMAGE = b.comment("Damage a suit that blows itself up does to hostile mobs at its center; it never touches blocks, players or pets")

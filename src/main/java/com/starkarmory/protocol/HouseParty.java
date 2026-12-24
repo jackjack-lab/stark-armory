@@ -24,7 +24,7 @@ public final class HouseParty {
     public static void start(ServerPlayer player) {
         ArmorySavedData data = ArmorySavedData.get(player.server);
         if (!data.coreLinked(player.getUUID(), player.server)) {
-            RecallFx.say(player, "message.starkarmory.house_party_no_core");
+            RecallFx.say(player, "message.starkarmory.house_party_no_core", com.starkarmory.vesper.Vesper.name(player));
         } else {
             List<ArmoryRecord> legion = data.owned(player.getUUID())
                 .stream()

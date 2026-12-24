@@ -1,5 +1,7 @@
 package com.starkarmory.client.guide;
 
+import org.apache.commons.io.IOUtils;
+import com.starkarmory.client.armory.ClientArmory;
 import com.starkarmory.ability.AbilityTuning;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -83,7 +85,9 @@ final class GuideBook {
         }
 
         try (Reader reader = resource.get().openAsReader()) {
-            return GsonHelper.parse(reader);
+            // The manual has a place for the name of the assistant, wherever it speaks of it.
+            String name = new com.google.gson.JsonPrimitive(ClientArmory.assistant().replaceAll("[*{}]", "")).toString();
+            return GsonHelper.parse(IOUtils.toString(reader).replace("{assistant}", name.substring(1, name.length() - 1)));
         } catch (Exception e) {
             StarkArmory.LOGGER.error("Could not read the manual {}", location, e);
             return null;

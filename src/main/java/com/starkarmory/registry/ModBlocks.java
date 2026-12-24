@@ -1,5 +1,6 @@
 package com.starkarmory.registry;
 
+import com.starkarmory.item.NamedBlockItem;
 import com.starkarmory.block.AcheronConsoleBlock;
 import com.starkarmory.block.AcheronValveBlock;
 import com.starkarmory.block.HoloTableBlock;
@@ -116,7 +117,7 @@ public final class ModBlocks {
 
     private static <B extends Block> RegistryObject<B> retired(String name, Supplier<B> factory) {
         RegistryObject<B> block = BLOCKS.register(name, factory);
-        ModItems.ITEMS.register(name, () -> new BlockItem(block.get(), new net.minecraft.world.item.Item.Properties()));
+        ModItems.ITEMS.register(name, () -> new NamedBlockItem(block.get(), new net.minecraft.world.item.Item.Properties()));
         return block;
     }
 
@@ -131,7 +132,7 @@ public final class ModBlocks {
 
     private static RegistryObject<CarouselBlock> registerCarousel() {
         RegistryObject<CarouselBlock> block = BLOCKS.register("carousel_large", () -> new CarouselBlock(carousel()));
-        ModItems.ITEMS.register("carousel", () -> new BlockItem(block.get(), new net.minecraft.world.item.Item.Properties()));
+        ModItems.ITEMS.register("carousel", () -> new NamedBlockItem(block.get(), new net.minecraft.world.item.Item.Properties()));
         CREATIVE_ORDER.add(block);
         return block;
     }

@@ -31,7 +31,7 @@ public class CoreScreen extends Screen {
     private int top;
 
     public CoreScreen(OpenCorePacket data) {
-        super(Component.translatable("screen.starkarmory.core"));
+        super(Component.literal(ClientArmory.assistant()));
         this.data = data;
     }
 

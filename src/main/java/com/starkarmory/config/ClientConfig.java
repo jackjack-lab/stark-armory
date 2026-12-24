@@ -23,7 +23,7 @@ public final class ClientConfig {
         Builder b = new Builder();
         b.push("hud");
         HUD_SCALE = b.comment("Scale of the visor HUD text and widgets").defineInRange("scale", 1.0, 0.5, 2.0);
-        HUD_COLOR = b.comment("HUD colour as 0xRRGGBB; -1 uses the suit assistant colour (JARVIS blue, FRIDAY orange)")
+        HUD_COLOR = b.comment("HUD colour as 0xRRGGBB; -1 uses the colour of each suit")
             .defineInRange("color", -1, -1, 16777215);
         SUIT_LIST_LEFT = b.comment("Suit list of the glasses on the left side instead of the right one").define("suitListLeft", false);
         HUD_MINIMAL = b.comment("Show only crosshair, energy and messages").define("minimal", false);

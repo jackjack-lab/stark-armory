@@ -162,7 +162,8 @@ public final class ChatTests {
         check(second.state() == ArmoryState.HALL, "the suit of another player left");
         check(write(two, "friday difendi con la mark 7") && mode(two, second) == ShellMode.SENTRY, "the chosen name does not work: " + two.heard);
         check(two.heard("Friday") && !two.heard("JARVIS"), "wrong name in the answer: " + two.heard);
-        check(write(one, "vesper tutte a casa") && mode(one, first) == ShellMode.RETURNING, "does not go home: " + one.heard);
+        check(!write(one, "vesper tutte a casa") && !write(two, "Jarvis, tutte a casa"), "answered to an old name");
+        check(write(one, "jarvis tutte a casa") && mode(one, first) == ShellMode.RETURNING, "does not go home: " + one.heard);
         check(mode(two, second) == ShellMode.SENTRY, "the suit of another player went home");
         end(helper, one, two);
     }

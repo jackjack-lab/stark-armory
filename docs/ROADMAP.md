@@ -104,3 +104,4 @@ Piano, nell'ordine 1, 2, 3, 5, 4: 1 = due regimi di volo con modello da aereo. 2
 - [x] 7. Reattore da petto: il livello 4 si ricarica da solo, gli altri fino al 25%; simbolo nell'HUD; le nanotech si potenziano al livello 4 con il Prisma.
 - [x] Missioni di JARVIS tolte su richiesta: restano basi, truppe e boss, che pagano la prima vittoria (`Feat`).
 - [x] 8. Occhiali dell'assistente (Curios): slot dedicato, elenco con ologramma, CTRL+rotella, clic centrale per chiamare o dare ordini. Gli occhiali di analisi gia' costruiti diventano questi.
+- [x] 8-bis. Nome dell'assistente: predefinito in un solo punto (config `assistant.defaultName`, altrimenti la lingua), scelto da ogni giocatore, dentro nomi di oggetti, manuale, schermate e comandi.

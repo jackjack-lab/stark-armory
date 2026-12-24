@@ -1,5 +1,6 @@
 package com.starkarmory.recall;
 
+import com.starkarmory.command.VesperCommand;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.config.CommonConfig;
@@ -67,7 +68,7 @@ public final class SuitOffers {
         return Component.translatable("vesper.starkarmory.answer." + answer)
             .withStyle(
                 style -> style.withColor(color)
-                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/jarvis " + answer))
+                    .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/" + VesperCommand.NAME + " " + answer))
                     .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("vesper.starkarmory.answer." + answer + ".tooltip")))
             );
     }

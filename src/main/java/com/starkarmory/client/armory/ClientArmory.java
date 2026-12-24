@@ -1,5 +1,6 @@
 package com.starkarmory.client.armory;
 
+import com.starkarmory.vesper.Vesper;
 import com.starkarmory.armory.ArmoryEntry;
 import java.util.List;
 import java.util.UUID;
@@ -9,7 +10,8 @@ public final class ClientArmory {
     private static boolean implant;
     @Nullable
     private static UUID last;
-    private static String assistant = "JARVIS";
+    @Nullable
+    private static String assistant;
     private static List<ArmoryEntry> suits = List.of();
 
     private ClientArmory() {
@@ -28,7 +30,7 @@ public final class ClientArmory {
 
     /** What the player calls the assistant. */
     public static String assistant() {
-        return assistant;
+        return assistant == null ? Vesper.defaultName() : assistant;
     }
 
     @Nullable
@@ -54,7 +56,7 @@ public final class ClientArmory {
     public static void clear() {
         implant = false;
         last = null;
-        assistant = "JARVIS";
+        assistant = null;
         suits = List.of();
     }
 }

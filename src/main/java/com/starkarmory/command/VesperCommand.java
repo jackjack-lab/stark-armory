@@ -1,5 +1,7 @@
 package com.starkarmory.command;
 
+import java.util.List;
+import java.util.LinkedHashSet;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.starkarmory.recall.SuitOffers;
@@ -10,13 +12,19 @@ import net.minecraft.commands.Commands;
 
 /** For everybody: the answer to a friend's offer and the assistant's name. */
 public final class VesperCommand {
+    /** Always there, unlike a name that can change. */
+    public static final String NAME = "assistant";
+
     private VesperCommand() {
     }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        // The old name still works.
-        for (String name : new String[]{"jarvis", "vesper"}) {
-            register(dispatcher, name);
+        // The last one is the first name of the assistant, whatever the server calls it.
+        String first = Vesper.defaultName().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "");
+        for (String name : new LinkedHashSet<>(List.of(NAME, "assistente", first))) {
+            if (!name.isEmpty() && dispatcher.getRoot().getChild(name) == null) {
+                register(dispatcher, name);
+            }
         }
     }
 

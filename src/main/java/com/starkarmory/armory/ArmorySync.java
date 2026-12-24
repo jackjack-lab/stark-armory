@@ -40,7 +40,7 @@ public final class ArmorySync {
         StarkPlayerData stark = StarkPlayerData.get(player).orElse(null);
         boolean implant = stark != null && stark.implant();
         UUID last = stark == null ? null : stark.lastSuit();
-        ModNetwork.sendToPlayer(player, new SyncArmoryPacket(implant, last, stark == null ? Vesper.DEFAULT_NAME : stark.assistant(), entries));
+        ModNetwork.sendToPlayer(player, new SyncArmoryPacket(implant, last, stark == null ? Vesper.defaultName() : stark.assistant(), entries));
     }
 
     public static void clear() {

@@ -1,7 +1,7 @@
 package com.starkarmory.client;
 
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
-import com.starkarmory.gadget.Glasses;
+import com.starkarmory.vesper.Vesper;
 import com.starkarmory.gadget.Gadget;
 import com.starkarmory.client.render.GlassesRenderer;
 import com.starkarmory.client.hud.GlassesHud;
@@ -82,7 +82,7 @@ public final class ClientSetup {
         ModLoadingContext.get().registerExtensionPoint(
             ConfigScreenHandler.ConfigScreenFactory.class, () -> new ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new OptionsScreen(parent))
         );
-        Glasses.readBy(ClientArmory::assistant);
+        Vesper.shownAs(ClientArmory::assistant);
         event.enqueueWork(() -> {
             CuriosRendererRegistry.register(Gadget.SCAN_GLASSES.item(), GlassesRenderer::new);
             MenuScreens.register(ModMenus.STARK_WORKBENCH.get(), StarkWorkbenchScreen::new);

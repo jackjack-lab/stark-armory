@@ -187,6 +187,11 @@
 - ID, NBT e ricetta del nucleo restano `jarvis_core` / `Jarvis`: servono ai mondi esistenti.
 - Tavolo: le tute proiettate sono quelle di chi guarda (`ClientArmory`), i reattori glieli racconta `WirelessReceiver.reactorNear`, la mappa la legge il client (`ZoneMap`).
 
+### Il nome dell'assistente
+- `Vesper.defaultName()` e' l'unico punto che decide il nome iniziale: config `assistant.defaultName`, se vuota la chiave `assistant.starkarmory.default_name`. Nel codice e nei testi il nome non si scrive mai: `%s` nelle lingue, `{assistant}` nel manuale. Lo controlla `VesperTests.noTextSpellsTheName`.
+- Si salva solo un nome scelto (`AssistantName`); chi non ha scelto segue il server.
+- `Vesper.shownName()` serve a oggetti e blocchi: sul client e' l'assistente di chi gioca. In chat risponde solo al nome attuale. Comando fisso `/assistant` (`/assistente`), piu' quello col nome iniziale.
+
 ## Occhiali (`gadget/Glasses`, `client/glasses/GlassesConsole`, `client/hud/GlassesHud`)
 - L'oggetto resta `scan_glasses`: quelli dei mondi vecchi sono gia' i nuovi, e `Glasses.convert` toglie dalla testa quelli ancora indossati come casco. Slot Curios `glasses`, definito nei dati.
 - Accesi valgono come un tablet (`Vesper.linked`): il client manda lo stesso `VesperOrderPacket` e decide sempre il server.

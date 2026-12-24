@@ -34,7 +34,10 @@ public final class StarkPlayerData {
     private final int[] trials = new int[Gadget.values().length];
     private int glassesTicks;
     private boolean implant;
-    private String assistant = Vesper.DEFAULT_NAME;
+    /** The default until 0.9. */
+    private static final String FIRST_DEFAULT = "VESPER";
+    /** Empty as long as the player has not chosen a name. */
+    private String assistant = "";
     private int feats;
     @Nullable
     private UUID lastSuit;
@@ -121,11 +124,11 @@ public final class StarkPlayerData {
 
     /** The name the player gave to the assistant. */
     public String assistant() {
-        return this.assistant;
+        return this.assistant.isEmpty() ? Vesper.defaultName() : this.assistant;
     }
 
     public void setAssistant(String name) {
-        this.assistant = name;
+        this.assistant = name.equals(Vesper.defaultName()) ? "" : name;
     }
 
     /** What this player has won against the Consortium: see Feat. */
@@ -280,8 +283,7 @@ public final class StarkPlayerData {
         tag.putIntArray("GadgetTrials", this.trials.clone());
         tag.put("Cooldowns", this.abilities.save());
         tag.putBoolean("Implant", this.implant);
-        tag.putString("Assistant", this.assistant);
-        tag.putBoolean("AssistantChosen", true);
+        tag.putString("AssistantName", this.assistant);
         tag.putInt("Feats", this.feats);
         if (this.lastSuit != null) {
             tag.putUUID("LastSuit", this.lastSuit);
@@ -306,10 +308,12 @@ public final class StarkPlayerData {
 
         this.abilities.load(tag.getCompound("Cooldowns"));
         this.implant = tag.getBoolean("Implant");
-        this.assistant = Vesper.clean(tag.getString("Assistant"));
-        if (!tag.getBoolean("AssistantChosen") && this.assistant.equals("VESPER")) {
-            // The default until 0.9.
-            this.assistant = Vesper.DEFAULT_NAME;
+        this.assistant = tag.getString("AssistantName");
+        if (!tag.contains("AssistantName")) {
+            // Up to 1.1 the default was saved like a choice.
+            String old = tag.getString("Assistant");
+            boolean chosen = !old.equals(Vesper.languageName()) && (tag.getBoolean("AssistantChosen") || !old.equals(FIRST_DEFAULT));
+            this.assistant = chosen ? old : "";
         }
 
         this.feats = Feat.load(tag);

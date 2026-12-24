@@ -143,14 +143,9 @@ public final class VesperChat {
     /** The words after the name, or null if the message is not for the assistant. */
     @Nullable
     private static String addressed(ServerPlayer player, String message) {
-        for (String name : List.of(Vesper.name(player), Vesper.DEFAULT_NAME, "vesper")) {
-            Matcher matcher = Pattern.compile("(?iu)^\\s*(?:(?:hey|ehi|ei|ok|ciao)[\\s,]+)?" + Pattern.quote(name) + "(?![\\p{L}\\p{N}_])[\\s,.:;!?-]*(.*)$").matcher(message);
-            if (matcher.matches()) {
-                return matcher.group(1);
-            }
-        }
-
-        return null;
+        String name = Pattern.quote(Vesper.name(player));
+        Matcher matcher = Pattern.compile("(?iu)^\\s*(?:(?:hey|ehi|ei|ok|ciao)[\\s,]+)?" + name + "(?![\\p{L}\\p{N}_])[\\s,.:;!?-]*(.*)$").matcher(message);
+        return matcher.matches() ? matcher.group(1) : null;
     }
 
     /** True if the message was for the assistant. */

@@ -5,7 +5,6 @@ import com.starkarmory.item.ScanGlassesItem;
 import com.starkarmory.registry.ModSounds;
 import com.starkarmory.suit.SuitDamage;
 import com.starkarmory.vesper.Vesper;
-import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -19,8 +18,6 @@ import top.theillusivec4.curios.api.SlotResult;
 public final class Glasses {
     public static final String SLOT = "glasses";
     private static final String ON = "On";
-    /** Whose glasses the names talk about: on a client, those of the assistant of whoever plays there. */
-    private static Supplier<String> reader = () -> Vesper.DEFAULT_NAME;
 
     private Glasses() {
     }
@@ -80,12 +77,8 @@ public final class Glasses {
         }).orElse(false);
     }
 
-    public static void readBy(Supplier<String> name) {
-        reader = name;
-    }
-
     public static Component title() {
-        return title(reader.get());
+        return title(Vesper.shownName());
     }
 
     public static Component title(String assistant) {

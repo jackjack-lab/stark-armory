@@ -1,5 +1,7 @@
 package com.starkarmory.vesper;
 
+import net.minecraft.locale.Language;
+import java.util.function.Supplier;
 import com.starkarmory.gadget.Glasses;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.server.level.ServerLevel;
@@ -19,9 +21,9 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** The assistant's voice: one name for each player and a handful of remarks for each occasion. */
 public final class Vesper {
-    public static final String DEFAULT_NAME = "JARVIS";
     public static final int NAME_LENGTH = 16;
     private static final int REACH = 6;
+    private static Supplier<String> shown = Vesper::defaultName;
 
     /** An occasion and how many remarks there are for it: vesper.starkarmory.[line].[from 1]. */
     public enum Line {
@@ -48,15 +50,38 @@ public final class Vesper {
     private Vesper() {
     }
 
+    /** For whoever has not chosen a name: the one of the server, or the one in the language file. The only place that decides it. */
+    public static String defaultName() {
+        String chosen = CommonConfig.SPEC.isLoaded() ? trim(CommonConfig.ASSISTANT_NAME.get()) : "";
+        return chosen.isEmpty() ? languageName() : chosen;
+    }
+
+    public static String languageName() {
+        return trim(Language.getInstance().getOrDefault("assistant.starkarmory.default_name"));
+    }
+
+    /** What the names of things say: on a client, the assistant of whoever plays there. */
+    public static String shownName() {
+        return shown.get();
+    }
+
+    public static void shownAs(Supplier<String> name) {
+        shown = name;
+    }
+
+    private static String trim(String name) {
+        String plain = SharedConstants.filterText(name).strip().replaceAll("\\s+", " ");
+        return plain.length() > NAME_LENGTH ? plain.substring(0, NAME_LENGTH).strip() : plain;
+    }
+
     /** Fit to be shown: no formatting codes, no line breaks, never empty. */
     public static String clean(String name) {
-        String plain = SharedConstants.filterText(name).strip().replaceAll("\\s+", " ");
-        plain = plain.length() > NAME_LENGTH ? plain.substring(0, NAME_LENGTH).strip() : plain;
-        return plain.isEmpty() ? DEFAULT_NAME : plain;
+        String plain = trim(name);
+        return plain.isEmpty() ? defaultName() : plain;
     }
 
     public static String name(ServerPlayer player) {
-        return StarkPlayerData.get(player).map(StarkPlayerData::assistant).orElse(DEFAULT_NAME);
+        return StarkPlayerData.get(player).map(StarkPlayerData::assistant).orElseGet(Vesper::defaultName);
     }
 
     /** Somebody in the game right now, in any dimension. */

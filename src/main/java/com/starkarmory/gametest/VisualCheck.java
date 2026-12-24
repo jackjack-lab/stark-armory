@@ -1501,7 +1501,7 @@ public final class VisualCheck {
             });
             at(30, () -> MC.player.connection.sendChat("Ciao a tutti"));
             at(35, () -> MC.player.connection.sendChat("Jarvis, stato"));
-            at(40, () -> MC.player.connection.sendChat("vesper chiamami l'armatura mark 42"));
+            at(40, () -> MC.player.connection.sendChat("Jarvis, chiamami l'armatura mark 42"));
             at(45, () -> MC.player.connection.sendChat("jarvis house party"));
             shoot(60, "chat_answer");
             at(130, () -> MC.player.connection.sendChat("jarvis aiuto"));

@@ -1,5 +1,8 @@
 package com.starkarmory.block;
 
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
+import com.starkarmory.vesper.Vesper;
 import com.starkarmory.protocol.CoreTerminal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,6 +19,11 @@ import org.jetbrains.annotations.Nullable;
 public class CoreBlock extends MachineBlock {
     public CoreBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public MutableComponent getName() {
+        return Component.translatable(this.getDescriptionId(), Vesper.shownName());
     }
 
     @Nullable

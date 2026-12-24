@@ -252,6 +252,44 @@ public final class VesperTests {
         end(helper, player);
     }
 
+    /** Whoever never chose follows the server; whoever chose keeps the choice. */
+    @GameTest(template = "empty")
+    public static void theFirstNameComesFromTheServer(GameTestHelper helper) {
+        ServerPlayer plain = owner(helper);
+        ServerPlayer picky = owner(helper);
+        Vesper.rename(picky, "Giorgio");
+        StarkPlayerData old = new StarkPlayerData();
+        CompoundTag tag = new CompoundTag();
+        tag.putString("Assistant", "JARVIS");
+        tag.putBoolean("AssistantChosen", true);
+        old.load(tag);
+        com.starkarmory.config.CommonConfig.ASSISTANT_NAME.set("Ada");
+        String first = Vesper.name(plain);
+        String second = Vesper.name(picky);
+        String third = old.assistant();
+        com.starkarmory.config.CommonConfig.ASSISTANT_NAME.set("");
+        check(first.equals("Ada") && second.equals("Giorgio") && third.equals("Ada"), first + " " + second + " " + third);
+        check(Vesper.name(plain).equals("JARVIS"), "not back: " + Vesper.name(plain));
+        end(helper, plain, picky);
+    }
+
+    /** The name is written once, in the language files: everywhere else there is a place for it. */
+    @GameTest(template = "empty")
+    public static void noTextSpellsTheName(GameTestHelper helper) {
+        for (String file : List.of("lang/it_it", "lang/en_us", "guide/it_it", "guide/en_us")) {
+            try (var in = VesperTests.class.getResourceAsStream("/assets/starkarmory/" + file + ".json")) {
+                for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\n")) {
+                    String text = line.replaceAll("starkarmory:jarvis_core|^\\s*\"[^\"]*\": ?|entry:[a-z_/]*|\"id\": \"[a-z_]*\"", "");
+                    check(!text.toLowerCase(java.util.Locale.ROOT).matches(".*(jarvis|vesper).*") || line.contains("assistant.starkarmory.default_name") || line.contains("\"id\": \"vesper\""), file + ": " + line.strip());
+                }
+            } catch (java.io.IOException problem) {
+                throw new net.minecraft.gametest.framework.GameTestAssertException(problem.toString());
+            }
+        }
+
+        helper.succeed();
+    }
+
     /** Whole or not at all; it hears the reactors and gives orders without a tablet. */
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void theTableStandsWholeAndListens(GameTestHelper helper) {
