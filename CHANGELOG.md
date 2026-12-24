@@ -1,5 +1,39 @@
 # Versioni
 
+## 1.2 (24/12/2026)
+
+Da questa versione serve anche **Curios API** (Forge 1.20.1), oltre a GeckoLib.
+
+**Giostra modulare**
+- Si costruisce con due blocchi nuovi, modulo e montante: un rettangolo da 1x3 a 9x9 con una colonna di montanti su ogni angolo, alta da 3 a 9 blocchi.
+- Base quadrata: piatto che gira. Rettangolare: binario lungo il bordo. Profonda uno o due blocchi: fila che scorre, l'ultima armatura scende nel pavimento e riappare dall'altro lato.
+- Un piano in più ogni tre blocchi di altezza, con elevatore.
+- Il numero dei posti dipende dall'ingombro vero delle armature: a grandezza naturale e mai a contatto.
+- Si ingrandisce e si restringe cambiando i blocchi. Le armature che non ci stanno più vanno nel deposito.
+- Le giostre 7x7 già costruite si convertono da sole, con le armature ai loro posti.
+- Clic, redstone, comparatore e richiamo funzionano come prima. Il comparatore arriva a 15 e la schermata ha più pagine.
+
+**Piattaforma di vestizione**
+- Fino a cinque piattaforme in fila diventano una macchina sola, da 3x6 a 3x15, con i bracci su binari.
+- Non serve più stare fermi: ci si muove liberamente e i bracci seguono. Se corri rallentano, se esci si ritirano e poi riprendono da dove erano.
+- Cambio al volo da un'armatura all'altra, un pezzo alla volta.
+- "Vai alla piattaforma" dagli occhiali, dal tablet e dal tavolo olografico. Ogni piattaforma può avere un nome.
+
+**Freno d'emergenza**
+- S durante il turbo ferma l'armatura in 0,8-1,5 secondi, di più con i soli stivali.
+
+**Reattore da petto**
+- Il livello 4 si ricarica da solo, i livelli da 1 a 3 fino al 25%.
+- I reattori nanotech si potenziano fino al livello 4.
+
+**Occhiali dell'assistente**
+- Hanno uno slot proprio (Curios) e mostrano l'elenco delle armature con l'ologramma: CTRL + rotella per scegliere, clic centrale per chiamarla o darle ordini.
+- Gli occhiali di analisi già costruiti diventano questi.
+
+**Assistente**
+- Il nome predefinito si cambia dal config. Quello scelto da ogni giocatore compare ovunque: oggetti, manuale, schermate e comandi.
+- Tolte le missioni. Restano basi, truppe e boss di Acheron, che danno la ricompensa alla prima vittoria.
+
 ## 1.1 (24/12/2026)
 
 **Blocco reattore**
