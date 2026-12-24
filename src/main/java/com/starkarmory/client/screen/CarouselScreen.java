@@ -1,5 +1,8 @@
 package com.starkarmory.client.screen;
 
+import com.starkarmory.block.entity.DressingPlatformBlockEntity;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.EditBox;
 import com.starkarmory.block.entity.CarouselBlockEntity;
 import com.starkarmory.block.entity.HallOfArmorBlockEntity;
 import com.starkarmory.network.CarouselPacket;
@@ -23,6 +26,8 @@ public class CarouselScreen extends Screen {
     private static final int ROW = 24;
     private static final int ROWS = 6;
     private final BlockPos middle;
+    @Nullable
+    private EditBox name;
     private int page = -1;
     private int left;
     private int top;
@@ -49,6 +54,16 @@ public class CarouselScreen extends Screen {
         if (carousel == null || carousel.shape() == null) {
             return;
         }
+
+        String typed = this.name == null ? carousel.name() : this.name.getValue();
+        this.name = new EditBox(this.font, this.left + 8, this.top + 7, 190, 12, this.title);
+        this.name.setMaxLength(DressingPlatformBlockEntity.NAME_LENGTH);
+        this.name.setBordered(false);
+        this.name.setTextColor(HoloStyle.ACCENT);
+        this.name.setValue(typed);
+        this.name.setHint(Component.translatable("screen.starkarmory.carousel.name").withStyle(style -> style.withColor(HoloStyle.MUTED)));
+        this.name.setTooltip(Tooltip.create(Component.translatable("screen.starkarmory.carousel.name.hint")));
+        this.addRenderableWidget(this.name);
 
         // Opens where the suit in front is.
         this.page = Math.min(this.page < 0 ? carousel.position() / ROWS : this.page, this.pages() - 1);
@@ -98,7 +113,19 @@ public class CarouselScreen extends Screen {
     public void tick() {
         if (this.carousel() == null || this.carousel().shape() == null) {
             this.onClose();
+        } else if (this.name != null) {
+            this.name.tick();
         }
+    }
+
+    @Override
+    public void removed() {
+        CarouselBlockEntity carousel = this.carousel();
+        if (this.name != null && carousel != null && !this.name.getValue().equals(carousel.name())) {
+            ModNetwork.sendToServer(new CarouselPacket(this.middle, Action.RENAME, 0, this.name.getValue()));
+        }
+
+        super.removed();
     }
 
     @Override
@@ -110,7 +137,6 @@ public class CarouselScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(graphics);
         HoloStyle.window(graphics, this.left, this.top, WIDTH, HEIGHT);
-        graphics.drawString(this.font, this.title, this.left + 8, this.top + 7, HoloStyle.ACCENT, false);
         HoloStyle.panel(graphics, this.left + 6, this.top + 22, WIDTH - 12, HEIGHT - 29);
         CarouselBlockEntity carousel = this.carousel();
         if (this.pages() > 1) {

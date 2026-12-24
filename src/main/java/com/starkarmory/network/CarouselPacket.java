@@ -1,5 +1,6 @@
 package com.starkarmory.network;
 
+import com.starkarmory.block.entity.DressingPlatformBlockEntity;
 import com.starkarmory.block.entity.CarouselBlockEntity;
 import com.starkarmory.block.entity.HallOfArmorBlockEntity;
 import java.util.function.Supplier;
@@ -9,13 +10,18 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent.Context;
 
 /** A button of the carousel screen. The position is the one of its lowest corner. */
-public record CarouselPacket(BlockPos core, Action action, int seat) {
+public record CarouselPacket(BlockPos core, Action action, int seat, String name) {
+    public CarouselPacket(BlockPos core, Action action, int seat) {
+        this(core, action, seat, "");
+    }
+
     public enum Action {
         FRONT,
         /** What a click on a case does. */
         WEAR,
         /** What a crouched click on a case does: register the suit, or put away the one worn. */
-        STORE
+        STORE,
+        RENAME
     }
 
     private static final double REACH = 10.0;
@@ -24,10 +30,11 @@ public record CarouselPacket(BlockPos core, Action action, int seat) {
         buf.writeBlockPos(packet.core);
         buf.writeEnum(packet.action);
         buf.writeByte(packet.seat);
+        buf.writeUtf(packet.name, DressingPlatformBlockEntity.NAME_LENGTH);
     }
 
     public static CarouselPacket decode(FriendlyByteBuf buf) {
-        return new CarouselPacket(buf.readBlockPos(), buf.readEnum(Action.class), buf.readByte());
+        return new CarouselPacket(buf.readBlockPos(), buf.readEnum(Action.class), buf.readByte(), buf.readUtf(DressingPlatformBlockEntity.NAME_LENGTH));
     }
 
     public static void handle(CarouselPacket packet, Supplier<Context> context) {
@@ -53,6 +60,7 @@ public record CarouselPacket(BlockPos core, Action action, int seat) {
                     seat.takeOut(player);
                 }
             }
+            case RENAME -> carousel.rename(player.serverLevel(), packet.name);
             case STORE -> {
                 if (seat != null) {
                     seat.putAway(player);

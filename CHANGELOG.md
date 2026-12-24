@@ -1,5 +1,11 @@
 # Versioni
 
+## 1.4 (24/12/2026)
+
+**Giostra**
+- Si può dare un nome a ogni giostra: accovacciati, clic destro a mano vuota e scrivilo in alto nella schermata.
+- Il nome compare nella ruota delle armature al posto di "Giostra 1" e resta quando ingrandisci o restringi la giostra.
+
 ## 1.3 (24/12/2026)
 
 **Ruota delle armature**

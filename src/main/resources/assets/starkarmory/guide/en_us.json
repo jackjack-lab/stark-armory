@@ -552,7 +552,7 @@
             "# How to use it",
             "- Right-click with a piece in hand: it joins the rest of its suit or takes the first free place.",
             "- Right-click with an empty hand, or a redstone pulse: one place ahead.",
-            "- Sneak and right-click with an empty hand: choose which one to bring to the front, wear or register.",
+            "- Sneak and right-click with an empty hand: choose which one to bring to the front, wear or register. At the top you can type a name for the carousel.",
             "Each place counts as a case of the {entry:energy/hall|Hall of Armor}: it charges the suit, sends it when you call and takes it back when it returns.",
             "A comparator reads which place is in front, from 1 to 15."
           ]
@@ -738,7 +738,7 @@
             "If it is very far away, it appears in the air a few dozen blocks from you and flies over.",
             "---",
             "# From the suit wheel",
-            "- Every carousel has its own entry, such as **Carousel 1**. Cases close to each other make one **Hall of Armor**. Then there are platforms, deposit and **Elsewhere**.",
+            "- Every carousel has its own entry: the name you gave it, or **Carousel 1**. Cases close to each other make one **Hall of Armor**. Then there are platforms, deposit and **Elsewhere**.",
             "- Click a place, or release the key over it: its suits come out. Click one to call it. With one place only, you see them at once.",
             "- Right-click a suit to take it off the wheel. The suit stays where it is. To put it back, open **Off the wheel** and click it.",
             "- **Send back to the Hall**: the suit you wear comes off and flies back to its case.",

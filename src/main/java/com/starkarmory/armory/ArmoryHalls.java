@@ -1,6 +1,5 @@
 package com.starkarmory.armory;
 
-import org.jetbrains.annotations.Nullable;
 import com.starkarmory.carousel.CarouselAssembly;
 import com.starkarmory.block.entity.CarouselBlockEntity;
 import com.starkarmory.block.SuitCase;
@@ -40,14 +39,13 @@ public final class ArmoryHalls {
         }
 
         data.hallChanged(GlobalPos.of(dim, pos.immutable()), rack, big(level, pos));
-        data.hallMachine(GlobalPos.of(dim, pos), machine(level, pos));
+        machine(data, level, pos);
         LostPieces.inCase(level, pos, rack);
     }
 
-    @Nullable
-    private static BlockPos machine(ServerLevel level, BlockPos pos) {
+    private static void machine(ArmorySavedData data, ServerLevel level, BlockPos pos) {
         CarouselBlockEntity carousel = CarouselAssembly.at(level, pos);
-        return carousel == null ? null : carousel.shape().origin();
+        data.hallMachine(GlobalPos.of(level.dimension(), pos.immutable()), carousel == null ? null : carousel.shape().origin(), carousel == null ? "" : carousel.name());
     }
 
     private static boolean big(ServerLevel level, BlockPos pos) {
@@ -87,7 +85,7 @@ public final class ArmoryHalls {
         }
 
         data.hallChanged(GlobalPos.of(dim, pos), rack, big(level, pos));
-        data.hallMachine(GlobalPos.of(dim, pos), machine(level, pos));
+        machine(data, level, pos);
         LostPieces.inCase(level, pos, rack);
 
         for (ArmoryRecord homeless : here) {

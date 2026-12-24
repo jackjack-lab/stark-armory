@@ -40,6 +40,7 @@ public class SuitWheelScreen extends Screen {
     private static final int PER_PAGE = 12;
     /** With more slices than these the names of the places no longer fit in them. */
     private static final int NAMED = 8;
+    private static final int NAME_WIDTH = 84;
     @Nullable
     private final UUID wornRegistered;
     @Nullable
@@ -349,7 +350,9 @@ public class SuitWheelScreen extends Screen {
                 graphics.pose().pushPose();
                 graphics.pose().translate(x, y + 8, 0.0F);
                 graphics.pose().scale(0.7F, 0.7F, 1.0F);
-                graphics.drawCenteredString(this.font, option.name, 0, 0, 0xFFFFFFFF);
+                String name = option.name.getString();
+                String cut = this.font.plainSubstrByWidth(name, NAME_WIDTH);
+                graphics.drawCenteredString(this.font, cut.equals(name) ? name : cut.strip() + "...", 0, 0, 0xFFFFFFFF);
                 graphics.pose().popPose();
             }
 

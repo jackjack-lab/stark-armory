@@ -690,9 +690,14 @@ public class DressingPlatformBlockEntity extends StarkBlockEntity implements Dro
         this.setChanged();
     }
 
-    public void rename(String wanted) {
+    /** A name as it was typed, without what does not belong in one. */
+    public static String clean(String wanted) {
         String plain = SharedConstants.filterText(wanted).strip();
-        String cut = plain.length() > NAME_LENGTH ? plain.substring(0, NAME_LENGTH).strip() : plain;
+        return plain.length() > NAME_LENGTH ? plain.substring(0, NAME_LENGTH).strip() : plain;
+    }
+
+    public void rename(String wanted) {
+        String cut = clean(wanted);
         this.row().forEach(module -> module.setOwnName(cut));
         Platforms.note(this.leader());
     }

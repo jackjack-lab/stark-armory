@@ -1,5 +1,8 @@
 package com.starkarmory.block.entity;
 
+import com.starkarmory.armory.ArmorySavedData;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.server.level.ServerLevel;
 import java.util.List;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.carousel.CarouselShape;
@@ -30,6 +33,7 @@ public class CarouselBlockEntity extends StarkBlockEntity {
     private CarouselShape shape;
     private List<BlockPos> seats = List.of();
     private int position;
+    private String name = "";
     private boolean powered;
     /** Steps the last turn made, negative the other way round. */
     private int steps;
@@ -42,8 +46,9 @@ public class CarouselBlockEntity extends StarkBlockEntity {
     }
 
     /** Its blocks are in place: from now on it has this size. */
-    public void stand(CarouselShape shape, int position, boolean powered) {
+    public void stand(CarouselShape shape, int position, boolean powered, String name) {
         this.setShape(shape);
+        this.name = name;
         this.position = position < this.seats() ? position : 0;
         this.powered = powered;
         this.steps = 0;
@@ -76,6 +81,18 @@ public class CarouselBlockEntity extends StarkBlockEntity {
     @Nullable
     public HallOfArmorBlockEntity seat(int seat) {
         return this.level != null && seat >= 0 && seat < this.seats() && this.level.getBlockEntity(this.seats.get(seat)) instanceof HallOfArmorBlockEntity hall ? hall : null;
+    }
+
+    /** Given by a player, or empty. */
+    public String name() {
+        return this.name;
+    }
+
+    public void rename(ServerLevel level, String wanted) {
+        this.name = DressingPlatformBlockEntity.clean(wanted);
+        ArmorySavedData data = ArmorySavedData.get(level.getServer());
+        this.seats.forEach(seat -> data.hallMachine(GlobalPos.of(level.dimension(), seat), this.shape.origin(), this.name));
+        this.sync();
     }
 
     public int position() {
@@ -230,6 +247,7 @@ public class CarouselBlockEntity extends StarkBlockEntity {
         super.saveAdditional(tag);
         tag.putInt("Position", this.position);
         tag.putBoolean("Powered", this.powered);
+        tag.putString("Name", this.name);
         if (this.shape != null) {
             tag.put("Shape", this.shape.save());
         }
@@ -241,6 +259,7 @@ public class CarouselBlockEntity extends StarkBlockEntity {
         this.setShape(tag.contains("Shape") ? CarouselShape.load(this.worldPosition, tag.getCompound("Shape")) : null);
         this.position = Math.max(0, tag.getInt("Position"));
         this.powered = tag.getBoolean("Powered");
+        this.name = tag.getString("Name");
         if (this.shape != null && this.position >= this.seats()) {
             this.position = 0;
         }
@@ -252,6 +271,7 @@ public class CarouselBlockEntity extends StarkBlockEntity {
         tag.putInt("Steps", this.steps);
         tag.putInt("Time", this.time);
         tag.putLong("Turned", this.turned);
+        tag.putString("Name", this.name);
         if (this.shape != null) {
             tag.put("Shape", this.shape.save());
         }
@@ -264,6 +284,7 @@ public class CarouselBlockEntity extends StarkBlockEntity {
         this.steps = tag.getInt("Steps");
         this.time = Math.max(1, tag.getInt("Time"));
         this.turned = tag.getLong("Turned");
+        this.name = tag.getString("Name");
     }
 
     @Override

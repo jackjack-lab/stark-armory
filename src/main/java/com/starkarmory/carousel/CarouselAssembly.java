@@ -67,6 +67,7 @@ public final class CarouselAssembly {
         final Set<BlockPos> cells = new LinkedHashSet<>();
         public int position;
         public boolean powered;
+        public String name = "";
         @Nullable
         public UUID owner;
 
@@ -263,6 +264,7 @@ public final class CarouselAssembly {
             load.powered = carousel.isPowered();
         }
 
+        load.name = load.name.isEmpty() ? carousel.name() : load.name;
         carousel.shape().seatBlocks().forEach(at -> load.take(level, at));
         carousel.shape().cells().forEach(load.cells::add);
     }
@@ -355,7 +357,7 @@ public final class CarouselAssembly {
         }
 
         if (shape != null) {
-            ((CarouselBlockEntity)level.getBlockEntity(shape.origin())).stand(shape, load.position, load.powered);
+            ((CarouselBlockEntity)level.getBlockEntity(shape.origin())).stand(shape, load.position, load.powered, load.name);
             if (load.owner != null) {
                 claim(level, shape, load.owner);
             }
@@ -396,7 +398,7 @@ public final class CarouselAssembly {
 
         for (BlockPos seat : seats) {
             GlobalPos at = GlobalPos.of(level.dimension(), seat);
-            data.hallMachine(at, shape.origin());
+            data.hallMachine(at, shape.origin(), load.name);
             data.hallSince(at, since);
         }
 

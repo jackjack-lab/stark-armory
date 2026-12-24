@@ -22,28 +22,34 @@ import net.minecraft.server.level.ServerPlayer;
  * Where a suit is, as the wheel sorts them: every carousel on its own, cases that stand close together as one hall.
  *
  * @param number counts the places of the same kind from the oldest; 0 where there is only one
+ * @param given the name a player gave to it, or empty
  */
-public record SuitPlace(Kind kind, int number) {
+public record SuitPlace(Kind kind, int number, String given) {
     /** Blocks between two cases of the same hall. */
     private static final int CLOSE = 8;
     public static final SuitPlace NOWHERE = new SuitPlace(Kind.ELSEWHERE, 0);
     public static final Comparator<SuitPlace> ORDER = Comparator.comparing(SuitPlace::kind).thenComparingInt(SuitPlace::number);
+
+    public SuitPlace(Kind kind, int number) {
+        this(kind, number, "");
+    }
 
     public enum Kind {
         CAROUSEL, HALL, PLATFORM, ELSEWHERE, DEPOSIT
     }
 
     public Component name() {
-        return Component.translatable("armory.starkarmory.place." + this.kind.name().toLowerCase(Locale.ROOT), this.number);
+        return !this.given.isEmpty() ? Component.literal(this.given) : Component.translatable("armory.starkarmory.place." + this.kind.name().toLowerCase(Locale.ROOT), this.number);
     }
 
     public void write(FriendlyByteBuf buf) {
         buf.writeEnum(this.kind);
         buf.writeVarInt(this.number);
+        buf.writeUtf(this.given);
     }
 
     public static SuitPlace read(FriendlyByteBuf buf) {
-        return new SuitPlace(buf.readEnum(Kind.class), buf.readVarInt());
+        return new SuitPlace(buf.readEnum(Kind.class), buf.readVarInt(), buf.readUtf());
     }
 
     /** All the suits of a player. */
@@ -99,7 +105,7 @@ public record SuitPlace(Kind kind, int number) {
 
     private static void number(Map<GlobalPos, SuitPlace> places, Kind kind, List<List<Case>> groups) {
         for (int i = 0; i < groups.size(); i++) {
-            SuitPlace place = new SuitPlace(kind, i + 1);
+            SuitPlace place = new SuitPlace(kind, i + 1, groups.get(i).get(0).name());
             groups.get(i).forEach(each -> places.put(each.at(), place));
         }
     }

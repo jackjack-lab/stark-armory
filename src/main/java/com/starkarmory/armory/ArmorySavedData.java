@@ -133,12 +133,15 @@ public final class ArmorySavedData extends SavedData {
         return this.halls.computeIfAbsent(at, k -> new Hall(this.nextHall++));
     }
 
-    /** @param machine the carousel it is a seat of */
-    public record Case(GlobalPos at, @Nullable UUID owner, @Nullable BlockPos machine, long since) {
+    /**
+     * @param machine the carousel it is a seat of
+     * @param name the name of that carousel, or empty
+     */
+    public record Case(GlobalPos at, @Nullable UUID owner, @Nullable BlockPos machine, String name, long since) {
     }
 
     public List<Case> cases() {
-        return this.halls.entrySet().stream().map(e -> new Case(e.getKey(), e.getValue().owner, e.getValue().machine, e.getValue().since)).toList();
+        return this.halls.entrySet().stream().map(e -> new Case(e.getKey(), e.getValue().owner, e.getValue().machine, e.getValue().name, e.getValue().since)).toList();
     }
 
     /** Since when there is a case here; a number larger than any other if there is none. */
@@ -156,10 +159,11 @@ public final class ArmorySavedData extends SavedData {
         }
     }
 
-    public void hallMachine(GlobalPos at, @Nullable BlockPos machine) {
+    public void hallMachine(GlobalPos at, @Nullable BlockPos machine, String name) {
         Hall hall = this.halls.get(at);
-        if (hall != null && !java.util.Objects.equals(machine, hall.machine)) {
+        if (hall != null && !(java.util.Objects.equals(machine, hall.machine) && name.equals(hall.name))) {
             hall.machine = machine;
+            hall.name = name;
             this.setDirty();
             if (hall.owner != null) {
                 ArmorySync.markDirty(hall.owner);
@@ -248,6 +252,7 @@ public final class ArmorySavedData extends SavedData {
         /** First block of the carousel it is a seat of. */
         @Nullable
         BlockPos machine;
+        String name = "";
         long since;
 
         Hall(long since) {
@@ -286,6 +291,7 @@ public final class ArmorySavedData extends SavedData {
             entry.putLong("Since", hall.since);
             if (hall.machine != null) {
                 entry.putLong("Machine", hall.machine.asLong());
+                entry.putString("Name", hall.name);
             }
 
             if (hall.owner != null) {
@@ -330,6 +336,7 @@ public final class ArmorySavedData extends SavedData {
                 GlobalPos.CODEC.parse(NbtOps.INSTANCE, entry.get("At")).result().ifPresent(at -> {
                     Hall hall = new Hall(entry.contains("Since") ? entry.getLong("Since") : data.nextHall);
                     hall.machine = entry.contains("Machine") ? BlockPos.of(entry.getLong("Machine")) : null;
+                    hall.name = entry.getString("Name");
                     data.nextHall = Math.max(data.nextHall, hall.since + 1);
                     hall.foreign = entry.getBoolean("Foreign");
                     hall.big = entry.getBoolean("Big");

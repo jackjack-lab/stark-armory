@@ -72,7 +72,7 @@ public final class VisualCheck {
                 script();
             }
 
-            if (!(MC.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen || MC.screen instanceof com.starkarmory.client.screen.SuitWheelScreen)) {
+            if (!(MC.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen || MC.screen instanceof com.starkarmory.client.screen.SuitWheelScreen || MC.screen instanceof com.starkarmory.client.screen.CarouselScreen)) {
                 MC.setScreen(null);
             }
 
@@ -692,6 +692,10 @@ public final class VisualCheck {
             for (int i = 0; i < carousels.length; i++) {
                 var shape = new com.starkarmory.carousel.CarouselShape(new net.minecraft.core.BlockPos(-20 + 12 * i, -60, -20), carousels[i][0], carousels[i][1], carousels[i][2], net.minecraft.core.Direction.SOUTH);
                 com.starkarmory.carousel.CarouselAssembly.build(level, shape, p.getUUID());
+                if (i != 1) {
+                    com.starkarmory.carousel.CarouselAssembly.at(level, shape.origin()).rename(level, i == 0 ? "Garage" : "Base sul mare di sotto");
+                }
+
                 shape.seatBlocks().forEach(seat -> SuitPlaceTests.put(level, seat, p.getUUID(), names[next[0]++ % names.length]));
             }
 
@@ -720,6 +724,16 @@ public final class VisualCheck {
         shoot(96, "wheel_back");
         at(98, () -> wheelClick(1, 4, 0));
         at(100, () -> wheelClick(1, 4, 0));
+        server(142, p -> p.teleportTo(p.serverLevel(), -8.0, -60.0, -16.0, 90.0F, 0.0F));
+        at(150, () -> com.starkarmory.client.screen.CarouselScreen.open(new net.minecraft.core.BlockPos(-8, -60, -20)));
+        shoot(156, "wheel_unnamed");
+        at(162, () -> {
+            MC.screen.mouseClicked(MC.screen.width / 2.0 - 100.0, MC.screen.height / 2.0 - 79.0, 0);
+            "Torre".chars().forEach(letter -> MC.screen.charTyped((char)letter, 0));
+        });
+        shoot(166, "wheel_naming");
+        at(172, () -> MC.setScreen(null));
+        at(185, () -> com.starkarmory.StarkArmory.LOGGER.info("NAMES {}", com.starkarmory.client.armory.ClientArmory.suits().stream().map(entry -> entry.place().name().getString()).distinct().toList()));
         at(140, () -> com.starkarmory.StarkArmory.LOGGER.info("WHEEL closed {} called {}", MC.screen == null, com.starkarmory.client.armory.ClientArmory.suits().stream().filter(entry -> entry.state() != com.starkarmory.armory.ArmoryState.HALL).map(entry -> entry.suitId() + " " + entry.state()).toList()));
     }
 

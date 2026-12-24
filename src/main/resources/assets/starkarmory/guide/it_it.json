@@ -552,7 +552,7 @@
             "# Come si usa",
             "- Clic destro con un pezzo in mano: va con il resto della sua armatura o nel primo posto libero.",
             "- Clic destro a mano vuota, o un impulso di redstone: avanti di un posto.",
-            "- Accovacciato, clic destro a mano vuota: scegli quale portare davanti, indossare o registrare.",
+            "- Accovacciato, clic destro a mano vuota: scegli quale portare davanti, indossare o registrare. In alto scrivi il nome della giostra.",
             "Ogni posto vale come una teca della {entry:energy/hall|Hall of Armor}: ricarica l'armatura, la fa partire quando la chiami e la riprende quando torna.",
             "Un comparatore legge quale posto è davanti, da 1 a 15."
           ]
@@ -738,7 +738,7 @@
             "Se è molto lontana, compare in volo a qualche decina di blocchi da te e ti raggiunge.",
             "---",
             "# Dalla ruota delle armature",
-            "- Ogni giostra ha la sua voce, come **Giostra 1**. Le teche vicine tra loro formano una **Hall of Armor**. Poi ci sono piattaforme, deposito e **Altrove**.",
+            "- Ogni giostra ha la sua voce: il nome che le hai dato, o **Giostra 1**. Le teche vicine tra loro formano una **Hall of Armor**. Poi ci sono piattaforme, deposito e **Altrove**.",
             "- Clic su un luogo, o rilascia il tasto lì sopra: escono le sue armature. Clic su una per chiamarla. Se hai un luogo solo, le vedi subito.",
             "- Tasto destro su un'armatura: la togli dalla ruota. L'armatura resta dov'è. Per rimetterla, apri **Tolte dalla ruota** e cliccala.",
             "- **Rimanda alla Hall**: l'armatura che indossi si stacca e torna in volo alla sua teca.",

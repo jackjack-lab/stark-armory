@@ -1,5 +1,6 @@
 package com.starkarmory.gametest;
 
+import com.starkarmory.network.CarouselPacket;
 import static com.starkarmory.gametest.TestSuits.check;
 
 import com.starkarmory.armory.ArmoryRecord;
@@ -111,6 +112,44 @@ public final class SuitPlaceTests {
         }
 
         helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void aCarouselKeepsTheNameItWasGiven(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ArmorySavedData data = ArmorySavedData.get(level.getServer());
+        ServerPlayer player = TestSuits.rider(helper);
+        BlockPos origin = helper.absolutePos(new BlockPos(0, 220, 0));
+        TestSuits.keepLoaded(helper, origin.getCenter());
+        UUID suit = onCarousel(level, origin, player.getUUID(), "mark_7");
+        UUID other = onCarousel(level, origin.offset(0, 8, 0), player.getUUID(), "mark_17");
+        player.setPos(origin.getCenter().add(60.0, 0.0, 0.0));
+        CarouselPacket.apply(player, new CarouselPacket(origin, CarouselPacket.Action.RENAME, 0, "Garage"));
+        is(SuitPlace.of(data, player.getUUID()), suit, Kind.CAROUSEL, 1);
+        player.setPos(origin.getCenter().add(-3.0, 0.0, 0.0));
+        CarouselPacket.apply(player, new CarouselPacket(origin, CarouselPacket.Action.RENAME, 0, "  Garage di casa, quello vicino al mare "));
+        SuitPlace garage = SuitPlace.of(data, player.getUUID()).get(suit);
+        check(garage.given().equals("Garage di casa, quello v") && garage.name().getString().equals(garage.given()), "called " + garage);
+        is(SuitPlace.of(data, player.getUUID()), other, Kind.CAROUSEL, 2);
+
+        CarouselShape larger = new CarouselShape(origin, 3, 5, 3, Direction.NORTH);
+        larger.base().filter(at -> level.isEmptyBlock(at)).forEach(at -> level.setBlockAndUpdate(at, ModBlocks.CAROUSEL_MODULE.get().defaultBlockState()));
+        for (int y = 1; y < 3; y++) {
+            level.setBlockAndUpdate(origin.offset(0, y, 4), ModBlocks.CAROUSEL_POST.get().defaultBlockState());
+            level.setBlockAndUpdate(origin.offset(2, y, 4), ModBlocks.CAROUSEL_POST.get().defaultBlockState());
+        }
+
+        CarouselAssembly.assemble(level, origin, player.getUUID());
+        check(CarouselAssembly.at(level, origin).shape().z() == 5, "it did not grow");
+        check(garage.equals(SuitPlace.of(data, player.getUUID()).get(suit)), "forgotten when it grew");
+        check(garage.equals(SuitPlace.of(ArmorySavedData.load(data.save(new CompoundTag())), player.getUUID()).get(suit)), "not saved with the world");
+        net.minecraft.world.level.block.entity.BlockEntity core = level.getBlockEntity(origin);
+        CompoundTag saved = core.saveWithoutMetadata();
+        core.load(saved);
+        check(garage.given().equals(CarouselAssembly.at(level, origin).name()), "not saved with the block");
+        CarouselPacket.apply(player, new CarouselPacket(origin, CarouselPacket.Action.RENAME, 0, " "));
+        is(SuitPlace.of(data, player.getUUID()), suit, Kind.CAROUSEL, 1);
+        VesperTests.end(helper, player);
     }
 
     @GameTest(template = "empty")

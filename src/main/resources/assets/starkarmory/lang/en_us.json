@@ -1177,7 +1177,7 @@
   "block.starkarmory.carousel_space": "Armor Carousel",
   "block.starkarmory.carousel_space_seat": "Armor Carousel",
   "screen.starkarmory.carousel": "Armor Carousel",
-  "message.starkarmory.carousel_made": "%sx%s carousel, floors: %s, places: %s",
+  "message.starkarmory.carousel_made": "Carousel %sx%s, floors: %s, places: %s. Sneak and right-click with an empty hand to name it",
   "message.starkarmory.carousel_blocked": "Something is in the space between the posts: clear it and the carousel completes itself",
   "message.starkarmory.carousel_step_out": "Step out of the space between the posts: the carousel completes itself",
   "message.starkarmory.carousel_excess": "Suits without a place on the carousel, now in the deposit: %s",
@@ -1194,5 +1194,7 @@
   "screen.starkarmory.suit_wheel.hint_click": "Click to choose, Esc to close",
   "screen.starkarmory.suit_wheel.hint_hidden": "Click a suit to put it back on the wheel",
   "screen.starkarmory.suit_wheel.hint_hide": "Right-click a suit: take it off the wheel",
-  "screen.starkarmory.suit_wheel.page": "Page %s of %s, mouse wheel"
+  "screen.starkarmory.suit_wheel.page": "Page %s of %s, mouse wheel",
+  "screen.starkarmory.carousel.name": "Type a name for the carousel",
+  "screen.starkarmory.carousel.name.hint": "The name shows on the suit wheel. It is saved when you close"
 }

@@ -1177,7 +1177,7 @@
   "block.starkarmory.carousel_space": "Giostra delle armature",
   "block.starkarmory.carousel_space_seat": "Giostra delle armature",
   "screen.starkarmory.carousel": "Giostra delle armature",
-  "message.starkarmory.carousel_made": "Giostra %sx%s, piani: %s, posti: %s",
+  "message.starkarmory.carousel_made": "Giostra %sx%s, piani: %s, posti: %s. Accovacciati e clic destro a mano vuota per darle un nome",
   "message.starkarmory.carousel_blocked": "Qualcosa occupa lo spazio tra i montanti: liberalo e la giostra si completa",
   "message.starkarmory.carousel_step_out": "Esci dallo spazio tra i montanti: la giostra si completa da sola",
   "message.starkarmory.carousel_excess": "Armature senza più un posto sulla giostra, ora nel deposito: %s",
@@ -1194,5 +1194,7 @@
   "screen.starkarmory.suit_wheel.hint_click": "Clic per scegliere, Esc per chiudere",
   "screen.starkarmory.suit_wheel.hint_hidden": "Clic su un'armatura per rimetterla sulla ruota",
   "screen.starkarmory.suit_wheel.hint_hide": "Tasto destro su un'armatura: toglila dalla ruota",
-  "screen.starkarmory.suit_wheel.page": "Pagina %s di %s, rotella del mouse"
+  "screen.starkarmory.suit_wheel.page": "Pagina %s di %s, rotella del mouse",
+  "screen.starkarmory.carousel.name": "Scrivi un nome per la giostra",
+  "screen.starkarmory.carousel.name.hint": "Il nome compare nella ruota delle armature. Si salva quando chiudi"
 }
