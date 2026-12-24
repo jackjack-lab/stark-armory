@@ -77,6 +77,35 @@ public final class NanoReactors {
         return false;
     }
 
+    /** A better reactor goes into the nanotech one. False, with a message, if it cannot be done now. */
+    public static boolean upgrade(ServerPlayer player, ItemStack better) {
+        ChestReactor reactor = reactor(player);
+        if (reactor == null || reactor.nano() == null || !(better.getItem() instanceof ChestReactorItem item)) {
+            say(player, "no_nano_reactor");
+            return false;
+        }
+        if (item.level() <= reactor.level()) {
+            say(player, "nano_reactor_best", reactor.level());
+            return false;
+        }
+        int energy = ChestReactorItem.energy(better);
+        reactor.raise(item.level());
+        reactor.receive(energy, false);
+        if (!player.getAbilities().instabuild) {
+            better.shrink(1);
+        }
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.SUIT_POWER_UP.get(), SoundSource.PLAYERS, 0.8F, 1.3F);
+        say(player, "nano_reactor_upgraded", reactor.level());
+        return true;
+    }
+
+    /** Level of a reactor that is in nobody's chest. */
+    public static int level(ItemStack chest, SuitDefinition suit) {
+        CompoundTag tag = chest.getTagElement(CARRIED);
+        return Mth.clamp(Math.max(level(suit), tag == null ? 0 : tag.getInt("Level")), 1, ChestReactor.LEVELS);
+    }
+
+    /** Level of a new one. */
     public static int level(SuitDefinition suit) {
         return Mth.clamp(Math.round(AbilityTuning.passive(suit, "reactor_level", ChestReactor.CLEAN_LEVEL)), ChestReactor.CLEAN_LEVEL, ChestReactor.LEVELS);
     }
@@ -134,8 +163,9 @@ public final class NanoReactors {
         return pieces.stream().anyMatch(stack -> stack.getTag() != null && stack.getTag().contains(CARRIED));
     }
 
-    private static void carry(NonNullList<ItemStack> pieces, int energy, int[] upgrades) {
+    private static void carry(NonNullList<ItemStack> pieces, int level, int energy, int[] upgrades) {
         CompoundTag tag = new CompoundTag();
+        tag.putInt("Level", level);
         tag.putInt("Energy", energy);
         tag.putIntArray("Upgrades", upgrades);
         pieces.get(CHEST).getOrCreateTag().put(CARRIED, tag);
@@ -145,7 +175,7 @@ public final class NanoReactors {
     public static NonNullList<ItemStack> assembled(SuitDefinition suit, List<ItemStack> some) {
         NonNullList<ItemStack> pieces = complete(suit, some);
         if (!carries(pieces)) {
-            carry(pieces, Math.round(SuitEnergy.ratio(pieces.get(CHEST)) * ChestReactor.capacity(level(suit), 0)), new int[ChestReactor.Upgrade.values().length]);
+            carry(pieces, level(suit), Math.round(SuitEnergy.ratio(pieces.get(CHEST)) * ChestReactor.capacity(level(suit), 0)), new int[ChestReactor.Upgrade.values().length]);
         }
         return pieces;
     }
@@ -178,7 +208,7 @@ public final class NanoReactors {
     }
 
     public static int carriedCapacity(ItemStack chest, SuitDefinition suit) {
-        return ChestReactor.capacity(level(suit), upgrades(chest)[ChestReactor.Upgrade.CAPACITY.ordinal()]);
+        return ChestReactor.capacity(level(chest, suit), upgrades(chest)[ChestReactor.Upgrade.CAPACITY.ordinal()]);
     }
 
     private static int[] upgrades(ItemStack chest) {
@@ -220,6 +250,7 @@ public final class NanoReactors {
         NonNullList<ItemStack> pieces = unpack(stack);
         ItemStack chest = pieces.get(CHEST);
         int energy = carriedEnergy(chest, suit);
+        int level = level(chest, suit);
         int[] upgrades = upgrades(chest);
         ItemStack old = ItemStack.EMPTY;
         if (reactor.nano() != null) {
@@ -243,7 +274,7 @@ public final class NanoReactors {
             }
             record = data.create(id, player.getUUID(), suit);
         }
-        reactor.installNano(suit, level(suit), energy, upgrades, id, pieces);
+        reactor.installNano(suit, level, energy, upgrades, id, pieces);
         record.lend(null);
         record.setStowed(player.getUUID(), player.level().dimension(), player.blockPosition(), pieces);
         data.changed(record);
@@ -283,8 +314,9 @@ public final class NanoReactors {
         }
         int[] upgrades = reactor.allUpgrades();
         int energy = reactor.energy();
+        int level = reactor.level();
         NonNullList<ItemStack> pieces = reactor.takeOut();
-        carry(pieces, energy, upgrades);
+        carry(pieces, level, energy, upgrades);
         reactor.clear();
         return pack(suit, pieces);
     }

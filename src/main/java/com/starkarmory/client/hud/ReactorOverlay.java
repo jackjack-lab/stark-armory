@@ -42,6 +42,10 @@ public final class ReactorOverlay {
             } else if (reactor.installed() && reactor.ratio() < 0.995F && !HudState.visorActive(mc) && !SuitCapabilities.mounted(player).any()) {
                 int color = HudWidgets.levelColor(reactor.ratio(), 0x9FE8FF);
                 Component text = Component.translatable("hud.starkarmory.chest_reactor", Math.round(reactor.ratio() * 100.0F));
+                if (reactor.selfCharging()) {
+                    HudWidgets.selfCharge(graphics, width / 2 - 108 - mc.font.width(text), height - 12, color, reactor.ratio(), player.tickCount);
+                }
+
                 graphics.drawString(mc.font, text, width / 2 - 98 - mc.font.width(text), height - 12, HudWidgets.argb(color, 210), true);
             }
         }

@@ -60,7 +60,11 @@ public final class PieceHud {
             draw(graphics, x, y, player);
             if (caps.any()) {
                 float ratio = SuitEnergy.sourceRatio(player);
-                graphics.drawString(mc.font, SuitHudOverlay.source(player, ratio), x + 20, y + 21, HudWidgets.argb(HudWidgets.levelColor(ratio, 0xFFFFFF), 200), true);
+                int color = HudWidgets.levelColor(ratio, 0xFFFFFF);
+                graphics.drawString(mc.font, SuitHudOverlay.source(player, ratio), x + 20, y + 21, HudWidgets.argb(color, 200), true);
+                if (SuitEnergy.source(player) == SuitEnergy.Source.REACTOR && HudWidgets.selfCharging(player)) {
+                    HudWidgets.selfCharge(graphics, x + 20, y + 11, color, ratio, player.tickCount);
+                }
             }
         }
     }

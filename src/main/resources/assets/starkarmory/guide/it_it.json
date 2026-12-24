@@ -370,6 +370,7 @@
             "- **II Alveo**: 250k FE, +60 FE/t",
             "- **III Corolla**: 600k FE, +150 FE/t. Si fabbrica al banco con la ricerca sul nuovo elemento, cura il palladio e serve alle **tute nanotech**.",
             "- **IV Prisma**: 1,5M FE, +400 FE/t",
+            "I livelli da I a III si ricaricano da soli solo fino al **25%**: per il resto serve un blocco reattore. Il **IV** si riempie da solo in circa **3 minuti** a riposo, più piano mentre lo usi; turbo e armi pesanti consumano più di quanto produce. Con Shift e tasto destro tenuto porta al livello IV anche un reattore nanotech.",
             "Cambiando reattore l'energia passa nel nuovo e il vecchio ti torna in mano. I potenziamenti restano.",
             {
               "recipe": "starkarmory:chest_reactor_2"

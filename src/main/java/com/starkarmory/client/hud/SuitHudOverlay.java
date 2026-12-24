@@ -99,6 +99,9 @@ public final class SuitHudOverlay {
 
         Component label = source(player, ratio);
         graphics.drawString(font, label, w - 8 - font.width(label), barY - 12, HudWidgets.argb(rgb, 255), true);
+        if (SuitEnergy.source(player) == SuitEnergy.Source.REACTOR && HudWidgets.selfCharging(player)) {
+            HudWidgets.selfCharge(graphics, w - 18 - font.width(label), barY - 12, rgb, ratio, player.tickCount);
+        }
     }
 
     /** "REACTOR 78%" or "BATTERY 40%": what the suit is running on. */

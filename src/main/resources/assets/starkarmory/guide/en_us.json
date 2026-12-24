@@ -370,6 +370,7 @@
             "- **II Honeycomb**: 250k FE, +60 FE/t",
             "- **III Corolla**: 600k FE, +150 FE/t. Made at the workbench with the new element research, it cures palladium and **nanotech suits** need it.",
             "- **IV Prism**: 1.5M FE, +400 FE/t",
+            "Levels I to III only charge by themselves up to **25%**: the rest takes a reactor block. Level **IV** fills up by itself in about **3 minutes** at rest, slower while you use it; the boost and heavy weapons spend more than it makes. With Shift and right click held it also brings a nanotech reactor to level IV.",
             "When you swap reactors the energy moves to the new one and the old one comes back to you. Upgrades stay.",
             {
               "recipe": "starkarmory:chest_reactor_2"

@@ -163,6 +163,7 @@
   - tuta da sola (Sentry, Legione, richiamo, pilotaggio remoto): la sua batteria, attraverso `ShellPower`;
   - nanotech: reattore e tuta sono la stessa riserva. Da sola consuma il reattore nel petto del proprietario, e la batteria non viene riempita;
   - mech: il reattore del mech.
+- Autoricarica (`ChestReactor.regenerate`): livelli 1-3 fino a `selfChargeLimit`; il livello 4 fino al pieno, in circa 3 minuti qualunque sia la capacita'. In uso ne resta `selfChargeBusy`; in turbo, o per 12 secondi dopo un colpo da `selfChargeHeavy` FE, produce al massimo meta' di quanto spende. Un reattore nanotech segue il suo livello, che il Prisma alza a 4 (`NanoReactors.upgrade`) e che viaggia nel tag `NanoReactor`.
 - La batteria si ricarica nella Hall e nella giostra, o addosso a `batteryTopUp` FE al secondo presi dal reattore.
 - Chi consuma o riceve energia da un giocatore usa `SuitEnergy.xxx(LivingEntity)`: sceglie da solo tra mech guidato, reattore nel petto e batteria della tuta.
 - `SuitCapabilities.of` risponde "niente" a tuta spenta. Per sapere cosa c'e' addosso si usano `mounted` e `wornSuit`.

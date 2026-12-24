@@ -1,5 +1,7 @@
 package com.starkarmory.gametest;
 
+import com.starkarmory.suit.SuitDefinition;
+import com.starkarmory.suit.NanoReactors;
 import net.minecraft.core.NonNullList;
 import com.starkarmory.energy.ShellPower;
 import com.starkarmory.entity.SuitShellEntity;
@@ -161,6 +163,101 @@ public final class ReactorTests {
         check(other.getHealth() == other.getMaxHealth() && owner.getHealth() == owner.getMaxHealth(), "somebody got hurt");
         done(helper, owner);
         other.discard();
+    }
+
+    @GameTest(template = "empty")
+    public static void onlyTheBestReactorFillsItself(GameTestHelper helper) {
+        for (int level = 1; level <= 3; level++) {
+            ChestReactor reactor = new ChestReactor();
+            reactor.install(level, 0);
+            for (int i = 0; i < 20000; i++) {
+                reactor.regenerate(false);
+            }
+
+            TestSuits.near(0.25, reactor.ratio(), "charge the reactor of level " + level + " makes by itself");
+            reactor.setEnergy(reactor.capacity() / 2);
+            reactor.regenerate(false);
+            check(reactor.energy() == reactor.capacity() / 2, "a reactor above its limit changes by itself");
+        }
+
+        for (int cells = 0; cells <= 3; cells += 3) {
+            ChestReactor reactor = new ChestReactor();
+            reactor.install(4, 0);
+            reactor.setUpgrade(ChestReactor.Upgrade.CAPACITY, cells);
+            int ticks = 0;
+            while (reactor.ratio() < 1.0F && ticks < 20000) {
+                reactor.regenerate(false);
+                ticks++;
+            }
+
+            check(ticks > 3300 && ticks < 4000, "the best reactor is full in " + ticks + " ticks with " + cells + " cells");
+        }
+
+        helper.succeed();
+    }
+
+    /** What is left after a while of paying a cost every so many ticks. */
+    private static int balance(int generators, int cost, int every, boolean boosting) {
+        ChestReactor reactor = new ChestReactor();
+        reactor.install(4, 700000);
+        reactor.setUpgrade(ChestReactor.Upgrade.GENERATION, generators);
+        for (int i = 0; i < every * 40; i++) {
+            if (i % every == 0) {
+                check(reactor.extract(cost, false) == cost, "the reactor ran out");
+            }
+
+            reactor.regenerate(boosting);
+        }
+
+        return reactor.energy() - 700000;
+    }
+
+    @GameTest(template = "empty")
+    public static void useSlowsTheBestReactor(GameTestHelper helper) {
+        int rest = balance(0, 0, 10, false);
+        int hovering = balance(0, 40, 10, false);
+        check(hovering > 0 && hovering < rest / 2, "hovering leaves " + hovering + ", resting " + rest);
+        for (int generators = 0; generators <= 3; generators++) {
+            check(balance(generators, 360, 10, true) < 0, "a boost costs less than what is made with " + generators + " coils");
+            check(balance(generators, 9000, 200, false) < 0, "heavy weapons cost less than what is made with " + generators + " coils");
+        }
+
+        helper.succeed();
+    }
+
+    /** Empty and dark: with the best reactor the suit comes back by itself, no block around. */
+    @GameTest(template = "empty")
+    public static void bestReactorRestartsTheSuit(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_7", 38.0);
+        ChestReactor reactor = data(player).reactor();
+        reactor.install(4, 0);
+        TestSuits.tick(player);
+        check(reactor.power() == ChestReactor.Power.OFF, "an empty suit runs");
+        int ticks = 0;
+        while (reactor.power() != ChestReactor.Power.ON && ticks < 900) {
+            TestSuits.tick(player);
+            ticks++;
+        }
+
+        check(reactor.power() == ChestReactor.Power.ON && SuitCapabilities.fullSuit(player) != null, "still dark after " + ticks + " ticks");
+        done(helper, player);
+    }
+
+    @GameTest(template = "empty")
+    public static void nanotechTakesTheBestReactor(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.player(helper);
+        SuitDefinition suit = TestSuits.suit("mark_50");
+        ItemStack best = ChestReactorItem.stack(4);
+        check(!NanoReactors.upgrade(player, best) && best.getCount() == 1, "an upgrade with nothing in the chest");
+        check(NanoReactors.install(player, new ItemStack(ModItems.nanoReactor(suit))), "no reactor in the chest");
+        ChestReactor reactor = data(player).reactor();
+        check(reactor.level() == 3, "level of a new one: " + reactor.level());
+        check(NanoReactors.upgrade(player, best), "no upgrade");
+        check(reactor.level() == 4 && reactor.nano() == suit && best.isEmpty() && reactor.capacity() == 1500000, "level after the upgrade: " + reactor.level());
+        check(!NanoReactors.upgrade(player, ChestReactorItem.stack(4)), "a second upgrade");
+        ItemStack out = NanoReactors.remove(player);
+        check(NanoReactors.install(player, out) && reactor.level() == 4, "the upgrade is lost outside the chest: " + reactor.level());
+        done(helper, player);
     }
 
     private static Map<BlockPos, Integer> cut(Collection<BlockPos> heap) {

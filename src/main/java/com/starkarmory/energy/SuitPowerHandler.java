@@ -51,7 +51,7 @@ public final class SuitPowerHandler {
     public static void tick(ServerPlayer player, StarkPlayerData data) {
         ChestReactor reactor = data.reactor();
         boolean drained = reactor.installed() && reactor.energy() <= 0;
-        reactor.receive(reactor.generation(), false);
+        reactor.regenerate(data.flight().boosting());
         SuitCapabilities mounted = SuitCapabilities.mounted(player);
         boolean fed = mounted.any() && (mounted.chest() || reactor.installed()) && SuitAccess.drivenMech(player) == null;
         if (!fed) {

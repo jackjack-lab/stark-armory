@@ -26,6 +26,9 @@ public final class CommonConfig {
     public static final IntValue NANOTECH_LEVEL;
     public static final DoubleValue SUIT_BATTERY_SHARE;
     public static final IntValue BATTERY_TOP_UP;
+    public static final DoubleValue SELF_CHARGE_LIMIT;
+    public static final DoubleValue SELF_CHARGE_BUSY;
+    public static final IntValue SELF_CHARGE_HEAVY;
     public static final DoubleValue SUIT_OFF_AT;
     public static final DoubleValue SUIT_ON_AT;
     public static final DoubleValue SUIT_OFF_PROTECTION;
@@ -190,6 +193,9 @@ public final class CommonConfig {
         NANOTECH_LEVEL = b.comment("Chest reactor level nanotech suits need (0 = none)").defineInRange("nanotechLevel", 3, 0, 4);
         SUIT_BATTERY_SHARE = b.comment("Share of its rated energy a suit keeps in its own battery, for standing guard and flying home")
             .defineInRange("suitBatteryShare", 0.25, 0.01, 1.0);
+        SELF_CHARGE_LIMIT = b.comment("Up to which share of its charge a reactor of level 1 to 3 fills by itself. Level 4 always fills up").defineInRange("selfChargeLimit", 0.25, 0.0, 1.0);
+        SELF_CHARGE_BUSY = b.comment("Share of its generation the reactor of level 4 keeps while its energy is being used").defineInRange("selfChargeBusy", 0.35, 0.0, 1.0);
+        SELF_CHARGE_HEAVY = b.comment("FE used in a single tick that count as a heavy weapon: for a while the reactor makes less than it spends").defineInRange("selfChargeHeavy", 3000, 1, 100000000);
         BATTERY_TOP_UP = b.comment("FE per second the reactor in the chest puts into the battery of the worn suit").defineInRange("batteryTopUp", 400, 0, 1000000);
         SUIT_OFF_AT = b.comment("Share of energy at which a worn suit switches off").defineInRange("suitOffAt", 0.03, 0.0, 0.5);
         SUIT_ON_AT = b.comment("Share of energy at which it starts again").defineInRange("suitOnAt", 0.1, 0.0, 1.0);

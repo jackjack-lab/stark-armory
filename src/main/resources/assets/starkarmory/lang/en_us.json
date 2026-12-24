@@ -1167,5 +1167,10 @@
   "option.starkarmory.hud_scale": "HUD size",
   "option.starkarmory.reduced_particles": "Fewer particles",
   "subtitles.starkarmory.emergency_brake": "Emergency brake",
-  "hud.starkarmory.state.brake": "BRAKING"
+  "hud.starkarmory.state.brake": "BRAKING",
+  "tooltip.starkarmory.chest_reactor.self": "Fills up to 100% by itself, with no reactor block",
+  "tooltip.starkarmory.chest_reactor.nano": "Shift + hold right click: upgrades the nanotech reactor in your chest",
+  "tooltip.starkarmory.chest_reactor.limit": "By itself it charges up to %s%%, then it needs a reactor block",
+  "message.starkarmory.nano_reactor_best": "This nanotech reactor is already level %s",
+  "message.starkarmory.nano_reactor_upgraded": "Nanotech reactor upgraded to level %s"
 }

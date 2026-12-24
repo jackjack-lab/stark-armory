@@ -1,5 +1,6 @@
 package com.starkarmory.client.hud;
 
+import com.starkarmory.data.StarkPlayerData;
 import com.starkarmory.flight.Attitude;
 import com.mojang.math.Axis;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -130,6 +131,24 @@ public final class HudWidgets {
         graphics.fill(x + 13, y + 7, x + 16, y + 17, whole);
         graphics.fill(x + 4, y + 18, x + 7, y + 30, whole);
         graphics.fill(x + 9, y + 18, x + 12, y + 30, whole);
+    }
+
+    /** The sign of a reactor that fills by itself: a ring with an arrow head and a spark inside, pulsing while it works. 7 pixels wide. */
+    static void selfCharge(GuiGraphics graphics, int x, int y, int rgb, float ratio, int age) {
+        String[] rows = {"..###.#", ".#...##", "#..#.##", "#.###.#", "#..#..#", ".#...#.", "..###.."};
+        int alpha = ratio < 0.999F ? 150 + Math.round(100.0F * Mth.sin(age * 0.2F)) : 130;
+        for (int row = 0; row < rows.length; row++) {
+            for (int column = 0; column < 7; column++) {
+                if (rows[row].charAt(column) == '#') {
+                    graphics.fill(x + column, y + row, x + column + 1, y + row + 1, argb(rgb, alpha));
+                }
+            }
+        }
+    }
+
+    /** Whether the reactor in the chest is one of those, and is what feeds the suit. */
+    static boolean selfCharging(Player player) {
+        return StarkPlayerData.get(player).map(data -> data.reactor().selfCharging()).orElse(false);
     }
 
     static int ratioColor(float ratio) {

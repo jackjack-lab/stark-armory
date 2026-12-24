@@ -41,7 +41,16 @@ public final class ChestReactor {
         BOOTING
     }
 
+    /** Ticks without spending before the reactor counts as resting, ticks a heavy shot weighs on it, ticks its spending is averaged over. */
+    private static final int IDLE_TICKS = 40;
+    private static final int STRAIN_TICKS = 240;
+    private static final double AVERAGE_TICKS = 50.0;
     private int level;
+    private int spent;
+    private double average;
+    private double made;
+    private int idle = IDLE_TICKS;
+    private int strain;
     private int energy;
     private final int[] upgrades = new int[Upgrade.values().length];
     private Power power = Power.ON;
@@ -86,10 +95,14 @@ public final class ChestReactor {
         return (int)Math.min(Integer.MAX_VALUE, Math.round(base * (1.0 + upgrade * CommonConfig.CHEST_CAPACITY_UPGRADE.get())));
     }
 
+    /** FE per tick made at rest. The last level makes more the more it holds: from empty to full it always takes about three minutes. */
     public int generation() {
-        return this.level == 0
-            ? 0
-            : (int)Math.round(CommonConfig.CHEST_GENERATION[this.level - 1].get() * (1.0 + this.upgrade(Upgrade.GENERATION) * CommonConfig.CHEST_GENERATION_UPGRADE.get()));
+        if (this.level == 0) {
+            return 0;
+        }
+
+        double made = CommonConfig.CHEST_GENERATION[this.level - 1].get() * (1.0 + this.upgrade(Upgrade.GENERATION) * CommonConfig.CHEST_GENERATION_UPGRADE.get());
+        return (int)Math.round(this.selfCharging() ? made * this.capacity() / CommonConfig.CHEST_CAPACITY[this.level - 1].get() : made);
     }
 
     /** What is really paid for one unit of energy used. */
@@ -211,6 +224,7 @@ public final class ChestReactor {
         int due = (int)Math.round(Math.max(0, amount) * factor);
         if (due <= this.energy()) {
             if (!simulate) {
+                this.spent += due;
                 this.energy = this.energy() - due;
             }
 
@@ -219,6 +233,7 @@ public final class ChestReactor {
 
         int served = (int)(this.energy() / factor);
         if (!simulate) {
+            this.spent += this.energy();
             this.energy = 0;
         }
 
@@ -239,6 +254,50 @@ public final class ChestReactor {
         }
 
         return added;
+    }
+
+    /** One tick of its own generation. boosting: the wearer is in a boost. */
+    public void regenerate(boolean boosting) {
+        if (this.level == 0) {
+            return;
+        }
+
+        int spent = this.spent;
+        this.spent = 0;
+        this.average += (spent - this.average) / AVERAGE_TICKS;
+        this.idle = spent > 0 ? 0 : Math.min(this.idle + 1, IDLE_TICKS);
+        this.strain = spent >= CommonConfig.SELF_CHARGE_HEAVY.get() ? STRAIN_TICKS : Math.max(boosting ? 1 : 0, this.strain - 1);
+        if (!this.selfCharging()) {
+            int limit = (int)Math.round(this.capacity() * CommonConfig.SELF_CHARGE_LIMIT.get());
+            this.receive(Math.min(this.generation(), Math.max(0, limit - this.energy())), false);
+            return;
+        }
+
+        double made = this.generation();
+        if (this.idle < IDLE_TICKS || this.strain > 0) {
+            made *= CommonConfig.SELF_CHARGE_BUSY.get();
+        }
+
+        if (this.strain > 0) {
+            // A boost and the heavy weapons always cost more than what is made meanwhile, whatever the upgrades.
+            made = Math.min(made, this.average * 0.5);
+        }
+
+        this.made += made;
+        int whole = (int)this.made;
+        this.made -= whole;
+        this.receive(whole, false);
+    }
+
+    /** The last level needs no reactor block: it fills up by itself. */
+    public boolean selfCharging() {
+        return this.level == LEVELS;
+    }
+
+    /** A better core in the same reactor, nanotech suit included. */
+    public void raise(int level) {
+        this.level = Mth.clamp(level, this.level, LEVELS);
+        this.dirty = true;
     }
 
     public Power power() {

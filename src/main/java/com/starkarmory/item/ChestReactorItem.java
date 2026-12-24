@@ -45,6 +45,10 @@ public final class ChestReactorItem extends Item {
         return stack;
     }
 
+    public int level() {
+        return this.level;
+    }
+
     /** A reactor fresh from the bench is charged. */
     public static int energy(ItemStack stack) {
         int full = stack.getItem() instanceof ChestReactorItem item ? CommonConfig.CHEST_CAPACITY[item.level - 1].get() : 0;
@@ -78,6 +82,11 @@ public final class ChestReactorItem extends Item {
 
     public void install(ServerPlayer player, StarkPlayerData data, ItemStack stack) {
         ChestReactor reactor = data.reactor();
+        if (reactor.nano() != null && player.isShiftKeyDown()) {
+            NanoReactors.upgrade(player, stack);
+            return;
+        }
+
         if (reactor.nano() != null) {
             // A nanotech reactor keeps its energy and upgrades to itself.
             ItemStack nano = NanoReactors.remove(player);
@@ -122,6 +131,13 @@ public final class ChestReactorItem extends Item {
         tooltip.add(Component.translatable("tooltip.starkarmory.chest_reactor.use").withStyle(ChatFormatting.GRAY));
         if (this.level >= ChestReactor.CLEAN_LEVEL) {
             tooltip.add(Component.translatable("tooltip.starkarmory.chest_reactor.clean").withStyle(ChatFormatting.GRAY));
+        }
+
+        if (this.level == ChestReactor.LEVELS) {
+            tooltip.add(Component.translatable("tooltip.starkarmory.chest_reactor.self").withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("tooltip.starkarmory.chest_reactor.nano").withStyle(ChatFormatting.GRAY));
+        } else {
+            tooltip.add(Component.translatable("tooltip.starkarmory.chest_reactor.limit", Math.round(CommonConfig.SELF_CHARGE_LIMIT.get() * 100.0)).withStyle(ChatFormatting.GRAY));
         }
     }
 }

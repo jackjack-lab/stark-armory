@@ -101,3 +101,4 @@ Piano, nell'ordine 1, 2, 3, 5, 4: 1 = due regimi di volo con modello da aereo. 2
 
 ### Sessione B
 - [x] 6. Freno d'emergenza: S in turbo, da 0,8 a 1,5 secondi, piu' lungo con i soli stivali.
+- [x] 7. Reattore da petto: il livello 4 si ricarica da solo, gli altri fino al 25%; simbolo nell'HUD; le nanotech si potenziano al livello 4 con il Prisma.

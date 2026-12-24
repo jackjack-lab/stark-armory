@@ -90,7 +90,7 @@ public final class NanoReactorItem extends Item {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         NonNullList<ItemStack> pieces = NanoReactors.unpack(stack);
         ItemStack chest = pieces.get(SuitRack.index(EquipmentSlot.CHEST));
-        tooltip.add(Component.translatable("tooltip.starkarmory.chest_reactor", NanoReactors.level(this.suit)).withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.translatable("tooltip.starkarmory.chest_reactor", NanoReactors.level(chest, this.suit)).withStyle(ChatFormatting.AQUA));
         int capacity = NanoReactors.carriedCapacity(chest, this.suit);
         int energy = stack.hasTag() ? NanoReactors.carriedEnergy(chest, this.suit) : capacity;
         tooltip.add(Component.translatable("tooltip.starkarmory.nano_reactor.energy", energy / 1000, capacity / 1000).withStyle(ChatFormatting.YELLOW));
