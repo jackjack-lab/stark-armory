@@ -506,15 +506,22 @@
           "icon": "starkarmory:carousel",
           "content": [
             {
-              "recipe": "starkarmory:carousel"
+              "recipe": "starkarmory:carousel_module"
             },
-            "Sei armature su un piatto che gira, a grandezza naturale. Serve uno spazio di 7x7 blocchi alto quattro. I mech non ci stanno.",
-            "- Clic destro con un pezzo in mano: va con il resto della sua armatura o nel primo posto libero.",
-            "- Clic destro a mano vuota, o un impulso di redstone: gira di un posto.",
-            "- Accovacciato, clic destro a mano vuota: scegli quale portare davanti, indossare o registrare.",
+            {
+              "recipe": "starkarmory:carousel_post"
+            },
+            "Un espositore che gira, grande quanto vuoi: da 1x3 a 9x9 blocchi, alto da 3 a 9. Le armature sono a grandezza naturale e non si toccano mai. I mech non ci stanno.",
+            "- Fai un rettangolo pieno di moduli e metti una colonna di montanti su ogni angolo, almeno due. Lo spazio in mezzo deve essere libero.",
+            "- Base quadrata: piatto che gira. Rettangolare: binario lungo il bordo. Profonda uno o due blocchi: fila che scorre, l'ultima scende nel pavimento e riappare dall'altro lato.",
+            "- Ogni tre blocchi di altezza c'è un piano in più.",
+            "- Per ingrandirla aggiungi moduli e montanti attorno. Se togli un pezzo del bordo si restringe da sola: le armature che non ci stanno più vanno nel deposito.",
             "---",
+            "- Clic destro con un pezzo in mano: va con il resto della sua armatura o nel primo posto libero.",
+            "- Clic destro a mano vuota, o un impulso di redstone: avanti di un posto.",
+            "- Accovacciato, clic destro a mano vuota: scegli quale portare davanti, indossare o registrare.",
             "Ogni posto vale come una teca della {entry:energy/hall|Hall of Armor}: ricarica l'armatura, la fa partire quando la chiami e la riprende quando torna.",
-            "Un comparatore legge quale posto è davanti, da 1 a 6."
+            "Un comparatore legge quale posto è davanti, da 1 a 15."
           ]
         }
       ]

@@ -506,15 +506,22 @@
           "icon": "starkarmory:carousel",
           "content": [
             {
-              "recipe": "starkarmory:carousel"
+              "recipe": "starkarmory:carousel_module"
             },
-            "Six suits on a turning plate, at full size. It needs a space of 7x7 blocks, four high. Mechs do not fit.",
-            "- Right-click with a piece in hand: it goes with the rest of its suit or on the first free seat.",
-            "- Right-click with an empty hand, or a redstone pulse: it turns by one seat.",
-            "- Crouching, right-click with an empty hand: choose which one to bring to the front, wear or register.",
+            {
+              "recipe": "starkarmory:carousel_post"
+            },
+            "A turning display as large as you like: from 1x3 to 9x9 blocks, 3 to 9 high. The suits are life-size and never touch. Mechs do not fit.",
+            "- Make a full rectangle of modules and put a column of posts on each corner, at least two. The space between them has to be free.",
+            "- Square base: a turning plate. Rectangular: a track along the edge. One or two blocks deep: a moving row, whose last suit sinks into the floor and rises again on the other side.",
+            "- Every three blocks of height add a floor.",
+            "- To enlarge it add modules and posts around it. Take a piece off its edge and it shrinks by itself: suits that no longer fit go to the deposit.",
             "---",
-            "Each seat works like a case of the {entry:energy/hall|Hall of Armor}: it charges the suit, lets it go when you call and takes it back when it returns.",
-            "A comparator reads which seat is in front, from 1 to 6."
+            "- Right-click with a piece in hand: it joins the rest of its suit or takes the first free place.",
+            "- Right-click with an empty hand, or a redstone pulse: one place ahead.",
+            "- Sneak and right-click with an empty hand: choose which one to bring to the front, wear or register.",
+            "Each place counts as a case of the {entry:energy/hall|Hall of Armor}: it charges the suit, sends it when you call and takes it back when it returns.",
+            "A comparator reads which place is in front, from 1 to 15."
           ]
         }
       ]

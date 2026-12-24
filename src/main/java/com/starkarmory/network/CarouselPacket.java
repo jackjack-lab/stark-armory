@@ -1,17 +1,15 @@
 package com.starkarmory.network;
 
-import com.starkarmory.block.CarouselBlock;
 import com.starkarmory.block.entity.CarouselBlockEntity;
 import com.starkarmory.block.entity.HallOfArmorBlockEntity;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkEvent.Context;
 
-/** A button of the carousel screen. */
-public record CarouselPacket(BlockPos middle, Action action, int seat) {
+/** A button of the carousel screen. The position is the one of its lowest corner. */
+public record CarouselPacket(BlockPos core, Action action, int seat) {
     public enum Action {
         FRONT,
         /** What a click on a case does. */
@@ -20,8 +18,10 @@ public record CarouselPacket(BlockPos middle, Action action, int seat) {
         STORE
     }
 
+    private static final double REACH = 10.0;
+
     public static void encode(CarouselPacket packet, FriendlyByteBuf buf) {
-        buf.writeBlockPos(packet.middle);
+        buf.writeBlockPos(packet.core);
         buf.writeEnum(packet.action);
         buf.writeByte(packet.seat);
     }
@@ -38,9 +38,10 @@ public record CarouselPacket(BlockPos middle, Action action, int seat) {
     }
 
     public static void apply(ServerPlayer player, CarouselPacket packet) {
-        if (packet.seat < 0 || packet.seat >= CarouselBlock.SEATS || player.isSpectator()
-            || player.distanceToSqr(Vec3.atCenterOf(packet.middle)) > 144.0 || !player.level().isLoaded(packet.middle)
-            || !(player.level().getBlockEntity(packet.middle) instanceof CarouselBlockEntity carousel)) {
+        if (packet.seat < 0 || player.isSpectator()
+            || !player.level().isLoaded(packet.core)
+            || !(player.level().getBlockEntity(packet.core) instanceof CarouselBlockEntity carousel) || packet.seat >= carousel.seats()
+            || carousel.shape().box().distanceToSqr(player.position()) > REACH * REACH) {
             return;
         }
 

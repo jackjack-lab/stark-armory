@@ -36,6 +36,8 @@ public final class ModBlockLoot extends BlockLootSubProvider {
             ModBlocks.DRESSING_PLATFORM.get(),
             ModBlocks.MECH_CASE.get(),
             ModBlocks.CAROUSEL.get(),
+            ModBlocks.CAROUSEL_MODULE.get(),
+            ModBlocks.CAROUSEL_POST.get(),
             ModBlocks.HOLO_TABLE.get(),
             ModBlocks.ACHERON_PLATING.get(),
             ModBlocks.ACHERON_LAMP.get(),
@@ -46,6 +48,8 @@ public final class ModBlockLoot extends BlockLootSubProvider {
         }
 
         this.dropOther(ModBlocks.OLD_CAROUSEL.get(), ModBlocks.CAROUSEL.get());
+        this.dropOther(ModBlocks.CAROUSEL_CORE.get(), ModBlocks.CAROUSEL_MODULE.get());
+        this.dropOther(ModBlocks.CAROUSEL_SEAT.get(), ModBlocks.CAROUSEL_MODULE.get());
     }
 
     @Override

@@ -1,5 +1,12 @@
 package com.starkarmory.registry;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import com.starkarmory.carousel.CarouselShape;
+import com.starkarmory.block.CarouselSpaceBlock;
+import com.starkarmory.block.CarouselPostBlock;
+import com.starkarmory.block.CarouselPartBlock;
+import com.starkarmory.block.CarouselModuleBlock;
 import com.starkarmory.item.NamedBlockItem;
 import com.starkarmory.block.AcheronConsoleBlock;
 import com.starkarmory.block.AcheronValveBlock;
@@ -86,8 +93,15 @@ public final class ModBlocks {
         "mech_case", () -> new MechCaseBlock(machine().noOcclusion().lightLevel(s -> 8).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
     );
     public static final RegistryObject<CarouselBlock> CAROUSEL = registerCarousel();
-    /** What the carousels of before 0.9 are saved as; the item with this name places the large one. */
+    /** What the carousels of before 0.9 are saved as; the item with this name places one of 7x7, ready to use. */
     public static final RegistryObject<com.starkarmory.block.OldCarouselBlock> OLD_CAROUSEL = BLOCKS.register("carousel", () -> new com.starkarmory.block.OldCarouselBlock(carousel()));
+    public static final RegistryObject<CarouselModuleBlock> CAROUSEL_MODULE = block("carousel_module", () -> new CarouselModuleBlock(carousel(), CarouselShape.Part.MODULE));
+    public static final RegistryObject<CarouselPostBlock> CAROUSEL_POST = block("carousel_post", () -> new CarouselPostBlock(carousel()));
+    /** Parts of a carousel that stands; none of them exists as an item. */
+    public static final RegistryObject<CarouselModuleBlock> CAROUSEL_CORE = BLOCKS.register("carousel_core", () -> new CarouselModuleBlock(carousel(), CarouselShape.Part.CORE));
+    public static final RegistryObject<CarouselModuleBlock> CAROUSEL_SEAT = BLOCKS.register("carousel_seat", () -> new CarouselModuleBlock(carousel(), CarouselShape.Part.SEAT));
+    public static final RegistryObject<CarouselSpaceBlock> CAROUSEL_SPACE = BLOCKS.register("carousel_space", () -> new CarouselSpaceBlock(carousel().strength(-1.0F, 3600000.0F).noLootTable(), false));
+    public static final RegistryObject<CarouselSpaceBlock> CAROUSEL_SPACE_SEAT = BLOCKS.register("carousel_space_seat", () -> new CarouselSpaceBlock(carousel().strength(-1.0F, 3600000.0F).noLootTable(), true));
     public static final RegistryObject<HoloTableBlock> HOLO_TABLE = block(
         "holo_table", () -> new HoloTableBlock(machine().noOcclusion().lightLevel(s -> 9).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
     );
@@ -128,6 +142,27 @@ public final class ModBlocks {
             .isSuffocating((state, level, pos) -> false)
             .isViewBlocking((state, level, pos) -> false)
             .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK);
+    }
+
+    /** The block a carousel of this shape has there. */
+    public static BlockState carousel(CarouselShape shape, BlockPos pos, List<BlockPos> seats) {
+        BlockState state = switch (shape.part(pos, seats)) {
+            case CORE -> CAROUSEL_CORE.get().defaultBlockState();
+            case SEAT -> CAROUSEL_SEAT.get().defaultBlockState();
+            case MODULE -> CAROUSEL_MODULE.get().defaultBlockState();
+            case POST -> CAROUSEL_POST.get().defaultBlockState().setValue(CarouselPostBlock.FOOT, pos.getY() == shape.origin().getY() + 1);
+            case SPACE -> CAROUSEL_SPACE.get().defaultBlockState();
+            case SPACE_SEAT -> CAROUSEL_SPACE_SEAT.get().defaultBlockState();
+        };
+        if (state.hasProperty(CarouselPartBlock.FORMED)) {
+            state = state.setValue(CarouselPartBlock.FORMED, true);
+        }
+
+        if (state.hasProperty(CarouselModuleBlock.EAST)) {
+            state = state.setValue(CarouselModuleBlock.EAST, pos.getX() - shape.origin().getX()).setValue(CarouselModuleBlock.SOUTH, pos.getZ() - shape.origin().getZ());
+        }
+
+        return state.setValue(CarouselPartBlock.SOLID, shape.solid(pos));
     }
 
     private static RegistryObject<CarouselBlock> registerCarousel() {

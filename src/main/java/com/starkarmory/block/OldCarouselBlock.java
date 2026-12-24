@@ -1,5 +1,6 @@
 package com.starkarmory.block;
 
+import com.starkarmory.carousel.CarouselAssembly;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.SuitIds;
@@ -51,7 +52,7 @@ public class OldCarouselBlock extends SquareBlock implements SuitCase {
     }
 
     @Override
-    public BlockPos basePos(BlockState state, BlockPos pos) {
+    public BlockPos basePos(Level level, BlockState state, BlockPos pos) {
         return isSeat(state) ? pos : seat(middle(state, pos), state.getValue(FACING), 0);
     }
 
@@ -97,10 +98,7 @@ public class OldCarouselBlock extends SquareBlock implements SuitCase {
         CarouselBlock large = ModBlocks.CAROUSEL.get();
         boolean room = large.parts(middle, facing).allMatch(pos -> level.isInWorldBounds(pos) && level.getBlockState(pos).canBeReplaced());
         if (room) {
-            large.build(level, middle, facing);
-            if (owner != null) {
-                large.claim(level, middle, facing, owner);
-            }
+            CarouselAssembly.build(level, CarouselBlock.shape(middle, facing), owner);
         } else {
             Containers.dropItemStack(level, middle.getX() + 0.5, middle.getY() + 0.5, middle.getZ() + 0.5, new ItemStack(large));
         }
@@ -110,13 +108,15 @@ public class OldCarouselBlock extends SquareBlock implements SuitCase {
                 continue;
             }
 
-            if (room && level.getBlockEntity(CarouselBlock.seat(middle, facing, i)) instanceof HallOfArmorBlockEntity hall) {
+            CarouselBlockEntity made = room ? CarouselAssembly.at(level, middle) : null;
+            HallOfArmorBlockEntity hall = made == null ? null : made.seat(i);
+            if (hall != null) {
                 hall.ensureValidated();
                 for (ItemStack stack : suits[i]) {
                     hall.rack().set(((com.starkarmory.item.SuitArmorItem)stack.getItem()).getEquipmentSlot(), stack);
                 }
             } else {
-                store(level, middle, data, owner, suits[i]);
+                CarouselAssembly.store(level, middle, owner, suits[i]);
             }
         }
 
@@ -126,25 +126,6 @@ public class OldCarouselBlock extends SquareBlock implements SuitCase {
         }
 
         return true;
-    }
-
-    private static void store(ServerLevel level, BlockPos middle, ArmorySavedData data, @Nullable UUID host, List<ItemStack> suit) {
-        ArmoryRecord record = data.get(SuitIds.any(suit));
-        UUID owner = record != null ? record.owner() : host;
-        if (owner == null) {
-            suit.forEach(stack -> Containers.dropItemStack(level, middle.getX() + 0.5, middle.getY() + 0.5, middle.getZ() + 0.5, stack));
-            return;
-        }
-
-        data.deposit(owner, record == null ? null : record.id(), suit);
-        if (record != null) {
-            record.forgetHome();
-            if (suit.size() == SuitRack.SLOTS.length) {
-                record.setDeposit(suit);
-            }
-
-            data.changed(record);
-        }
     }
 
     @Override

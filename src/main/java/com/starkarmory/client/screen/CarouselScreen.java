@@ -1,6 +1,5 @@
 package com.starkarmory.client.screen;
 
-import com.starkarmory.block.CarouselBlock;
 import com.starkarmory.block.entity.CarouselBlockEntity;
 import com.starkarmory.block.entity.HallOfArmorBlockEntity;
 import com.starkarmory.network.CarouselPacket;
@@ -17,17 +16,19 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
-/** The six seats: which one to bring to the front, and what to do with the suit on it. */
+/** The seats, six at a time: which one to bring to the front, and what to do with the suit on it. */
 public class CarouselScreen extends Screen {
     private static final int WIDTH = 286;
     private static final int HEIGHT = 178;
     private static final int ROW = 24;
+    private static final int ROWS = 6;
     private final BlockPos middle;
+    private int page = -1;
     private int left;
     private int top;
 
     private CarouselScreen(BlockPos middle) {
-        super(Component.translatable("block.starkarmory.carousel"));
+        super(Component.translatable("screen.starkarmory.carousel"));
         this.middle = middle;
     }
 
@@ -44,12 +45,44 @@ public class CarouselScreen extends Screen {
     protected void init() {
         this.left = (this.width - WIDTH) / 2;
         this.top = (this.height - HEIGHT) / 2;
-        for (int i = 0; i < CarouselBlock.SEATS; i++) {
-            int y = this.top + 28 + i * ROW;
-            this.button(Action.FRONT, i, this.left + 118, y);
-            this.button(Action.WEAR, i, this.left + 171, y);
-            this.button(Action.STORE, i, this.left + 224, y);
+        CarouselBlockEntity carousel = this.carousel();
+        if (carousel == null || carousel.shape() == null) {
+            return;
         }
+
+        // Opens where the suit in front is.
+        this.page = Math.min(this.page < 0 ? carousel.position() / ROWS : this.page, this.pages() - 1);
+        for (int row = 0; row < ROWS && this.page * ROWS + row < carousel.seats(); row++) {
+            int y = this.top + 28 + row * ROW;
+            int seat = this.page * ROWS + row;
+            this.button(Action.FRONT, seat, this.left + 118, y);
+            this.button(Action.WEAR, seat, this.left + 171, y);
+            this.button(Action.STORE, seat, this.left + 224, y);
+        }
+
+        if (this.pages() > 1) {
+            this.addRenderableWidget(Button.builder(Component.literal("<"), pressed -> this.leaf(-1)).bounds(this.left + WIDTH - 82, this.top + 3, 16, 16).build());
+            this.addRenderableWidget(Button.builder(Component.literal(">"), pressed -> this.leaf(1)).bounds(this.left + WIDTH - 24, this.top + 3, 16, 16).build());
+        }
+    }
+
+    private int pages() {
+        CarouselBlockEntity carousel = this.carousel();
+        return carousel == null ? 1 : Math.max(1, (carousel.seats() + ROWS - 1) / ROWS);
+    }
+
+    private void leaf(int by) {
+        this.page = Math.floorMod(this.page + by, this.pages());
+        this.rebuildWidgets();
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        if (this.pages() > 1 && delta != 0.0) {
+            this.leaf(delta > 0.0 ? -1 : 1);
+        }
+
+        return true;
     }
 
     private void button(Action action, int seat, int x, int y) {
@@ -63,7 +96,7 @@ public class CarouselScreen extends Screen {
 
     @Override
     public void tick() {
-        if (this.carousel() == null) {
+        if (this.carousel() == null || this.carousel().shape() == null) {
             this.onClose();
         }
     }
@@ -80,10 +113,14 @@ public class CarouselScreen extends Screen {
         graphics.drawString(this.font, this.title, this.left + 8, this.top + 7, HoloStyle.ACCENT, false);
         HoloStyle.panel(graphics, this.left + 6, this.top + 22, WIDTH - 12, HEIGHT - 29);
         CarouselBlockEntity carousel = this.carousel();
-        for (int i = 0; carousel != null && i < CarouselBlock.SEATS; i++) {
+        if (this.pages() > 1) {
+            graphics.drawCenteredString(this.font, this.page + 1 + "/" + this.pages(), this.left + WIDTH - 45, this.top + 7, HoloStyle.TEXT);
+        }
+
+        for (int i = this.page * ROWS; carousel != null && i < Math.min(carousel.seats(), (this.page + 1) * ROWS); i++) {
             HallOfArmorBlockEntity seat = carousel.seat(i);
             boolean empty = seat == null || seat.rack().isEmpty();
-            int y = this.top + 28 + i * ROW;
+            int y = this.top + 28 + i % ROWS * ROW;
             Component name = empty ? Component.translatable("screen.starkarmory.carousel.empty") : Component.translatable(seat.rack().suit().translationKey());
             boolean front = i == carousel.position();
             graphics.drawString(this.font, (front ? "> " : "") + this.font.plainSubstrByWidth(name.getString(), front ? 90 : 100), this.left + 12, y + 1, front ? HoloStyle.ACCENT : empty ? HoloStyle.MUTED : HoloStyle.TEXT, false);

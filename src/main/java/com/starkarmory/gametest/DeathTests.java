@@ -299,7 +299,7 @@ public final class DeathTests {
         for (BlockPos pos : BlockPos.betweenClosed(base.offset(-1, 0, -1), base.offset(1, 2, 1))) {
             BlockState state = level.getBlockState(pos);
             check(state.is(ModBlocks.MECH_CASE.get()), "no part at " + pos.subtract(base));
-            check(ModBlocks.MECH_CASE.get().basePos(state, pos).equals(base), "part " + pos.subtract(base) + " points elsewhere");
+            check(ModBlocks.MECH_CASE.get().basePos(helper.getLevel(), state, pos).equals(base), "part " + pos.subtract(base) + " points elsewhere");
             parts++;
         }
 

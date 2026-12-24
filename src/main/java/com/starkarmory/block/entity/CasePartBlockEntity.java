@@ -22,8 +22,8 @@ public class CasePartBlockEntity extends BlockEntity {
     @Override
     public <T> LazyOptional<T> getCapability(@NotNull Capability<T> capability, @Nullable Direction side) {
         if (capability == ForgeCapabilities.ENERGY && this.level != null && this.getBlockState().getBlock() instanceof SuitCase suitCase) {
-            BlockPos base = suitCase.basePos(this.getBlockState(), this.worldPosition);
-            if (this.level.isLoaded(base) && this.level.getBlockEntity(base) instanceof HallOfArmorBlockEntity hall) {
+            BlockPos base = suitCase.basePos(this.level, this.getBlockState(), this.worldPosition);
+            if (base != null && this.level.isLoaded(base) && this.level.getBlockEntity(base) instanceof HallOfArmorBlockEntity hall) {
                 return hall.getCapability(capability, side);
             }
         }

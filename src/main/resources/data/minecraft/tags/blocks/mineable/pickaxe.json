@@ -20,6 +20,10 @@
     "starkarmory:carousel_large",
     "starkarmory:acheron_plating",
     "starkarmory:acheron_lamp",
-    "starkarmory:acheron_valve"
+    "starkarmory:acheron_valve",
+    "starkarmory:carousel_module",
+    "starkarmory:carousel_post",
+    "starkarmory:carousel_core",
+    "starkarmory:carousel_seat"
   ]
 }

@@ -147,6 +147,10 @@ public final class ArmoryRecord {
         this.takeSnapshot(pieces);
     }
 
+    public void setHome(@Nullable GlobalPos home) {
+        this.home = home;
+    }
+
     public void forgetHome() {
         this.home = null;
     }

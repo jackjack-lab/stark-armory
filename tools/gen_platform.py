@@ -156,6 +156,19 @@ save("entity/carousel.png", 32, 32, carousel)
 save("item/carousel.png", 16, 16, carousel_icon)
 
 
+def module_top(x, y):
+    if x in (0, 15) or y in (0, 15):
+        return (*mix(STEEL, DARK, 0.75), 255)
+    if (x, y) in {(2, 2), (13, 2), (2, 13), (13, 13)}:
+        return (255, 226, 170, 255)
+    return carousel(16 + x, y)
+
+
+save("block/carousel_module_top.png", 16, 16, module_top)
+save("block/carousel_module_side.png", 16, 16, lambda x, y: carousel(x, y))
+save("block/carousel_post.png", 16, 16, lambda x, y: carousel(16 + (x - 6) * 4 + 2 if 6 <= x < 10 else 16 + x, 16 + y))
+
+
 def holo_table(x, y):
     u, v = x % 16, y % 16
     if y < 16 and x < 16:  # casing, a panel with a thin seam

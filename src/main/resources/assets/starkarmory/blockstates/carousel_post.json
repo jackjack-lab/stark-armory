@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "foot=false": {
+      "model": "starkarmory:block/carousel_post"
+    },
+    "foot=true": {
+      "model": "starkarmory:block/carousel_post_foot"
+    }
+  }
+}

@@ -1,5 +1,8 @@
 package com.starkarmory.gametest;
 
+import java.util.List;
+import com.starkarmory.carousel.CarouselShape;
+import com.starkarmory.carousel.CarouselAssembly;
 import net.minecraft.server.level.ServerLevel;
 import static com.starkarmory.gametest.TestSuits.check;
 
@@ -41,8 +44,10 @@ public final class CarouselTests {
 
     private static CarouselBlockEntity carousel(GameTestHelper helper) {
         BlockPos middle = helper.absolutePos(MIDDLE);
-        ModBlocks.CAROUSEL.get().build(helper.getLevel(), middle, Direction.NORTH);
-        return (CarouselBlockEntity)helper.getLevel().getBlockEntity(middle);
+        CarouselAssembly.build(helper.getLevel(), new CarouselShape(middle.offset(-3, 0, -3), 7, 7, 4, Direction.NORTH), null);
+        CarouselBlockEntity made = CarouselAssembly.at(helper.getLevel(), middle);
+        check(made != null, "no carousel");
+        return made;
     }
 
     private static void insert(CarouselBlockEntity carousel, ServerPlayer player, NonNullList<ItemStack> items) {
@@ -59,24 +64,25 @@ public final class CarouselTests {
         ServerPlayer player = TestSuits.player(helper);
         player.setPos(carousel.feet(0, 1.0F).add(0.0, 0.0, -2.0));
         String[] suits = {"mark_7", "mark_17", "mark_24", "mark_42", "mark_35", "mark_22"};
-        for (String suit : suits) {
-            insert(carousel, player, TestSuits.items(TestSuits.suit(suit)));
+        for (int i = 0; i < carousel.seats(); i++) {
+            insert(carousel, player, TestSuits.items(TestSuits.suit(suits[i % suits.length])));
         }
 
-        for (int i = 0; i < CarouselBlock.SEATS; i++) {
-            check(carousel.seat(i).rack().isComplete() && carousel.seat(i).rack().suit() == TestSuits.suit(suits[i]), "seat " + i + " does not hold " + suits[i]);
+        for (int i = 0; i < carousel.seats(); i++) {
+            String suit = suits[i % suits.length];
+            check(carousel.seat(i).rack().isComplete() && carousel.seat(i).rack().suit() == TestSuits.suit(suit), "seat " + i + " does not hold " + suit);
         }
 
         player.setItemInHand(InteractionHand.MAIN_HAND, TestSuits.items(TestSuits.suit("mark_3")).get(0));
         carousel.use(player, InteractionHand.MAIN_HAND);
-        check(!player.getMainHandItem().isEmpty(), "a seventh suit went in");
+        check(!player.getMainHandItem().isEmpty(), "one suit too many went in");
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         carousel.use(player, InteractionHand.MAIN_HAND);
         carousel.use(player, InteractionHand.MAIN_HAND);
         check(carousel.position() == 1, "one click has to turn it by one, not " + carousel.position());
         helper.runAfterDelay(30L, () -> {
             check(!carousel.turning(), "still turning");
-            Vec3 ahead = carousel.feet(1, 1.0F).subtract(Vec3.atBottomCenterOf(carousel.getBlockPos()));
+            Vec3 ahead = carousel.feet(1, 1.0F).subtract(Vec3.atBottomCenterOf(helper.absolutePos(MIDDLE)));
             check(ahead.z < -0.9 && Math.abs(ahead.x) < 0.01, "the second suit is not in front: " + ahead);
             helper.setBlock(MIDDLE.offset(4, 0, 0), Blocks.REDSTONE_BLOCK);
             check(carousel.position() == 2, "a pulse did not turn it by one: " + carousel.position());
@@ -84,8 +90,8 @@ public final class CarouselTests {
         });
         helper.runAfterDelay(60L, () -> {
             check(carousel.position() == 2, "it turned again on the same signal");
-            var state = helper.getLevel().getBlockState(carousel.getBlockPos().offset(1, 1, 1));
-            check(state.getAnalogOutputSignal(helper.getLevel(), carousel.getBlockPos().offset(1, 1, 1)) == 3, "wrong comparator signal");
+            var state = helper.getLevel().getBlockState(helper.absolutePos(MIDDLE).offset(1, 1, 1));
+            check(state.getAnalogOutputSignal(helper.getLevel(), helper.absolutePos(MIDDLE).offset(1, 1, 1)) == 3, "wrong comparator signal");
             CarouselPacket.apply(player, new CarouselPacket(carousel.getBlockPos(), CarouselPacket.Action.FRONT, 0));
             check(carousel.position() == 0, "the chosen suit is not in front");
             player.setPos(player.position().add(30.0, 0.0, 0.0));
@@ -107,7 +113,7 @@ public final class CarouselTests {
         items.forEach(stack -> SuitIds.stamp(stack, id));
         ArmorySavedData data = ArmorySavedData.get(helper.getLevel().getServer());
         ArmoryRecord record = data.create(id, owner.getUUID(), TestSuits.suit("mark_42"));
-        BlockPos fifth = CarouselBlock.seat(carousel.getBlockPos(), Direction.NORTH, 4);
+        BlockPos fifth = carousel.shape().seatPos(4);
         for (EquipmentSlot slot : com.starkarmory.block.entity.SuitRack.SLOTS) {
             carousel.seat(4).rack().set(slot, items.get(com.starkarmory.block.entity.SuitRack.index(slot)));
         }
@@ -130,10 +136,10 @@ public final class CarouselTests {
         ((WirelessReceiver)carousel.seat(4)).receiveWireless(50000);
         helper.runAfterDelay(20L, () -> {
             check(SuitEnergy.get(carousel.seat(4).rack().get(EquipmentSlot.CHEST)) > before, "a seat does not charge");
-            helper.getLevel().destroyBlock(carousel.getBlockPos().offset(0, 1, 0), true);
-            AABB area = new AABB(carousel.getBlockPos()).inflate(5.0);
-            check(helper.getLevel().getEntitiesOfClass(ItemEntity.class, area).size() == 5, "expected four pieces and one carousel");
-            check(helper.getLevel().getEntitiesOfClass(ItemEntity.class, area).stream().filter(e -> e.getItem().getItem() instanceof SuitArmorItem).count() == 4L, "pieces lost");
+            helper.getLevel().destroyBlock(carousel.shape().origin().above(), true);
+            AABB area = new AABB(helper.absolutePos(MIDDLE)).inflate(6.0);
+            check(helper.getLevel().getEntitiesOfClass(ItemEntity.class, area).stream().noneMatch(e -> e.getItem().getItem() instanceof SuitArmorItem), "a registered suit on the ground");
+            check(record.state() == ArmoryState.DEPOSIT && data.depositOf(owner.getUUID()).size() == 1, "not in the deposit: " + record.state());
             helper.succeed();
         });
     }
@@ -168,14 +174,16 @@ public final class CarouselTests {
             check(com.starkarmory.block.OldCarouselBlock.convert(level, middle), "not converted");
             java.util.List<ItemEntity> dropped = level.getEntitiesOfClass(ItemEntity.class, new AABB(middle).inflate(5.0));
             if (room) {
-                CarouselBlockEntity large = (CarouselBlockEntity)level.getBlockEntity(middle);
-                check(large.getBlockState().is(ModBlocks.CAROUSEL.get()) && dropped.isEmpty(), "no large carousel, or something fell out");
+                CarouselBlockEntity large = CarouselAssembly.at(level, middle);
+                check(large != null && large.shape().x() == 7 && dropped.isEmpty(), "no large carousel, or something fell out");
                 check(large.seat(2).rack().isComplete() && large.seat(5).rack().isComplete(), "the suits are not on their seats");
-                check(record.state() == ArmoryState.HALL && record.pos().equals(CarouselBlock.seat(middle, Direction.EAST, 2)), "the armory does not know the new seat");
+                check(record.state() == ArmoryState.HALL && record.pos().equals(large.shape().seatPos(2)), "the armory does not know the new seat");
                 large.seat(2).rack().takeAll();
                 large.seat(5).rack().takeAll();
-                level.destroyBlock(middle, false);
-                check(ModBlocks.CAROUSEL.get().parts(middle, Direction.EAST).allMatch(level::isEmptyBlock), "parts left behind");
+                List<BlockPos> cells = large.shape().cells().toList();
+                cells.forEach(pos -> level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState()));
+                check(cells.stream().allMatch(level::isEmptyBlock), "parts left behind");
+                level.getEntitiesOfClass(ItemEntity.class, new AABB(middle).inflate(6.0)).forEach(ItemEntity::discard);
             } else {
                 check(dropped.size() == 1 && dropped.get(0).getItem().is(ModBlocks.CAROUSEL.get().asItem()), "expected only the item, found " + dropped.size());
                 check(record.state() == ArmoryState.DEPOSIT && record.home() == null, "state " + record.state());

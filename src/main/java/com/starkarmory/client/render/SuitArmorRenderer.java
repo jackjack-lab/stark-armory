@@ -1,5 +1,6 @@
 package com.starkarmory.client.render;
 
+import com.starkarmory.client.render.block.ClippedBuffers;
 import com.starkarmory.client.hud.SuitBlackout;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import com.starkarmory.recall.SuitPiece;
@@ -26,6 +27,8 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
     private static final ResourceLocation HOLOGRAM_TEXTURE = StarkArmory.id("textures/misc/hologram.png");
     private static int hologram;
     private static boolean displayed;
+    @Nullable
+    private static ClippedBuffers cut;
     private static float armShift;
     private static float armAngle;
     private static final float CHAMELEON_STRENGTH = 0.75F;
@@ -45,6 +48,16 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
 
     public static void endDisplay() {
         displayed = false;
+    }
+
+    /** Until it is set to null only what lies between two heights is drawn. GeckoLib takes its own buffers, so they are wrapped here. */
+    public static void cut(@Nullable ClippedBuffers between) {
+        cut = between;
+    }
+
+    @Override
+    public void renderCubesOfBone(PoseStack pose, GeoBone bone, VertexConsumer buffer, int light, int overlay, float red, float green, float blue, float alpha) {
+        super.renderCubesOfBone(pose, bone, cut == null ? buffer : cut.wrap(buffer), light, overlay, red, green, blue, alpha);
     }
 
     public SuitArmorRenderer() {

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": {
+      "tag": "forge:ingots/titanium"
+    },
+    "L": {
+      "item": "minecraft:glowstone_dust"
+    }
+  },
+  "pattern": [
+    "T",
+    "L",
+    "T"
+  ],
+  "result": {
+    "item": "starkarmory:carousel_post",
+    "count": 4
+  },
+  "show_notification": true
+}

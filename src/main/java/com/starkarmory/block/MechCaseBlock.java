@@ -54,7 +54,7 @@ public class MechCaseBlock extends BaseEntityBlock implements SuitCase {
     }
 
     @Override
-    public BlockPos basePos(BlockState state, BlockPos pos) {
+    public BlockPos basePos(Level level, BlockState state, BlockPos pos) {
         Direction facing = state.getValue(FACING);
         return pos.relative(facing.getClockWise(), 1 - state.getValue(SIDE)).below(state.getValue(LAYER)).relative(facing.getOpposite(), 1 - state.getValue(DEPTH));
     }
@@ -94,7 +94,7 @@ public class MechCaseBlock extends BaseEntityBlock implements SuitCase {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         if (!level.isClientSide) {
-            BlockPos base = this.basePos(state, pos);
+            BlockPos base = this.basePos(level, state, pos);
             this.build(level, base, state.getValue(FACING));
             if (placer instanceof ServerPlayer owner) {
                 ArmorySavedData.get(owner.server).hallOwner(GlobalPos.of(level.dimension(), base), owner.getUUID(), true);
@@ -112,7 +112,7 @@ public class MechCaseBlock extends BaseEntityBlock implements SuitCase {
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         if (!state.is(newState.getBlock())) {
-            BlockPos base = this.basePos(state, pos);
+            BlockPos base = this.basePos(level, state, pos);
             // First the suit, while the block that holds it is still known; then the other parts, without drops of their own.
             if (level.getBlockEntity(base) instanceof HallOfArmorBlockEntity hall) {
                 hall.dropContents(level, base);
@@ -123,7 +123,7 @@ public class MechCaseBlock extends BaseEntityBlock implements SuitCase {
             for (int i = 0; i < 27; i++) {
                 BlockPos other = part(base, facing, i % 3, i / 9, i / 3 % 3);
                 BlockState there = level.getBlockState(other);
-                if (there.is(this) && this.basePos(there, other).equals(base)) {
+                if (there.is(this) && this.basePos(level, there, other).equals(base)) {
                     level.setBlock(other, Blocks.AIR.defaultBlockState(), 35);
                 }
             }
@@ -135,7 +135,7 @@ public class MechCaseBlock extends BaseEntityBlock implements SuitCase {
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         } else {
-            return level.getBlockEntity(this.basePos(state, pos)) instanceof HallOfArmorBlockEntity hall ? hall.use(player, hand) : InteractionResult.PASS;
+            return level.getBlockEntity(this.basePos(level, state, pos)) instanceof HallOfArmorBlockEntity hall ? hall.use(player, hand) : InteractionResult.PASS;
         }
     }
 

@@ -66,13 +66,15 @@
 - `GatherDelivery` fa vedere il ritorno (raduno, chiusura, partenza) o aggancia i pezzi a chi indossa il resto. `LostPieces.home` è l'unico arrivo: riunisce anche i pezzi già nel deposito. Le tute che non volano vanno sempre nel deposito.
 - Un pezzo tolto dal mondo da qualcosa che non è un giocatore (tramoggia, altra mod) conta come perso e torna.
 
-## Giostra (`block/CarouselBlock`, `CarouselBlockEntity`)
-- Sei blocchi del pavimento sono `HallOfArmorBlockEntity` come le teche: richiamo, ricarica, registrazione e ritorno funzionano senza codice in più. Il blocco centrale tiene solo la rotazione.
-- `SuitCase.feet` e `yaw` dicono dove sta davvero la tuta, così parte e torna dal punto giusto anche a piatto girato.
-- 7x7 blocchi, alta 4 (`carousel_large`, 196 blocchi invisibili). L'oggetto si chiama ancora `starkarmory:carousel`.
-- `SuitFit.Room.OPEN` = scala 0,9375, quella con cui il gioco disegna i giocatori. Le tute stanno a `RADIUS` 2,3 blocchi dal centro; `SuitFit.spacing` misura sul modello quanto serve per restare nel proprio sesto di piatto (la più larga: 1,52) e allarga il cerchio se un modello nuovo ne chiede di più.
-- `OldCarouselBlock` (id `carousel`, 3x3): si converte appena caricato. Aspetta se un chunk vicino manca o se qualcuno sta nello spazio nuovo.
-- `SquareBlock`: base comune delle macchine 3x3.
+## Giostra (`carousel/`, `block/Carousel*Block`, `CarouselBlockEntity`)
+- Moduli (`carousel_module`) in un rettangolo da 1x3 a 9x9 e una colonna di montanti (`carousel_post`) su ogni angolo, altezza 3-9. `CarouselAssembly` cerca il rettangolo più grande e lo trasforma in una macchina sola; `ReactorShapes.split` (quello dei reattori, con lato massimo 9) dice cosa resta quando si toglie un modulo.
+- Il blocco nell'angolo più basso (`carousel_core`) tiene misura, posizione e rotazione. I posti sono `HallOfArmorBlockEntity` come le teche: nei moduli al piano terra, nei blocchi invisibili (`carousel_space_seat`) ai piani sopra. Richiamo, ricarica, registrazione e ritorno funzionano senza codice in più.
+- `CarouselPlan`: percorso e posti per ogni misura. Il numero dei posti non è scritto da nessuna parte: è il più grande con cui nessuna tuta ne tocca un'altra in nessun momento. `SUITS` sono i due ingombri veri (larga e sottile, stretta e profonda); la scena `carousel` li confronta con i modelli e scrive "CAROUSEL too large" se uno nuovo non ci sta.
+- Quadrata: cerchio. Rettangolare: binario ad angoli tondi. Profonda 1-2: fila, l'ultima scende nel pavimento. Più piani su un binario: un posto dietro resta libero e fa da pozzo; ogni passo tutte scendono di un piano, chi è in fondo rientra dall'alto. Più piani in fila: chi scende riappare al piano sotto.
+- `ClippedBuffers` taglia le tute all'altezza di pavimento e soffitto, così quella che scende non si vede nella stanza sotto.
+- A ogni cambio di forma le tute escono e rientrano per numero di posto (`CarouselAssembly.rebuild`); quelle senza posto vanno nel deposito del proprietario, la casa di quelle fuori si sposta con il posto.
+- `CarouselBlock` (`carousel_large`, 7x7x4) e `OldCarouselBlock` (`carousel`, 3x3) sono le versioni vecchie: si convertono appena caricate. L'oggetto `starkarmory:carousel` ne piazza una 7x7 già pronta.
+- `carouselSpeed` nel config. `SquareBlock`: base comune delle macchine 3x3.
 
 ## Forme dei naniti (`ability/impl/Nano*`, `client/render/NanoShapesLayer`, `client/ability/NanoFields`)
 - `ModAbilities.nanoForms(suit)`: tutte le secondarie `nano_*` delle tute nanotech. Costi e danni in `data/starkarmory/suit_abilities/<tuta>.json`, il resto in config `nanotech`.

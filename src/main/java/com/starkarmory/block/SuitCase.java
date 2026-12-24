@@ -8,8 +8,9 @@ import net.minecraft.world.phys.Vec3;
 
 /** A block of the Hall of Armor that shows a suit: the slim case, the big one for mechs, a seat of the carousel. */
 public interface SuitCase {
-    /** Where the suit stands: the block that holds it. */
-    BlockPos basePos(BlockState state, BlockPos pos);
+    /** Where the suit stands: the block that holds it. Null for a part of a machine that is not whole. */
+    @javax.annotation.Nullable
+    BlockPos basePos(Level level, BlockState state, BlockPos pos);
 
     Direction front(BlockState state);
 
@@ -17,7 +18,7 @@ public interface SuitCase {
     boolean big();
 
     /** Other cases that count as side by side with this one. */
-    default java.util.List<BlockPos> together(BlockState state, BlockPos base) {
+    default java.util.List<BlockPos> together(Level level, BlockState state, BlockPos base) {
         return java.util.List.of();
     }
 

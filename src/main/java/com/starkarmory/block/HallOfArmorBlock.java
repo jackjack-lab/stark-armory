@@ -60,7 +60,7 @@ public class HallOfArmorBlock extends BaseEntityBlock implements SuitCase {
     }
 
     @Override
-    public BlockPos basePos(BlockState state, BlockPos pos) {
+    public BlockPos basePos(Level level, BlockState state, BlockPos pos) {
         return lowerPos(state, pos);
     }
 

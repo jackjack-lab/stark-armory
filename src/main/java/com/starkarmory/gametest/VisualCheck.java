@@ -605,65 +605,77 @@ public final class VisualCheck {
         shoot(278, "vesper_boom");
     }
 
-    /** At rest, turning, by night, and its screen. */
+    private static com.starkarmory.block.entity.CarouselBlockEntity carousel(ServerLevel level, int x, int wide, int deep, int height) {
+        var shape = new com.starkarmory.carousel.CarouselShape(new net.minecraft.core.BlockPos(x, -60, -deep), wide, deep, height, net.minecraft.core.Direction.SOUTH);
+        com.starkarmory.carousel.CarouselAssembly.build(level, shape, null);
+        var made = com.starkarmory.carousel.CarouselAssembly.at(level, shape.origin());
+        String[] suits = {"mark_3", "mark_42", "war_machine_mk1", "mark_25", "mark_17", "mark_5", "mark_7", "iron_patriot"};
+        for (int i = 0; i < made.seats(); i++) {
+            fill(level, made.seatPos(i), TestSuits.suit(suits[i % suits.length]));
+        }
+
+        return made;
+    }
+
+    private static void turn(int tick, int x, int deep, int by) {
+        server(tick, p -> com.starkarmory.carousel.CarouselAssembly.at(p.serverLevel(), new net.minecraft.core.BlockPos(x, -60, -deep)).turn(by));
+    }
+
+    /** Loose blocks, then one of each kind: a row, a round one, a track, two floors with the lift, two floors of a row. */
     private static void carousel() {
-        net.minecraft.core.BlockPos middle = new net.minecraft.core.BlockPos(0, -60, 0);
         server(1, p -> {
             p.getInventory().clearContent();
             p.setGameMode(GameType.SPECTATOR);
             ServerLevel level = p.serverLevel();
             level.setDayTime(6000L);
             level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
-            com.starkarmory.registry.ModBlocks.CAROUSEL.get().build(level, middle, net.minecraft.core.Direction.SOUTH);
-            String[] suits = {"mark_3", "mark_42", "war_machine_mk1", "mark_50", "mark_17", "mark_5"};
-            for (int i = 0; i < suits.length; i++) {
-                fill(level, com.starkarmory.block.CarouselBlock.seat(middle, net.minecraft.core.Direction.SOUTH, i), TestSuits.suit(suits[i]));
+            carousel(level, -10, 3, 1, 3);
+            carousel(level, -5, 3, 3, 3);
+            carousel(level, 0, 7, 7, 4);
+            carousel(level, 10, 9, 4, 3);
+            carousel(level, 22, 5, 5, 6);
+            carousel(level, 30, 5, 2, 6);
+            for (int i = 0; i < 12; i++) {
+                level.setBlockAndUpdate(new net.minecraft.core.BlockPos(-16 + i % 4, -60, -3 + i / 4), com.starkarmory.registry.ModBlocks.CAROUSEL_MODULE.get().defaultBlockState());
+            }
+
+            for (int i = 0; i < 3; i++) {
+                level.setBlockAndUpdate(new net.minecraft.core.BlockPos(-16 + (i & 1) * 3, i == 2 ? -58 : -59, -1), com.starkarmory.registry.ModBlocks.CAROUSEL_POST.get().defaultBlockState()
+                    .setValue(com.starkarmory.block.CarouselPostBlock.FOOT, i < 2));
             }
         });
         at(3, () -> {
             MC.options.hideGui = true;
             MC.options.setCameraType(CameraType.FIRST_PERSON);
         });
-        java.util.function.Consumer<Integer> turn = t -> server(t, p -> ((com.starkarmory.block.entity.CarouselBlockEntity)p.serverLevel().getBlockEntity(middle)).turn(1));
-        server(10, p -> p.teleportTo(p.serverLevel(), 0.5, -59.6, 8.6, 180.0F, 4.0F));
         at(20, () -> com.starkarmory.suit.ModSuits.all().stream().filter(suit -> !suit.mech()).forEach(suit -> {
             var fit = com.starkarmory.client.render.block.SuitFit.of(suit, com.starkarmory.client.render.block.SuitFit.Room.OPEN);
-            if (fit.scale() != 0.9375F || fit.spacing() > com.starkarmory.block.entity.CarouselBlockEntity.RADIUS - 0.3) {
-                com.starkarmory.StarkArmory.LOGGER.warn("CAROUSEL too tight: {} {} {}", suit.id(), fit.scale(), fit.spacing());
+            var shown = fit.shown();
+            boolean fits = java.util.Arrays.stream(com.starkarmory.carousel.CarouselPlan.SUITS).anyMatch(room -> shown.x / 16.0F <= room[0] && shown.z / 16.0F <= room[1]);
+            if (fit.scale() != 0.9375F || !fits || shown.y / 16.0F > com.starkarmory.carousel.CarouselPlan.TALL) {
+                com.starkarmory.StarkArmory.LOGGER.warn("CAROUSEL too large: {} {} {}", suit.id(), fit.scale(), shown);
             }
         }));
-        shoot(40, "carousel_front");
-        turn.accept(42);
-        shoot(52, "carousel_turning");
-        shoot(75, "carousel_second");
-        server(76, p -> p.teleportTo(p.serverLevel(), 6.6, -57.0, 6.6, 135.0F, 22.0F));
-        shoot(90, "carousel_corner");
-        server(91, p -> {
-            // Beside the carousel, one block in front of a player wearing the same suit.
-            p.serverLevel().setDayTime(6000L);
-            p.teleportTo(p.serverLevel(), 0.5, -60.0, 4.6, 180.0F, 0.0F);
-            p.setGameMode(GameType.CREATIVE);
-            TestSuits.wear(p, TestSuits.suit("mark_42"), SuitPiece.BODY.toArray(new SuitPiece[0]));
-        });
-        at(93, () -> {
-            var eye = new net.minecraft.world.entity.decoration.ArmorStand(MC.level, 0.5, -60.3, 9.5);
-            eye.moveTo(6.5, -60.4, 3.6, 90.0F, 0.0F);
-            eye.yHeadRot = eye.yHeadRotO = 90.0F;
-            MC.setCameraEntity(eye);
-        });
-        shoot(97, "carousel_height");
-        at(98, () -> MC.setCameraEntity(MC.player));
-        server(98, p -> {
-            strip(p);
-            p.setGameMode(GameType.SPECTATOR);
-            p.teleportTo(p.serverLevel(), 6.6, -57.0, 6.6, 135.0F, 22.0F);
-            p.serverLevel().setDayTime(18000L);
-        });
-        turn.accept(100);
-        shoot(110, "carousel_night");
-        shoot(129, "carousel_night_front");
-        at(134, () -> {
-            com.starkarmory.client.screen.CarouselScreen.open(middle);
+        server(10, p -> p.teleportTo(p.serverLevel(), -8.0, -59.0, 5.5, 180.0F, 8.0F));
+        shoot(40, "carousel_small");
+        server(41, p -> p.teleportTo(p.serverLevel(), 3.5, -59.0, 6.0, 180.0F, 6.0F));
+        turn(52, 0, 7, 1);
+        shoot(62, "carousel_round");
+        server(63, p -> p.teleportTo(p.serverLevel(), 17.5, -56.0, 4.5, 155.0F, 30.0F));
+        turn(74, 10, 4, 1);
+        shoot(90, "carousel_track");
+        server(91, p -> p.teleportTo(p.serverLevel(), 28.5, -57.0, -10.5, 40.0F, 10.0F));
+        turn(102, 22, 5, 1);
+        shoot(122, "carousel_lift");
+        server(123, p -> p.teleportTo(p.serverLevel(), 29.0, -57.6, 7.0, 180.0F, 8.0F));
+        turn(150, 30, 2, 1);
+        shoot(158, "carousel_floors");
+        shoot(180, "carousel_floors_up");
+        server(182, p -> p.teleportTo(p.serverLevel(), 24.5, -57.0, -9.5, 0.0F, 10.0F));
+        turn(200, 22, 5, 1);
+        shoot(216, "carousel_shaft");
+        at(222, () -> {
+            com.starkarmory.client.screen.CarouselScreen.open(new net.minecraft.core.BlockPos(22, -60, -5));
             shot = "carousel_screen";
         });
     }

@@ -15,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "starkarmory:carousel"
+        "recipe": "starkarmory:carousel_module"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -28,7 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "starkarmory:carousel"
+      "starkarmory:carousel_module"
     ]
   },
   "sends_telemetry_event": false

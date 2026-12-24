@@ -1,5 +1,6 @@
 package com.starkarmory.energy;
 
+import java.util.Arrays;
 import net.minecraft.core.Direction;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -57,17 +58,22 @@ public final class ReactorShapes {
     }
 
     public static List<Cuboid> split(Collection<BlockPos> heap) {
+        return split(heap, MAX_SIDE);
+    }
+
+    /** The same with another largest side: the carousel uses it for what is left of its base. */
+    public static List<Cuboid> split(Collection<BlockPos> heap, int side) {
         List<Cuboid> out = new ArrayList<>();
         if (heap.size() <= SEARCH_LIMIT) {
-            search(heap, out);
+            search(heap, side, out);
         } else {
             Map<BlockPos, List<BlockPos>> cells = new TreeMap<>(ORDER);
             for (BlockPos pos : heap) {
-                BlockPos cell = new BlockPos(Math.floorDiv(pos.getX(), MAX_SIDE), Math.floorDiv(pos.getY(), MAX_SIDE), Math.floorDiv(pos.getZ(), MAX_SIDE));
+                BlockPos cell = new BlockPos(Math.floorDiv(pos.getX(), side), Math.floorDiv(pos.getY(), side), Math.floorDiv(pos.getZ(), side));
                 cells.computeIfAbsent(cell, k -> new ArrayList<>()).add(pos);
             }
 
-            cells.values().forEach(cell -> search(cell, out));
+            cells.values().forEach(cell -> search(cell, side, out));
         }
 
         return loosen(out);
@@ -109,14 +115,14 @@ public final class ReactorShapes {
         return false;
     }
 
-    private static void search(Collection<BlockPos> heap, List<Cuboid> out) {
+    private static void search(Collection<BlockPos> heap, int side, List<Cuboid> out) {
         Set<BlockPos> left = new HashSet<>(heap);
         List<BlockPos> corners = new ArrayList<>(left);
         corners.sort(ORDER);
         while (!left.isEmpty()) {
             Cuboid best = null;
             for (BlockPos corner : corners) {
-                best = grow(left, corner, best);
+                best = grow(left, corner, side, best);
             }
 
             out.add(best);
@@ -125,11 +131,12 @@ public final class ReactorShapes {
         }
     }
 
-    private static Cuboid grow(Set<BlockPos> left, BlockPos corner, Cuboid best) {
-        int[] rows = {MAX_SIDE, MAX_SIDE, MAX_SIDE, MAX_SIDE, MAX_SIDE};
-        for (int y = 1; y <= MAX_SIDE; y++) {
-            int width = MAX_SIDE;
-            for (int z = 1; z <= MAX_SIDE; z++) {
+    private static Cuboid grow(Set<BlockPos> left, BlockPos corner, int side, Cuboid best) {
+        int[] rows = new int[side];
+        Arrays.fill(rows, side);
+        for (int y = 1; y <= side; y++) {
+            int width = side;
+            for (int z = 1; z <= side; z++) {
                 int row = 0;
                 while (row < rows[z - 1] && left.contains(corner.offset(row, y - 1, z - 1))) {
                     row++;

@@ -28,10 +28,10 @@ public final class ModBlockEntities {
         "arc_reactor", () -> Builder.of(ArcReactorBlockEntity::new, ModBlocks.ARC_REACTOR.get()).build(null)
     );
     public static final RegistryObject<BlockEntityType<HallOfArmorBlockEntity>> HALL_OF_ARMOR = BLOCK_ENTITIES.register(
-        "hall_of_armor", () -> Builder.of(HallOfArmorBlockEntity::new, ModBlocks.HALL_OF_ARMOR.get(), ModBlocks.MECH_CASE.get(), ModBlocks.CAROUSEL.get(), ModBlocks.OLD_CAROUSEL.get()).build(null)
+        "hall_of_armor", () -> Builder.of(HallOfArmorBlockEntity::new, ModBlocks.HALL_OF_ARMOR.get(), ModBlocks.MECH_CASE.get(), ModBlocks.CAROUSEL.get(), ModBlocks.OLD_CAROUSEL.get(), ModBlocks.CAROUSEL_SEAT.get(), ModBlocks.CAROUSEL_SPACE_SEAT.get()).build(null)
     );
     public static final RegistryObject<BlockEntityType<com.starkarmory.block.entity.CasePartBlockEntity>> CASE_PART = BLOCK_ENTITIES.register(
-        "case_part", () -> Builder.of(com.starkarmory.block.entity.CasePartBlockEntity::new, ModBlocks.MECH_CASE.get()).build(null)
+        "case_part", () -> Builder.of(com.starkarmory.block.entity.CasePartBlockEntity::new, ModBlocks.MECH_CASE.get(), ModBlocks.CAROUSEL_MODULE.get()).build(null)
     );
     public static final RegistryObject<BlockEntityType<RepairStationBlockEntity>> REPAIR_STATION = BLOCK_ENTITIES.register(
         "repair_station", () -> Builder.of(RepairStationBlockEntity::new, ModBlocks.REPAIR_STATION.get()).build(null)
@@ -52,7 +52,7 @@ public final class ModBlockEntities {
         "dressing_platform", () -> Builder.of(DressingPlatformBlockEntity::new, ModBlocks.DRESSING_PLATFORM.get()).build(null)
     );
     public static final RegistryObject<BlockEntityType<CarouselBlockEntity>> CAROUSEL = BLOCK_ENTITIES.register(
-        "carousel", () -> Builder.of(CarouselBlockEntity::new, ModBlocks.CAROUSEL.get(), ModBlocks.OLD_CAROUSEL.get()).build(null)
+        "carousel", () -> Builder.of(CarouselBlockEntity::new, ModBlocks.CAROUSEL.get(), ModBlocks.OLD_CAROUSEL.get(), ModBlocks.CAROUSEL_CORE.get()).build(null)
     );
 
     public static final RegistryObject<BlockEntityType<HoloTableBlockEntity>> HOLO_TABLE = BLOCK_ENTITIES.register(
