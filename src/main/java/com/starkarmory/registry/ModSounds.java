@@ -18,6 +18,7 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> FLIGHT_IGNITE = register("flight_ignite");
     public static final RegistryObject<SoundEvent> FLIGHT_SHUTDOWN = register("flight_shutdown");
     public static final RegistryObject<SoundEvent> BOOST_CHARGE = register("boost_charge");
+    public static final RegistryObject<SoundEvent> EMERGENCY_BRAKE = register("emergency_brake");
     public static final RegistryObject<SoundEvent> BOOST_LAUNCH = register("boost_launch");
     public static final RegistryObject<SoundEvent> SUIT_POWER_DOWN = register("suit_power_down");
     public static final RegistryObject<SoundEvent> SUIT_POWER_UP = register("suit_power_up");

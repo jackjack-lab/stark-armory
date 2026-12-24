@@ -98,3 +98,6 @@ Piano, nell'ordine 1, 2, 3, 5, 4: 1 = due regimi di volo con modello da aereo. 2
 - [x] 3. Propulsori. Causa: le fiamme delle mani nascevano sempre, senza guardare i pezzi. Ora ogni ugello, suono e posa dipende dai pezzi montati.
 - [x] 4. Turbo. Causa: la traiettoria poteva solo ruotare verso lo sguardo, tanto piu' piano quanto piu' si andava veloci; invertire richiedeva da 5 a 18 secondi. Ora da 1,2 a 2,5.
 - [x] 5. Camera in virata: fino a 65 gradi, come il corpo. Prima si vedeva solo il 35% di 50 gradi, e contava solo la rotazione. Nuova schermata opzioni con cursore da 0 a 150%.
+
+### Sessione B
+- [x] 6. Freno d'emergenza: S in turbo, da 0,8 a 1,5 secondi, piu' lungo con i soli stivali.

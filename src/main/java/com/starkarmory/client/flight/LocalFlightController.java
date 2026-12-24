@@ -1,5 +1,7 @@
 package com.starkarmory.client.flight;
 
+import com.starkarmory.flight.Thrusters;
+import com.starkarmory.network.BrakeInputPacket;
 import com.starkarmory.config.CommonConfig;
 import net.minecraft.util.Mth;
 import com.starkarmory.flight.FlightRegime;
@@ -45,6 +47,10 @@ public final class LocalFlightController {
     private static int lastTap;
     private static int sinceTap = 100;
     private static boolean boostHeld;
+    private static boolean brakeHeld;
+    private static boolean braking;
+    /** After an emergency brake the suit stands still until the key comes up, instead of going backwards. */
+    private static boolean stopped;
 
     private LocalFlightController() {
     }
@@ -54,6 +60,7 @@ public final class LocalFlightController {
         SuitDefinition suit = caps.suit();
         taps(player, caps);
         boostKey(player);
+        brakeKey(player);
         FreeFlight.tick(player);
         if (suitFlightActive(player) && !caps.canFly()) {
             stagger(player);
@@ -75,7 +82,15 @@ public final class LocalFlightController {
             boolean ramming = player.hasEffect(ModEffects.BOOST_RUN.get());
             Vec3 next;
             boolean tooHigh = player.getY() > FlightModifiers.maxAltitude(player, suit.stats());
-            if (boosted && !ramming && !tooHigh) {
+            braking = brakeHeld && REGIME.flying() && !tooHigh
+                && (braking || boosting(player) || current.length() > FlightModel.speed(player, caps) * FlightControl.EMERGENCY);
+            stopped = brakeHeld && (stopped || braking);
+            if (braking) {
+                thrust = 0.0;
+                next = FlightModel.brake(
+                    current, FlightModel.boostSpeed(player, caps, stabilized(player)), FlightModel.agility(player, caps, stabilized(player)), Thrusters.of(caps).count()
+                );
+            } else if (boosted && !ramming && !tooHigh) {
                 thrust = 1.0;
                 next = FlightModel.boost(
                     current, nose(player), FlightModel.boostSpeed(player, caps, stabilized(player)), FlightModel.agility(player, caps, stabilized(player))
@@ -92,6 +107,7 @@ public final class LocalFlightController {
             player.setDeltaMovement(next.add(rollMoved));
         } else {
             lastPosition = null;
+            braking = false;
             REGIME.reset();
             thrust = 0.0;
             rollMoved = Vec3.ZERO;
@@ -159,6 +175,15 @@ public final class LocalFlightController {
         if (held != boostHeld) {
             boostHeld = held;
             ModNetwork.sendToServer(new BoostInputPacket(held));
+        }
+    }
+
+    /** The server decides whether it is an emergency; here it is only felt a moment earlier. */
+    private static void brakeKey(LocalPlayer player) {
+        boolean held = player.input.down && !player.input.up && suitFlightActive(player);
+        if (held != brakeHeld) {
+            brakeHeld = held;
+            ModNetwork.sendToServer(new BrakeInputPacket(held));
         }
     }
 
@@ -232,6 +257,10 @@ public final class LocalFlightController {
         Vec3 left = new Vec3(Math.cos(yaw), 0.0, Math.sin(yaw));
         double vertical = (input.jumping ? 1 : 0) - (input.shiftKeyDown ? 1 : 0);
         float forward = (boosting || FlightModifiers.cruise(player) || player.hasEffect(ModEffects.BOOST_RUN.get())) && input.forwardImpulse >= 0.0F ? 1.0F : input.forwardImpulse;
+        if (stopped) {
+            forward = Math.max(0.0F, forward);
+        }
+
         Vec3 up = new Vec3(0.0, 1.0, 0.0);
         Vec3 direction = player.getLookAngle().scale(forward).add(left.scale(input.leftImpulse * FlightTuning.STRAFE)).add(up.scale(vertical * FlightTuning.VERTICAL));
         if (direction.lengthSqr() > 1.0) {
@@ -269,5 +298,8 @@ public final class LocalFlightController {
         rollTicks = FlightControl.ROLL_TICKS;
         FreeFlight.reset();
         boostHeld = false;
+        brakeHeld = false;
+        braking = false;
+        stopped = false;
     }
 }

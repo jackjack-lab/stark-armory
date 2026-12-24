@@ -26,6 +26,9 @@ public final class ThrusterEffects {
     private static final double EFFECT_RANGE_SQR = 9216.0;
     private static final double SPARK_RANGE_SQR = 1024.0;
     private static final float PIVOT = 0.9F;
+    private static final double SHOULDER = 1.29;
+    private static final Vec3 HIP = new Vec3(0.0, 0.7, 0.0);
+    private static final Vec3 DOWN = new Vec3(0.0, -1.0, 0.0);
     private static final EquipmentSlot[] ARMOR_SLOTS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final double[] SLOT_HEIGHT = new double[]{1.6, 1.1, 0.6, 0.15};
 
@@ -72,18 +75,25 @@ public final class ThrusterEffects {
 
             // Fire at the nozzle, white sparks behind it as a trail.
             SuitPoints points = SuitPoints.of(player);
-            float push = boost ? 1.0F : 0.35F + 0.65F * entry.charge(1.0F);
-            Vec3 down = new Vec3(0.0, -1.0, 0.0);
+            // The brake burns harder than anything else.
+            float push = state == FlightState.BRAKE ? 1.5F : boost ? 1.0F : 0.35F + 0.65F * entry.charge(1.0F);
             Thrusters mounted = Thrusters.of(player);
             boolean single = FlightModifiers.megaThruster(player);
+            float brake = entry.brake(1.0F);
+            if (state == FlightState.BRAKE) {
+                BrakeEffects.dust(level, player, random);
+            }
+
             for (Vec3 boot : points.boots()) {
                 if (!mounted.foot(boot.x > 0.0)) {
                     continue;
                 }
 
-                Vec3 at = single ? new Vec3(0.0, boot.y - 1.5, boot.z) : boot;
-                jet(level, player, tilt, local(at), down, motion, reduced ? 1 : Math.round(2.0F + 3.0F * push), (0.13 + 0.17 * push) * (single ? 1.5 : 1.0), random);
-                emit(level, player, tilt, local(at).add(0.0, -0.45 - 0.6 * push, 0.0), down, motion, steps, ModParticles.THRUSTER.get(), random);
+                Vec3 at = local(single ? new Vec3(0.0, boot.y - 1.5, boot.z) : boot);
+                at = swung(at, HIP, brake * FlightPoses.BRAKE_LEG);
+                Vec3 down = swung(DOWN, Vec3.ZERO, brake * FlightPoses.BRAKE_LEG);
+                jet(level, player, tilt, at, down, motion, reduced ? 1 : Math.round(2.0F + 3.0F * push), (0.13 + 0.17 * push) * (single ? 1.5 : 1.0), random);
+                emit(level, player, tilt, at.add(down.scale(0.45 + 0.6 * push)), down, motion, steps, ModParticles.THRUSTER.get(), random);
             }
 
             if (!reduced) {
@@ -100,7 +110,12 @@ public final class ThrusterEffects {
 
                     Vec3 hand = new Vec3(side * Mth.lerp(stretch, 0.62, 0.39), Mth.lerp(stretch, 0.69, 0.65), Mth.lerp(stretch, 0.0, -0.18));
                     Vec3 handDir = new Vec3(side * Mth.lerp(stretch, 0.35, 0.05), -1.0, Mth.lerp(stretch, 0.0, -0.2)).normalize();
-                    jet(level, player, tilt, hand, handDir, motion, 1, 0.1 + 0.08 * push, random);
+                    if (brake > 0.01F) {
+                        hand = hand.lerp(swung(new Vec3(side * 0.42, 0.62, 0.0), new Vec3(0.0, SHOULDER, 0.0), FlightPoses.BRAKE_ARM), brake);
+                        handDir = handDir.lerp(swung(DOWN, Vec3.ZERO, FlightPoses.BRAKE_ARM), brake).normalize();
+                    }
+
+                    jet(level, player, tilt, hand, handDir, motion, state == FlightState.BRAKE ? 4 : 1, 0.1 + 0.08 * push * (1.0F + brake), random);
                     if (random.nextBoolean()) {
                         emit(level, player, tilt, hand.add(handDir.scale(0.4)), handDir, motion, 1, ModParticles.THRUSTER.get(), random);
                     }
@@ -112,6 +127,18 @@ public final class ThrusterEffects {
                 level.addParticle(ParticleTypes.FIREWORK, trail.x, trail.y, trail.z, 0.0, 0.0, 0.0);
             }
         }
+    }
+
+    /** A limb thrown forward around its joint; front is +z here. */
+    private static Vec3 swung(Vec3 point, Vec3 joint, float angle) {
+        if (angle < 0.001F) {
+            return point;
+        }
+
+        Vec3 arm = point.subtract(joint);
+        double sin = Math.sin(angle);
+        double cos = Math.cos(angle);
+        return joint.add(arm.x, arm.y * cos + arm.z * sin, -arm.y * sin + arm.z * cos);
     }
 
     /** From model units to blocks, front = +z as the rest of this class wants it. */

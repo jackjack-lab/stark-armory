@@ -473,5 +473,13 @@
       }
     ],
     "subtitle": "subtitles.starkarmory.nano_helmet_close"
+  },
+  "emergency_brake": {
+    "sounds": [
+      {
+        "name": "starkarmory:emergency_brake"
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.emergency_brake"
   }
 }

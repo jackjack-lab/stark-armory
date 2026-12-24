@@ -206,6 +206,7 @@ public final class AbilityTests {
     @GameTest(template = "empty", timeoutTicks = 160)
     public static void mark2Freezes(GameTestHelper helper) {
         ServerPlayer player = TestSuits.duelist(helper, "mark_2", 0);
+        TestSuits.keepLoaded(helper, player.position());
         run(helper, player, age -> {
             double x = player.getX();
             double z = player.getZ();

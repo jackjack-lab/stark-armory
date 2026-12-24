@@ -1165,5 +1165,7 @@
   "option.starkarmory.camera_bank": "Camera bank",
   "option.starkarmory.flight_volume": "Engine volume",
   "option.starkarmory.hud_scale": "HUD size",
-  "option.starkarmory.reduced_particles": "Fewer particles"
+  "option.starkarmory.reduced_particles": "Fewer particles",
+  "subtitles.starkarmory.emergency_brake": "Emergency brake",
+  "hud.starkarmory.state.brake": "BRAKING"
 }

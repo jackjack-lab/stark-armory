@@ -1082,6 +1082,49 @@ public final class VisualCheck {
         shoot(222, "blocks_broken");
     }
 
+    /** Boost, then the key for backwards with the boost key still down. STARK_GALLERY=brake. */
+    private static void brake() {
+        com.starkarmory.recall.SuitPiece[][] sets = {
+            com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0]),
+            {com.starkarmory.recall.SuitPiece.LEFT_BOOT, com.starkarmory.recall.SuitPiece.RIGHT_BOOT}
+        };
+        for (int i = 0; i < sets.length; i++) {
+            int start = 1 + i * 170;
+            com.starkarmory.recall.SuitPiece[] set = sets[i];
+            server(start, p -> {
+                p.getInventory().clearContent();
+                p.serverLevel().setDayTime(3000L);
+                p.teleportTo(p.serverLevel(), 0.5, -50.0, 300.5, 0.0F, 0.0F);
+                TestSuits.wear(p, TestSuits.suit("mark_7"), set);
+                StarkPlayerData.get(p).orElseThrow().reactor().install(4, 1000000);
+            });
+            server(start + 7, p -> {
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+            });
+            view(start + 11, CameraType.THIRD_PERSON_BACK, 0.0F);
+            at(start + 12, () -> MC.player.setYRot(0.0F));
+            hold(start + 13, MC.options.keySprint, true);
+            hold(start + 13, MC.options.keyUp, true);
+            int stop = start + 110;
+            at(stop, () -> MC.options.keyUp.setDown(false));
+            hold(stop, MC.options.keyDown, true);
+            for (int t = stop - 2; t < stop + 40; t++) {
+                at(t, () -> com.starkarmory.StarkArmory.LOGGER.info(
+                    "BRAKE {} speed {} {}", clock, String.format("%.1f", MC.player.getDeltaMovement().length() * 20.0), com.starkarmory.client.flight.FlightVisuals.state(MC.player)));
+            }
+
+            shoot(stop + 5, "brake_" + (i + 1) + "_a");
+            at(stop + 6, () -> MC.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+            shoot(stop + 10, "brake_" + (i + 1) + "_b");
+            at(stop + 11, () -> MC.options.setCameraType(CameraType.FIRST_PERSON));
+            shoot(stop + 13, "brake_" + (i + 1) + "_c");
+            at(stop + 14, () -> MC.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+            hold(stop + 36, MC.options.keyDown, false);
+            hold(stop + 36, MC.options.keySprint, false);
+        }
+    }
+
     /** The real controls in a boost: right round with the key held, then soft and tight turns. STARK_GALLERY=turn. */
     private static void turn() {
         server(1, p -> {
@@ -1322,6 +1365,11 @@ public final class VisualCheck {
 
         if ("boost".equals(wanted)) {
             boost();
+            return;
+        }
+
+        if ("brake".equals(wanted)) {
+            brake();
             return;
         }
 

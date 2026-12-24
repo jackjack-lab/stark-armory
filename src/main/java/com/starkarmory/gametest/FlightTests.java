@@ -461,6 +461,86 @@ public final class FlightTests {
         helper.succeed();
     }
 
+    /** Ticks of emergency brake from full boost down to a hover. */
+    private static int brakeTicks(ServerPlayer player, SuitCapabilities caps) {
+        boolean fins = caps.full() && Stabilizers.has(caps.suit());
+        double top = FlightModel.boostSpeed(player, caps, fins);
+        double agility = FlightModel.agility(player, caps, fins);
+        Vec3 velocity = new Vec3(0.6, 0.0, 0.8).scale(top);
+        int ticks = 0;
+        while (velocity.length() * 20.0 > CommonConfig.HOVER_BELOW.get() && ticks < 400) {
+            Vec3 next = FlightModel.brake(velocity, top, agility, Thrusters.of(caps).count());
+            check(next.normalize().dot(velocity.normalize()) > 0.999, "the brake bends the path");
+            velocity = next;
+            ticks++;
+        }
+
+        return ticks;
+    }
+
+    @GameTest(template = "empty")
+    public static void emergencyBrakeStopsInTime(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.player(helper);
+        int least = 1000;
+        int most = 0;
+        for (SuitDefinition suit : ModSuits.all()) {
+            if (suit.mech() || !suit.stats().canFly()) {
+                continue;
+            }
+
+            TestSuits.wear(player, suit, SuitPiece.BODY.toArray(new SuitPiece[0]));
+            int ticks = brakeTicks(player, SuitCapabilities.of(player));
+            check(ticks >= 13 && ticks <= 30, suit.id() + " stops in " + ticks + " ticks");
+            least = Math.min(least, ticks);
+            most = Math.max(most, ticks);
+        }
+
+        check(least <= 17 && most >= 22, "every suit brakes alike: " + least + " to " + most);
+        SuitDefinition suit = TestSuits.suit("mark_7");
+        TestSuits.wear(player, suit, SuitPiece.BODY.toArray(new SuitPiece[0]));
+        int whole = brakeTicks(player, SuitCapabilities.of(player));
+        TestSuits.wear(player, suit, SuitPiece.LEFT_BOOT, SuitPiece.RIGHT_BOOT);
+        int boots = brakeTicks(player, SuitCapabilities.of(player));
+        check(boots > whole * 1.2, "boots alone brake in " + boots + " ticks, the whole suit in " + whole);
+        player.discard();
+        helper.succeed();
+    }
+
+    /** The server: a brake at cruising speed is the airbrake, in a boost it is the emergency one and wins over the boost key. */
+    @GameTest(template = "empty")
+    public static void brakeWinsOverTheBoost(GameTestHelper helper) {
+        Pilot pilot = new Pilot(helper, "mark_7");
+        FlightControl flight = pilot.data.flight();
+        pilot.player.setYRot(0.0F);
+        pilot.player.setXRot(0.0F);
+        SuitCapabilities caps = SuitCapabilities.of(pilot.player);
+        pilot.tick(10, new Vec3(0.0, 0.0, FlightModel.speed(pilot.player, caps) * 0.9));
+        flight.holdBrake(true);
+        pilot.tick(3, new Vec3(0.0, 0.0, FlightModel.speed(pilot.player, caps) * 0.85));
+        check(!flight.braking() && pilot.data.lastFlightState() == FlightState.FLY, "an emergency at cruising speed");
+        flight.holdBrake(false);
+        flight.holdBoost(true);
+        double top = FlightModel.boostSpeed(pilot.player, caps, true);
+        pilot.tick(CommonConfig.BOOST_CHARGE_TICKS.get() + 5, new Vec3(0.0, 0.0, top));
+        check(flight.boosting(), "no boost to brake from");
+        int before = caps.energy(pilot.player);
+        flight.holdBrake(true);
+        Vec3 velocity = new Vec3(0.0, 0.0, top);
+        for (int i = 0; i < 8; i++) {
+            velocity = FlightModel.brake(velocity, top, FlightModel.agility(pilot.player, caps, false), 4);
+            pilot.tick(1, velocity);
+            check(flight.braking() && !flight.boosting() && pilot.data.lastFlightState() == FlightState.BRAKE, "tick " + i + ": " + flight.boost() + ", " + pilot.data.lastFlightState());
+        }
+
+        check(before - caps.energy(pilot.player) >= CommonConfig.BRAKE_COST.get(), "the brake costs nothing");
+        check(pilot.data.lean().tilt() < -25.0F, "the body does not lean back: " + pilot.data.lean().tilt());
+        pilot.tick(8, Vec3.ZERO);
+        check(!flight.braking() && pilot.data.lastFlightState() == FlightState.HOVER, "still braking while standing: " + pilot.data.lastFlightState());
+        check(Math.abs(pilot.data.lean().tilt()) < 3.0F, "not upright after 8 ticks: " + pilot.data.lean().tilt());
+        pilot.player.discard();
+        helper.succeed();
+    }
+
     private FlightTests() {
     }
 }

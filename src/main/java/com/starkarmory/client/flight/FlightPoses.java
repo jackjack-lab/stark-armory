@@ -23,6 +23,11 @@ public final class FlightPoses {
                     applyFlight(model, entry.state(), pose, entry.stretch(partialTick), entry.wobble(partialTick), ageInTicks + entity.getId() * 7.3F);
                 }
 
+                float brake = entry.brake(partialTick);
+                if (brake > 0.001F) {
+                    applyBrake(model, brake, ageInTicks);
+                }
+
                 if (landing > 0.001F) {
                     applyLanding(model, landing);
                 }
@@ -74,6 +79,18 @@ public final class FlightPoses {
         blend(model.leftArm, pose, armX, 0.0F, -armZ);
         blend(model.rightLeg, pose, rightLegX, 0.0F, legZ);
         blend(model.leftLeg, pose, leftLegX, 0.0F, -legZ);
+    }
+
+    /** How far arms and legs swing forward in an emergency brake: the flames of the hands and boots leave along them. */
+    static final float BRAKE_ARM = 1.15F;
+    static final float BRAKE_LEG = 0.95F;
+
+    private static void applyBrake(HumanoidModel<?> model, float amount, float age) {
+        float strain = Mth.sin(age * 2.3F) * 0.03F;
+        blend(model.rightArm, amount, -BRAKE_ARM + strain, 0.0F, 0.16F);
+        blend(model.leftArm, amount, -BRAKE_ARM - strain, 0.0F, -0.16F);
+        blend(model.rightLeg, amount, -BRAKE_LEG - strain, 0.0F, 0.09F);
+        blend(model.leftLeg, amount, -BRAKE_LEG + strain, 0.0F, -0.09F);
     }
 
     private static void applyLanding(HumanoidModel<?> model, float amount) {

@@ -21,6 +21,8 @@ public final class FlightControl {
     public static final int LEVEL_TICKS = 15;
     private static final int LEVEL_SLACK = 5;
     private static final int REFRESH = 20;
+    /** Times the normal speed from which braking is an emergency. */
+    public static final double EMERGENCY = 1.03;
     private final SpeedGuard guard = new SpeedGuard();
     private final FlightRegime regime = new FlightRegime();
     private boolean free;
@@ -33,6 +35,8 @@ public final class FlightControl {
     private int boostTicks;
     private BoostPhase phase = BoostPhase.OFF;
     private boolean stabilized;
+    private boolean brakeHeld;
+    private boolean braking;
     private float turn;
     private float lastYaw;
 
@@ -59,9 +63,22 @@ public final class FlightControl {
         this.boostHeld = held;
     }
 
+    /** Above the normal speed the brake key means an emergency: it ends in a hover, or when the key comes up. */
+    private void tickBrake(ServerPlayer player, SuitCapabilities caps, boolean flying, double speed) {
+        boolean able = this.brakeHeld && flying && caps.canFly();
+        if (this.braking) {
+            this.braking = able && speed * 20.0 >= CommonConfig.HOVER_BELOW.get();
+        } else if (able && this.regime.flying() && (this.boosting() || speed > FlightModel.speed(player, caps) * EMERGENCY)) {
+            this.braking = true;
+            caps.drain(player, Math.min(CommonConfig.BRAKE_COST.get(), caps.energy(player)));
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.EMERGENCY_BRAKE.get(), SoundSource.PLAYERS, 1.2F, 1.0F);
+        }
+    }
+
     /** Three seconds with the key down, then the boost lasts as long as the key stays down. */
     private void tickBoost(ServerPlayer player, SuitCapabilities caps, boolean flying) {
-        boolean held = this.boostHeld && flying && caps.canBoost() && caps.energy(player) > 0;
+        // Both keys down: the brake wins.
+        boolean held = this.boostHeld && !this.brakeHeld && flying && caps.canBoost() && caps.energy(player) > 0;
         this.boostTicks = held ? this.boostTicks + 1 : 0;
         BoostPhase now = !held ? BoostPhase.OFF : (this.boostTicks > CommonConfig.BOOST_CHARGE_TICKS.get() ? BoostPhase.ON : BoostPhase.CHARGING);
         boolean fins = now == BoostPhase.ON && caps.full() && Stabilizers.has(caps.suit());
@@ -70,6 +87,15 @@ public final class FlightControl {
             this.stabilized = fins;
             ModNetwork.sendToTrackingAndSelf(player, this.boostPacket(player));
         }
+    }
+
+    public void holdBrake(boolean held) {
+        this.brakeHeld = held;
+    }
+
+    /** An emergency brake is on. */
+    public boolean braking() {
+        return this.braking;
     }
 
     public BoostPacket boostPacket(ServerPlayer player) {
@@ -131,6 +157,7 @@ public final class FlightControl {
             this.rollCooldown = 0;
         }
 
+        this.tickBrake(player, caps, flying, velocity.length());
         this.tickBoost(player, caps, flying);
         this.guard.tick(
             player,

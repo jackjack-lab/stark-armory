@@ -82,7 +82,7 @@ public final class FlightModel {
      * across it fades, and what still goes the other way is pushed back harder. Turning right round is one curve: slower, round, off again.
      */
     public static Vec3 boost(Vec3 velocity, Vec3 nose, double top, double agility) {
-        double quick = Mth.clamp((agility - HEAVY_AGILITY) / (QUICK_AGILITY - HEAVY_AGILITY), 0.0, 1.0);
+        double quick = quick(agility);
         double counter = CommonConfig.BOOST_COUNTER.get();
         // From full speed one way to nine tenths of it the other way in the ticks of the config: first the stop, then the new start.
         double push = (1.0 / counter + Math.log(10.0)) / Mth.lerp(quick, CommonConfig.BOOST_TURN_HEAVY.get(), CommonConfig.BOOST_TURN_AGILE.get());
@@ -99,6 +99,19 @@ public final class FlightModel {
         // The limit shortens the speed as a whole: the new direction stays.
         double most = Math.max(top * CommonConfig.DIVE_SPEED.get(), velocity.length() * 0.97);
         return next.lengthSqr() > most * most ? next.normalize().scale(most) : next;
+    }
+
+    /** 0 for the heaviest suits, 1 for the quickest. */
+    private static double quick(double agility) {
+        return Mth.clamp((agility - HEAVY_AGILITY) / (QUICK_AGILITY - HEAVY_AGILITY), 0.0, 1.0);
+    }
+
+    /** One tick of emergency brake: the same push all along, so from top speed to a stop it takes the ticks of the config. nozzles: how many of the four are mounted. */
+    public static Vec3 brake(Vec3 velocity, double top, double agility, int nozzles) {
+        double ticks = Mth.lerp(quick(agility), CommonConfig.BRAKE_TICKS_HEAVY.get(), CommonConfig.BRAKE_TICKS_AGILE.get())
+            * (1.0 + CommonConfig.BRAKE_MISSING.get() * (4 - nozzles));
+        double speed = velocity.length();
+        return speed < 1.0E-4 ? Vec3.ZERO : velocity.scale(Math.max(0.0, speed - top / ticks) / speed);
     }
 
     private static Vec3 turned(Vec3 path, Vec3 nose, double angle, double turn) {

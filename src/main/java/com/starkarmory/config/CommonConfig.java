@@ -119,6 +119,10 @@ public final class CommonConfig {
     public static final DoubleValue FLIGHT_ABOVE;
     public static final IntValue GLIDE_TICKS;
     public static final DoubleValue AIRBRAKE;
+    public static final IntValue BRAKE_TICKS_AGILE;
+    public static final IntValue BRAKE_TICKS_HEAVY;
+    public static final DoubleValue BRAKE_MISSING;
+    public static final IntValue BRAKE_COST;
     public static final DoubleValue TURN_FORCE;
     public static final DoubleValue TURN_LOSS;
     public static final DoubleValue DIVE_PULL;
@@ -246,6 +250,10 @@ public final class CommonConfig {
         FLIGHT_ABOVE = b.comment("Forward speed, in blocks per second, over which a hovering suit starts to fly like a plane").defineInRange("flightAbove", 10.0, 1.0, 60.0);
         GLIDE_TICKS = b.comment("Ticks a suit without thrust glides from full speed to hovering").defineInRange("glideTicks", 60, 5, 1200);
         AIRBRAKE = b.comment("Share of the speed the airbrake takes away each tick").defineInRange("airbrake", 0.06, 0.0, 0.5);
+        BRAKE_TICKS_AGILE = b.comment("Emergency brake: ticks the quickest suits take from full boost to a hover").defineInRange("brakeTicksAgile", 16, 2, 400);
+        BRAKE_TICKS_HEAVY = b.comment("The same for the heaviest suits").defineInRange("brakeTicksHeavy", 30, 2, 400);
+        BRAKE_MISSING = b.comment("How much longer it takes for each of the four thrusters that is not mounted").defineInRange("brakeMissing", 0.25, 0.0, 5.0);
+        BRAKE_COST = b.comment("FE used by an emergency brake").defineInRange("brakeCost", 1500, 0, 1000000);
         TURN_FORCE = b.comment("How tight the turns are: higher is tighter").defineInRange("turnForce", 0.055, 0.005, 1.0);
         TURN_LOSS = b.comment("Speed lost in tight turns").defineInRange("turnLoss", 0.25, 0.0, 2.0);
         DIVE_PULL = b.comment("Speed won each tick in a vertical dive and lost in a vertical climb, in blocks per tick").defineInRange("divePull", 0.015, 0.0, 0.2);

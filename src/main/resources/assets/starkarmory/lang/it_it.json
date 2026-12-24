@@ -1165,5 +1165,7 @@
   "option.starkarmory.camera_bank": "Inclinazione camera",
   "option.starkarmory.flight_volume": "Volume dei propulsori",
   "option.starkarmory.hud_scale": "Grandezza HUD",
-  "option.starkarmory.reduced_particles": "Meno particelle"
+  "option.starkarmory.reduced_particles": "Meno particelle",
+  "subtitles.starkarmory.emergency_brake": "Frenata d'emergenza",
+  "hud.starkarmory.state.brake": "FRENATA"
 }

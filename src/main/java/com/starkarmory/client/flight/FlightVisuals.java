@@ -30,7 +30,13 @@ public final class FlightVisuals {
     }
 
     public static void setState(int entityId, FlightState state) {
-        ENTRIES.computeIfAbsent(entityId, id -> new FlightVisuals.Entry()).state = state;
+        FlightVisuals.Entry entry = ENTRIES.computeIfAbsent(entityId, id -> new FlightVisuals.Entry());
+        if (state == FlightState.BRAKE && entry.state != state && Minecraft.getInstance().level != null
+            && Minecraft.getInstance().level.getEntity(entityId) instanceof LivingEntity living) {
+            BrakeEffects.start(living);
+        }
+
+        entry.state = state;
     }
 
     public static void roll(int entityId, int direction) {
@@ -103,6 +109,8 @@ public final class FlightVisuals {
                 entry.prevPose = entry.pose;
                 entry.prevStretch = entry.stretch;
                 entry.prevLanding = entry.landing;
+                entry.prevBrake = entry.brake;
+                entry.brake = entry.brake + ((entry.state == FlightState.BRAKE ? 1.0F : 0.0F) - entry.brake) * SMOOTHING;
                 boolean free = free(living, entry);
                 entry.turnView();
                 entry.tilt = entry.tilt + (targetTilt(living, entry.state, free) - entry.tilt) * SMOOTHING;
@@ -201,6 +209,8 @@ public final class FlightVisuals {
         private float wobble;
         private float prevWobble;
         private float landing;
+        private float brake;
+        private float prevBrake;
         private float prevLanding;
         private boolean free;
         private boolean wantedLevel;
@@ -290,6 +300,11 @@ public final class FlightVisuals {
         /** 1 = balancing on the boots alone, 0 = the whole flight pose. */
         public float wobble(float partialTick) {
             return Mth.lerp(partialTick, this.prevWobble, this.wobble);
+        }
+
+        /** 1 = arms and legs thrown forward against the motion. */
+        public float brake(float partialTick) {
+            return Mth.lerp(partialTick, this.prevBrake, this.brake);
         }
 
         public float landing(float partialTick) {

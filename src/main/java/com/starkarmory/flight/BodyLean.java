@@ -66,6 +66,10 @@ public record BodyLean(float tilt, float roll, @Nullable Attitude attitude) {
 
     /** Free flight: the body stretches along the line of sight whatever way is up. */
     public static float freeTilt(FlightState state, Stance stance, float pitch, double forwardSpeed) {
+        if (state == FlightState.BRAKE) {
+            return brakeTilt(pitch);
+        }
+
         double share = Mth.clamp(forwardSpeed / FULL_TILT_SPEED, -0.3, 1.0);
         return pitch + (float)((state == FlightState.BOOST ? Math.max(share, 0.85) : share) * (share < 0.0 ? 50.0 : 85.0) * stance.lean());
     }
@@ -82,11 +86,17 @@ public record BodyLean(float tilt, float roll, @Nullable Attitude attitude) {
                 yield stance.lean() * (share < 0.0 ? (float)(share * 50.0) : (float)(share * Mth.clamp(90.0F + pitch, 15.0F, 165.0F))) + sway(stance, age);
             }
             case HOVER -> (float)(share * 14.0) * stance.lean() + sway(stance, age);
+            case BRAKE -> brakeTilt(pitch);
             case ICED -> Mth.sin(age * 0.4F) * 12.0F;
             case LANDING, SLAM -> 22.0F;
             case TOUCHDOWN -> 8.0F;
             case NONE -> 0.0F;
         };
+    }
+
+    /** Leaning back from the way the suit is going. */
+    private static float brakeTilt(float pitch) {
+        return Mth.clamp(pitch - 35.0F, -70.0F, 55.0F);
     }
 
     /** Looking for the balance. */

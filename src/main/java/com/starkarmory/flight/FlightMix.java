@@ -33,7 +33,7 @@ public final class FlightMix {
         // Hovering and cruising are one curve, so crossing from one to the other is not heard.
         float target = switch (state) {
             case HOVER, FLY, SLAM -> 0.45F + 0.25F * share;
-            case BOOST -> 1.0F;
+            case BOOST, BRAKE -> 1.0F;
             case ICED -> 0.3F;
             case NONE, LANDING, TOUCHDOWN -> 0.0F;
         };
