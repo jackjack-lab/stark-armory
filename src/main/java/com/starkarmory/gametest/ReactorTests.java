@@ -1,5 +1,14 @@
 package com.starkarmory.gametest;
 
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.server.level.ServerLevel;
@@ -221,7 +230,7 @@ public final class ReactorTests {
         Set<ReactorGroup> groups = Collections.newSetFromMap(new IdentityHashMap<>());
         cube.stream().filter(pos -> !pos.equals(broken)).forEach(pos -> groups.add(reactor(helper, pos).group()));
         int left = groups.stream().mapToInt(g -> g.energy().getEnergyStored()).sum();
-        check(groups.size() == 3, "seven blocks make " + groups.size() + " reactors");
+        check(groups.size() == 4, "seven blocks make " + groups.size() + " reactors");
         check(left + carried == 1000003, "energy lost or made: " + (left + carried));
 
         // Put back with its energy, it closes the cube again.
@@ -249,6 +258,110 @@ public final class ReactorTests {
         player.setOnGround(true);
         group.tick();
         check(data(player).reactor().energy() == 4000, "standing on it charges " + data(player).reactor().energy());
+        cube.forEach(pos -> level.removeBlock(pos, false));
+        done(helper, player);
+    }
+
+    /** What a client nearby believes, fed only with the packets the server would send it. */
+    private static void showAll(GameTestHelper helper, Map<BlockPos, ArcReactorBlockEntity> client, Collection<BlockPos> placed) {
+        for (BlockPos pos : placed) {
+            ArcReactorBlockEntity real = reactor(helper, pos);
+            real.group();
+            client.computeIfAbsent(pos, at -> new ArcReactorBlockEntity(at, real.getBlockState()))
+                .onDataPacket(null, (ClientboundBlockEntityDataPacket)real.getUpdatePacket());
+        }
+    }
+
+    /** Every block has to be drawn by one shape only, whatever was there before. */
+    private static void drawnOnce(Map<BlockPos, ArcReactorBlockEntity> client, Collection<BlockPos> placed, String when) {
+        Map<BlockPos, BlockPos> drawn = new HashMap<>();
+        for (BlockPos pos : placed) {
+            Vec3i size = client.get(pos).shownSize();
+            if (size != null) {
+                for (BlockPos part : new ReactorShapes.Cuboid(pos, size.getX(), size.getY(), size.getZ()).blocks()) {
+                    check(drawn.put(part, pos) == null, when + ": two shapes are drawn over " + part);
+                }
+            }
+        }
+    }
+
+    @GameTest(template = "empty")
+    public static void clientsDrawOneShapeOnly(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = helper.absolutePos(new BlockPos(1, 1, 1));
+        Random random = new Random(11L);
+        for (int round = 0; round < 12; round++) {
+            List<BlockPos> order = new ArrayList<>(new ReactorShapes.Cuboid(base, 2, 2, 2).blocks());
+            if (round > 0) {
+                Collections.shuffle(order, random);
+            }
+
+            Map<BlockPos, ArcReactorBlockEntity> client = new HashMap<>();
+            List<BlockPos> placed = new ArrayList<>();
+            for (BlockPos pos : order) {
+                level.setBlockAndUpdate(pos, ModBlocks.ARC_REACTOR.get().defaultBlockState());
+                placed.add(pos);
+                reactor(helper, pos).group();
+                showAll(helper, client, placed);
+                drawnOnce(client, placed, "round " + round + ", block " + placed.size());
+            }
+
+            long leads = placed.stream().filter(pos -> client.get(pos).shownSize() != null).count();
+            ReactorGroup whole = reactor(helper, base).group();
+            check(whole.energy().getMaxEnergyStored() == 8 * ReactorTier.PALLADIUM.capacity() && whole.output() == 8 * ReactorTier.PALLADIUM.output(), "capacity or charging of the cube");
+            check(leads == 1 && new Vec3i(2, 2, 2).equals(client.get(base).shownSize()), leads + " blocks draw the cube");
+            order.forEach(pos -> level.removeBlock(pos, false));
+        }
+
+        helper.succeed();
+    }
+
+    private static InteractionResult click(ServerPlayer player, BlockPos pos, Direction side, ItemStack held) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos).relative(side, 0.5), side, pos, false);
+        return player.gameMode.useItemOn(player, player.level(), held, InteractionHand.MAIN_HAND, hit);
+    }
+
+    @GameTest(template = "empty")
+    public static void clickingBuildsLayerByLayer(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = TestSuits.rider(helper);
+        BlockPos base = helper.absolutePos(new BlockPos(1, 1, 1));
+        player.setPos(base.getX() - 2.0, base.getY(), base.getZ() - 2.0);
+        for (BlockPos pos : new ReactorShapes.Cuboid(base, 2, 1, 2).blocks()) {
+            level.setBlockAndUpdate(pos, ModBlocks.ARC_REACTOR.get().defaultBlockState());
+        }
+
+        ReactorGroup floor = reactor(helper, base).group();
+        check(floor.shape().volume() == 4, "the first layer is " + floor.shape());
+        floor.energy().set(800000);
+        List<BlockPos> below = new ArrayList<>(floor.shape().blocks());
+        Collections.shuffle(below, new Random(5L));
+        for (int i = 0; i < 4; i++) {
+            check(click(player, below.get(i), Direction.UP, new ItemStack(ModBlocks.ARC_REACTOR.get())).consumesAction(), "the click placed nothing");
+            BlockPos placed = below.get(i).above();
+            check(level.getBlockState(placed).is(ModBlocks.ARC_REACTOR.get()), "no block above without sneaking");
+            ReactorGroup now = reactor(helper, base).group();
+            if (i < 3) {
+                check(now.shape().volume() == 4, "the finished layer broke up at block " + (i + 1) + ": " + now.shape());
+                check(reactor(helper, placed).group().shape().volume() == 1 && !level.getBlockState(placed).getValue(ArcReactorBlock.FORMED), "a loose block looks merged");
+            } else {
+                check(now.shape().volume() == 8 && now.energy().getEnergyStored() == 800000, "the cube: " + now.shape() + ", " + now.energy().getEnergyStored());
+            }
+        }
+
+        check(click(player, base, Direction.NORTH, new ItemStack(Blocks.STONE)).consumesAction() && level.getBlockState(base.north()).is(Blocks.STONE), "another block is not placed");
+        level.removeBlock(base.north(), false);
+        check(click(player, base, Direction.NORTH, ItemStack.EMPTY).consumesAction(), "the empty hand reads nothing");
+
+        // As after a restart: every block reads back what it saved, and they find each other again.
+        List<BlockPos> cube = new ReactorShapes.Cuboid(base, 2, 2, 2).blocks();
+        Map<BlockPos, CompoundTag> saved = new HashMap<>();
+        cube.forEach(pos -> saved.put(pos, reactor(helper, pos).saveWithFullMetadata()));
+        Collections.shuffle(cube, new Random(3L));
+        cube.forEach(pos -> level.setBlockEntity(BlockEntity.loadStatic(pos, level.getBlockState(pos), saved.get(pos))));
+        ReactorGroup again = reactor(helper, cube.get(0)).group();
+        check(again.shape().volume() == 8 && again.energy().getEnergyStored() == 800000, "after the restart: " + again.shape() + ", " + again.energy().getEnergyStored());
         cube.forEach(pos -> level.removeBlock(pos, false));
         done(helper, player);
     }

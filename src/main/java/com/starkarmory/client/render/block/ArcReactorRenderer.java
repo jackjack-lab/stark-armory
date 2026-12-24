@@ -1,5 +1,6 @@
 package com.starkarmory.client.render.block;
 
+import org.joml.Matrix4f;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -25,6 +26,7 @@ import org.joml.Vector3f;
 public class ArcReactorRenderer implements BlockEntityRenderer<ArcReactorBlockEntity> {
     private static final int FRAMES = 8;
     private static final float LIFT = 0.003F;
+    private static final float PULSE_TICKS = 16.0F;
     private final ItemRenderer items;
 
     public ArcReactorRenderer(Context context) {
@@ -44,6 +46,11 @@ public class ArcReactorRenderer implements BlockEntityRenderer<ArcReactorBlockEn
             }
         }
 
+        float age = level.getGameTime() - reactor.pulse() + partialTick;
+        if (reactor.pulse() != Long.MIN_VALUE && age >= 0.0F && age < PULSE_TICKS && reactor.shownSize() != null) {
+            pulse(reactor.shownSize(), age / PULSE_TICKS, pose, buffers.getBuffer(RenderType.lightning()));
+        }
+
         if (!stack.isEmpty()) {
             float time = (float)level.getGameTime() + partialTick;
             pose.pushPose();
@@ -52,6 +59,27 @@ public class ArcReactorRenderer implements BlockEntityRenderer<ArcReactorBlockEn
             pose.scale(0.75F, 0.75F, 0.75F);
             this.items.renderStatic(stack, ItemDisplayContext.FIXED, 15728880, OverlayTexture.NO_OVERLAY, pose, buffers, level, 0);
             pose.popPose();
+        }
+    }
+
+    /** A shell of light that leaves the shape and fades. */
+    private static void pulse(Vec3i size, float t, PoseStack pose, VertexConsumer buffer) {
+        float out = 0.02F + 0.4F * t;
+        float alpha = 0.75F * (1.0F - t) * (1.0F - t);
+        Matrix4f at = pose.last().pose();
+        for (Direction side : Direction.values()) {
+            Direction.Axis across = side.getAxis() == Direction.Axis.X ? Direction.Axis.Z : Direction.Axis.X;
+            Direction.Axis up = side.getAxis() == Direction.Axis.Y ? Direction.Axis.Z : Direction.Axis.Y;
+            float depth = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? size.get(side.getAxis()) + out : -out;
+            // Both ways round: this light is seen from one side only.
+            for (int i = 0; i < 8; i++) {
+                int corner = i < 4 ? i : 7 - i;
+                Vector3f p = new Vector3f();
+                put(p, across, corner == 1 || corner == 2 ? size.get(across) + out : -out);
+                put(p, up, corner >= 2 ? size.get(up) + out : -out);
+                put(p, side.getAxis(), depth);
+                buffer.vertex(at, p.x, p.y, p.z).color(0.62F, 0.91F, 1.0F, alpha).endVertex();
+            }
         }
     }
 

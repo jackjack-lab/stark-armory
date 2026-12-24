@@ -47,9 +47,8 @@ public abstract class StarkBlockEntity extends BlockEntity {
 
     @Override
     public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet) {
+        // The game sends an empty tag as no tag at all: it still means that there is nothing left to show.
         CompoundTag tag = packet.getTag();
-        if (tag != null) {
-            this.readClient(tag);
-        }
+        this.readClient(tag == null ? new CompoundTag() : tag);
     }
 }

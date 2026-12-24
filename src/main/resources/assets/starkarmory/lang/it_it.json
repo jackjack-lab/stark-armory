@@ -1152,5 +1152,10 @@
   "vesper.starkarmory.chat.status": "Armature: %s",
   "vesper.starkarmory.chat.status.line": "%s - %s, %s%%, a %s %s %s",
   "vesper.starkarmory.chat.status.stored": "%s - %s, %s%%",
-  "vesper.starkarmory.chat.help": "Scrivi %s e poi, per esempio:\n- chiamami la mark 42 / tutte a casa\n- seguitemi / difendetemi / la mark 42 mi segue\n- presta la mark 42 a Nome\n- pilota la mark 42 / smetti di pilotare\n- house party / clean slate / autodistruggi la mark 42\n- stato / deposito / pezzi / missione / cerca la traccia\n- prendi la mark 42 dal deposito\n- richiama i pezzi della mark 42\n- fammi uscire / togli il reattore / chiamati Nome"
+  "vesper.starkarmory.chat.help": "Scrivi %s e poi, per esempio:\n- chiamami la mark 42 / tutte a casa\n- seguitemi / difendetemi / la mark 42 mi segue\n- presta la mark 42 a Nome\n- pilota la mark 42 / smetti di pilotare\n- house party / clean slate / autodistruggi la mark 42\n- stato / deposito / pezzi / missione / cerca la traccia\n- prendi la mark 42 dal deposito\n- richiama i pezzi della mark 42\n- fammi uscire / togli il reattore / chiamati Nome",
+  "message.starkarmory.reactor_formed": "Reattore %s: %s blocchi, capacità %s kFE, ricarica %s FE/t",
+  "message.starkarmory.reactor_single": "Reattore singolo: capacità %s kFE, ricarica %s FE/t",
+  "hud.starkarmory.reactor_charge": "Carica %s%%",
+  "hud.starkarmory.reactor_shape": "Reattore %s: %s blocchi",
+  "hud.starkarmory.reactor_power": "%s kFE, +%s FE/t"
 }

@@ -1081,6 +1081,30 @@ public final class VisualCheck {
         shoot(222, "blocks_broken");
     }
 
+    /** A reactor built by hand, block after block: no face left over from the smaller shapes. STARK_GALLERY=fuse. */
+    private static void fuse() {
+        java.util.List<net.minecraft.core.BlockPos> cube = new com.starkarmory.energy.ReactorShapes.Cuboid(new net.minecraft.core.BlockPos(0, -60, 300), 2, 2, 2).blocks();
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.setGameMode(GameType.CREATIVE);
+            p.serverLevel().setDayTime(6000L);
+            p.teleportTo(p.serverLevel(), 3.6, -60.0, 296.6, 38.0F, 14.0F);
+        });
+        for (int i = 0; i < 8; i++) {
+            int block = i;
+            server(10 + i * 16, p -> {
+                net.minecraft.core.BlockPos pos = cube.get(block);
+                p.serverLevel().setBlockAndUpdate(pos, com.starkarmory.registry.ModBlocks.ARC_REACTOR.get().defaultBlockState());
+                ((com.starkarmory.block.entity.ArcReactorBlockEntity)p.serverLevel().getBlockEntity(pos)).placedBy(p);
+            });
+            shoot((i == 7 ? 16 : 24) + i * 16, "fuse_" + (i + 1));
+        }
+
+        shoot(160, "fuse_done");
+        server(162, p -> p.serverLevel().destroyBlock(cube.get(5), false));
+        shoot(180, "fuse_broken");
+    }
+
     /** The four chest reactors on the body, then a suit that goes dark and restarts, then the empty reactor. STARK_GALLERY=reactor. */
     private static void reactor() {
         server(1, p -> {
@@ -1202,6 +1226,11 @@ public final class VisualCheck {
 
         if ("boost".equals(wanted)) {
             boost();
+            return;
+        }
+
+        if ("fuse".equals(wanted)) {
+            fuse();
             return;
         }
 

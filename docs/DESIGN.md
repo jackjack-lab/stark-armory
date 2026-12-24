@@ -156,7 +156,9 @@
 - Chi consuma o riceve energia da un giocatore usa `SuitEnergy.xxx(LivingEntity)`: sceglie da solo tra mech guidato, reattore nel petto e batteria della tuta.
 - `SuitCapabilities.of` risponde "niente" a tuta spenta. Per sapere cosa c'e' addosso si usano `mounted` e `wornSuit`.
 - Un gruppo di reattori vive solo in memoria: ogni blocco salva la sua parte uguale, quindi chunk scaricati e blocchi rotti non perdono e non duplicano.
-- `ReactorShapes` taglia il mucchio guardando solo le posizioni: prima il volume piu' grande, poi il piu' compatto, poi l'angolo piu' basso.
+- `ReactorShapes` taglia il mucchio guardando solo le posizioni: prima il volume piu' grande, poi il piu' compatto, poi l'angolo piu' basso. Uno strato spesso un blocco che non copre ancora tutto il lato su cui poggia resta a blocchi singoli.
+- Solo il primo blocco (`Lead`) disegna la forma e manda misure, capacita', ricarica e carica; gli altri mandano solo chi e'. `StarkBlockEntity.onDataPacket` legge anche i pacchetti vuoti: il gioco li consegna come null, e saltarli lasciava accese le forme vecchie.
+- `ArcReactorBlockEntity.accepts` dice quali oggetti fanno qualcosa al reattore: tutto il resto, blocchi compresi, si comporta come sempre.
 - Per ricevere energia senza fili basta implementare `WirelessReceiver` e iscriversi a `WirelessGrid`.
 
 ## JARVIS (`vesper/VesperOrders`, `vesper/VesperChat`, `recall/SuitOffers`, `recall/Lending`)

@@ -1,5 +1,6 @@
 package com.starkarmory.block;
 
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -107,8 +108,20 @@ public class ArcReactorBlock extends MachineBlock {
     }
 
     @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof ArcReactorBlockEntity reactor) {
+            reactor.placedBy(placer);
+        }
+    }
+
+    @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide) {
+        ItemStack other = player.getItemInHand(InteractionHand.OFF_HAND);
+        boolean building = hand == InteractionHand.MAIN_HAND && player.getItemInHand(hand).isEmpty() && other.getItem() instanceof BlockItem;
+        if (building || !ArcReactorBlockEntity.accepts(state, player.getItemInHand(hand))) {
+            return InteractionResult.PASS;
+        } else if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         } else {
             return level.getBlockEntity(pos) instanceof ArcReactorBlockEntity reactor ? reactor.use(player, hand) : InteractionResult.PASS;

@@ -124,7 +124,7 @@ public final class ReactorGroup {
                 WirelessGrid.of(this.level).feed(this.level, this);
             }
 
-            int charge = Math.round(this.energy.ratio() * 4.0F);
+            int charge = this.percent();
             if (now % 10L == 0L && charge != this.shownCharge) {
                 this.shownCharge = charge;
                 this.master().refreshClient();
@@ -194,6 +194,10 @@ public final class ReactorGroup {
         for (BlockPos pos : this.chunks) {
             this.level.blockEntityChanged(pos);
         }
+    }
+
+    public int percent() {
+        return Math.round(this.energy.ratio() * 100.0F);
     }
 
     public ArcReactorBlockEntity master() {

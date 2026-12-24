@@ -89,3 +89,8 @@ Piano, nell'ordine 1, 2, 3, 5, 4: 1 = due regimi di volo con modello da aereo. 2
 
 ### Ordini in chat (1.0)
 - [x] L'assistente si chiama JARVIS e ascolta la chat, in italiano e in inglese, con tutti gli ordini del tablet. Ogni giocatore ha il suo.
+
+## Aggiornamento 1.1: turbo, freno, reattori, occhiali, piattaforma, giostra
+
+### Sessione A
+- [x] 1. Blocco reattore. Cause: il blocco che smetteva di guidare una forma mandava dati vuoti, ignorati dal client, e continuava a disegnarla; il clic veniva sempre preso dalle informazioni. Ora si piazza senza Shift, gli strati incompleti restano singoli, impulso e messaggio alla fusione, dati vicino al mirino.

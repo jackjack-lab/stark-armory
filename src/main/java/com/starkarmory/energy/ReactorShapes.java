@@ -1,5 +1,6 @@
 package com.starkarmory.energy;
 
+import net.minecraft.core.Direction;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -23,6 +24,14 @@ public final class ReactorShapes {
     public record Cuboid(BlockPos origin, int x, int y, int z) {
         public int volume() {
             return this.x * this.y * this.z;
+        }
+
+        int from(Direction.Axis axis) {
+            return this.origin.get(axis);
+        }
+
+        int size(Direction.Axis axis) {
+            return axis.choose(this.x, this.y, this.z);
         }
 
         int longest() {
@@ -61,7 +70,43 @@ public final class ReactorShapes {
             cells.values().forEach(cell -> search(cell, out));
         }
 
+        return loosen(out);
+    }
+
+    /** A layer still being built on the side of a shape stays in single blocks until it covers that whole side. */
+    private static List<Cuboid> loosen(List<Cuboid> found) {
+        List<Cuboid> out = new ArrayList<>();
+        for (Cuboid shape : found) {
+            if (shape.volume() > 1 && found.stream().anyMatch(other -> other.volume() > shape.volume() && unfinished(shape, other))) {
+                shape.blocks().forEach(pos -> out.add(new Cuboid(pos, 1, 1, 1)));
+            } else {
+                out.add(shape);
+            }
+        }
+
         return out;
+    }
+
+    /** One block thick, lying on a side of the other shape, inside its edges and smaller than it. */
+    private static boolean unfinished(Cuboid layer, Cuboid shape) {
+        for (Direction.Axis axis : Direction.Axis.values()) {
+            int from = layer.from(axis);
+            boolean touching = layer.size(axis) == 1 && (from == shape.from(axis) - 1 || from == shape.from(axis) + shape.size(axis));
+            boolean inside = true;
+            boolean smaller = false;
+            for (Direction.Axis side : Direction.Axis.values()) {
+                if (side != axis) {
+                    inside &= layer.from(side) >= shape.from(side) && layer.from(side) + layer.size(side) <= shape.from(side) + shape.size(side);
+                    smaller |= layer.size(side) < shape.size(side);
+                }
+            }
+
+            if (touching && inside && smaller) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static void search(Collection<BlockPos> heap, List<Cuboid> out) {

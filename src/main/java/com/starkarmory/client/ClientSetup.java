@@ -1,5 +1,6 @@
 package com.starkarmory.client;
 
+import com.starkarmory.client.hud.ReactorLook;
 import com.starkarmory.client.render.acheron.AcheronRenderer;
 import com.starkarmory.acheron.AcheronKind;
 import com.starkarmory.client.render.block.HoloTableRenderer;
@@ -103,6 +104,7 @@ public final class ClientSetup {
         event.registerBelowAll("scan_glasses", ClientGadgets::render);
         event.registerBelowAll("visor", VisorOverlay::render);
         event.registerAboveAll("suit_hud", SuitHudOverlay::render);
+        event.registerAboveAll("reactor_look", ReactorLook::render);
         event.registerAboveAll("boost_ring", BoostRing::render);
         event.registerAboveAll("remote_pilot", RemoteView::render);
     }

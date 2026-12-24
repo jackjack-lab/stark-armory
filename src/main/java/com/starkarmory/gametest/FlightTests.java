@@ -1,5 +1,6 @@
 package com.starkarmory.gametest;
 
+import com.starkarmory.flight.FlightTuning;
 import com.starkarmory.suit.SuitDefinition;
 import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.suit.Stabilizers;
