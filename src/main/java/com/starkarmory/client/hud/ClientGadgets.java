@@ -1,5 +1,6 @@
 package com.starkarmory.client.hud;
 
+import com.starkarmory.client.screen.SuitWheelScreen;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.gadget.Gadget;
 import com.starkarmory.item.GadgetItem;
@@ -59,7 +60,7 @@ public final class ClientGadgets {
             return;
         }
 
-        if (GlassesHud.speaks(player)) {
+        if (GlassesHud.speaks(player) && !(mc.screen instanceof SuitWheelScreen)) {
             List<Component> lines = describe(mc, player, partialTick);
             int x = width / 2 + 16;
             int y = height / 2 - 4;

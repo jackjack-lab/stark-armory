@@ -32,7 +32,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 
-/** What the glasses write in the air: the suits one can call, the chosen one as a hologram, the reactor. Under a closed helmet its visor shows the list. */
+/** What the glasses write in the air: the suits one can call, the chosen one as a hologram, the reactor. */
 public final class GlassesHud {
     private static final int ROW = 12;
     private static final int ORDER_ROW = 11;
@@ -63,12 +63,11 @@ public final class GlassesHud {
             return;
         }
 
-        boolean visor = HudState.visorActive(mc);
-        if (covered(player) && !visor) {
+        if (covered(player)) {
             return;
         }
 
-        int color = HudState.color(visor ? HudState.helmetSuit(mc) : null);
+        int color = HudState.color(null);
         float scale = ClientConfig.HUD_SCALE.get().floatValue();
         int w = Math.round(width / scale);
         int h = Math.round(height / scale);
@@ -76,16 +75,13 @@ public final class GlassesHud {
         RenderSystem.defaultBlendFunc();
         graphics.pose().pushPose();
         graphics.pose().scale(scale, scale, 1.0F);
-        if (!visor) {
-            self(graphics, mc.font, player, color, open, ClientConfig.SUIT_LIST_LEFT.get() ? w : 0);
-        }
+        self(graphics, mc.font, player, color, open, ClientConfig.SUIT_LIST_LEFT.get() ? w : 0);
 
         List<ArmoryEntry> suits = GlassesConsole.suits();
         ArmoryEntry chosen = GlassesConsole.selected();
         if (chosen != null) {
             boolean left = ClientConfig.SUIT_LIST_LEFT.get();
-            // A visor has its own things along the edges: the list stands beside them.
-            int margin = !visor ? 8 : left ? 78 : 24;
+            int margin = 8;
             // Not as far as what is written beside the crosshair.
             int wide = Math.min(w * 3 / 10, 12 + suits.stream().mapToInt(suit -> mc.font.width(name(suit))).max().orElse(0));
             int x = left ? margin : w - margin - wide;
@@ -98,7 +94,7 @@ public final class GlassesHud {
             }
 
             boolean effects = !left && player.getActiveEffects().stream().anyMatch(MobEffectInstance::showIcon);
-            chosen(graphics, mc.font, player, chosen, w, visor && left ? 32 : effects ? 26 : 6, left, color, open, partialTick, effects ? 0.6F : visor && left ? 0.75F : 1.0F);
+            chosen(graphics, mc.font, player, chosen, w, effects ? 26 : 6, left, color, open, partialTick, effects ? 0.6F : 1.0F);
         }
 
         graphics.pose().popPose();
@@ -195,7 +191,6 @@ public final class GlassesHud {
         return switch (order) {
             case FOLLOW, DEFEND -> ModSuits.byId(suit.suitId()).sentry();
             case STAY -> suit.state() == ArmoryState.SHELL;
-            case HOME -> suit.state() != ArmoryState.HALL;
             default -> true;
         };
     }
@@ -267,7 +262,7 @@ public final class GlassesHud {
         }
 
         int near = left ? 6 + HOLO_WIDTH + 4 : w - 6 - HOLO_WIDTH - 4;
-        text(graphics, font, VesperTexts.state(entry), near, y, left, 0xFFFFFF, alpha);
+        text(graphics, font, entry.state() == ArmoryState.HALL ? entry.place().name() : VesperTexts.state(entry), near, y, left, 0xFFFFFF, alpha);
         boolean here = entry.dimension().equals(player.level().dimension().location());
         boolean placed = entry.state() != ArmoryState.DEPOSIT;
         if (placed) {

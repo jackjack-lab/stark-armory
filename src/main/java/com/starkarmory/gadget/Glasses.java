@@ -1,5 +1,10 @@
 package com.starkarmory.gadget;
 
+import net.minecraft.world.entity.player.Player;
+import com.starkarmory.suit.DeployType;
+import com.starkarmory.suit.SuitDefinition;
+import com.starkarmory.suit.SuitAccess;
+import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.item.GadgetItem;
 import com.starkarmory.item.ScanGlassesItem;
 import com.starkarmory.registry.ModSounds;
@@ -28,7 +33,20 @@ public final class Glasses {
     }
 
     public static boolean on(LivingEntity wearer) {
-        return lit(worn(wearer));
+        return lit(worn(wearer)) && !covered(wearer);
+    }
+
+    /** A suit or a mech leaves no room for them; nanites do once they uncover the head. */
+    public static boolean covered(LivingEntity wearer) {
+        ItemStack helmet = wearer.getItemBySlot(EquipmentSlot.HEAD);
+        return wearer instanceof Player player && SuitAccess.drivenMech(player) != null
+            || helmet.getItem() instanceof SuitArmorItem piece && !(nanites(piece) && SuitArmorItem.isFaceplateOpen(helmet))
+            || wearer.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof SuitArmorItem chest && !nanites(chest);
+    }
+
+    private static boolean nanites(SuitArmorItem piece) {
+        SuitDefinition suit = piece.definition();
+        return suit.nanotech() || suit.deployType() == DeployType.NANO || suit.deployType() == DeployType.EXTREMIS;
     }
 
     public static boolean lit(ItemStack glasses) {
@@ -39,7 +57,9 @@ public final class Glasses {
         ItemStack glasses = worn(player);
         if (!glasses.isEmpty() && !player.isSpectator()) {
             boolean on = !lit(glasses);
-            if (on && GadgetItem.energy(glasses) <= 0) {
+            if (on && covered(player)) {
+                player.displayClientMessage(Component.translatable("message.starkarmory.glasses_covered"), true);
+            } else if (on && GadgetItem.energy(glasses) <= 0) {
                 player.displayClientMessage(Component.translatable("message.starkarmory.gadget_flat"), true);
             } else {
                 light(player, glasses, on);

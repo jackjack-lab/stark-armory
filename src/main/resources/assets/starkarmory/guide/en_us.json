@@ -44,7 +44,7 @@
             "- After the Mk3, research the **new element**: every chestplate from the Mk6 on needs it, and it cures palladium poisoning. See {entry:materials/new_element|The New Element}.",
             "---",
             "# 5. Calling the suits",
-            "- The {suit:mark_42} project fabricates the **subdermal implants**: register your suits and call them anywhere with {key:key.starkarmory.recall}. See {entry:deploy/implant|Subdermal Implants}.",
+            "- The {suit:mark_42} project fabricates the **subdermal implants**: register your suits and, called from the {entry:protocols/glasses|glasses}, they land on your body anywhere. See {entry:deploy/implant|Subdermal Implants}.",
             "# 6. The Legion and the protocols",
             "- Research the Legion suits, put them in cases and link a {item:starkarmory:jarvis_core}: you can deploy them all at once. See {entry:protocols/house_party|House Party}."
           ]
@@ -67,9 +67,9 @@
             "- {key:key.starkarmory.glasses}: switches the {entry:protocols/glasses|glasses} on and off.",
             "---",
             "# Recall",
-            "- {key:key.starkarmory.recall} tapped: calls the last suit you used. Wearing a nanotech suit, it folds it back into the reactor.",
-            "- {key:key.starkarmory.recall} held: the suit wheel, with orders, remote piloting and protocols.",
-            "- {key:key.sneak} + {key:key.starkarmory.recall}: sends a suit to the player you are looking at. Held for 3 seconds: the Clean Slate protocol.",
+            "- {key:key.starkarmory.recall} tapped: brings the nanotech suit out of the reactor in your chest, or folds it back in.",
+            "- {key:key.pickItem} with the glasses on: tapped calls the chosen suit, held opens the suit wheel, with orders, remote piloting and protocols.",
+            "- {key:key.sneak} + {key:key.starkarmory.recall}: takes the nanotech reactor out. Held for 3 seconds: the Clean Slate protocol.",
             "- {key:key.starkarmory.leave_suit}: step out and leave the suit standing. It also gets you out of a mech, folds the briefcase and ends remote piloting.",
             "# Flight",
             "- {key:key.jump} twice: take off and land. In flight {key:key.jump} climbs, {key:key.sneak} descends and {key:key.sprint} boosts."
@@ -729,10 +729,11 @@
           "title": "Calling a Suit",
           "icon": "starkarmory:mark_42_helmet",
           "content": [
-            "With the implants and a registered suit:",
-            "- tap {key:key.starkarmory.recall}: the last suit you used comes to you;",
-            "- hold {key:key.starkarmory.recall}: the **suit wheel** opens, sorted by place; see below;",
-            "- {key:key.sneak} + {key:key.starkarmory.recall} looking at another player within 32 blocks: you offer it to them, see {entry:protocols/lending|Lending a suit}.",
+            "Registered suits are called from the {entry:protocols/glasses|glasses}, when they are on:",
+            "- tap {key:key.pickItem}: the suit chosen in the list comes to you;",
+            "- hold {key:key.pickItem}: the **suit wheel** opens, sorted by place; see below;",
+            "- it works the same way from the tablet, the holographic table and the chat.",
+            "Suits that fly in pieces assemble on you even without implants. Without implants the others land beside you.",
             "---",
             "A suit only answers if it is in a case, standing somewhere or folded into the nanotech reactor. In your inventory or in a chest it is **loose** and cannot fly to you. Pieces left on the ground gather after five seconds and go back by themselves: to the case, to the deposit, or onto you if you wear the rest.",
             "If it is very far away, it appears in the air a few dozen blocks from you and flies over.",
@@ -741,7 +742,7 @@
             "- Every carousel has its own entry: the name you gave it, or **Carousel 1**. Cases close to each other make one **Hall of Armor**. Then there are platforms, deposit and **Elsewhere**.",
             "- Click a place, or release the key over it: its suits come out. Click one to call it. With one place only, you see them at once.",
             "- Right-click a suit to take it off the wheel. The suit stays where it is. To put it back, open **Off the wheel** and click it.",
-            "- **Send back to the Hall**: the suit you wear comes off and flies back to its case.",
+            "- **Send back**: the suit you wear comes off and flies back. With a suit on the glasses are off: ask in the chat, *{assistant}, go home*, or from the tablet. If you have more than one carousel or Hall you choose which.",
             "- **Leave standing**: you step out and leave it there.",
             "- Orders, remote piloting and House Party: see {entry:protocols/orders|Orders to the Suits}.",
             "# Stepping out",
@@ -805,11 +806,11 @@
             "With the {suit:mark_5} project the bench fabricates the suit already folded into its {item:starkarmory:suitcase}.",
             "- Right-click on the ground or in the air: the briefcase opens and the suit climbs onto you.",
             "- Wearing the Mk5, {key:key.starkarmory.leave_suit} folds it back into the briefcase, which goes into your inventory.",
-            "No implants needed. While it is folded in the briefcase, though, it does not answer {key:key.starkarmory.recall}.",
+            "No implants needed. While it is folded in the briefcase, though, it does not answer calls.",
             "---",
             "# Recall bracelets (Mk7)",
             "With the {suit:mark_7} project the bench fabricates the {item:starkarmory:recall_bracelets}. Keep them in your inventory:",
-            "- the registered Mk7 answers {key:key.starkarmory.recall} even without implants;",
+            "- the registered Mk7, called from the glasses, catches you even without implants;",
             "- if you fall more than 30 blocks without a suit, the Mk7 flies in and catches you mid-air.",
             "With the bracelets in your inventory you can also **register** the Mk7 without implants, in the usual two ways (see {entry:deploy/register|Registering a Suit})."
           ]
@@ -871,14 +872,15 @@
           "title": "The glasses",
           "icon": "starkarmory:scan_glasses",
           "content": [
-            "The {item:starkarmory:scan_glasses} are built at the {item:starkarmory:prototype_bench} and worn in the **glasses** slot (right click with them in hand). Under a closed helmet they disappear and the list moves to the visor.",
+            "The {item:starkarmory:scan_glasses} are built at the {item:starkarmory:prototype_bench} and worn in the **glasses** slot (right click with them in hand). When you wear a suit they go out and do not light again until you take it off. With nanotech, taking off the helmet is enough.",
             "{key:key.starkarmory.glasses} switches them on and off. With a nanotech suit whose wheel is on the same key: **tap** for the glasses, **hold** for the wheel.",
             "---",
             "Lit, they show the reactor, your suits and the chosen one as a hologram in colour, with state, distance, position, charge and how whole its pieces are. They also describe what you look at.",
             "- **CTRL + wheel**: scroll the list. Half a name above or below means it goes on. In flight it cancels the countdown of the boost; during a boost the list stands still.",
             "- {key:key.starkarmory.glasses_orders}: the actions for the chosen suit take the place of the list. Scroll with **CTRL + wheel** and confirm with the same key. **Stay there** stops it where it is, without fighting.",
             "- {key:key.pickItem} tapped: calls the chosen suit.",
-            "- {key:key.pickItem} held: all the orders, the same as on the tablet.",
+            "- {key:key.pickItem} held: the suit wheel sorted by place, with remote piloting and House Party.",
+            "- **Back to carousel or Hall**: if you have more than one, a list appears with name, distance and free places. From then on the suit belongs to the place you chose.",
             "---",
             "When they are off the middle button is the usual one. The list can move to the left from the options of the mod."
           ]
@@ -891,6 +893,7 @@
             "Whatever you ask from the tablet you can also write in the chat, without having it with you. Start the message with **{assistant}**.",
             "- *{assistant}, call the mark 42*. Numbers, names and nicknames all work.",
             "- *{assistant}, all go home*; *follow me*; *defend me*.",
+            "- *{assistant}, the mark 42 goes back to carousel 2*. The name you gave the carousel works too. If you do not say where, it asks.",
             "- *{assistant}, house party*.",
             "- *{assistant}, lend the mark 5 to Name*.",
             "- *{assistant}, status*; *deposit*.",
@@ -923,7 +926,7 @@
             "Some suits, left standing with {key:key.starkarmory.leave_suit}, **stand guard**: they fight off hostile mobs that come close, within 16 blocks.",
             "Sentry mode belongs to the {suit:mark_7}, the whole Legion, the modular suits, the nanotech suits and the War Machines. Mechs stay put when you climb out: use the {entry:protocols/orders|orders} to have them fight.",
             "They use their own energy and can be broken. If destroyed they drop their pieces as scrap to repair, unless the server is set up otherwise.",
-            "Right-click to step back in, or call them with {key:key.starkarmory.recall}."
+            "Right-click to step back in, or call them from the glasses."
           ]
         },
         {
@@ -931,10 +934,10 @@
           "title": "Orders to the Suits",
           "icon": "minecraft:lead",
           "content": [
-            "Hold {key:key.starkarmory.recall}: if you have sentry-capable suits out on their own, the wheel also shows the orders.",
+            "With the glasses on hold {key:key.pickItem}: if you have sentry-capable suits out on their own, the wheel also shows the orders.",
             "- **Follow me**: they follow you in flight and fight at your side.",
             "- **Guard this area**: they stand guard around you.",
-            "- **Return to the Hall**: they fly back to their cases."
+            "- **All back**: they fly back. If you have more than one carousel or Hall you choose which, or **Each to its own place**."
           ]
         },
         {
@@ -942,7 +945,7 @@
           "title": "Lending a suit",
           "icon": "minecraft:player_head",
           "content": [
-            "Pick **Send to...** on the tablet, or press {key:key.sneak} + {key:key.starkarmory.recall} looking at a player within 32 blocks. They get the offer in chat and choose:",
+            "Pick **Send to...** on the tablet, or write it to the assistant in the chat. They get the offer in chat and choose:",
             "- **Wear it**: the suit comes and lets them in;",
             "- **Defend me**: it follows and protects them; they can still step in with a right click;",
             "- **No, thanks**.",
@@ -957,7 +960,7 @@
           "icon": "minecraft:ender_eye",
           "content": [
             "The {suit:mark_42} and the {suit:mark_47} can be piloted from afar: you look through their eyes and steer them while your body stays where it is.",
-            "- Leave it standing somewhere, then hold {key:key.starkarmory.recall} and pick **Pilot remotely**.",
+            "- Leave it standing somewhere, then, with the glasses on, hold {key:key.pickItem} and pick **Pilot remotely**.",
             "- Move with the movement keys, {key:key.jump} and {key:key.sneak} to climb and descend, attack to fire.",
             "- {key:key.starkarmory.leave_suit} brings you back to your body; the suit stays on guard.",
             "---",
@@ -986,7 +989,7 @@
             "- the suits must be in their cases or already out on their own.",
             "---",
             "# How to start it",
-            "- hold {key:key.starkarmory.recall}, leave the cursor in the middle of the wheel and wait for the bar to fill, about 3 seconds;",
+            "- with the glasses on hold {key:key.pickItem}, leave the cursor in the middle of the wheel and wait for the bar to fill, about 3 seconds;",
             "- or press **House Party** in the {assistant} terminal.",
             "At most 16 take off at once."
           ]

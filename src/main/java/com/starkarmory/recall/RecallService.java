@@ -51,7 +51,8 @@ public final class RecallService {
     private RecallService() {
     }
 
-    public static void callLast(ServerPlayer player) {
+    /** The nanites of the reactor in the chest: out, or back in. False if there are none. */
+    public static boolean nano(ServerPlayer player) {
         ArmorySavedData data = ArmorySavedData.get(player.server);
         ArmoryRecord worn = data.get(SuitIds.wornWhole(player));
         ChestReactor reactor = NanoReactors.reactor(player);
@@ -64,14 +65,43 @@ public final class RecallService {
         } else if (own != null && own.state() == ArmoryState.SHELL) {
             call(player, own.id(), null);
         } else {
+            // Extremis lives in the body and has no reactor.
+            ArmoryRecord inside = data.get(lastSuit(player, data));
+            if (inside == null || inside.state() != ArmoryState.STOWED || !inside.heldBy(player.getUUID()) || !inside.owner().equals(player.getUUID())) {
+                return false;
+            }
 
-            UUID last = lastSuit(player, data);
+            call(player, inside.id(), null);
+        }
+
+        return true;
+    }
+
+    /** The nanites if there are any, else the suit used last. */
+    public static void callLast(ServerPlayer player) {
+        if (!nano(player)) {
+            UUID last = lastSuit(player, ArmorySavedData.get(player.server));
             if (last == null) {
                 RecallFx.say(player, "message.starkarmory.no_registered_suits");
             } else {
                 call(player, last, null);
             }
         }
+    }
+
+    /** Its pieces fly on their own and find the body without implants. */
+    private static boolean inPieces(SuitDefinition suit) {
+        return !suit.mech() && !isNano(suit) && !PlatformSuits.needs(suit) && suit.deployType() != DeployType.DROP_POD
+            && (suit.modular() || suit.deployType() == DeployType.PIECES);
+    }
+
+    /** Whether a called suit goes straight onto the body instead of landing beside the player. */
+    public static boolean ontoBody(ServerPlayer player, ArmoryRecord record) {
+        ChestReactor reactor = NanoReactors.reactor(player);
+        return RecallImplant.has(player)
+            || inPieces(record.suit())
+            || record.suit().deployType() == DeployType.AUTOCATCH && RecallBraceletsItem.carries(player)
+            || reactor != null && record.id().equals(reactor.nanoId());
     }
 
     /** A nanotech suit that is in a case with its reactor, or standing somewhere: first the reactor goes into the chest. */
@@ -141,7 +171,7 @@ public final class RecallService {
                 }
             }
             boolean bracelets = suit.deployType() == DeployType.AUTOCATCH && RecallBraceletsItem.carries(caller);
-            if (!RecallImplant.has(caller) && !bracelets) {
+            if (!RecallImplant.has(caller) && !bracelets && !(ally == null && inPieces(suit))) {
                 RecallFx.say(caller, "message.starkarmory.implant_required");
             } else if (DeliveryManager.isBusy(recordId) || record.state() == ArmoryState.IN_FLIGHT || shellComing(caller, record)) {
                 RecallFx.say(caller, "message.starkarmory.suit_on_its_way");
@@ -189,7 +219,7 @@ public final class RecallService {
                     ok = formNano(caller, wearer, record, suit, level);
                 } else if (suit.mech() || suit.deployType() == DeployType.DROP_POD) {
                     ok = dropPod(caller, wearer, record, suit, level);
-                } else if (!suit.modular() && suit.deployType() != DeployType.PIECES) {
+                } else if (!inPieces(suit)) {
                     ok = flyShell(caller, wearer, record, suit, level, suit.deployType() == DeployType.AUTOCATCH, null);
                 } else {
                     ok = flyPieces(caller, wearer, record, suit, level);
@@ -218,23 +248,6 @@ public final class RecallService {
             }
         } else {
             RecallFx.say(caller, "message.starkarmory.suit_not_registered");
-        }
-    }
-
-    public static void callForAlly(ServerPlayer caller, int targetId) {
-        if (caller.serverLevel().getEntity(targetId) instanceof ServerPlayer ally
-            && ally != caller
-            && !(ally.distanceTo(caller) > 32.0)
-            && caller.hasLineOfSight(ally)
-            && ally.isAlive()) {
-            UUID last = lastSuit(caller, ArmorySavedData.get(caller.server));
-            if (last == null) {
-                RecallFx.say(caller, "message.starkarmory.no_registered_suits");
-            } else {
-                SuitOffers.ask(caller, ally, List.of(last));
-            }
-        } else {
-            RecallFx.say(caller, "message.starkarmory.ally_not_found");
         }
     }
 

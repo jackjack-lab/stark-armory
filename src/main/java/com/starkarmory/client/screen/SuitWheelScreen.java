@@ -1,5 +1,7 @@
 package com.starkarmory.client.screen;
 
+import com.starkarmory.vesper.VesperOrders;
+import com.starkarmory.network.VesperOrderPacket;
 import net.minecraft.world.level.ItemLike;
 import java.util.TreeMap;
 import java.util.Map;
@@ -10,7 +12,6 @@ import com.starkarmory.armory.ArmoryState;
 import com.starkarmory.client.armory.ClientArmory;
 import com.starkarmory.client.hud.HudState;
 import com.starkarmory.client.hud.HudWidgets;
-import com.starkarmory.client.input.SuitKeys;
 import com.starkarmory.client.protocol.ProtocolScreens;
 import com.starkarmory.client.protocol.RemoteView;
 import com.starkarmory.network.ModNetwork;
@@ -160,7 +161,7 @@ public class SuitWheelScreen extends Screen {
         SuitDefinition suit = ModSuits.byId(entry.suitId());
         return new SuitWheelScreen.Option(
             SuitWheelScreen.Kind.SUIT, entry, null, ModItems.icon(suit), Component.translatable(suit.translationKey()), detail(entry),
-            entry.hidden() || entry.state().recallable() && ClientArmory.implant()
+            entry.hidden() || entry.state().recallable()
         );
     }
 
@@ -241,7 +242,7 @@ public class SuitWheelScreen extends Screen {
             return;
         }
 
-        if (this.minecraft != null && RadialMenu.isHeld(this.minecraft, SuitKeys.RECALL)) {
+        if (this.minecraft != null && RadialMenu.isHeld(this.minecraft, this.minecraft.options.keyPickItem)) {
             this.holdTicks = this.legion && this.centered ? this.holdTicks + 1 : 0;
             if (this.holdTicks >= HOUSE_PARTY_TICKS) {
                 ProtocolScreens.houseParty();
@@ -254,7 +255,7 @@ public class SuitWheelScreen extends Screen {
 
     @Override
     public boolean keyReleased(int keyCode, int scanCode, int modifiers) {
-        if (!this.stays && SuitKeys.RECALL.matches(keyCode, scanCode)) {
+        if (!this.stays && this.minecraft.options.keyPickItem.matches(keyCode, scanCode)) {
             this.confirm();
             return true;
         } else {
@@ -318,7 +319,7 @@ public class SuitWheelScreen extends Screen {
     /** Off the wheel, or back on it if it already was; the list comes back from the server. */
     private void hide(ArmoryEntry entry) {
         this.stays = true;
-        ModNetwork.sendToServer(new RecallActionPacket(entry.hidden() ? RecallActionPacket.Action.SHOW : RecallActionPacket.Action.HIDE, entry.id(), -1));
+        ModNetwork.sendToServer(new RecallActionPacket(entry.hidden() ? RecallActionPacket.Action.SHOW : RecallActionPacket.Action.HIDE, entry.id()));
     }
 
     @Override
@@ -375,7 +376,7 @@ public class SuitWheelScreen extends Screen {
 
         String hint = this.showsHidden ? "hint_hidden" : this.stays ? "hint_click" : "hint";
         graphics.drawCenteredString(
-            this.font, Component.translatable("screen.starkarmory.suit_wheel." + hint, SuitKeys.RECALL.getTranslatedKeyMessage()), cx, cy + OUTER + 22, -1593835521
+            this.font, Component.translatable("screen.starkarmory.suit_wheel." + hint, this.minecraft.options.keyPickItem.getTranslatedKeyMessage()), cx, cy + OUTER + 22, -1593835521
         );
         boolean suits = this.options.stream().anyMatch(option -> option.kind == SuitWheelScreen.Kind.SUIT);
         if (suits && !this.showsHidden) {
@@ -429,7 +430,7 @@ public class SuitWheelScreen extends Screen {
                         }
 
                         if (option.entry != null) {
-                            ModNetwork.sendToServer(new RecallActionPacket(RecallActionPacket.Action.CALL, option.entry.id(), -1));
+                            ModNetwork.sendToServer(new VesperOrderPacket(VesperOrders.Order.CALL, List.of(option.entry.id()), null));
                         }
                         break;
                     case SEND_BACK:
@@ -440,7 +441,7 @@ public class SuitWheelScreen extends Screen {
                         break;
                     case PILOT:
                         if (option.entry != null) {
-                            ModNetwork.sendToServer(new RecallActionPacket(RecallActionPacket.Action.PILOT, option.entry.id(), -1));
+                            ModNetwork.sendToServer(new RecallActionPacket(RecallActionPacket.Action.PILOT, option.entry.id()));
                         }
                         break;
                     case STOP_PILOT:

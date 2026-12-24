@@ -882,7 +882,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
                 SuitDefinition suit = this.suit();
                 NanoReactors.install(player, NanoReactors.pack(suit, this.takeItems()));
                 this.discard();
-                RecallService.callLast(player);
+                RecallService.nano(player);
             }
         } else {
             for (EquipmentSlot slot : SuitRack.SLOTS) {

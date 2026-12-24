@@ -72,7 +72,7 @@ public final class VisualCheck {
                 script();
             }
 
-            if (!(MC.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen || MC.screen instanceof com.starkarmory.client.screen.SuitWheelScreen || MC.screen instanceof com.starkarmory.client.screen.CarouselScreen)) {
+            if (!(MC.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen || MC.screen instanceof com.starkarmory.client.screen.SuitWheelScreen || MC.screen instanceof com.starkarmory.client.screen.CarouselScreen || MC.screen instanceof com.starkarmory.client.screen.PickScreen)) {
                 MC.setScreen(null);
             }
 
@@ -505,14 +505,25 @@ public final class VisualCheck {
         at(61, () -> com.starkarmory.client.glasses.GlassesConsole.scroll(5));
         shoot(68, "glasses_scrolled");
         at(72, () -> {
-            MC.setScreen(new com.starkarmory.client.screen.SuitOrdersScreen());
-            shot = "glasses_orders";
+            var wheel = com.starkarmory.client.screen.SuitWheelScreen.create(null, null, false);
+            wheel.stay();
+            MC.setScreen(wheel);
+            shot = "glasses_wheel";
         });
+        at(75, () -> MC.setScreen(null));
+        // Under a suit there is nothing, and the key only says why; a nanotech without its helmet lets them be.
         server(76, p -> TestSuits.wear(p, TestSuits.suit("mark_7"), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0])));
-        shoot(110, "glasses_visor");
-        at(111, () -> com.starkarmory.config.ClientConfig.SUIT_LIST_LEFT.set(true));
-        shoot(118, "glasses_visor_left");
-        server(119, VisualCheck::strip);
+        server(100, com.starkarmory.gadget.Glasses::toggle);
+        shoot(104, "glasses_suit");
+        server(106, p -> {
+            strip(p);
+            TestSuits.wear(p, TestSuits.suit("mark_50"), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0]));
+            com.starkarmory.item.SuitArmorItem.setFaceplateOpen(p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD), true);
+            com.starkarmory.gadget.Glasses.toggle(p);
+        });
+        shoot(124, "glasses_nano");
+        at(125, () -> com.starkarmory.config.ClientConfig.SUIT_LIST_LEFT.set(true));
+        server(126, VisualCheck::strip);
         shoot(140, "glasses_left");
         at(141, () -> {
             com.starkarmory.config.ClientConfig.SUIT_LIST_LEFT.set(false);
@@ -697,6 +708,8 @@ public final class VisualCheck {
             strip(p);
             ServerLevel level = p.serverLevel();
             StarkPlayerData.get(p).orElseThrow().setImplant(true);
+            com.starkarmory.gadget.Glasses.wear(p, new ItemStack(com.starkarmory.gadget.Gadget.SCAN_GLASSES.item()));
+            com.starkarmory.gadget.Glasses.toggle(p);
             int[] next = {0};
             int[][] carousels = {{7, 7, 6}, {3, 3, 3}, {5, 5, 3}};
             for (int i = 0; i < carousels.length; i++) {
@@ -713,6 +726,12 @@ public final class VisualCheck {
             SuitPlaceTests.inCase(level, new net.minecraft.core.BlockPos(2, -60, 8), p.getUUID(), "mark_4");
         });
         at(20, () -> {
+            if (com.starkarmory.client.armory.ClientArmory.suits().isEmpty()) {
+                // The server is behind: once more at the next tick.
+                clock--;
+                return;
+            }
+
             var screen = com.starkarmory.client.screen.SuitWheelScreen.create(null, null, false);
             screen.stay();
             MC.setScreen(screen);
@@ -744,6 +763,21 @@ public final class VisualCheck {
         shoot(166, "wheel_naming");
         at(172, () -> MC.setScreen(null));
         at(185, () -> com.starkarmory.StarkArmory.LOGGER.info("NAMES {}", com.starkarmory.client.armory.ClientArmory.suits().stream().map(entry -> entry.place().name().getString()).distinct().toList()));
+        // Back, with a question: the second line of the answers is a place that is not its own.
+        UUID[] sent = new UUID[1];
+        server(188, p -> {
+            sent[0] = com.starkarmory.armory.ArmorySavedData.get(p.server).owned(p.getUUID()).stream().filter(suit -> suit.state() == com.starkarmory.armory.ArmoryState.HALL).findFirst().orElseThrow().id();
+            SuitPlaceTests.inCase(p.serverLevel(), new net.minecraft.core.BlockPos(4, -60, 8), p.getUUID(), "mark_6");
+            var free = com.starkarmory.armory.ArmorySavedData.get(p.server).owned(p.getUUID()).stream().filter(suit -> suit.suitId().equals("mark_6")).findFirst().orElseThrow();
+            com.starkarmory.vesper.VesperOrders.give(p, com.starkarmory.vesper.VesperOrders.Order.CALL, java.util.List.of(free.id()), null);
+            com.starkarmory.vesper.VesperOrders.homeward(p, java.util.List.of(sent[0]));
+        });
+        shoot(200, "wheel_home");
+        at(204, () -> MC.screen.children().stream().filter(child -> child instanceof net.minecraft.client.gui.components.Button button && button.active).skip(1).findFirst().ifPresent(child -> ((net.minecraft.client.gui.components.Button)child).onPress()));
+        server(214, p -> {
+            var suit = com.starkarmory.armory.ArmorySavedData.get(p.server).get(sent[0]);
+            com.starkarmory.StarkArmory.LOGGER.info("HOME {} now {} home {}", suit.suitId(), suit.state(), suit.home());
+        });
         at(140, () -> com.starkarmory.StarkArmory.LOGGER.info("WHEEL closed {} called {}", MC.screen == null, com.starkarmory.client.armory.ClientArmory.suits().stream().filter(entry -> entry.state() != com.starkarmory.armory.ArmoryState.HALL).map(entry -> entry.suitId() + " " + entry.state()).toList()));
     }
 
@@ -1940,16 +1974,13 @@ public final class VisualCheck {
             shot = "row_panel";
         });
         at(512, () -> {
-            MC.setScreen(new com.starkarmory.client.screen.PlatformPickScreen((com.starkarmory.network.PlatformChoicePacket)seen[1]));
+            MC.setScreen(com.starkarmory.client.screen.PickScreen.platforms((com.starkarmory.network.PlatformChoicePacket)seen[1]));
             shot = "row_pick";
         });
         at(520, () -> {
+            MC.setScreen(null);
             com.starkarmory.client.screen.VesperScreen.open(null);
             shot = "row_tablet";
-        });
-        at(530, () -> {
-            MC.setScreen(new com.starkarmory.client.screen.SuitOrdersScreen());
-            shot = "row_orders";
         });
     }
 

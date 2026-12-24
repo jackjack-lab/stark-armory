@@ -44,7 +44,7 @@
             "- Dopo la Mk3 ricerca il **nuovo elemento**: dalla Mk6 in poi ogni corazza lo richiede, e cura l'avvelenamento da palladio. Vedi {entry:materials/new_element|Il nuovo elemento}.",
             "---",
             "# 5. Chiamare le armature",
-            "- Con il progetto della {suit:mark_42} fabbrichi gli **impianti sottocutanei**: registri le armature e le chiami ovunque con {key:key.starkarmory.recall}. Vedi {entry:deploy/implant|Impianti sottocutanei}.",
+            "- Con il progetto della {suit:mark_42} fabbrichi gli **impianti sottocutanei**: registri le armature e, chiamate dagli {entry:protocols/glasses|occhiali}, ti arrivano addosso ovunque. Vedi {entry:deploy/implant|Impianti sottocutanei}.",
             "# 6. La Legione e i protocolli",
             "- Ricerca le armature della Legione, mettile in teca e collega un {item:starkarmory:jarvis_core}: potrai schierarle tutte insieme. Vedi {entry:protocols/house_party|House Party}."
           ]
@@ -67,9 +67,9 @@
             "- {key:key.starkarmory.glasses}: accende e spegne gli {entry:protocols/glasses|occhiali}.",
             "---",
             "# Richiamo",
-            "- {key:key.starkarmory.recall} toccato: chiama l'ultima armatura usata. Con un'armatura nanotech addosso, la fa rientrare nel reattore.",
-            "- {key:key.starkarmory.recall} tenuto: ruota delle armature, con ordini, pilotaggio remoto e protocolli.",
-            "- {key:key.sneak} + {key:key.starkarmory.recall}: manda un'armatura al giocatore che guardi. Tenuti per 3 secondi: protocollo Clean Slate.",
+            "- {key:key.starkarmory.recall} toccato: fa uscire l'armatura nanotech dal reattore che hai nel petto, o la fa rientrare.",
+            "- {key:key.pickItem} con gli occhiali accesi: toccato chiama l'armatura scelta, tenuto apre la ruota delle armature, con ordini, pilotaggio remoto e protocolli.",
+            "- {key:key.sneak} + {key:key.starkarmory.recall}: toglie il reattore nanotech. Tenuti per 3 secondi: protocollo Clean Slate.",
             "- {key:key.starkarmory.leave_suit}: esci e lascia l'armatura in piedi. Serve anche per scendere dal mech, richiudere la valigetta e finire il pilotaggio remoto.",
             "# Volo",
             "- {key:key.jump} due volte: decollo e atterraggio. In volo {key:key.jump} sale, {key:key.sneak} scende e {key:key.sprint} dà la spinta."
@@ -729,10 +729,11 @@
           "title": "Chiamare un'armatura",
           "icon": "starkarmory:mark_42_helmet",
           "content": [
-            "Con gli impianti e un'armatura registrata:",
-            "- tocca {key:key.starkarmory.recall}: arriva l'ultima armatura che hai usato;",
-            "- tieni premuto {key:key.starkarmory.recall}: si apre la **ruota delle armature**, divisa per luogo; vedi sotto;",
-            "- {key:key.sneak} + {key:key.starkarmory.recall} guardando un altro giocatore entro 32 blocchi: gliela offri, vedi {entry:protocols/lending|Prestare un'armatura}.",
+            "Le armature registrate si chiamano dagli {entry:protocols/glasses|occhiali} accesi:",
+            "- tocca {key:key.pickItem}: arriva l'armatura scelta nell'elenco;",
+            "- tieni premuto {key:key.pickItem}: si apre la **ruota delle armature**, divisa per luogo; vedi sotto;",
+            "- dal tablet, dal tavolo olografico e dalla chat funziona allo stesso modo.",
+            "Le armature che volano a pezzi ti si montano addosso anche senza impianti. Le altre, senza impianti, atterrano accanto a te.",
             "---",
             "Un'armatura risponde solo se è in una teca, in piedi da qualche parte o riposta nel reattore nanotech. Se è nel tuo inventario o in una cassa è **sparsa** e non può volare da te. I pezzi lasciati a terra dopo cinque secondi si radunano e tornano da soli: nella teca, nel deposito, o addosso a te se indossi il resto.",
             "Se è molto lontana, compare in volo a qualche decina di blocchi da te e ti raggiunge.",
@@ -741,7 +742,7 @@
             "- Ogni giostra ha la sua voce: il nome che le hai dato, o **Giostra 1**. Le teche vicine tra loro formano una **Hall of Armor**. Poi ci sono piattaforme, deposito e **Altrove**.",
             "- Clic su un luogo, o rilascia il tasto lì sopra: escono le sue armature. Clic su una per chiamarla. Se hai un luogo solo, le vedi subito.",
             "- Tasto destro su un'armatura: la togli dalla ruota. L'armatura resta dov'è. Per rimetterla, apri **Tolte dalla ruota** e cliccala.",
-            "- **Rimanda alla Hall**: l'armatura che indossi si stacca e torna in volo alla sua teca.",
+            "- **Rimanda a posto**: l'armatura che indossi si stacca e torna in volo. Con l'armatura addosso gli occhiali sono spenti: chiedilo in chat, *{assistant}, a casa*, o dal tablet. Se hai più giostre o Hall scegli in quale.",
             "- **Lascia in piedi**: esci e la lasci lì.",
             "- Ordini, pilotaggio remoto e House Party: vedi {entry:protocols/orders|Ordini alle armature}.",
             "# Uscire dall'armatura",
@@ -805,11 +806,11 @@
             "Con il progetto della {suit:mark_5} il banco fabbrica l'armatura già piegata nella sua {item:starkarmory:suitcase}.",
             "- Clic destro a terra o in aria: la valigetta si apre e l'armatura ti sale addosso.",
             "- Con la Mk5 addosso, {key:key.starkarmory.leave_suit} la richiude nella valigetta, che torna nell'inventario.",
-            "Non servono impianti. Finché è chiusa in valigetta, però, non risponde a {key:key.starkarmory.recall}.",
+            "Non servono impianti. Finché è chiusa in valigetta, però, non risponde alle chiamate.",
             "---",
             "# Bracciali di richiamo (Mk7)",
             "Con il progetto della {suit:mark_7} il banco fabbrica i {item:starkarmory:recall_bracelets}. Tienili nell'inventario:",
-            "- la Mk7 registrata risponde a {key:key.starkarmory.recall} anche senza impianti;",
+            "- la Mk7 registrata, chiamata dagli occhiali, ti si aggancia addosso anche senza impianti;",
             "- se cadi per più di 30 blocchi senza armatura, la Mk7 vola a prenderti al volo.",
             "Con i bracciali nell'inventario puoi anche **registrare** la Mk7 senza impianti, nei due modi soliti (vedi {entry:deploy/register|Registrare un'armatura})."
           ]
@@ -871,14 +872,15 @@
           "title": "Gli occhiali",
           "icon": "starkarmory:scan_glasses",
           "content": [
-            "I {item:starkarmory:scan_glasses} si costruiscono al {item:starkarmory:prototype_bench} e si indossano nello slot **occhiali** (tasto destro con gli occhiali in mano). Sotto un casco chiuso spariscono e l'elenco passa al visore.",
+            "I {item:starkarmory:scan_glasses} si costruiscono al {item:starkarmory:prototype_bench} e si indossano nello slot **occhiali** (tasto destro con gli occhiali in mano). Quando indossi un'armatura si spengono e non si riaccendono finché non la togli. Con una nanotech basta togliere il casco.",
             "{key:key.starkarmory.glasses} li accende e li spegne. Se indossi una nanotech con la ruota sullo stesso tasto: **tocca** per gli occhiali, **tieni premuto** per la ruota.",
             "---",
             "Accesi mostrano il reattore, le tue armature e quella scelta come ologramma a colori, con stato, distanza, posizione, carica e integrità dei pezzi. Descrivono anche quello che guardi.",
             "- **CTRL + rotella**: scorri l'elenco. Un nome a metà sopra o sotto vuol dire che continua. In volo annulla il conto alla rovescia del boost; a boost attivo l'elenco sta fermo.",
             "- {key:key.starkarmory.glasses_orders}: al posto dell'elenco compaiono le azioni per l'armatura scelta. Scorri con **CTRL + rotella** e conferma con lo stesso tasto. **Resta sul posto** la ferma dov'è, senza combattere.",
             "- {key:key.pickItem} toccato: chiama l'armatura scelta.",
-            "- {key:key.pickItem} tenuto: tutti gli ordini, uguali a quelli del tablet.",
+            "- {key:key.pickItem} tenuto: la ruota delle armature divisa per luogo, con pilotaggio remoto e House Party.",
+            "- **Torna a giostra o Hall**: se ne hai più di una compare l'elenco con nome, distanza e posti liberi. Da quel momento l'armatura appartiene al posto che hai scelto.",
             "---",
             "Da spenti il tasto centrale torna quello di sempre. L'elenco si sposta a sinistra dalle opzioni della mod."
           ]
@@ -891,6 +893,7 @@
             "Tutto quello che chiedi dal tablet lo puoi anche scrivere in chat, senza averlo con te. Comincia il messaggio con **{assistant}**.",
             "- *{assistant}, chiamami la mark 42*. Vanno bene numeri, nomi e soprannomi.",
             "- *{assistant}, tutte a casa*; *seguitemi*; *difendetemi*.",
+            "- *{assistant}, la mark 42 torna alla giostra 2*. Va bene anche il nome che hai dato alla giostra. Se non dici dove, te lo chiede.",
             "- *{assistant}, house party*.",
             "- *{assistant}, presta la mark 5 a Nome*.",
             "- *{assistant}, stato*; *deposito*.",
@@ -923,7 +926,7 @@
             "Alcune armature, lasciate in piedi con {key:key.starkarmory.leave_suit}, **fanno la guardia**: combattono da sole i mob ostili che si avvicinano, entro 16 blocchi.",
             "Hanno la modalità sentinella la {suit:mark_7}, tutta la Legione, le componibili, le nanotech e le War Machine. I mech, quando scendi, restano fermi: per farli combattere usa gli {entry:protocols/orders|ordini}.",
             "Consumano la loro energia e si possono rompere. Se vengono distrutte lasciano i pezzi a terra come rottami da riparare, se il server non è impostato diversamente.",
-            "Clic destro per rientrarci, oppure chiamale con {key:key.starkarmory.recall}."
+            "Clic destro per rientrarci, oppure chiamale dagli occhiali."
           ]
         },
         {
@@ -931,10 +934,10 @@
           "title": "Ordini alle armature",
           "icon": "minecraft:lead",
           "content": [
-            "Tieni premuto {key:key.starkarmory.recall}: se hai armature con la modalità sentinella in giro da sole, la ruota mostra anche gli ordini.",
+            "Con gli occhiali accesi tieni premuto {key:key.pickItem}: se hai armature con la modalità sentinella in giro da sole, la ruota mostra anche gli ordini.",
             "- **Seguimi**: ti seguono in volo e combattono al tuo fianco.",
             "- **Difendi quest'area**: restano di guardia intorno a te.",
-            "- **Tornate alla Hall**: rientrano in volo nelle loro teche."
+            "- **Tornate a posto**: rientrano in volo. Se hai più giostre o Hall scegli in quale, oppure **Ognuna al suo posto**."
           ]
         },
         {
@@ -942,7 +945,7 @@
           "title": "Prestare un'armatura",
           "icon": "minecraft:player_head",
           "content": [
-            "Dal tablet scegli **Invia a...**, oppure premi {key:key.sneak} + {key:key.starkarmory.recall} guardando un giocatore entro 32 blocchi. L'altro riceve l'offerta in chat e sceglie:",
+            "Dal tablet scegli **Invia a...**, oppure scrivilo in chat all'assistente. L'altro riceve l'offerta in chat e sceglie:",
             "- **Indossa**: l'armatura arriva e si lascia indossare;",
             "- **Difendimi**: lo segue e lo protegge; può comunque entrarci con il clic destro;",
             "- **No, grazie**.",
@@ -957,7 +960,7 @@
           "icon": "minecraft:ender_eye",
           "content": [
             "La {suit:mark_42} e la {suit:mark_47} si possono pilotare a distanza: guardi dai loro occhi e le guidi, mentre il tuo corpo resta dov'è.",
-            "- Lasciala in piedi da qualche parte, poi tieni premuto {key:key.starkarmory.recall} e scegli **Pilota a distanza**.",
+            "- Lasciala in piedi da qualche parte, poi, con gli occhiali accesi, tieni premuto {key:key.pickItem} e scegli **Pilota a distanza**.",
             "- Ti muovi con i tasti di movimento, {key:key.jump} e {key:key.sneak} per salire e scendere, attacco per sparare.",
             "- {key:key.starkarmory.leave_suit} ti riporta nel tuo corpo; l'armatura resta di guardia.",
             "---",
@@ -986,7 +989,7 @@
             "- che siano nelle teche o già in giro da sole.",
             "---",
             "# Come si avvia",
-            "- tieni premuto {key:key.starkarmory.recall}, lascia il cursore al centro della ruota e aspetta che la barra si riempia, circa 3 secondi;",
+            "- con gli occhiali accesi tieni premuto {key:key.pickItem}, lascia il cursore al centro della ruota e aspetta che la barra si riempia, circa 3 secondi;",
             "- oppure premi **House Party** nel terminale {assistant}.",
             "Ne partono al massimo 16 alla volta."
           ]

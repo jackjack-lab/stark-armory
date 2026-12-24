@@ -1,5 +1,9 @@
 package com.starkarmory.protocol;
 
+import com.starkarmory.vesper.VesperOrders;
+import java.util.UUID;
+import java.util.List;
+import java.util.ArrayList;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.ArmoryState;
@@ -22,6 +26,7 @@ public final class SentryOrders {
         ArmorySavedData data = ArmorySavedData.get(player.server);
         ServerLevel level = player.serverLevel();
         int count = 0;
+        List<UUID> back = new ArrayList<>();
 
         for (ArmoryRecord record : data.owned(player.getUUID())) {
             if (record.state() == ArmoryState.SHELL
@@ -42,11 +47,7 @@ public final class SentryOrders {
                             shell.guard(player.position().add(ring(count + 1)));
                             break;
                         case RETURN:
-                            if (record.home() == null) {
-                                continue;
-                            }
-
-                            shell.flyHome(record.home());
+                            back.add(record.id());
                     }
 
                     count++;
@@ -56,6 +57,8 @@ public final class SentryOrders {
 
         if (count == 0) {
             RecallFx.say(player, "message.starkarmory.no_sentries");
+        } else if (order == SentryOrders.Order.RETURN) {
+            VesperOrders.homeward(player, back);
         } else {
             RecallFx.say(player, "message.starkarmory.order_" + order.name().toLowerCase(Locale.ROOT), count);
         }

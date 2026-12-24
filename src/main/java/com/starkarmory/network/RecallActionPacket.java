@@ -1,5 +1,7 @@
 package com.starkarmory.network;
 
+import com.starkarmory.vesper.VesperOrders;
+import com.starkarmory.recall.RecallFx;
 import com.starkarmory.armory.SuitPlace;
 import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.protocol.RemotePilot;
@@ -12,38 +14,31 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent.Context;
 import org.jetbrains.annotations.Nullable;
 
-public record RecallActionPacket(RecallActionPacket.Action action, @Nullable UUID suit, int target) {
+public record RecallActionPacket(RecallActionPacket.Action action, @Nullable UUID suit) {
     public RecallActionPacket(RecallActionPacket.Action action) {
-        this(action, null, -1);
+        this(action, null);
     }
 
     public static void encode(RecallActionPacket packet, FriendlyByteBuf buf) {
         buf.writeVarInt(packet.action.ordinal());
         buf.writeNullable(packet.suit, FriendlyByteBuf::writeUUID);
-        buf.writeVarInt(packet.target);
     }
 
     public static RecallActionPacket decode(FriendlyByteBuf buf) {
-        return new RecallActionPacket(RecallActionPacket.Action.byId(buf.readVarInt()), buf.readNullable(FriendlyByteBuf::readUUID), buf.readVarInt());
+        return new RecallActionPacket(RecallActionPacket.Action.byId(buf.readVarInt()), buf.readNullable(FriendlyByteBuf::readUUID));
     }
 
     public static void handle(RecallActionPacket packet, Supplier<Context> context) {
         ServerPlayer player = context.get().getSender();
         if (player != null && player.isAlive()) {
             switch (packet.action) {
-                case CALL_LAST:
-                    RecallService.callLast(player);
-                    break;
-                case CALL:
-                    if (packet.suit != null) {
-                        RecallService.call(player, packet.suit, null);
+                case NANO:
+                    if (!RecallService.nano(player)) {
+                        RecallFx.say(player, "message.starkarmory.call_from_glasses");
                     }
                     break;
-                case CALL_ALLY:
-                    RecallService.callForAlly(player, packet.target);
-                    break;
                 case SEND_BACK:
-                    RecallService.sendBack(player);
+                    VesperOrders.sendBack(player, null);
                     break;
                 case LEAVE:
                     RecallService.leaveStanding(player);
@@ -78,9 +73,8 @@ public record RecallActionPacket(RecallActionPacket.Action action, @Nullable UUI
     }
 
     public enum Action {
-        CALL_LAST,
-        CALL,
-        CALL_ALLY,
+        /** The nanites of the reactor in the chest, out or in. */
+        NANO,
         SEND_BACK,
         LEAVE,
         PILOT,
@@ -97,7 +91,7 @@ public record RecallActionPacket(RecallActionPacket.Action action, @Nullable UUI
         private static final RecallActionPacket.Action[] VALUES = values();
 
         static RecallActionPacket.Action byId(int id) {
-            return id >= 0 && id < VALUES.length ? VALUES[id] : CALL_LAST;
+            return id >= 0 && id < VALUES.length ? VALUES[id] : NANO;
         }
     }
 }

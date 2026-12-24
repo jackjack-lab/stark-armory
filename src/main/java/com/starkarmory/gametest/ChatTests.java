@@ -160,6 +160,13 @@ public final class ChatTests {
         check(two.heard.isEmpty(), "the other player heard " + two.heard);
         check(mode(one, first) == ShellMode.LEGION, "does not follow: " + first.state());
         check(write(one, "Jarvis, mark 7 resta li") && mode(one, first) == ShellMode.STANDING, "does not stay: " + one.heard);
+        // A name and a number, both of places and not of suits.
+        GlobalPos other = HomeTests.other(helper, one);
+        ArmorySavedData.get(one.server).hallMachine(other, other.pos(), "Garage al mare");
+        check(write(one, "Jarvis, mark 7 torna al garage al mare") && mode(one, first) == ShellMode.RETURNING && other.equals(first.home()), "not to the garage: " + one.heard);
+        check(write(one, "Jarvis, la mark 7 torna alla hall 1") && !other.equals(first.home()), "not to the hall: " + one.heard);
+        write(one, "Jarvis, la mark 7 mi segue");
+        ArmorySavedData.get(one.server).hallGone(other);
         check(second.state() == ArmoryState.HALL, "the suit of another player left");
         check(write(two, "friday difendi con la mark 7") && mode(two, second) == ShellMode.SENTRY, "the chosen name does not work: " + two.heard);
         check(two.heard("Friday") && !two.heard("JARVIS"), "wrong name in the answer: " + two.heard);
@@ -175,7 +182,7 @@ public final class ChatTests {
         ArmoryRecord first = stored(helper, player, "mark_7", 0, 0);
         ArmoryRecord second = stored(helper, player, "mark_42", 4, 0);
         write(player, "jarvis chiamami l'armatura Mark 42");
-        check(second.state() == ArmoryState.SHELL && first.state() == ArmoryState.HALL, "not called: " + player.heard);
+        check(second.state() == ArmoryState.IN_FLIGHT && first.state() == ArmoryState.HALL, "not called, or not in pieces: " + player.heard);
         write(player, "jarvis chiamami l'armatura pippo");
         check(player.heard("no_such_suit") && player.heard("pippo") && first.state() == ArmoryState.HALL, "a suit that does not exist: " + player.heard);
         write(player, "jarvis chiamami la mark 85");

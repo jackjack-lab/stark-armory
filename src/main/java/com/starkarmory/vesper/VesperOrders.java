@@ -1,5 +1,12 @@
 package com.starkarmory.vesper;
 
+import com.starkarmory.suit.PlatformSuits;
+import com.starkarmory.suit.NanoReactors;
+import com.starkarmory.energy.ChestReactor;
+import com.starkarmory.suit.SuitAccess;
+import com.starkarmory.entity.MechEntity;
+import com.starkarmory.network.HomeChoicePacket;
+import com.starkarmory.armory.HomePlaces;
 import com.starkarmory.network.PlatformChoicePacket;
 import com.starkarmory.network.ModNetwork;
 import com.starkarmory.dressing.Platforms;
@@ -51,6 +58,9 @@ public final class VesperOrders {
     private static final int HOLD_AT_MOST = 200;
     static final String DONE = "";
     private static final Map<UUID, Armed> ARMED = new HashMap<>();
+    /** Who was asked where to, and for which suits: the answer needs no tablet, the question already had its reasons. */
+    private static final Map<UUID, Armed> ASKED = new HashMap<>();
+    private static final int ANSWER_TICKS = 1200;
 
     public enum Order {
         CALL,
@@ -63,7 +73,9 @@ public final class VesperOrders {
         DESTRUCT,
         PLATFORM,
         /** Stops where it is and does nothing. */
-        STAY;
+        STAY,
+        /** Each to the case it came from, without asking. */
+        OWN_HOME;
 
         private static final Order[] VALUES = values();
 
@@ -86,15 +98,56 @@ public final class VesperOrders {
     /**
      * Returns how many suits obeyed.
      *
-     * @param platform where to, for {@link Order#PLATFORM}; null leaves the choice to the player if there is one to make
+     * @param platform where to: a platform for {@link Order#PLATFORM}, any case of a carousel or hall for {@link Order#HOME}; null leaves
+     *     the choice to the player if there is one to make
      */
     public static int give(ServerPlayer player, Order order, List<UUID> wanted, @Nullable UUID friendId, @Nullable GlobalPos platform) {
-        if (!Vesper.linked(player)) {
+        if (!answers(player, order, wanted, platform) && !Vesper.linked(player)) {
             RecallFx.say(player, "message.starkarmory.vesper_no_link");
             return 0;
         }
 
         return obey(player, order, wanted, friendId, platform);
+    }
+
+    private static boolean answers(ServerPlayer player, Order order, List<UUID> wanted, @Nullable GlobalPos place) {
+        boolean answer = order == Order.OWN_HOME || place != null && (order == Order.PLATFORM || order == Order.HOME);
+        Armed asked = answer ? ASKED.get(player.getUUID()) : null;
+        if (asked == null || wanted.isEmpty() || !asked.suits.containsAll(wanted) || player.server.getTickCount() - asked.tick > ANSWER_TICKS) {
+            return false;
+        }
+
+        ASKED.remove(player.getUUID());
+        return true;
+    }
+
+    private static void asked(ServerPlayer player, List<ArmoryRecord> suits) {
+        ASKED.put(player.getUUID(), new Armed(idsOf(suits), player.server.getTickCount()));
+    }
+
+    /** The suit or the mech around the player goes back, to the given place or, if there is more than one, to where the player says. */
+    public static void sendBack(ServerPlayer player, @Nullable GlobalPos place) {
+        MechEntity mech = SuitAccess.drivenMech(player);
+        ArmoryRecord record = ArmorySavedData.get(player.server).get(mech != null ? mech.recordId() : SuitIds.wornWhole(player));
+        if (record == null || !record.owner().equals(player.getUUID()) || !flies(player, record)) {
+            RecallService.sendBack(player);
+        } else {
+            obey(player, Order.HOME, List.of(record.id()), null, place);
+        }
+    }
+
+    /** Whether it goes back through the air: nanites run into their reactor, some suits only come off on a platform. */
+    private static boolean flies(ServerPlayer player, ArmoryRecord record) {
+        ChestReactor reactor = NanoReactors.reactor(player);
+        return record.state() != ArmoryState.STOWED
+            && record.state() != ArmoryState.DESTROYED
+            && !(reactor != null && record.id().equals(reactor.nanoId()))
+            && !(record.state() == ArmoryState.WORN && record.heldBy(player.getUUID()) && PlatformSuits.worn(player));
+    }
+
+    /** Back to a hall or a carousel; asks which if there is more than one. */
+    public static int homeward(ServerPlayer player, List<UUID> suits) {
+        return obey(player, Order.HOME, suits, null, null);
     }
 
     /** Asked for at a platform itself: no tablet needed. */
@@ -121,6 +174,16 @@ public final class VesperOrders {
         switch (order) {
             case PLATFORM:
                 return toPlatform(player, data, suits, platform);
+            case HOME:
+                List<ArmoryRecord> movable = suits.stream().filter(record -> flies(player, record)).toList();
+                List<HomePlaces.Place> homes = platform != null || movable.isEmpty() ? List.of() : HomePlaces.of(player, movable);
+                if (homes.size() > 1) {
+                    asked(player, suits);
+                    ModNetwork.sendToPlayer(player, new HomeChoicePacket(suits.stream().map(ArmoryRecord::id).toList(), homes));
+                    return 0;
+                }
+
+                break;
             case SEND:
                 return offer(player, suits, friendId);
             case ARM:
@@ -138,7 +201,7 @@ public final class VesperOrders {
             default:
         }
 
-        if (order == Order.CALL && suits.size() == 1 && RecallImplant.has(player)) {
+        if (order == Order.CALL && suits.size() == 1 && RecallService.ontoBody(player, suits.get(0))) {
             // The implants bring it onto the body, each suit in its own way; that service has its own words.
             ArmoryRecord record = suits.get(0);
             if (!fromFriend(player, record)) {
@@ -154,7 +217,7 @@ public final class VesperOrders {
         for (ArmoryRecord record : suits) {
             String result = switch (order) {
                 case CALL -> call(player, record, done, suits.size() == 1);
-                case HOME -> home(player, record);
+                case HOME, OWN_HOME -> platform == null || !flies(player, record) ? home(player, record) : homeTo(player, record, platform);
                 case FOLLOW -> post(player, record, done, true);
                 case DEFEND -> post(player, record, done, false);
                 case STAY -> stay(player, record);
@@ -173,7 +236,7 @@ public final class VesperOrders {
         } else {
             Vesper.Line line = switch (order) {
                 case CALL -> Vesper.Line.CALLED;
-                case HOME -> Vesper.Line.HOME;
+                case HOME, OWN_HOME -> Vesper.Line.HOME;
                 case FOLLOW -> Vesper.Line.FOLLOW;
                 case DEFEND -> Vesper.Line.DEFEND;
                 case STAY -> Vesper.Line.STAY;
@@ -228,6 +291,7 @@ public final class VesperOrders {
     private static int toPlatform(ServerPlayer player, ArmorySavedData data, List<ArmoryRecord> suits, @Nullable GlobalPos wanted) {
         List<PlatformBook.Place> places = PlatformBook.get(player.server).placesFor(player);
         if (wanted == null && places.size() > 1) {
+            asked(player, suits);
             ModNetwork.sendToPlayer(player, new PlatformChoicePacket(suits.stream().map(ArmoryRecord::id).toList(), places));
             return 0;
         }
@@ -295,6 +359,23 @@ public final class VesperOrders {
         return DONE;
     }
 
+    /** From now on it belongs there; if it cannot leave, everything stays as it was. */
+    private static String homeTo(ServerPlayer player, ArmoryRecord record, GlobalPos place) {
+        GlobalPos before = record.home();
+        GlobalPos seat = HomePlaces.seat(player, record, place);
+        if (seat == null) {
+            return "message.starkarmory.home_full";
+        }
+
+        record.setHome(seat);
+        String result = home(player, record);
+        if (!DONE.equals(result)) {
+            record.setHome(before);
+        }
+
+        return result;
+    }
+
     private static String home(ServerPlayer player, ArmoryRecord record) {
         if (DeliveryManager.isBusy(record.id())) {
             return "message.starkarmory.suit_on_its_way";
@@ -302,7 +383,9 @@ public final class VesperOrders {
 
         switch (record.state()) {
             case HALL:
-                return "message.starkarmory.vesper_already_home";
+                return record.home() == null || record.home().equals(GlobalPos.of(record.dimension(), record.pos()))
+                    ? "message.starkarmory.vesper_already_home"
+                    : leave(player, record);
             case WORN:
                 if (record.heldBy(player.getUUID())) {
                     if (!record.id().equals(SuitIds.wornWhole(player))) {
@@ -321,14 +404,7 @@ public final class VesperOrders {
             case SHELL:
                 return fly(player, record);
             case PLATFORM:
-                SuitShellEntity shell = record.home() == null ? null : Deploy.near(player, record, 0);
-                if (shell == null) {
-                    return record.home() == null ? "message.starkarmory.suit_no_home" : unreachable(record);
-                }
-
-                record.lend(null);
-                shell.flyHome(record.home(), 15);
-                return DONE;
+                return leave(player, record);
             case LOOSE:
                 return Lending.sendHome(player, record) ? DONE : unreachable(record);
             case DEPOSIT:
@@ -344,6 +420,20 @@ public final class VesperOrders {
             default:
                 return unreachable(record);
         }
+    }
+
+    /** From a platform or a case. */
+    private static String leave(ServerPlayer player, ArmoryRecord record) {
+        GlobalPos home = record.home();
+        SuitShellEntity shell = home == null ? null : Deploy.near(player, record, 0);
+        if (shell == null) {
+            return home == null ? "message.starkarmory.suit_no_home" : unreachable(record);
+        }
+
+        record.setHome(home);
+        record.lend(null);
+        shell.flyHome(home, 15);
+        return DONE;
     }
 
     private static String fly(ServerPlayer player, ArmoryRecord record) {

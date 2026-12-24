@@ -1,5 +1,8 @@
 package com.starkarmory.vesper;
 
+import net.minecraft.core.GlobalPos;
+import com.starkarmory.armory.SuitPlace;
+import com.starkarmory.armory.HomePlaces;
 import com.starkarmory.armory.ArmoryEntry;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
@@ -76,6 +79,8 @@ public final class VesperChat {
     private static final Pattern FOLLOW = words("segu\\w*", "scort\\w*", "follow\\w*", "escort");
     private static final Pattern STAY = words("resta\\w*", "rimani\\w*", "rimang\\w*", "ferm\\w*", "stai li", "aspetta\\w*", "stay", "wait", "hold");
     private static final Pattern HERE = words("torna da me", "torna qui", "vieni\\w*", "come here", "come to me", "come back to me");
+    private static final Pattern CAROUSEL = Pattern.compile("\\b(?:giostra|carosello|carousel) (\\d{1,3})\\b");
+    private static final Pattern HALL = Pattern.compile("\\b(?:hall|hall of armor|sala) (\\d{1,3})\\b");
     private static final Pattern HOME = words("casa", "home", "torna\\w*", "rientr\\w*", "rimanda\\w*", "riponi", "teca", "teche", "return", "go back");
     private static final Pattern CALL = words(
         "chiam\\w*", "richiam\\w*", "port\\w*", "evoca\\w*", "voglio", "dammi", "indoss\\w*", "manda\\w*", "arriva", "serve", "mettimi", "vestimi", "call", "recall", "bring", "summon", "wear", "suit up", "suit me up",
@@ -236,6 +241,12 @@ public final class VesperChat {
             found = SuitNames.find(text.replace(SuitNames.plain(friend.getGameProfile().getName()), " "));
         }
 
+        Told told = friend == null && !has(HERE, text) && (has(HOME, text) || has(SEND, text) || has(CALL, text)) ? told(player, text) : null;
+        if (told != null) {
+            // The number of a carousel is not that of a suit.
+            found = SuitNames.find(told.rest());
+        }
+
         Wanted wanted = new Wanted(player, found.suits(), has(ALL, text), has(LEGION, text));
         if (has(PIECES, text)) {
             pieces(player, wanted);
@@ -243,6 +254,8 @@ public final class VesperChat {
             deposit(player, wanted, has(TAKE, text), has(CASE, text));
         } else if (has(DESTRUCT, text)) {
             destruct(player, wanted);
+        } else if (told != null) {
+            home(player, wanted, told.at());
         } else if (friend != null) {
             give(player, Order.SEND, wanted, record -> record.state().recallable(), friend.getUUID());
         } else if (has(PILOT, text)) {
@@ -272,7 +285,7 @@ public final class VesperChat {
         } else if (has(STAY, text) && wanted.named()) {
             give(player, Order.STAY, wanted, record -> record.state() == ArmoryState.SHELL, null);
         } else if (has(HOME, text) && !has(HERE, text)) {
-            home(player, wanted);
+            home(player, wanted, null);
         } else if (has(CALL, text) || has(HERE, text) || wanted.named()) {
             call(player, wanted, found.rest());
         } else {
@@ -369,17 +382,49 @@ public final class VesperChat {
         return text.strip().replaceAll(" +", " ");
     }
 
-    private static void home(ServerPlayer player, Wanted wanted) {
+    /** A carousel or a hall a sentence is about, and the sentence without it. */
+    private record Told(GlobalPos at, String rest) {
+    }
+
+    @Nullable
+    private static Told told(ServerPlayer player, String text) {
+        for (HomePlaces.Place place : HomePlaces.of(player, ArmorySavedData.get(player.server).owned(player.getUUID()))) {
+            String name = SuitNames.plain(place.place().given());
+            if (!name.isBlank() && text.contains(name)) {
+                return new Told(place.at(), text.replace(name, " "));
+            }
+
+            Matcher number = (place.place().kind() == SuitPlace.Kind.CAROUSEL ? CAROUSEL : HALL).matcher(text);
+            if (number.find() && Integer.parseInt(number.group(1)) == place.place().number()) {
+                return new Told(place.at(), number.replaceAll(" "));
+            }
+        }
+
+        return null;
+    }
+
+    private static void home(ServerPlayer player, Wanted wanted, @Nullable GlobalPos place) {
+        if (place != null && wanted.named()) {
+            List<ArmoryRecord> suits = wanted.records(record -> record.state() != ArmoryState.STOWED);
+            if (suits.isEmpty()) {
+                wanted.explain();
+            } else {
+                VesperOrders.give(player, Order.HOME, suits.stream().map(ArmoryRecord::id).toList(), null, place);
+            }
+
+            return;
+        }
+
         if (wanted.named()) {
             give(player, Order.HOME, wanted, record -> record.state() != ArmoryState.HALL && record.state() != ArmoryState.STOWED, null);
         } else if (NanoReactors.worn(player) || SuitIds.wornWhole(player) != null || player.getVehicle() instanceof MechEntity) {
-            RecallService.sendBack(player);
+            VesperOrders.sendBack(player, place);
         } else {
             List<UUID> out = wanted.records(record -> true).stream().filter(record -> record.state() == ArmoryState.SHELL).map(ArmoryRecord::id).toList();
             if (out.isEmpty()) {
                 reply(player, Component.translatable("message.starkarmory.no_sentries"));
             } else {
-                VesperOrders.give(player, Order.HOME, out, null);
+                VesperOrders.give(player, Order.HOME, out, null, place);
             }
         }
     }

@@ -1,5 +1,20 @@
 # Versioni
 
+## 1.7 (24/12/2026)
+
+**Tornare a posto**
+- Quando rimandi indietro un'armatura e hai più giostre o Hall, scegli in quale: compare l'elenco con nome, distanza e posti liberi. Vale per occhiali, ruota, tablet, tavolo olografico e chat.
+- Con più armature insieme c'è anche "Ognuna al suo posto".
+- Un'armatura già in una teca si può spostare in un'altra giostra o Hall allo stesso modo.
+- In chat si può dire dove: "la mark 42 torna alla giostra 2", oppure il nome della giostra.
+
+**Chiamare le armature**
+- Il tasto B non chiama più le armature: si fa dagli occhiali. B resta per far uscire e rientrare la nanotech, e con Shift per togliere il reattore e per il Clean Slate.
+- Tasto centrale tenuto con gli occhiali accesi: si apre la ruota delle armature divisa per luogo, con pilotaggio remoto e House Party.
+- L'ologramma degli occhiali dice in quale giostra o Hall si trova l'armatura.
+- Con un'armatura addosso gli occhiali si spengono e non si riaccendono finché non la togli. Con una nanotech basta togliere il casco.
+- Corretto: senza impianti sottocutanei le armature che volano a pezzi, come la Mark 42, arrivavano intere quando le chiamavi da occhiali, tablet o chat. Ora arrivano a pezzi e ti si montano addosso.
+
 ## 1.6 (24/12/2026)
 
 **Occhiali**

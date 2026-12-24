@@ -1,5 +1,10 @@
 package com.starkarmory.gametest;
 
+import com.starkarmory.block.entity.SuitRack;
+import top.theillusivec4.curios.api.SlotContext;
+import com.starkarmory.recall.SuitPiece;
+import com.starkarmory.item.SuitArmorItem;
+import com.starkarmory.item.ScanGlassesItem;
 import com.starkarmory.protocol.Deploy;
 import com.starkarmory.entity.SuitShellEntity;
 import com.starkarmory.entity.ShellMode;
@@ -166,5 +171,57 @@ public final class GlassesTests {
             check(shell.isAlive() && shell.mode() == ShellMode.STANDING && Math.hypot(shell.getX() - at.x, shell.getZ() - at.z) < 0.5, "went on: " + shell.mode());
             VesperTests.end(helper, player);
         });
+    }
+
+    private static void tickGlasses(ServerPlayer player) {
+        ItemStack pair = Glasses.worn(player);
+        ((ScanGlassesItem)pair.getItem()).curioTick(new SlotContext(Glasses.SLOT, player, 0, false, true), pair);
+    }
+
+    /** With a suit on they go out and stay out, also with the faceplate up, until it comes off. */
+    @GameTest(template = "empty")
+    public static void aSuitPutsTheGlassesOut(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.rider(helper);
+        Glasses.wear(player, glasses());
+        Glasses.toggle(player);
+        check(Glasses.on(player), "not lit");
+        TestSuits.wear(player, TestSuits.suit("mark_42"), SuitPiece.BODY.toArray(new SuitPiece[0]));
+        check(!Glasses.on(player), "lit under a suit");
+        tickGlasses(player);
+        check(!Glasses.lit(Glasses.worn(player)), "do not go out");
+        SuitArmorItem.setFaceplateOpen(player.getItemBySlot(EquipmentSlot.HEAD), true);
+        Glasses.toggle(player);
+        check(!Glasses.lit(Glasses.worn(player)), "lit with the faceplate up");
+        player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        Glasses.toggle(player);
+        check(!Glasses.lit(Glasses.worn(player)), "lit with the rest of the suit on");
+        for (EquipmentSlot slot : SuitRack.SLOTS) {
+            player.setItemSlot(slot, ItemStack.EMPTY);
+        }
+
+        Glasses.toggle(player);
+        check(Glasses.on(player), "do not come back without the suit");
+        VesperTests.end(helper, player);
+    }
+
+    /** Nanites that uncover the head uncover the glasses. */
+    @GameTest(template = "empty")
+    public static void aNanotechHelmetOutOfTheWayIsEnough(GameTestHelper helper) {
+        for (String suit : List.of("mark_50", "extremis")) {
+            ServerPlayer player = TestSuits.rider(helper);
+            Glasses.wear(player, glasses());
+            TestSuits.wear(player, TestSuits.suit(suit), SuitPiece.BODY.toArray(new SuitPiece[0]));
+            SuitArmorItem.setFaceplateOpen(player.getItemBySlot(EquipmentSlot.HEAD), false);
+            Glasses.toggle(player);
+            check(!Glasses.lit(Glasses.worn(player)), suit + ": lit under the helmet");
+            SuitArmorItem.setFaceplateOpen(player.getItemBySlot(EquipmentSlot.HEAD), true);
+            Glasses.toggle(player);
+            check(Glasses.on(player), suit + ": not lit without the helmet");
+            SuitArmorItem.setFaceplateOpen(player.getItemBySlot(EquipmentSlot.HEAD), false);
+            check(!Glasses.on(player), suit + ": lit when the helmet closes");
+            player.discard();
+        }
+
+        helper.succeed();
     }
 }

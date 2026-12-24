@@ -1,5 +1,8 @@
 package com.starkarmory.client.glasses;
 
+import com.starkarmory.suit.SuitAccess;
+import com.starkarmory.suit.SuitCapabilities;
+import com.starkarmory.armory.SuitIds;
 import com.starkarmory.client.input.SuitKeys;
 import com.starkarmory.gadget.GlassesMenu;
 import com.starkarmory.armory.ArmoryEntry;
@@ -8,7 +11,7 @@ import com.starkarmory.client.armory.ClientArmory;
 import com.starkarmory.client.flight.LocalFlightController;
 import com.starkarmory.client.hud.HudMessages;
 import com.starkarmory.client.protocol.RemoteView;
-import com.starkarmory.client.screen.SuitOrdersScreen;
+import com.starkarmory.client.screen.SuitWheelScreen;
 import com.starkarmory.gadget.Glasses;
 import com.starkarmory.network.KeyAction;
 import com.starkarmory.network.KeyActionPacket;
@@ -35,7 +38,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * What the glasses do with the hands: CTRL and the wheel choose a suit, CTRL and Enter put its orders in place of the list, the middle
- * button calls it or, held, opens the orders around the pointer.
+ * button calls it or, held, opens the wheel with the suits by place.
  */
 @EventBusSubscriber(modid = "starkarmory", value = Dist.CLIENT)
 public final class GlassesConsole {
@@ -129,6 +132,15 @@ public final class GlassesConsole {
         }
     }
 
+    private static void openWheel(Minecraft mc) {
+        SuitWheelScreen wheel = SuitWheelScreen.create(SuitIds.wornWhole(mc.player), SuitCapabilities.wornSuit(mc.player), SuitAccess.drivenMech(mc.player) != null);
+        if (wheel == null) {
+            HudMessages.add(Component.translatable("hud.starkarmory.no_registered_suits"), false);
+        } else {
+            mc.setScreen(wheel);
+        }
+    }
+
     /** Before the game looks at its keys: with the glasses lit the middle button is theirs. */
     @SubscribeEvent
     public static void onTick(ClientTickEvent event) {
@@ -173,11 +185,7 @@ public final class GlassesConsole {
 
         if (mc.options.keyPickItem.isDown() && (clicked || pressed > 0)) {
             if (++pressed == HOLD_TICKS) {
-                if (selected() == null) {
-                    order(Order.CALL);
-                } else {
-                    mc.setScreen(new SuitOrdersScreen());
-                }
+                openWheel(mc);
             }
         } else {
             if (clicked || pressed > 0 && pressed < HOLD_TICKS) {

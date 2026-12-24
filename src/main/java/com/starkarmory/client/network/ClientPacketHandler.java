@@ -1,9 +1,10 @@
 package com.starkarmory.client.network;
 
+import com.starkarmory.network.HomeChoicePacket;
 import com.starkarmory.network.PlatformInfoPacket;
 import com.starkarmory.network.PlatformChoicePacket;
 import com.starkarmory.client.screen.PlatformScreen;
-import com.starkarmory.client.screen.PlatformPickScreen;
+import com.starkarmory.client.screen.PickScreen;
 import com.starkarmory.network.BoostPacket;
 import com.starkarmory.client.flight.LocalFlightController;
 import com.starkarmory.network.AttitudePacket;
@@ -121,6 +122,10 @@ public final class ClientPacketHandler {
     }
 
     public static void choosePlatform(PlatformChoicePacket packet) {
-        Minecraft.getInstance().setScreen(new PlatformPickScreen(packet));
+        Minecraft.getInstance().setScreen(PickScreen.platforms(packet));
+    }
+
+    public static void chooseHome(HomeChoicePacket packet) {
+        Minecraft.getInstance().setScreen(PickScreen.homes(packet));
     }
 }

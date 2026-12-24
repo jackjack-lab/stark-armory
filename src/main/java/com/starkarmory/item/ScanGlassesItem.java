@@ -46,6 +46,10 @@ public class ScanGlassesItem extends GadgetItem implements ICurioItem {
         }
 
         this.topUp(stack, player);
+        if (Glasses.lit(stack) && Glasses.covered(player)) {
+            Glasses.light(player, stack, false);
+        }
+
         boolean on = Glasses.lit(stack);
         if (on && player.tickCount % 20 == 0 && !player.getAbilities().instabuild) {
             setEnergy(stack, energy(stack) - COST_PER_SECOND);

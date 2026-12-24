@@ -73,6 +73,10 @@ public record SuitPlace(Kind kind, int number, String given) {
         return GlobalPos.of(suit.dimension(), suit.pos());
     }
 
+    static Map<GlobalPos, SuitPlace> cases(ArmorySavedData data, UUID owner) {
+        return cases(data, owner, data.owned(owner));
+    }
+
     /** Those of the player, also empty so that the numbers stay, and those of others that hold one of their suits. */
     private static Map<GlobalPos, SuitPlace> cases(ArmorySavedData data, UUID owner, List<ArmoryRecord> suits) {
         Set<GlobalPos> used = new HashSet<>();
