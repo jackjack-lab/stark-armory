@@ -1,5 +1,6 @@
 package com.starkarmory.entity;
 
+import com.starkarmory.energy.ShellPower;
 import com.starkarmory.armory.Homecoming;
 import com.starkarmory.suit.NanoReactors;
 import net.minecraft.sounds.SoundEvents;
@@ -405,8 +406,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         } else {
             this.modeTicks++;
             if (this.tickCount % 10 == 0) {
-                ItemStack chest = this.items.get(SuitRack.index(EquipmentSlot.CHEST));
-                this.entityData.set(ENERGY, (byte)Math.round(SuitEnergy.ratio(chest) * 100.0F));
+                this.entityData.set(ENERGY, (byte)Math.round(ShellPower.ratio(this) * 100.0F));
             }
 
             if (this.tickCount % REMEMBER_TICKS == 0) {
@@ -483,9 +483,12 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         if (this.recordId != null && this.stillMine() && this.items.stream().noneMatch(ItemStack::isEmpty)) {
             ArmorySavedData data = ArmorySavedData.get(((ServerLevel)this.level()).getServer());
             ArmoryRecord record = data.get(this.recordId);
-            boolean shown = record.updateEnergy(this.items.get(SuitRack.index(EquipmentSlot.CHEST)));
+            int before = record.energy();
+            boolean shown = record.updateEnergy(ShellPower.ratio(this));
             shown |= record.track(this.level().dimension(), this.blockPosition());
             record.takeSnapshot(this.items);
+            // The copy looks at the battery: for the lists what counts is what the suit really runs on.
+            record.showEnergy(shown ? ShellPower.ratio(this) : before / 1000.0F);
             if (shown) {
                 data.changed(record);
             } else {

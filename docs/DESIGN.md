@@ -153,6 +153,13 @@
 - La teca per mech e' di 27 blocchi: la tuta sta nel blocco centrale del pavimento, l'energia entra da qualunque lato.
 
 ## Energia (`energy/ChestReactor`, `SuitPowerHandler`, `ReactorGroup`, `WirelessGrid`)
+- Da dove viene l'energia (`SuitEnergy.source`, scritta nell'HUD come REATTORE o BATTERIA):
+  - tuta indossata con reattore nel petto: solo il reattore, anche quando e' vuoto; la batteria non viene mai toccata;
+  - tuta indossata senza reattore: la batteria nel petto della tuta; senza pezzo del petto, le piccole riserve degli altri pezzi;
+  - tuta da sola (Sentry, Legione, richiamo, pilotaggio remoto): la sua batteria, attraverso `ShellPower`;
+  - nanotech: reattore e tuta sono la stessa riserva. Da sola consuma il reattore nel petto del proprietario, e la batteria non viene riempita;
+  - mech: il reattore del mech.
+- La batteria si ricarica nella Hall e nella giostra, o addosso a `batteryTopUp` FE al secondo presi dal reattore.
 - Chi consuma o riceve energia da un giocatore usa `SuitEnergy.xxx(LivingEntity)`: sceglie da solo tra mech guidato, reattore nel petto e batteria della tuta.
 - `SuitCapabilities.of` risponde "niente" a tuta spenta. Per sapere cosa c'e' addosso si usano `mounted` e `wornSuit`.
 - Un gruppo di reattori vive solo in memoria: ogni blocco salva la sua parte uguale, quindi chunk scaricati e blocchi rotti non perdono e non duplicano.

@@ -94,3 +94,4 @@ Piano, nell'ordine 1, 2, 3, 5, 4: 1 = due regimi di volo con modello da aereo. 2
 
 ### Sessione A
 - [x] 1. Blocco reattore. Cause: il blocco che smetteva di guidare una forma mandava dati vuoti, ignorati dal client, e continuava a disegnarla; il clic veniva sempre preso dalle informazioni. Ora si piazza senza Shift, gli strati incompleti restano singoli, impulso e messaggio alla fusione, dati vicino al mirino.
+- [x] 2. Fonte di energia: la regola c'era gia' per la tuta indossata, mancava per le nanotech lasciate sole (usavano una batteria a parte, riempita dal reattore). HUD con REATTORE o BATTERIA e percentuale.

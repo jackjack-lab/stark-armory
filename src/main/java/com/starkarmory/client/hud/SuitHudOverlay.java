@@ -1,5 +1,6 @@
 package com.starkarmory.client.hud;
 
+import net.minecraft.world.entity.player.Player;
 import com.starkarmory.client.armory.ClientArmory;
 import com.starkarmory.client.flight.FreeFlight;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -87,8 +88,7 @@ public final class SuitHudOverlay {
     }
 
     private static void drawEnergy(GuiGraphics graphics, Font font, LocalPlayer player, int w, int cy, int color) {
-        boolean powered = SuitEnergy.powered(player);
-        float ratio = SuitEnergy.ratio(player);
+        float ratio = SuitEnergy.sourceRatio(player);
         int rgb = HudWidgets.levelColor(ratio, color);
         boolean blinkOff = ratio < 0.1F && player.tickCount / 5 % 2 == 0;
         int barX = w - 14;
@@ -97,10 +97,18 @@ public final class SuitHudOverlay {
             HudWidgets.verticalBar(graphics, barX, barY, 5, 80, ratio, rgb);
         }
 
-        Component label = !powered
-            ? Component.translatable("hud.starkarmory.energy_none")
-            : Component.translatable("hud.starkarmory.energy", Math.round(ratio * 100.0F));
+        Component label = source(player, ratio);
         graphics.drawString(font, label, w - 8 - font.width(label), barY - 12, HudWidgets.argb(rgb, 255), true);
+    }
+
+    /** "REACTOR 78%" or "BATTERY 40%": what the suit is running on. */
+    static Component source(Player player, float ratio) {
+        int percent = Math.round(ratio * 100.0F);
+        return switch (SuitEnergy.source(player)) {
+            case REACTOR -> Component.translatable("hud.starkarmory.energy_reactor", percent);
+            case BATTERY -> Component.translatable("hud.starkarmory.energy_battery", percent);
+            case NONE -> Component.translatable("hud.starkarmory.energy_none");
+        };
     }
 
     private static void drawFlightData(GuiGraphics graphics, Font font, LocalPlayer player, int cy, int color) {

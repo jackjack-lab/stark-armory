@@ -203,6 +203,18 @@ public final class SuitCapabilities {
         return total;
     }
 
+    /** All the small batteries of the mounted pieces, full. */
+    public int reserveCapacity(LivingEntity entity) {
+        int total = 0;
+        for (EquipmentSlot slot : PRIORITY) {
+            if (this.powered(entity, slot)) {
+                total += SuitEnergy.reserveCapacity();
+            }
+        }
+
+        return total;
+    }
+
     public void drain(LivingEntity entity, int amount) {
         if (this.chest() || SuitEnergy.hasChestReactor(entity)) {
             SuitEnergy.extract(entity, amount, false);

@@ -4,7 +4,7 @@ import com.starkarmory.ability.AbilityTuning;
 import com.starkarmory.ability.AbilityTargets;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.config.CommonConfig;
-import com.starkarmory.energy.SuitEnergy;
+import com.starkarmory.energy.ShellPower;
 import com.starkarmory.entity.MechEntity;
 import com.starkarmory.entity.MicroMissileEntity;
 import com.starkarmory.entity.RepulsorBlastEntity;
@@ -40,12 +40,7 @@ public final class ShellAttacks {
         }
 
         int cost = Math.round(amount * CommonConfig.ENERGY_MULTIPLIER.get().floatValue());
-        if (SuitEnergy.extract(chest, cost, true) < cost) {
-            return false;
-        }
-
-        SuitEnergy.extract(chest, cost, false);
-        return true;
+        return ShellPower.spend(shell, cost);
     }
 
     public static Vec3 muzzle(SuitShellEntity shell) {

@@ -155,7 +155,11 @@ public final class ArmoryRecord {
     }
 
     public boolean updateEnergy(ItemStack chest) {
-        int now = permille(chest);
+        return this.updateEnergy(chest.isEmpty() ? 0.0F : SuitEnergy.ratio(chest));
+    }
+
+    public boolean updateEnergy(float ratio) {
+        int now = Math.round(ratio * 1000.0F);
         if (Math.abs(now - this.energy) < 10) {
             return false;
         }
@@ -194,6 +198,11 @@ public final class ArmoryRecord {
         }
 
         this.energy = permille(this.snapshot.get(SuitRack.index(EquipmentSlot.CHEST)));
+    }
+
+    /** For the lists, when the battery is not what counts. */
+    public void showEnergy(float ratio) {
+        this.energy = Math.round(ratio * 1000.0F);
     }
 
     private static int permille(ItemStack chest) {

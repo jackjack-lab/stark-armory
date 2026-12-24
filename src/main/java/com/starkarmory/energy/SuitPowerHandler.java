@@ -1,5 +1,6 @@
 package com.starkarmory.energy;
 
+import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.network.HudMessagePacket;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.data.StarkPlayerData;
@@ -32,7 +33,6 @@ import org.jetbrains.annotations.Nullable;
 @EventBusSubscriber(modid = "starkarmory")
 public final class SuitPowerHandler {
     public static final int BOOT_TICKS = 40;
-    private static final int BATTERY_TOP_UP = 1000;
 
     private SuitPowerHandler() {
     }
@@ -98,11 +98,11 @@ public final class SuitPowerHandler {
             }
         }
 
-        // The small battery of the suit is topped up, so that it can stand guard or fly home by itself.
+        // The battery of the suit is topped up slowly, so that it can stand guard or fly home by itself. Nanotech has none of its own.
         if (reactor.power() == ChestReactor.Power.ON && reactor.installed() && player.tickCount % 20 == 0 && ratio > 0.2F) {
             ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-            if (chest.getItem() instanceof SuitArmorItem) {
-                int room = SuitEnergy.receive(chest, BATTERY_TOP_UP, true);
+            if (chest.getItem() instanceof SuitArmorItem && !NanoReactors.isPiece(chest)) {
+                int room = SuitEnergy.receive(chest, CommonConfig.BATTERY_TOP_UP.get(), true);
                 SuitEnergy.receive(chest, reactor.drain(room), false);
             }
         }

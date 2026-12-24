@@ -1,5 +1,6 @@
 package com.starkarmory.client.hud;
 
+import com.starkarmory.energy.SuitEnergy;
 import com.starkarmory.recall.SuitPiece;
 import com.starkarmory.suit.SuitAccess;
 import com.starkarmory.suit.SuitCapabilities;
@@ -58,7 +59,8 @@ public final class PieceHud {
             int y = height - 34;
             draw(graphics, x, y, player);
             if (caps.any()) {
-                graphics.drawString(mc.font, caps.energy(player) + " FE", x + 20, y + 21, HudWidgets.argb(0xFFFFFF, 176), true);
+                float ratio = SuitEnergy.sourceRatio(player);
+                graphics.drawString(mc.font, SuitHudOverlay.source(player, ratio), x + 20, y + 21, HudWidgets.argb(HudWidgets.levelColor(ratio, 0xFFFFFF), 200), true);
             }
         }
     }

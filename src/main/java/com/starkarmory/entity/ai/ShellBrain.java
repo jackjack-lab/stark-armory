@@ -1,5 +1,6 @@
 package com.starkarmory.entity.ai;
 
+import com.starkarmory.energy.ShellPower;
 import net.minecraft.server.level.ServerPlayer;
 import com.starkarmory.ability.Allegiance;
 import com.starkarmory.block.entity.SuitRack;
@@ -88,7 +89,7 @@ public final class ShellBrain {
     }
 
     private boolean powered() {
-        return SuitEnergy.get(this.shell.items().get(SuitRack.index(EquipmentSlot.CHEST))) > 1000;
+        return ShellPower.get(this.shell) > 1000;
     }
 
     private boolean stillValid(Vec3 anchor, double range) {

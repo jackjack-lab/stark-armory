@@ -1,5 +1,6 @@
 package com.starkarmory.energy;
 
+import com.starkarmory.suit.SuitCapabilities;
 import net.minecraft.world.entity.player.Player;
 import com.starkarmory.suit.SuitAccess;
 import com.starkarmory.data.StarkPlayerData;
@@ -45,6 +46,33 @@ public final class SuitEnergy {
 
     public static boolean powered(LivingEntity entity) {
         return chestReactor(entity) != null || !SuitAccess.reactor(entity).isEmpty();
+    }
+
+    /** Where the energy of a wearer comes from. */
+    public enum Source {
+        REACTOR,
+        BATTERY,
+        NONE
+    }
+
+    /** The reactor in the chest, or the one of the mech they drive; the battery of the suit only when there is none. */
+    public static Source source(LivingEntity entity) {
+        if (chestReactor(entity) != null || SuitAccess.drivenMech(entity) != null) {
+            return Source.REACTOR;
+        }
+
+        return SuitCapabilities.mounted(entity).any() ? Source.BATTERY : Source.NONE;
+    }
+
+    /** How full that source is: without a chest piece the battery is the sum of the small ones in the other pieces. */
+    public static float sourceRatio(LivingEntity entity) {
+        SuitCapabilities caps = SuitCapabilities.mounted(entity);
+        if (source(entity) != Source.BATTERY || caps.chest()) {
+            return ratio(entity);
+        }
+
+        int most = caps.reserveCapacity(entity);
+        return most == 0 ? 0.0F : (float)caps.energy(entity) / most;
     }
 
     public static boolean hasChestReactor(LivingEntity entity) {

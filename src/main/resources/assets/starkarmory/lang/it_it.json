@@ -1157,5 +1157,7 @@
   "message.starkarmory.reactor_single": "Reattore singolo: capacità %s kFE, ricarica %s FE/t",
   "hud.starkarmory.reactor_charge": "Carica %s%%",
   "hud.starkarmory.reactor_shape": "Reattore %s: %s blocchi",
-  "hud.starkarmory.reactor_power": "%s kFE, +%s FE/t"
+  "hud.starkarmory.reactor_power": "%s kFE, +%s FE/t",
+  "hud.starkarmory.energy_reactor": "REATTORE %s%%",
+  "hud.starkarmory.energy_battery": "BATTERIA %s%%"
 }

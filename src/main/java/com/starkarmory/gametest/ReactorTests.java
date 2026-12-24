@@ -1,5 +1,11 @@
 package com.starkarmory.gametest;
 
+import net.minecraft.core.NonNullList;
+import com.starkarmory.energy.ShellPower;
+import com.starkarmory.entity.SuitShellEntity;
+import com.starkarmory.block.entity.SuitRack;
+import com.starkarmory.config.CommonConfig;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -314,6 +320,62 @@ public final class ReactorTests {
         }
 
         helper.succeed();
+    }
+
+    /** Worn: the reactor and nothing else. Without one: the battery. On its own: the battery, or for nanotech the reactor again. */
+    @GameTest(template = "empty")
+    public static void energyComesFromOneSource(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_7", 40.0);
+        ChestReactor reactor = data(player).reactor();
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        reactor.install(1, 50000);
+        SuitEnergy.set(chest, 10000);
+        check(SuitEnergy.source(player) == SuitEnergy.Source.REACTOR, "worn with a reactor it runs on " + SuitEnergy.source(player));
+        SuitCapabilities.of(player).drain(player, 3000);
+        SuitEnergy.extract(player, 2000, false);
+        check(reactor.energy() == 45000 && SuitEnergy.get(chest) == 10000, "reactor " + reactor.energy() + ", battery " + SuitEnergy.get(chest));
+        reactor.setEnergy(0);
+        check(SuitCapabilities.of(player).energy(player) == 0 && SuitEnergy.extract(player, 500, false) == 0 && SuitEnergy.get(chest) == 10000, "an empty reactor borrowed from the battery");
+
+        reactor.setEnergy(50000);
+        player.tickCount = 20;
+        TestSuits.tick(player);
+        int gained = SuitEnergy.get(chest) - 10000;
+        check(gained > 0 && gained <= CommonConfig.BATTERY_TOP_UP.get(), "the battery won " + gained + " in a second");
+
+        reactor.install(0, 0);
+        int battery = SuitEnergy.get(chest);
+        TestSuits.tick(player);
+        check(SuitEnergy.source(player) == SuitEnergy.Source.BATTERY && SuitCapabilities.fullSuit(player) != null, "no reactor, no suit");
+        SuitCapabilities.of(player).drain(player, 1000);
+        check(SuitEnergy.get(chest) == battery - 1000, "the battery gave " + (battery - SuitEnergy.get(chest)));
+        SuitEnergy.set(chest, 0);
+        TestSuits.tick(player);
+        check(SuitCapabilities.fullSuit(player) == null, "it runs on nothing");
+        done(helper, player);
+    }
+
+    @GameTest(template = "empty")
+    public static void nanotechHasOneReserve(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_50", 44.0);
+        ChestReactor reactor = data(player).reactor();
+        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        reactor.setEnergy(300000);
+        SuitEnergy.set(chest, 0);
+        player.tickCount = 20;
+        TestSuits.tick(player);
+        check(SuitEnergy.get(chest) == 0, "the reactor fills a second battery");
+        NonNullList<ItemStack> pieces = NonNullList.withSize(4, ItemStack.EMPTY);
+        for (EquipmentSlot slot : SuitRack.SLOTS) {
+            pieces.set(SuitRack.index(slot), player.getItemBySlot(slot).copy());
+            player.setItemSlot(slot, ItemStack.EMPTY);
+        }
+
+        SuitShellEntity shell = SuitShellEntity.create(helper.getLevel(), TestSuits.suit("mark_50"), pieces, player.position(), 0.0F, reactor.nanoId(), player.getUUID());
+        int before = reactor.energy();
+        check(ShellPower.get(shell) == before && ShellPower.spend(shell, 1000), "the suit on its own has no energy");
+        check(reactor.energy() < before && SuitEnergy.get(shell.items().get(SuitRack.index(EquipmentSlot.CHEST))) == 0, "it did not draw on the reactor");
+        done(helper, player);
     }
 
     private static InteractionResult click(ServerPlayer player, BlockPos pos, Direction side, ItemStack held) {

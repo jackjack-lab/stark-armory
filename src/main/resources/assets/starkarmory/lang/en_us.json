@@ -1157,5 +1157,7 @@
   "message.starkarmory.reactor_single": "Single reactor: capacity %s kFE, charging %s FE/t",
   "hud.starkarmory.reactor_charge": "Charge %s%%",
   "hud.starkarmory.reactor_shape": "Reactor %s: %s blocks",
-  "hud.starkarmory.reactor_power": "%s kFE, +%s FE/t"
+  "hud.starkarmory.reactor_power": "%s kFE, +%s FE/t",
+  "hud.starkarmory.energy_reactor": "REACTOR %s%%",
+  "hud.starkarmory.energy_battery": "BATTERY %s%%"
 }
