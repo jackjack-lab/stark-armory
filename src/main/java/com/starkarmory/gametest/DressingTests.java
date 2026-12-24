@@ -127,6 +127,7 @@ public final class DressingTests {
             check(begun[0] >= 0 && !platform.working() && SuitCapabilities.wornSuit(player) == suit, "not dressed yet");
             long took = helper.getTick() - begun[0];
             int undressing = new com.starkarmory.dressing.DressingPlan(com.starkarmory.dressing.DressingPlan.Mode.UNDRESS, Fitter.on(player, suit), 0, 0.0F).workEnd();
+            check(took <= 64, "more than three seconds: " + took);
             check(Math.abs(took - undressing) <= 6, "took " + took + " ticks, taking it off takes " + undressing);
             check(platform.rack().isEmpty() && platform.energy().getEnergyStored() < DressingPlatformBlockEntity.CAPACITY, "pieces left over, or work for free");
         });
@@ -140,27 +141,67 @@ public final class DressingTests {
         ServerPlayer player = on(helper, platform.floor());
         SuitDefinition suit = TestSuits.suit("mark_4");
         int[] kept = {0};
-        helper.runAfterDelay(45L, () -> {
+        helper.runAfterDelay(26L, () -> {
             kept[0] = Fitter.on(player, suit);
-            check(platform.working() && kept[0] != 0, "nothing on after two seconds");
+            check(platform.working() && kept[0] != 0, "nothing on after a second");
             player.hurtTime = 10;
         });
-        helper.runAfterDelay(50L, () -> {
+        helper.runAfterDelay(31L, () -> {
             check(!platform.working() && Fitter.on(player, suit) == kept[0], "a hit did not stop the arms");
             player.hurtTime = 0;
         });
-        helper.runAfterDelay(115L, () -> {
+        helper.runAfterDelay(76L, () -> {
             check(platform.working(), "the work did not go on after the hit");
             player.setPos(platform.floor().add(6.0, 0.0, 0.0));
         });
-        helper.runAfterDelay(120L, () -> {
+        helper.runAfterDelay(81L, () -> {
             kept[0] = Fitter.on(player, suit);
             check(!platform.working() && SuitCapabilities.wornSuit(player) == null, "the arms went on without anybody there");
         });
-        helper.runAfterDelay(165L, () -> {
+        helper.runAfterDelay(125L, () -> {
             check(Fitter.on(player, suit) == kept[0], "pieces moved while the player was away");
             player.setPos(platform.floor());
             helper.succeedWhen(() -> check(SuitCapabilities.wornSuit(player) == suit && platform.rack().isEmpty(), "never finished"));
+        });
+    }
+
+    /** Walked over twice, once to put the suit on and once to take it off, from the moment of stepping on. */
+    @GameTest(template = "empty", timeoutTicks = 500, batch = "rowspeed")
+    public static void aRowDressesAsFastAsItUndresses(GameTestHelper helper) {
+        DressingPlatformBlockEntity[] row = new DressingPlatformBlockEntity[5];
+        for (int i = 0; i < row.length; i++) {
+            BlockPos middle = helper.absolutePos(new BlockPos(2, 70, 2)).offset(3 * i, 0, 0);
+            ModBlocks.DRESSING_PLATFORM.get().build(helper.getLevel(), middle, Direction.NORTH);
+            row[i] = (DressingPlatformBlockEntity)helper.getLevel().getBlockEntity(middle);
+        }
+
+        load(row[2].rack(), "mark_3");
+        SuitDefinition suit = TestSuits.suit("mark_3");
+        Vec3 before = row[0].floor().add(-3.0, 0.0, 0.0);
+        ServerPlayer player = on(helper, before);
+        int[] took = {0, 0};
+        int[] round = {0};
+        helper.onEachTick(() -> {
+            if (round[0] > 1) {
+                return;
+            }
+
+            boolean finished = round[0] == 0 ? SuitCapabilities.wornSuit(player) == suit : Fitter.suitOn(player) == null;
+            if (!finished && row[0].above(player)) {
+                took[round[0]]++;
+            }
+
+            if (player.getX() < row[4].floor().x + 4.0) {
+                player.setPos(player.position().add(0.216, 0.0, 0.0));
+            } else {
+                check(finished, (round[0] == 0 ? "not dressed" : "not undressed") + " at the end of the row");
+                round[0]++;
+                player.setPos(before);
+            }
+        });
+        helper.succeedWhen(() -> {
+            check(round[0] == 2, "still walking");
+            check(Math.abs(took[0] - took[1]) <= 3, "putting it on took " + took[0] + " ticks, taking it off " + took[1]);
         });
     }
 

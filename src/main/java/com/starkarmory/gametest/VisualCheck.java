@@ -1894,7 +1894,7 @@ public final class VisualCheck {
         }
 
         hold(248, MC.options.keyUp, false);
-        for (int t = 66; t <= 206; t += 20) {
+        for (int t = 40; t <= 61; t += 7) {
             shoot(t, String.format("row_walk_%03d", t));
         }
 

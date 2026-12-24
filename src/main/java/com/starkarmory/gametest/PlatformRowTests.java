@@ -181,7 +181,7 @@ public final class PlatformRowTests {
 
             if (SuitCapabilities.wornSuit(runner) == TestSuits.suit("mark_3") && !row[0].working()) {
                 long took = helper.getTick() - begun[0];
-                check(took > 260, "as quick as for somebody standing: " + took);
+                check(took > 60, "as quick as for somebody standing: " + took);
                 helper.succeed();
             } else {
                 check(row[0].working(), "let go of a runner");
@@ -198,25 +198,25 @@ public final class PlatformRowTests {
         SuitDefinition suit = TestSuits.suit("mark_4");
         ServerPlayer pilot = on(helper, row[1].floor());
         int[] kept = {0};
-        helper.runAfterDelay(45L, () -> {
+        helper.runAfterDelay(24L, () -> {
             check(row[0].working(), "not at work");
             pilot.setPos(row[1].floor().add(0.0, 0.0, 4.0));
         });
-        helper.runAfterDelay(55L, () -> {
+        helper.runAfterDelay(32L, () -> {
             kept[0] = Fitter.on(pilot, suit);
             check(!row[0].working() && kept[0] != 0, "the arms did not go back");
         });
-        helper.runAfterDelay(140L, () -> {
+        helper.runAfterDelay(90L, () -> {
             check(Fitter.on(pilot, suit) == kept[0], "pieces moved with nobody there");
             pilot.setPos(row[2].floor());
         });
         helper.onEachTick(() -> {
-            if (helper.getTick() <= 141L) {
+            if (helper.getTick() <= 91L) {
                 return;
             }
 
             if (SuitCapabilities.wornSuit(pilot) == suit && !row[0].working()) {
-                check(helper.getTick() < 300, "began again from the first piece");
+                check(helper.getTick() < 122, "began again from the first piece: " + helper.getTick());
                 helper.succeed();
             } else {
                 pace(pilot, row, 0.2);

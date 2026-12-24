@@ -665,7 +665,7 @@
             {
               "recipe": "starkarmory:dressing_platform"
             },
-            "The arms under the floor screw the suit onto you, from the boots to the helmet, in about six seconds. You do not have to stand still: the arms follow you as long as you are on the platform.",
+            "The arms under the floor screw the suit onto you, from the boots to the helmet, in about three seconds, and take it off just as fast. You do not have to stand still: the arms follow you as long as you are on the platform.",
             "The Mk1, Mk2, Mk3, Mk4, Mk6 and War Machine Mk1 go on and come off **only this way**. The others can use it if you like.",
             "- It takes 3x3 blocks: dig a hole one block deep and put it in, level with the floor.",
             "- Right-click with the pieces in hand to load them, then step on.",
@@ -677,7 +677,7 @@
             "One of these suits, once registered and called, flies to the nearest free platform.",
             "Right-click with an empty hand: the panel. There you name it, choose the suit to put on, change the one you wear or bring in the others.",
             "---",
-            "**In a row**: up to five platforms in line become one machine that shares energy and suits. The arms slide on rails and follow you as you walk, both ways.",
+            "**In a row**: up to five platforms in line become one machine that shares energy and suits. The arms slide on rails and follow you as you walk, both ways. On a row the suit goes on and comes off in a second and a half, even just walking across.",
             "- If you run they slow down, if you leave they draw back and go on when you return.",
             "- **Quick change**: choose another suit on the panel, the arms take off an old piece and fit the new one, one at a time.",
             "- **Go to the platform**: from glasses, tablet or holographic table you send a suit to the platform you want; it goes down a hatch and waits for you. The Mk1 does not fly, and mechs and nanotech do not fit."

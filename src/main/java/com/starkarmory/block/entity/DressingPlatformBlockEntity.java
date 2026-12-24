@@ -196,10 +196,15 @@ public class DressingPlatformBlockEntity extends StarkBlockEntity implements Dro
         this.lastZ = player.getZ();
     }
 
+    /** Rows put suits on and take them off in passing. */
+    private boolean walkway() {
+        return CommonConfig.PLATFORM_ROW_WALK.get() && this.row().size() > 1;
+    }
+
     private void decide(Player player) {
         List<DressingPlatformBlockEntity> row = this.row();
         boolean moving = CommonConfig.PLATFORM_ROW_WALK.get();
-        boolean walkway = moving && row.size() > 1;
+        boolean walkway = this.walkway();
         Goal goal = this.goals.get(player.getUUID());
         if (goal != null) {
             if (this.still >= STILL_TO_DRESS || moving && this.over >= BACK_AGAIN) {
@@ -218,7 +223,7 @@ public class DressingPlatformBlockEntity extends StarkBlockEntity implements Dro
         if (worn != null && !worn.mech() && !half && walkway && this.moved > WALKING && !player.isSprinting() && this.room(row, worn)) {
             this.start(player, Mode.WALK, Fitter.others(player, null), 0, null, this.worldPosition);
         } else if (worn == null || half) {
-            if (this.still >= STILL_TO_DRESS || moving && this.over >= (walkway ? STILL_TO_DRESS : MOVING_TO_DRESS) && !player.isSprinting()) {
+            if (this.still >= STILL_TO_DRESS || moving && !player.isSprinting() && (walkway && this.moved > WALKING || this.over >= (walkway ? STILL_TO_DRESS : MOVING_TO_DRESS))) {
                 this.goOn(player, row, worn);
             }
         } else if (!worn.mech() && (this.still >= STILL_TO_UNDRESS || moving && this.over >= MOVING_TO_UNDRESS && !player.isSprinting())) {
@@ -266,7 +271,7 @@ public class DressingPlatformBlockEntity extends StarkBlockEntity implements Dro
         if (mask == 0) {
             this.finished(player);
         } else {
-            this.start(player, Mode.UNDRESS, mask, 0, null, this.worldPosition);
+            this.start(player, this.walkway() ? Mode.WALK : Mode.UNDRESS, mask, 0, null, this.worldPosition);
         }
     }
 
@@ -282,7 +287,7 @@ public class DressingPlatformBlockEntity extends StarkBlockEntity implements Dro
         if (fresh == 0) {
             this.finished(player);
         } else {
-            this.start(player, old == 0 ? Mode.DRESS : Mode.SWAP, old, fresh, wanted, module.worldPosition);
+            this.start(player, old != 0 ? Mode.SWAP : this.walkway() ? Mode.WALK_ON : Mode.DRESS, old, fresh, wanted, module.worldPosition);
         }
     }
 
@@ -314,7 +319,7 @@ public class DressingPlatformBlockEntity extends StarkBlockEntity implements Dro
         int cost = CommonConfig.PLATFORM_COST.get();
         boolean powered = this.stored() >= cost;
         SuitDefinition handled = wanted == null ? Fitter.suitOn(player) : wanted;
-        this.speed = mode == Mode.WALK ? 1.0F : (powered ? 1.0F : 0.5F) / AbilityTuning.passive(handled, "assembly_time", 1.0F);
+        this.speed = mode.quick() ? 1.0F : (powered ? 1.0F : 0.5F) / AbilityTuning.passive(handled, "assembly_time", 1.0F);
         this.rate = this.speed;
         if (powered) {
             for (DressingPlatformBlockEntity each : this.row()) {
@@ -322,8 +327,8 @@ public class DressingPlatformBlockEntity extends StarkBlockEntity implements Dro
             }
         }
 
-        this.sound(ModSounds.PLATFORM_OPEN.get(), 0.9F, mode == Mode.WALK ? 1.4F : 1.0F);
-        if (mode != Mode.WALK) {
+        this.sound(ModSounds.PLATFORM_OPEN.get(), 0.9F, mode.quick() ? 1.4F : 1.0F);
+        if (!mode.quick()) {
             player.displayClientMessage(
                 Component.translatable(
                     switch (mode) {
@@ -360,7 +365,7 @@ public class DressingPlatformBlockEntity extends StarkBlockEntity implements Dro
             float touch = step.start() + how.touch;
             if (this.passed(now, touch)) {
                 this.touch(player, step);
-            } else if (how == Mode.DRESS && this.passed(now, touch + 2.0F) || how == Mode.UNDRESS && this.passed(now, touch - 9.0F)) {
+            } else if (how == Mode.DRESS && this.passed(now, touch + 2.0F) || how == Mode.UNDRESS && this.passed(now, touch - 5.0F)) {
                 this.sound(ModSounds.PLATFORM_SCREW.get(), 0.6F, 0.95F + step.arm() * 0.02F);
             }
         }

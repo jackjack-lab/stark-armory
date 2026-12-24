@@ -87,7 +87,7 @@ public record ArmMotion(Vec3 base, Vec3 elbow, Vec3 wrist, Vec3 tip, Vec3 out, f
                 aim = 1.0F - q;
             }
         } else {
-            float reach = mode == Mode.WALK ? mode.touch : 14.0F;
+            float reach = mode == Mode.WALK ? mode.touch : mode.touch * 0.6F;
             if (t < reach) {
                 float q = smooth(t / reach);
                 tip = below.lerp(touch, q).add(out.scale(0.35 * Mth.sin(q * Mth.PI)));

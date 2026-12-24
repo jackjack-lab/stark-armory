@@ -17,13 +17,15 @@ public final class DressingPlan {
 
     public enum Mode {
         /** Bring up, carry, press, screw, go back; as quick as taking off. */
-        DRESS(8, 20, 18, 28, 46),
+        DRESS(4, 10, 10, 15, 28),
         /** Reach, unscrew, pull away, take down. */
-        UNDRESS(8, 20, 24, 28, 46),
-        /** Snatched from somebody walking over a row of platforms. */
+        UNDRESS(4, 10, 12, 15, 28),
+        /** Snatched from somebody on a row of platforms, who may be walking. */
         WALK(0, 6, 6, 7, 20),
         /** One part after the other: the old one goes, the new one comes. Its steps are of the first two kinds. */
-        SWAP(8, 0, 0, 0, 0);
+        SWAP(4, 0, 0, 0, 0),
+        /** Thrown on on a row of platforms, as quick as it is snatched off there. An arm is back before the fourth group needs it. */
+        WALK_ON(0, 6, 6, 7, 18);
 
         private final int lead;
         private final int every;
@@ -40,16 +42,21 @@ public final class DressingPlan {
             this.end = end;
         }
 
+        /** On a row: always at full speed, whatever the suit and the energy. */
+        public boolean quick() {
+            return this == WALK || this == WALK_ON;
+        }
+
         public boolean dressing() {
-            return this == DRESS;
+            return this == DRESS || this == WALK_ON;
         }
     }
 
     public record Step(SuitPiece piece, int arm, int start, Mode mode) {
     }
 
-    private static final int SWAP_OFF = 10;
-    private static final int SWAP_ON = 14;
+    private static final int SWAP_OFF = 6;
+    private static final int SWAP_ON = 8;
     /** What shares a piece of armor has to be off before any of the new one can go on. */
     private static final List<List<List<SuitPiece>>> PARTS = List.of(
         List.of(Fitter.ORDER.get(0)), List.of(Fitter.ORDER.get(1)), List.of(Fitter.ORDER.get(2), Fitter.ORDER.get(3)), List.of(Fitter.ORDER.get(4))

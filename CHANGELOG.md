@@ -1,5 +1,12 @@
 # Versioni
 
+## 1.5 (24/12/2026)
+
+**Piattaforma di vestizione**
+- Su una piattaforma singola l'armatura si mette e si toglie in circa 3 secondi, prima erano 6. Anche il cambio tra due armature è più veloce.
+- Su una fila di piattaforme l'armatura si mette in circa un secondo e mezzo, appena ci cammini sopra.
+- Corretto: su una fila l'armatura si toglieva in un secondo e mezzo ma ce ne metteva 6 per vestirsi, 12 senza energia.
+
 ## 1.4 (24/12/2026)
 
 **Giostra**
