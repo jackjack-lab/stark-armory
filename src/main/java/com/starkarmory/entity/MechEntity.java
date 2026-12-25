@@ -35,6 +35,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -68,6 +69,7 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
     public static final float SCALE = 1.5F;
     private static final double PILOT_HEIGHT = 1.1;
     private static final int LEAP_COST = 1200;
+    private static final int STROKE_TICKS = 9;
     private static final float THROW_IMPACT_DAMAGE = 8.0F;
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
     private static final RawAnimation HOLD = RawAnimation.begin().thenLoop("hold");
@@ -75,6 +77,9 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
     private final float[] armDamage = new float[2];
     private float pendingLeap;
     private boolean rightFist;
+    private boolean digging;
+    private int idle;
+    private int nextStroke;
 
     public MechEntity(EntityType<? extends MechEntity> type, Level level) {
         super(type, level);
@@ -123,6 +128,48 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
     @Nullable
     public Player pilot() {
         return this.getControllingPassenger() instanceof Player player ? player : null;
+    }
+
+    /** The eyes of the pilot are inside the machine: without this every click of theirs would land on it, and never on what is in front. */
+    @Override
+    public boolean isPickable() {
+        return super.isPickable() && !(this.getFirstPassenger() instanceof Player player && player.isLocalPlayer());
+    }
+
+    @Override
+    public boolean skipAttackInteraction(Entity attacker) {
+        return this.hasPassenger(attacker) || super.skipAttackInteraction(attacker);
+    }
+
+    /** Nor do the explosions of its own pilot. */
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return super.isInvulnerableTo(source)
+            || source.getEntity() != null && this.hasPassenger(source.getEntity()) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+    }
+
+    /** An arm to dig with, and the power to move it. */
+    public boolean digs() {
+        return this.freeArm(true) >= 0 && this.charge() > 0.0F;
+    }
+
+    /** The pilot has started or stopped working on a block. */
+    public void digging(boolean digging) {
+        this.digging = digging;
+    }
+
+    /** One arm after the other for as long as the pilot keeps at it. */
+    private void tickDigging() {
+        Player pilot = this.pilot();
+        if (pilot == null || !pilot.swinging) {
+            this.digging = this.digging && pilot != null && ++this.idle < 5;
+        } else {
+            this.idle = 0;
+            if (this.digging && this.digs() && this.tickCount >= this.nextStroke) {
+                this.nextStroke = this.tickCount + STROKE_TICKS;
+                this.triggerAnim("arms", this.freeArm(this.nextFist()) == 0 ? "punch_right" : "punch_left");
+            }
+        }
     }
 
     @Override
@@ -588,8 +635,14 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
                 }
             } else {
                 this.tickThrown();
+                this.tickDigging();
                 if (this.tickCount % 20 == 0) {
                     this.refreshCharge();
+                    Player pilot = this.pilot();
+                    if (pilot != null) {
+                        // It is watertight: nobody drowns in there, so the bubbles must not run out either.
+                        pilot.setAirSupply(pilot.getMaxAirSupply());
+                    }
                 }
 
                 this.setFlying(this.isVehicle() && AbilityToggles.isOn(this.reactor(), ModAbilities.MECH_FLIGHT.get()));

@@ -1,5 +1,17 @@
 package com.starkarmory.suit;
 
+import com.starkarmory.StarkArmory;
+import com.starkarmory.ability.AbilityContext;
+import com.starkarmory.ability.AbilityManager;
+import com.starkarmory.ability.AbilityTuning;
+import com.starkarmory.energy.SuitEnergy;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed;
+import net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock;
+import net.minecraftforge.event.level.BlockEvent.BreakEvent;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.SuitIds;
@@ -23,6 +35,9 @@ import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 
 @EventBusSubscriber(modid = "starkarmory")
 public final class MechEvents {
+    private static final float DIG_SPEED = 8.0F;
+    private static final int DIG_COST = 40;
+
     private MechEvents() {
     }
 
@@ -31,13 +46,67 @@ public final class MechEvents {
         if (event.getEntity() instanceof Player player && !player.level().isClientSide) {
             MechEntity mech = SuitAccess.drivenMech(player);
             DamageSource source = event.getSource();
-            if (mech != null && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            if (mech != null && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !inside(source)) {
                 event.setCanceled(true);
                 if (!source.is(DamageTypes.IN_WALL) && !source.is(DamageTypes.DROWN) && !source.is(DamageTypes.FALL)) {
                     if (source.getEntity() != player && source.getEntity() != mech) {
                         mech.hurt(source, event.getAmount());
                     }
                 }
+            }
+        }
+    }
+
+    /** Hunger, poison and wither are in the body of the pilot: no plating takes them. */
+    private static boolean inside(DamageSource source) {
+        return source.is(DamageTypes.STARVE) || source.getEntity() == null && (source.is(DamageTypes.MAGIC) || source.is(DamageTypes.WITHER));
+    }
+
+    /** Up to what needs iron. */
+    @SubscribeEvent
+    public static void onHarvest(HarvestCheck event) {
+        MechEntity mech = SuitAccess.drivenMech(event.getEntity());
+        if (mech != null && mech.digs() && !event.canHarvest() && !event.getTargetBlock().is(BlockTags.NEEDS_DIAMOND_TOOL)) {
+            event.setCanHarvest(true);
+        }
+    }
+
+    /** The game slows down whoever does not touch the ground five times: the pilot never does, the machine is what counts. */
+    @SubscribeEvent
+    public static void onDigSpeed(BreakSpeed event) {
+        Player player = event.getEntity();
+        MechEntity mech = SuitAccess.drivenMech(player);
+        if (mech != null) {
+            float speed = player.onGround() ? event.getNewSpeed() : event.getNewSpeed() * 5.0F;
+            event.setNewSpeed(mech.digs() && mech.suit() != null ? Math.max(speed, AbilityTuning.passive(mech.suit(), "dig_speed", DIG_SPEED)) : speed);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onDug(BreakEvent event) {
+        MechEntity mech = SuitAccess.drivenMech(event.getPlayer());
+        if (mech != null && !event.getPlayer().getAbilities().instabuild) {
+            SuitEnergy.extract(mech.reactor(), DIG_COST, false);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onStroke(LeftClickBlock event) {
+        if (!event.getLevel().isClientSide) {
+            MechEntity mech = SuitAccess.drivenMech(event.getEntity());
+            if (mech != null) {
+                mech.digging(event.getAction() == LeftClickBlock.Action.START || event.getAction() == LeftClickBlock.Action.CLIENT_HOLD);
+            }
+        }
+    }
+
+    /** The left button is an arm of the machine, with the energy and the pauses of its punch. */
+    @SubscribeEvent
+    public static void onHit(AttackEntityEvent event) {
+        if (event.getTarget() instanceof LivingEntity && SuitAccess.drivenMech(event.getEntity()) != null) {
+            event.setCanceled(true);
+            if (event.getEntity() instanceof ServerPlayer player) {
+                AbilityManager.onInput(player, StarkArmory.id("mech_punch"), true, AbilityContext.NO_TARGETS);
             }
         }
     }

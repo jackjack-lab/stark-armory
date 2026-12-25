@@ -690,11 +690,12 @@
             "La {suit:mark_44}, la {suit:mark_48}, la {suit:iron_monger} e la {suit:mark_38} sono **mech**: troppo grandi per indossarli, si guidano come una cavalcatura.",
             "- Per salire indossa a mano i quattro pezzi, che diventano il mech con te dentro, oppure fai clic destro su un tuo mech in piedi.",
             "- Ti muovi con i tasti di movimento; {key:key.jump} fa un balzo, più lungo se lo tieni premuto.",
+            "- {key:key.attack}: scavi con le mani del mech, forte come un attrezzo di ferro, e dai pugni a chi hai davanti; consuma un po' di energia. {key:key.use} usa casse, porte e blocchi come a piedi.",
             "- {key:key.starkarmory.repulsor}: pugno pesante. {key:key.starkarmory.unibeam}: afferra, poi premi di nuovo per lanciare. {key:key.starkarmory.missiles}: colpo a terra.",
             "---",
             "- {key:key.sneak} o {key:key.starkarmory.leave_suit}: scendi; il mech resta in piedi dove l'hai lasciato. Per fargli fare la guardia usa gli {entry:protocols/orders|ordini}.",
             "- Accovacciato, clic destro a mano vuota sul mech: lo smonti e riprendi i quattro pezzi.",
-            "Dentro il mech i colpi li prende lui, non tu, e si consumano i pezzi di cui è fatto."
+            "Dentro il mech i colpi li prende lui, non tu, e si consumano i pezzi di cui è fatto. Non affoghi, ma fame e veleno restano tuoi."
           ]
         }
       ]

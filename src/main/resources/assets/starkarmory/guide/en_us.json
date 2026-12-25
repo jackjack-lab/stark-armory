@@ -690,11 +690,12 @@
             "The {suit:mark_44}, the {suit:mark_48}, the {suit:iron_monger} and the {suit:mark_38} are **mechs**: too big to wear, they are ridden like a mount.",
             "- To climb in, put the four pieces on by hand, and they become the mech with you inside, or right-click one of your standing mechs.",
             "- Move with the movement keys; {key:key.jump} leaps, further if you hold it.",
+            "- {key:key.attack}: you dig with the hands of the mech, as strong as an iron tool, and punch whoever is in front; it takes a little energy. {key:key.use} works chests, doors and blocks as on foot.",
             "- {key:key.starkarmory.repulsor}: heavy punch. {key:key.starkarmory.unibeam}: grab, then press again to throw. {key:key.starkarmory.missiles}: ground slam.",
             "---",
             "- {key:key.sneak} or {key:key.starkarmory.leave_suit}: climb out; the mech stays standing where you left it. To have it stand guard, use the {entry:protocols/orders|orders}.",
             "- Sneaking, right-click the mech with an empty hand: you take it apart and get the four pieces back.",
-            "Inside the mech, blows hit the mech instead of you and wear down the pieces it is made of."
+            "Inside the mech, blows hit the mech instead of you and wear down the pieces it is made of. You do not drown, but hunger and poison are still yours."
           ]
         }
       ]

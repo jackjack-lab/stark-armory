@@ -612,6 +612,104 @@ public final class AbilityTests {
         return player;
     }
 
+    private static java.util.List<SuitDefinition> mechs() {
+        java.util.List<SuitDefinition> mechs = com.starkarmory.suit.ModSuits.all().stream().filter(SuitDefinition::mech).toList();
+        check(mechs.size() == 4, mechs.size() + " mechs");
+        return mechs;
+    }
+
+    /** Whatever the pilot does, their own machine takes no harm from it; everybody else still hurts it. */
+    @GameTest(template = "empty", timeoutTicks = 1500)
+    public static void pilotsNeverHurtTheirMech(GameTestHelper helper) {
+        ServerPlayer player = pilot(helper, 21);
+        BlockPos feet = player.blockPosition();
+        ServerPlayer other = TestSuits.rider(helper);
+        for (SuitDefinition suit : mechs()) {
+            MechEntity mech = mech(helper, player, suit.id());
+            float full = mech.getHealth();
+            player.attack(mech);
+            check(mech.getHealth() == full, suit.id() + " hit by its own pilot: " + mech.getHealth() + " of " + full);
+            mech.hurt(player.damageSources().explosion(player, player), 20.0F);
+            check(mech.getHealth() == full, suit.id() + " hurt by an explosion of its own pilot");
+            mech.invulnerableTime = 0;
+            mech.hurt(player.damageSources().playerAttack(other), 20.0F);
+            check(mech.getHealth() < full, suit.id() + " cannot be hurt by anybody");
+            player.stopRiding();
+            mech.discard();
+            player.setPos(Vec3.atBottomCenterOf(feet));
+        }
+
+        clear(helper, feet);
+        other.discard();
+        player.discard();
+        helper.succeed();
+    }
+
+    /** Hunger and poison are in the pilot, not in the plating; blows are for the plating. */
+    @GameTest(template = "empty", timeoutTicks = 1500)
+    public static void hungerStaysInThePilot(GameTestHelper helper) {
+        ServerPlayer player = pilot(helper, 24);
+        BlockPos feet = player.blockPosition();
+        MechEntity mech = mech(helper, player, "mark_44");
+        run(helper, player, age -> {
+            // Whoever has just joined cannot be hurt for three seconds.
+            if (age == 80) {
+                float machine = mech.getHealth();
+                float health = player.getHealth();
+                player.hurt(player.damageSources().starve(), 1.0F);
+                check(player.getHealth() < health, "the pilot does not starve: " + player.getHealth());
+                check(mech.getHealth() == machine, "the hunger of the pilot wore out the machine");
+                health = player.getHealth();
+                player.invulnerableTime = 0;
+                player.hurt(player.damageSources().cactus(), 8.0F);
+                check(player.getHealth() == health && mech.getHealth() < machine, "the blow went to the pilot");
+                clear(helper, feet);
+                mech.discard();
+                done(helper, player);
+            }
+        });
+    }
+
+    /** Big hands: a mech digs at least like an iron tool, although its pilot does not touch the ground. */
+    @GameTest(template = "empty", timeoutTicks = 1500)
+    public static void mechsDigWithTheirHands(GameTestHelper helper) {
+        ServerPlayer player = pilot(helper, 22);
+        BlockPos feet = player.blockPosition();
+        for (SuitDefinition suit : mechs()) {
+            MechEntity mech = mech(helper, player, suit.id());
+            net.minecraft.world.level.block.state.BlockState stone = Blocks.STONE.defaultBlockState();
+            float speed = player.getDigSpeed(stone, null);
+            check(speed >= 6.0F, suit.id() + " digs at " + speed);
+            check(player.hasCorrectToolForDrops(stone) && !player.hasCorrectToolForDrops(Blocks.OBSIDIAN.defaultBlockState()), suit.id() + ": wrong drops");
+            player.stopRiding();
+            check(!player.hasCorrectToolForDrops(stone), "bare hands should not be enough outside the mech");
+            mech.discard();
+            player.setPos(Vec3.atBottomCenterOf(feet));
+        }
+
+        clear(helper, feet);
+        player.discard();
+        helper.succeed();
+    }
+
+    /** The left button hits with the arm of the machine, not with the hand of whoever sits inside. */
+    @GameTest(template = "empty", timeoutTicks = 1500)
+    public static void mechsHitWithTheirArms(GameTestHelper helper) {
+        ServerPlayer player = pilot(helper, 23);
+        BlockPos feet = player.blockPosition();
+        MechEntity mech = mech(helper, player, "mark_38");
+        LivingEntity target = TestSuits.target(player, 3.0, 0.0);
+        run(helper, player, age -> {
+            if (age == 10) {
+                player.attack(target);
+                check(TestSuits.lost(target) >= 14.0F, "only " + TestSuits.lost(target) + " of damage");
+                clear(helper, feet);
+                mech.discard();
+                done(helper, player, target);
+            }
+        });
+    }
+
     @GameTest(template = "empty", timeoutTicks = 1500)
     public static void mark38Slam(GameTestHelper helper) {
         ServerPlayer player = pilot(helper, 5);

@@ -1469,6 +1469,50 @@ public final class VisualCheck {
         });
     }
 
+    /** Every mech with the real mouse: digs through a wall, opens nothing by accident, hits a zombie. Logs what happens to the machine. STARK_GALLERY=mech. */
+    private static void mechHands() {
+        int t = 5;
+        for (SuitDefinition suit : com.starkarmory.suit.ModSuits.all().stream().filter(SuitDefinition::mech).toList()) {
+            net.minecraft.core.BlockPos wall = new net.minecraft.core.BlockPos(0, -58, 203);
+            server(t, p -> {
+                strip(p);
+                p.setGameMode(GameType.SURVIVAL);
+                p.getInventory().clearContent();
+                p.serverLevel().setDayTime(6000L);
+                p.teleportTo(p.serverLevel(), 0.5, -60.0, 200.5, 0.0F, 0.0F);
+                for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(wall.offset(-2, -2, 0), wall.offset(2, 2, 0))) {
+                    p.serverLevel().setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+                }
+
+                com.starkarmory.entity.MechEntity mech = com.starkarmory.entity.MechEntity.create(
+                    p.serverLevel(), suit, TestSuits.items(suit), p.position(), 0.0F, null, p.getUUID());
+                com.starkarmory.energy.SuitEnergy.receive(mech.reactor(), 1000000, false);
+                p.serverLevel().addFreshEntity(mech);
+                mech.enter(p);
+            });
+            view(t + 10, CameraType.FIRST_PERSON, 0.0F);
+            at(t + 15, () -> com.starkarmory.StarkArmory.LOGGER.info("MECH {} aims at {}", suit.id(), MC.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit ? hit.getEntity() : MC.hitResult.getType()));
+            at(t + 16, () -> {
+                net.minecraft.client.KeyMapping.click(MC.options.keyAttack.getKey());
+                MC.options.keyAttack.setDown(true);
+            });
+            if (suit.id().equals("mark_38")) {
+                view(t + 30, CameraType.THIRD_PERSON_BACK, 0.0F);
+                shoot(t + 34, "mech_digs_1");
+                shoot(t + 38, "mech_digs_2");
+                view(t + 40, CameraType.FIRST_PERSON, 0.0F);
+            }
+
+            hold(t + 60, MC.options.keyAttack, false);
+            server(t + 62, p -> {
+                com.starkarmory.entity.MechEntity mech = (com.starkarmory.entity.MechEntity)p.getVehicle();
+                com.starkarmory.StarkArmory.LOGGER.info("MECH {} after 44 ticks of digging: health {} of {}, wall open {}, cobblestone {}", suit.id(), mech.getHealth(), mech.getMaxHealth(),
+                    p.serverLevel().isEmptyBlock(wall), p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, mech.getBoundingBox().inflate(6.0)).size() + p.getInventory().countItem(net.minecraft.world.item.Items.COBBLESTONE));
+            });
+            t += 70;
+        }
+    }
+
     /** Which movements put the fire of the pilot in front of the eyes. STARK_GALLERY=flames. */
     private static void flames() {
         moveStart = 30;
@@ -1701,6 +1745,11 @@ public final class VisualCheck {
 
     private static void script() {
         String wanted = System.getenv("STARK_GALLERY");
+        if ("mech".equals(wanted)) {
+            mechHands();
+            return;
+        }
+
         if ("keys".equals(wanted)) {
             keyTable();
             return;
