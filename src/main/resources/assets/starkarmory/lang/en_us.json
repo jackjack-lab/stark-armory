@@ -753,7 +753,7 @@
   "ability.starkarmory.nano_hammer": "Nanite Hammer",
   "ability.starkarmory.nano_hammer.desc": "The nanites form a hammer: one blow to the ground that hits everybody within 3 blocks.",
   "ability.starkarmory.nano_thruster": "Mega Thruster",
-  "ability.starkarmory.nano_thruster.desc": "Toggle. In flight your feet merge into a single rocket: top speed, but wide turns.",
+  "ability.starkarmory.nano_thruster.desc": "Toggle. In flight your feet merge into a single rocket: top speed, but wider turns than in a boost. Press backwards for the emergency brake: the rocket folds away by itself.",
   "hud.starkarmory.no_arms": "No arm available",
   "hud.starkarmory.arms_whole": "The arms are whole",
   "hud.starkarmory.arm_replaced": "Arm replaced",

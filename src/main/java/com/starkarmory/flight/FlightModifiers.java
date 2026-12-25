@@ -112,11 +112,6 @@ public final class FlightModifiers {
         return AbilityToggles.anyOn(chest) && AbilityToggles.isOn(chest, ModAbilities.NANO_THRUSTER.get());
     }
 
-    /** Turning, against the usual. */
-    public static double grip(Player player) {
-        return megaThruster(player) ? CommonConfig.MEGA_THRUSTER_GRIP.get() : 1.0;
-    }
-
     private static boolean afterburner(Player player) {
         return AbilityToggles.isOn(player.getItemBySlot(EquipmentSlot.CHEST), ModAbilities.AFTERBURNER.get());
     }

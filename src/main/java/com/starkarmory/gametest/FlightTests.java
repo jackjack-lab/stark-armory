@@ -1,5 +1,9 @@
 package com.starkarmory.gametest;
 
+import net.minecraft.world.entity.EquipmentSlot;
+import com.starkarmory.flight.FlightModifiers;
+import com.starkarmory.ability.ModAbilities;
+import com.starkarmory.ability.AbilityToggles;
 import com.starkarmory.flight.Stance;
 import com.starkarmory.flight.Thrusters;
 import com.starkarmory.flight.FlightTuning;
@@ -272,44 +276,57 @@ public final class FlightTests {
         helper.succeed();
     }
 
-    /** Ticks to turn the path by a right angle at this speed. */
-    private static int rightAngle(double speed, double agility) {
+    /** Blocks a right angle carries the suit past the corner. */
+    private static double corner(double speed, double slip) {
+        FlightModel.Drive drive = new FlightModel.Drive(speed, 0.08, slip);
         Vec3 velocity = new Vec3(speed, 0.0, 0.0);
-        Vec3 north = new Vec3(0.0, 0.0, -1.0);
-        int ticks = 0;
-        while (velocity.normalize().dot(north) < 0.98 && ticks < 1000) {
-            velocity = FlightModel.fly(velocity, north, 1.0, false, speed, 0.08, agility);
-            ticks++;
+        double aside = 0.0;
+        double least = speed;
+        for (int i = 0; i < 100; i++) {
+            velocity = FlightModel.thrust(velocity, new Vec3(0.0, 0.0, -1.0), 1.0, false, drive);
+            aside += velocity.x;
+            least = Math.min(least, velocity.length());
         }
 
-        check(velocity.length() < speed, "a tight turn costs no speed");
-        return ticks;
+        check(least < speed * 0.9, "a tight turn costs no speed");
+        return aside;
     }
 
     @GameTest(template = "empty")
     public static void flyingHasInertia(GameTestHelper helper) {
         Vec3 ahead = new Vec3(1.0, 0.0, 0.0);
         double top = 0.9;
+        FlightModel.Drive drive = new FlightModel.Drive(top, 0.08, 0.1);
         Vec3 velocity = ahead.scale(top);
         int glide = 0;
         while (velocity.length() * 20.0 > CommonConfig.HOVER_BELOW.get() && glide < 1000) {
-            velocity = FlightModel.fly(velocity, ahead, 0.0, false, top, 0.08, 1.0);
+            velocity = FlightModel.thrust(velocity, ahead, 0.0, false, drive);
             glide++;
         }
 
         check(Math.abs(glide - CommonConfig.GLIDE_TICKS.get()) < 8, "glided for " + glide + " ticks");
-        int slow = rightAngle(0.8, 1.0);
-        int fast = rightAngle(2.0, 1.0);
-        check(fast * 2.0 > slow * 0.8 * 1.5 && fast > slow, "faster is not wider: " + slow + " and " + fast);
-        check(rightAngle(0.8, 0.6) > slow && rightAngle(0.8, 1.6) < slow, "heavy and agile suits turn alike");
-        Vec3 once = FlightModel.fly(ahead.scale(top), new Vec3(0.0, 0.0, 1.0), 1.0, false, top, 0.08, 1.0);
+        double slow = corner(0.8, 0.1);
+        check(corner(2.0, 0.1) > slow * 2.0, "faster is not wider");
+        check(corner(0.8, 0.08) > slow && corner(0.8, 0.12) < slow, "heavy and agile suits turn alike");
+        Vec3 north = new Vec3(0.0, 0.0, 1.0);
+        Vec3 once = FlightModel.thrust(ahead.scale(top), north, 1.0, false, drive);
         check(once.normalize().dot(ahead) > 0.99, "the path jumps to where the pilot looks");
+        // Without the key a turn still bends the glide, and a look back lets it die.
+        Vec3 gliding = ahead.scale(top);
+        Vec3 leaving = ahead.scale(top);
+        for (int i = 0; i < 30; i++) {
+            gliding = FlightModel.thrust(gliding, north, 0.0, false, drive);
+            leaving = FlightModel.thrust(leaving, ahead.scale(-1.0), 0.0, false, drive);
+        }
+
+        check(gliding.normalize().dot(north) > 0.98 && gliding.length() > top * 0.4, "gliding round a corner ends at " + gliding);
+        check(leaving.length() * 20.0 < CommonConfig.HOVER_BELOW.get(), "still dragged backwards at " + leaving.length() * 20.0);
         Vec3 up = new Vec3(0.0, 1.0, 0.0);
         Vec3 climb = up.scale(top);
         Vec3 dive = up.scale(-top);
         for (int i = 0; i < 60; i++) {
-            climb = FlightModel.fly(climb, up, 1.0, false, top, 0.08, 1.0);
-            dive = FlightModel.fly(dive, up.scale(-1.0), 1.0, false, top, 0.08, 1.0);
+            climb = FlightModel.thrust(climb, up, 1.0, false, drive);
+            dive = FlightModel.thrust(dive, up.scale(-1.0), 1.0, false, drive);
         }
 
         check(climb.length() < top - 0.05 && dive.length() > top + 0.05, "climb " + climb.length() + ", dive " + dive.length());
@@ -369,13 +386,13 @@ public final class FlightTests {
             SuitCapabilities caps = SuitCapabilities.of(player);
             boolean fins = Stabilizers.has(suit);
             double top = FlightModel.boostSpeed(player, caps, fins);
-            double agility = FlightModel.agility(player, caps, fins);
+            FlightModel.Drive drive = FlightModel.drive(player, caps, true, fins);
             for (Vec3 back : new Vec3[]{new Vec3(-1.0, 0.0, 0.0), new Vec3(-1.0, 0.0, 0.05).normalize()}) {
                 Vec3 velocity = new Vec3(top, 0.0, 0.0);
                 int ticks = 0;
                 double before = velocity.dot(back);
                 while (velocity.dot(back) < top * 0.9 && ticks < 400) {
-                    velocity = FlightModel.boost(velocity, back, top, agility);
+                    velocity = FlightModel.thrust(velocity, back, 1.0, false, drive);
                     check(velocity.dot(back) > before, suit.id() + " stops pushing on tick " + ticks);
                     before = velocity.dot(back);
                     ticks++;
@@ -385,7 +402,7 @@ public final class FlightTests {
                 least = Math.min(least, ticks);
                 most = Math.max(most, ticks);
                 for (int i = 0; i < 200; i++) {
-                    velocity = FlightModel.boost(velocity, back, top, agility);
+                    velocity = FlightModel.thrust(velocity, back, 1.0, false, drive);
                 }
 
                 check(velocity.dot(back) > top * 0.99 && velocity.length() < top * 1.01, suit.id() + " ends at " + velocity.length() + " of " + top);
@@ -409,12 +426,12 @@ public final class FlightTests {
         pilot.tick(CommonConfig.BOOST_CHARGE_TICKS.get() + 1, new Vec3(0.0, 0.0, 0.8));
         SuitCapabilities caps = SuitCapabilities.of(pilot.player);
         double top = FlightModel.boostSpeed(pilot.player, caps, flight.stabilized());
-        double agility = FlightModel.agility(pilot.player, caps, flight.stabilized());
+        FlightModel.Drive drive = FlightModel.drive(pilot.player, caps, true, flight.stabilized());
         Vec3 velocity = new Vec3(0.0, 0.0, top);
         pilot.tick(3, velocity);
         pilot.player.setYRot(180.0F);
         for (int i = 0; i < 40; i++) {
-            velocity = FlightModel.boost(velocity, pilot.player.getLookAngle(), top, agility);
+            velocity = FlightModel.thrust(velocity, pilot.player.getLookAngle(), 1.0, false, drive);
             pilot.tick(1, velocity);
             check(flight.boosting() && flight.cruising() && pilot.data.lastFlightState() == FlightState.BOOST, "tick " + i + ": " + flight.boost() + ", " + pilot.data.lastFlightState());
         }
@@ -538,6 +555,211 @@ public final class FlightTests {
         check(!flight.braking() && pilot.data.lastFlightState() == FlightState.HOVER, "still braking while standing: " + pilot.data.lastFlightState());
         check(Math.abs(pilot.data.lean().tilt()) < 3.0F, "not upright after 8 ticks: " + pilot.data.lean().tilt());
         pilot.player.discard();
+        helper.succeed();
+    }
+
+    /** Every nanotech suit there is, whatever is added later. */
+    private static java.util.List<SuitDefinition> nanotech() {
+        java.util.List<SuitDefinition> suits = ModSuits.all().stream().filter(SuitDefinition::nanotech).toList();
+        java.util.Set<String> ids = new java.util.TreeSet<>();
+        suits.forEach(suit -> ids.add(suit.id()));
+        check(ids.containsAll(java.util.List.of("bleeding_edge", "mark_50", "mark_85")), "nanotech suits: " + ids);
+        return suits;
+    }
+
+    private static boolean hasMega(SuitDefinition suit) {
+        return suit.abilities().contains(ModAbilities.NANO_THRUSTER.get().id());
+    }
+
+    private static void mega(ServerPlayer player, boolean on) {
+        AbilityToggles.set(player.getItemBySlot(EquipmentSlot.CHEST), ModAbilities.NANO_THRUSTER.get(), on);
+    }
+
+    /** Ticks until the path is within five degrees of the sight, looking at a right angle from it. */
+    private static int quarterTurn(FlightModel.Drive drive, String what) {
+        Vec3 look = new Vec3(0.0, 0.0, 1.0);
+        Vec3 velocity = new Vec3(drive.top(), 0.0, 0.0);
+        int ticks = 0;
+        while (velocity.normalize().dot(look) < Math.cos(Math.toRadians(5.0)) && ticks < 400) {
+            Vec3 next = FlightModel.thrust(velocity, look, 1.0, false, drive);
+            check(next.x < velocity.x && next.z > velocity.z, what + " is dragged along on tick " + ticks);
+            velocity = next;
+            ticks++;
+        }
+
+        return ticks;
+    }
+
+    /** Ticks until nine tenths of the top speed are back, looking the other way. */
+    private static int halfTurn(FlightModel.Drive drive, String what) {
+        Vec3 look = new Vec3(-1.0, 0.0, 0.0);
+        Vec3 velocity = new Vec3(drive.top(), 0.0, 0.0);
+        int ticks = 0;
+        while (velocity.dot(look) < drive.top() * 0.9 && ticks < 400) {
+            Vec3 next = FlightModel.thrust(velocity, look, 1.0, false, drive);
+            check(next.dot(look) > velocity.dot(look), what + " does not push where it looks on tick " + ticks);
+            velocity = next;
+            ticks++;
+        }
+
+        return ticks;
+    }
+
+    /** Right angle and right round for every nanotech suit, in normal flight, in a boost and with the mega thruster. */
+    @GameTest(template = "empty")
+    public static void nanotechSuitsTurnInEveryFlight(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.player(helper);
+        int shaped = 0;
+        for (SuitDefinition suit : nanotech()) {
+            TestSuits.wear(player, suit, SuitPiece.BODY.toArray(new SuitPiece[0]));
+            SuitCapabilities caps = SuitCapabilities.of(player);
+            boolean fins = Stabilizers.has(suit);
+            FlightModel.Drive normal = FlightModel.drive(player, caps, false, false);
+            int[] flying = {quarterTurn(normal, suit.id() + " flying"), halfTurn(normal, suit.id() + " flying")};
+            FlightModel.Drive boost = FlightModel.drive(player, caps, true, fins);
+            int[] boosting = {quarterTurn(boost, suit.id() + " boosting"), halfTurn(boost, suit.id() + " boosting")};
+            check(flying[0] <= 30 && flying[1] <= 40, suit.id() + " flying turns in " + flying[0] + " and " + flying[1]);
+            check(boosting[0] <= 25 && boosting[1] <= CommonConfig.BOOST_TURN_HEAVY.get() + 3, suit.id() + " boosting turns in " + boosting[0] + " and " + boosting[1]);
+            com.starkarmory.StarkArmory.LOGGER.info("NANO TURNS {} flying {} boost {}", suit.id(), java.util.Arrays.toString(flying), java.util.Arrays.toString(boosting));
+            if (!hasMega(suit)) {
+                continue;
+            }
+
+            shaped++;
+            float before = FlightModel.speed(player, caps);
+            mega(player, true);
+            caps = SuitCapabilities.of(player);
+            check(FlightModifiers.megaThruster(player), suit.id() + " has no mega thruster on");
+            for (boolean both : new boolean[]{false, true}) {
+                String what = suit.id() + " with the mega thruster" + (both ? " in a boost" : "");
+                FlightModel.Drive drive = FlightModel.drive(player, caps, both, both && fins);
+                int quarter = quarterTurn(drive, what);
+                int half = halfTurn(drive, what);
+                com.starkarmory.StarkArmory.LOGGER.info("NANO TURNS {} {} {} at {} blocks per second", what, quarter, half, Math.round(drive.top() * 20.0));
+                check(quarter >= 25 && quarter <= 34, what + " turns by 90 degrees in " + quarter + " ticks");
+                check(half >= 54 && half <= 66, what + " turns right round in " + half + " ticks");
+                check(quarter > boosting[0] && half > boosting[1], what + " turns tighter than a boost");
+                Vec3 across = FlightModel.thrust(new Vec3(1.0, 0.0, 0.0), new Vec3(0.0, 0.0, 1.0), 1.0, false, drive);
+                check(across.x >= 0.88 && across.x <= 0.92, what + " keeps " + across.x + " of the sideways speed");
+                double start = FlightModel.thrust(Vec3.ZERO, new Vec3(0.0, 0.0, 1.0), 1.0, false, drive).z;
+                double against = FlightModel.thrust(new Vec3(0.0, 0.0, -drive.top()), new Vec3(0.0, 0.0, 1.0), 1.0, false, drive).z + drive.top();
+                near(3.0, against / start, what + " pushing against the motion");
+                Vec3 velocity = Vec3.ZERO;
+                for (int i = 0; i < 300; i++) {
+                    velocity = FlightModel.thrust(velocity, new Vec3(0.0, 0.0, 1.0), 1.0, false, drive);
+                }
+
+                near(drive.top(), velocity.length(), what + " top speed");
+            }
+
+            near(before * CommonConfig.MEGA_THRUSTER_SPEED.get(), FlightModel.speed(player, caps), suit.id() + " speed with the mega thruster");
+            // Folded back in flight: the extra speed fades, it does not vanish and it does not stay.
+            Vec3 velocity = new Vec3(0.0, 0.0, FlightModel.speed(player, caps));
+            mega(player, false);
+            for (int i = 0; i < 160; i++) {
+                Vec3 next = FlightModel.thrust(velocity, new Vec3(0.0, 0.0, 1.0), 1.0, false, normal);
+                check(next.z > velocity.z * 0.94 && next.z <= velocity.z, suit.id() + " jumps from " + velocity.z + " to " + next.z);
+                velocity = next;
+            }
+
+            check(velocity.z < before * 1.05 && velocity.z > before * 0.98, suit.id() + " ends at " + velocity.z + " of " + before);
+        }
+
+        check(shaped == 3, "suits with the mega thruster: " + shaped);
+        player.discard();
+        helper.succeed();
+    }
+
+    /** Normal flight, for all the suits: whoever turns is not dragged where the suit was going. */
+    @GameTest(template = "empty")
+    public static void everySuitTurnsInNormalFlight(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.player(helper);
+        for (SuitDefinition suit : ModSuits.all()) {
+            if (suit.mech() || !suit.stats().canFly()) {
+                continue;
+            }
+
+            TestSuits.wear(player, suit, SuitPiece.BODY.toArray(new SuitPiece[0]));
+            FlightModel.Drive drive = FlightModel.drive(player, SuitCapabilities.of(player), false, false);
+            int quarter = quarterTurn(drive, suit.id());
+            int half = halfTurn(drive, suit.id());
+            check(quarter >= 12 && quarter <= 32 && half >= 18 && half <= 45, suit.id() + " turns in " + quarter + " and " + half + " ticks");
+        }
+
+        player.discard();
+        helper.succeed();
+    }
+
+    /** Backwards with the mega thruster: the emergency brake, and the rocket folds back into the boots. Every nanotech suit that has it. */
+    @GameTest(template = "empty")
+    public static void theBrakeFoldsTheMegaThruster(GameTestHelper helper) {
+        int tried = 0;
+        for (SuitDefinition suit : nanotech()) {
+            if (!hasMega(suit)) {
+                continue;
+            }
+
+            tried++;
+            Pilot pilot = new Pilot(helper, suit.id());
+            FlightControl flight = pilot.data.flight();
+            pilot.player.setYRot(0.0F);
+            pilot.player.setXRot(0.0F);
+            mega(pilot.player, true);
+            SuitCapabilities caps = SuitCapabilities.of(pilot.player);
+            // Below the full speed too: it is the rocket that makes it an emergency.
+            Vec3 velocity = new Vec3(0.0, 0.0, FlightModel.speed(pilot.player, caps) * 0.8);
+            pilot.tick(10, velocity);
+            check(flight.cruising() && FlightModifiers.megaThruster(pilot.player), suit.id() + " is not flying with the mega thruster");
+            flight.holdBrake(true);
+            pilot.tick(1, velocity);
+            check(flight.braking() && pilot.data.lastFlightState() == FlightState.BRAKE, suit.id() + ": no emergency brake, " + pilot.data.lastFlightState());
+            check(!FlightModifiers.megaThruster(pilot.player), suit.id() + ": the mega thruster is still out");
+            int ticks = 0;
+            while (velocity.length() * 20.0 > CommonConfig.HOVER_BELOW.get() && ticks < 100) {
+                velocity = FlightModel.brake(velocity, FlightModel.boostSpeed(pilot.player, caps, false), FlightModel.agility(pilot.player, caps, false), 4);
+                pilot.tick(1, velocity);
+                ticks++;
+            }
+
+            check(ticks < 30, suit.id() + " brakes for " + ticks + " ticks");
+            pilot.tick(20, Vec3.ZERO);
+            check(!flight.braking() && pilot.data.lastFlightState() == FlightState.HOVER, suit.id() + " ends in " + pilot.data.lastFlightState());
+            pilot.player.discard();
+        }
+
+        check(tried == 3, "suits with the mega thruster: " + tried);
+        helper.succeed();
+    }
+
+    /** Turning right round goes through standing still: the server keeps seeing a flight, normal or with the mega thruster. */
+    @GameTest(template = "empty")
+    public static void turningRightRoundIsStillFlying(GameTestHelper helper) {
+        for (SuitDefinition suit : nanotech()) {
+            for (boolean rocket : hasMega(suit) ? new boolean[]{false, true} : new boolean[]{false}) {
+                Pilot pilot = new Pilot(helper, suit.id());
+                pilot.player.setYRot(0.0F);
+                pilot.player.setXRot(0.0F);
+                mega(pilot.player, rocket);
+                FlightModel.Drive drive = FlightModel.drive(pilot.player, SuitCapabilities.of(pilot.player), false, false);
+                Vec3 velocity = new Vec3(0.0, 0.0, drive.top());
+                pilot.tick(10, velocity);
+                pilot.player.setYRot(180.0F);
+                for (int i = 0; i < 70; i++) {
+                    velocity = FlightModel.thrust(velocity, pilot.player.getLookAngle(), 1.0, false, drive);
+                    pilot.tick(1, velocity);
+                    check(pilot.data.lastFlightState() == FlightState.FLY, suit.id() + (rocket ? " (mega)" : "") + " on tick " + i + ": " + pilot.data.lastFlightState());
+                }
+
+                check(velocity.z < -drive.top() * 0.9, suit.id() + " still not going back: " + velocity);
+                // Stopping while going backwards is no turn: soon it is a hover.
+                pilot.player.setYRot(0.0F);
+                pilot.tick(1, velocity);
+                pilot.tick(30, Vec3.ZERO);
+                check(pilot.data.lastFlightState() == FlightState.HOVER, suit.id() + " standing still in " + pilot.data.lastFlightState());
+                pilot.player.discard();
+            }
+        }
+
         helper.succeed();
     }
 

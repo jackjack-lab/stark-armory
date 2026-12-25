@@ -109,3 +109,6 @@ Piano, nell'ordine 1, 2, 3, 5, 4: 1 = due regimi di volo con modello da aereo. 2
 ### Sessione C
 - [x] 9. Piattaforma modulare: file fino a 3x15, bracci su binari, cambio al volo, "vai alla piattaforma", nomi.
 - [x] 10. Giostra modulare: da 1x3 a 9x9, alta 3-9, un piano ogni tre blocchi con elevatore, posti calcolati dall'ingombro delle tute, conversione delle 7x7.
+
+## Correzioni 1.8: spinta, fiamme, tasto unibeam, nomi, mech
+- [x] 3. Mega propulsore. Causa: non aveva una spinta sua, ma volava con la formula del volo normale, che ruotava la traiettoria di pochi gradi a tick e con lui era ridotta al 35%: 6 secondi per invertire, scivolando di lato a 46 blocchi al secondo. S era solo l'aerofreno. Ora c'e' una sola funzione di spinta: 1,5 s per 90 gradi, 3 s per 180. Provato su tutte le nanotech (Mk50, Mk85, Bleeding Edge).

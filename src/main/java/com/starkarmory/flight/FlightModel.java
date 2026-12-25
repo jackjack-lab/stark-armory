@@ -15,15 +15,79 @@ public final class FlightModel {
     private static final double BRAKING = 1.5;
     /** With no key pressed the suit glides to a stop instead of braking. */
     private static final double COASTING = 0.7;
-    /** Share of the angle to the nose closed in a tick, when the turn is not at its limit: this is the slip. */
-    private static final double FOLLOW = 0.3;
-    /** How slowly the speed won in a dive goes away. */
+    /** How slowly the speed won in a dive, or left over from a boost, goes away. */
     private static final double OVERSPEED = 0.02;
     /** Agility from which a suit counts as one of the heaviest, and as one of the quickest. */
     private static final double HEAVY_AGILITY = 0.55;
     private static final double QUICK_AGILITY = 1.4;
 
     private FlightModel() {
+    }
+
+    /**
+     * What pushes a suit right now. top: blocks per tick at full power; push: share of the missing speed won in a tick;
+     * slip: share of the sideways speed lost in a tick.
+     */
+    public record Drive(double top, double push, double slip) {
+        /** Top speed at once, wherever the pilot looks. */
+        public static Drive ram(double top) {
+            return new Drive(top, 1.0, 1.0);
+        }
+    }
+
+    /** Normal flight, boost and mega thruster differ only in these numbers: how they push is the same for all, in {@link #thrust}. */
+    public static Drive drive(Player player, SuitCapabilities caps, boolean boosting, boolean stabilized) {
+        double quick = quick(agility(player, caps, stabilized));
+        double top = boosting ? boostSpeed(player, caps, stabilized) : speed(player, caps);
+        if (FlightModifiers.megaThruster(player)) {
+            return new Drive(top, turning(CommonConfig.MEGA_THRUSTER_TURN.get()), CommonConfig.MEGA_THRUSTER_SLIP.get());
+        } else if (boosting) {
+            return new Drive(
+                top,
+                turning(Mth.lerp(quick, CommonConfig.BOOST_TURN_HEAVY.get(), CommonConfig.BOOST_TURN_AGILE.get())),
+                Mth.lerp(quick, CommonConfig.BOOST_SLIP_HEAVY.get(), CommonConfig.BOOST_SLIP_AGILE.get())
+            );
+        } else {
+            double push = caps.suit() == null ? 0.0 : caps.suit().stats().acceleration();
+            return new Drive(top, push, Mth.lerp(quick, CommonConfig.FLIGHT_SLIP_HEAVY.get(), CommonConfig.FLIGHT_SLIP_AGILE.get()));
+        }
+    }
+
+    /** The push that goes from full speed one way to nine tenths of it the other way in this many ticks: first the stop, then the new start. */
+    private static double turning(double ticks) {
+        return (1.0 / CommonConfig.THRUST_COUNTER.get() + Math.log(10.0)) / ticks;
+    }
+
+    /**
+     * One tick of thrust, the only one there is. It always goes where the pilot looks: the speed along the sight grows towards the
+     * top one, the speed across it fades, and what still goes the other way is pushed back harder. Turning right round is one curve:
+     * slower, round, off again. power: 0 = gliding, 1 = all of it. brake: the airbrake.
+     */
+    public static Vec3 thrust(Vec3 velocity, Vec3 nose, double power, boolean brake, Drive drive) {
+        double top = drive.top();
+        double along = velocity.dot(nose);
+        Vec3 across = velocity.subtract(nose.scale(along));
+        // A gliding body turns the slip into speed ahead, like a wing does; under power the thrust takes care of it.
+        double wing = brake ? 0.0 : (1.0 - power) * drive.slip() * across.length();
+        across = across.scale(1.0 - drive.slip());
+        if (brake) {
+            along *= 1.0 - CommonConfig.AIRBRAKE.get();
+            across = across.scale(1.0 - CommonConfig.AIRBRAKE.get());
+        } else if (along < 0.0) {
+            double push = drive.push() * top * power;
+            along = Math.min(along * (1.0 - drive.slip() * (1.0 - power)) + CommonConfig.THRUST_COUNTER.get() * push, push);
+        } else {
+            double hover = CommonConfig.HOVER_BELOW.get() / 20.0;
+            double glide = Math.log(Math.max(1.5, top / Math.max(0.05, hover))) / CommonConfig.GLIDE_TICKS.get();
+            along *= 1.0 - glide * (1.0 - power);
+            along += (top - along) * power * (along < top ? Math.min(1.0, drive.push()) : OVERSPEED);
+        }
+
+        along += wing - CommonConfig.DIVE_PULL.get() * nose.y;
+        Vec3 next = nose.scale(along).add(across);
+        // The limit shortens the speed as a whole: the new direction stays.
+        double most = Math.max(top * CommonConfig.DIVE_SPEED.get(), velocity.length() * 0.97);
+        return next.lengthSqr() > most * most ? next.normalize().scale(most) : next;
     }
 
     /** How willingly a suit turns: the quick ones have little inertia, the heavy ones a lot. */
@@ -45,60 +109,7 @@ public final class FlightModel {
             agility *= CommonConfig.STABILIZER_GRIP.get();
         }
 
-        return agility * FlightModifiers.grip(player);
-    }
-
-    /**
-     * One tick of flying like a plane: the nose is already where the pilot looks, the path follows it as fast as the suit can.
-     * thrust: 0 = gliding, 1 = full power. top: speed at full power, blocks per tick.
-     */
-    public static Vec3 fly(Vec3 velocity, Vec3 nose, double thrust, boolean brake, double top, double acceleration, double agility) {
-        double speed = velocity.length();
-        if (speed < 1.0E-4) {
-            return nose.scale(acceleration * top * thrust);
-        }
-
-        Vec3 path = velocity.scale(1.0 / speed);
-        double angle = Math.acos(Mth.clamp(path.dot(nose), -1.0, 1.0));
-        // The same pull at any speed: the faster, the wider the turn.
-        double turn = Math.min(angle * FOLLOW, CommonConfig.TURN_FORCE.get() * agility / Math.sqrt(speed));
-        path = turned(path, nose, angle, turn);
-        speed *= 1.0 - Math.min(0.5, CommonConfig.TURN_LOSS.get() * turn);
-        speed -= CommonConfig.DIVE_PULL.get() * path.y;
-        if (brake) {
-            speed *= 1.0 - CommonConfig.AIRBRAKE.get();
-        } else {
-            double hover = CommonConfig.HOVER_BELOW.get() / 20.0;
-            double glide = Math.log(Math.max(1.5, top / Math.max(0.05, hover))) / CommonConfig.GLIDE_TICKS.get();
-            speed *= 1.0 - glide * (1.0 - thrust);
-            speed += (top - speed) * thrust * (speed < top ? acceleration : OVERSPEED);
-        }
-
-        return path.scale(Mth.clamp(speed, 0.0, Math.max(top, velocity.length() * 0.97) * CommonConfig.DIVE_SPEED.get()));
-    }
-
-    /**
-     * One tick of boost. The thrust is always where the pilot looks: the speed along the sight grows towards the top one, the speed
-     * across it fades, and what still goes the other way is pushed back harder. Turning right round is one curve: slower, round, off again.
-     */
-    public static Vec3 boost(Vec3 velocity, Vec3 nose, double top, double agility) {
-        double quick = quick(agility);
-        double counter = CommonConfig.BOOST_COUNTER.get();
-        // From full speed one way to nine tenths of it the other way in the ticks of the config: first the stop, then the new start.
-        double push = (1.0 / counter + Math.log(10.0)) / Mth.lerp(quick, CommonConfig.BOOST_TURN_HEAVY.get(), CommonConfig.BOOST_TURN_AGILE.get());
-        double along = velocity.dot(nose);
-        Vec3 across = velocity.subtract(nose.scale(along)).scale(1.0 - Mth.lerp(quick, CommonConfig.BOOST_SLIP_HEAVY.get(), CommonConfig.BOOST_SLIP_AGILE.get()));
-        if (along < 0.0) {
-            along = Math.min(along + counter * push * top, push * top);
-        } else {
-            along += (top - along) * (along < top ? Math.min(1.0, push) : OVERSPEED);
-        }
-
-        along -= CommonConfig.DIVE_PULL.get() * nose.y;
-        Vec3 next = nose.scale(along).add(across);
-        // The limit shortens the speed as a whole: the new direction stays.
-        double most = Math.max(top * CommonConfig.DIVE_SPEED.get(), velocity.length() * 0.97);
-        return next.lengthSqr() > most * most ? next.normalize().scale(most) : next;
+        return agility;
     }
 
     /** 0 for the heaviest suits, 1 for the quickest. */
@@ -112,24 +123,6 @@ public final class FlightModel {
             * (1.0 + CommonConfig.BRAKE_MISSING.get() * (4 - nozzles));
         double speed = velocity.length();
         return speed < 1.0E-4 ? Vec3.ZERO : velocity.scale(Math.max(0.0, speed - top / ticks) / speed);
-    }
-
-    private static Vec3 turned(Vec3 path, Vec3 nose, double angle, double turn) {
-        if (turn < 1.0E-6) {
-            return path;
-        }
-
-        Vec3 side = nose.subtract(path.scale(nose.dot(path)));
-        if (side.lengthSqr() < 1.0E-8) {
-            if (angle < 1.0) {
-                return path;
-            }
-
-            // Straight behind: any way round will do.
-            side = Math.abs(path.y) < 0.9 ? path.cross(new Vec3(0.0, 1.0, 0.0)) : new Vec3(1.0, 0.0, 0.0);
-        }
-
-        return path.scale(Math.cos(turn)).add(side.normalize().scale(Math.sin(turn))).normalize();
     }
 
     /** Blocks per tick at full thrust. */

@@ -80,29 +80,26 @@ public final class LocalFlightController {
             // The sidestep of a roll lies on top of the flight: it leaves no speed behind.
             current = current.subtract(rollMoved);
             boolean boosted = boosting(player) && player.input.forwardImpulse >= 0.0F;
-            REGIME.update(true, current, player.getLookAngle(), boosted);
+            REGIME.update(true, current, player.getLookAngle(), boosted, brakeHeld);
             boolean ramming = player.hasEffect(ModEffects.BOOST_RUN.get());
             Vec3 next;
             boolean tooHigh = player.getY() > FlightModifiers.maxAltitude(player, suit.stats());
             braking = brakeHeld && REGIME.flying() && !tooHigh
-                && (braking || boosting(player) || current.length() > FlightModel.speed(player, caps) * FlightControl.EMERGENCY);
+                && (braking || boosting(player) || FlightModifiers.megaThruster(player) || current.length() > FlightModel.speed(player, caps) * FlightControl.EMERGENCY);
             stopped = brakeHeld && (stopped || braking);
             if (braking) {
                 thrust = 0.0;
                 next = FlightModel.brake(
                     current, FlightModel.boostSpeed(player, caps, stabilized(player)), FlightModel.agility(player, caps, stabilized(player)), Thrusters.of(caps).count()
                 );
-            } else if (boosted && !ramming && !tooHigh) {
+            } else if (!tooHigh && ramming && player.input.forwardImpulse >= 0.0F) {
                 thrust = 1.0;
-                next = FlightModel.boost(
-                    current, nose(player), FlightModel.boostSpeed(player, caps, stabilized(player)), FlightModel.agility(player, caps, stabilized(player))
-                );
-            } else if (REGIME.flying() && !ramming && !tooHigh) {
-                next = cruise(player, caps, current);
+                next = FlightModel.thrust(current, nose(player), thrust, false, FlightModel.Drive.ram(FlightModel.speed(player, caps)));
+            } else if (!tooHigh && (boosted || REGIME.flying())) {
+                next = push(player, caps, current, boosted);
             } else {
                 thrust = Math.max(0.0, player.input.forwardImpulse);
-                Vec3 target = targetVelocity(player, caps);
-                next = ramming ? target : step(player, current, target, suit.stats().acceleration());
+                next = step(player, current, targetVelocity(player, caps), suit.stats().acceleration());
             }
 
             rollMoved = rollStep();
@@ -122,22 +119,12 @@ public final class LocalFlightController {
         return REGIME.flying();
     }
 
-    private static Vec3 cruise(LocalPlayer player, SuitCapabilities caps, Vec3 current) {
-        boolean boosting = boosting(player);
-        Input input = player.input;
-        boolean brake = input.forwardImpulse < 0.0F;
-        boolean push = !brake && (boosting || input.forwardImpulse > 0.0F || FlightModifiers.cruise(player));
-        thrust = brake ? 0.0 : Mth.clamp(thrust + (push ? THROTTLE : -2.0 * THROTTLE), 0.0, 1.0);
-        Vec3 nose = nose(player);
-        double agility = FlightModel.agility(player, caps, stabilized(player));
-        double acceleration = caps.suit().stats().acceleration();
-        if (boosting) {
-            agility *= FlightTuning.BOOST_GRIP;
-            acceleration *= FlightTuning.BOOST_ACCELERATION;
-        }
-
-        double top = boosting ? FlightModel.boostSpeed(player, caps, stabilized(player)) : FlightModel.speed(player, caps);
-        return FlightModel.fly(current, nose, thrust, brake, top, acceleration, agility);
+    /** Flying: normal, in a boost or with the mega thruster. The boost gives all it has, the rest follows the key. */
+    private static Vec3 push(LocalPlayer player, SuitCapabilities caps, Vec3 current, boolean boosted) {
+        boolean brake = player.input.forwardImpulse < 0.0F;
+        boolean ahead = !brake && (player.input.forwardImpulse > 0.0F || FlightModifiers.cruise(player));
+        thrust = brake ? 0.0 : boosted ? 1.0 : Mth.clamp(thrust + (ahead ? THROTTLE : -2.0 * THROTTLE), 0.0, 1.0);
+        return FlightModel.thrust(current, nose(player), thrust, brake, FlightModel.drive(player, caps, boosted, stabilized(player)));
     }
 
     /** Where the thrust goes: along the sight, bent by the keys for up and down. */
@@ -154,11 +141,11 @@ public final class LocalFlightController {
 
     private static Vec3 step(LocalPlayer player, Vec3 current, Vec3 target, double acceleration) {
         if (!boosting(player)) {
-            return FlightModel.step(current, target, acceleration, FlightModifiers.grip(player));
+            return FlightModel.step(current, target, acceleration, 1.0);
         }
 
         double grip = stabilized(player) ? FlightTuning.BOOST_GRIP / Stabilizers.TIGHTER : FlightTuning.BOOST_GRIP;
-        return FlightModel.step(current, target, acceleration * FlightTuning.BOOST_ACCELERATION, grip * FlightModifiers.grip(player) / FlightTuning.BOOST_ACCELERATION);
+        return FlightModel.step(current, target, acceleration * FlightTuning.BOOST_ACCELERATION, grip / FlightTuning.BOOST_ACCELERATION);
     }
 
     /** The server says when a boost starts and ends; letting go of the key is felt at once. */

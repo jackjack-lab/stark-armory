@@ -753,7 +753,7 @@
   "ability.starkarmory.nano_hammer": "Martello di naniti",
   "ability.starkarmory.nano_hammer.desc": "I naniti formano un martello: un colpo a terra che investe tutti entro 3 blocchi.",
   "ability.starkarmory.nano_thruster": "Mega propulsore",
-  "ability.starkarmory.nano_thruster.desc": "Interruttore. In volo i piedi si fondono in un unico razzo: velocità massima, ma le virate diventano larghe.",
+  "ability.starkarmory.nano_thruster.desc": "Interruttore. In volo i piedi si fondono in un unico razzo: velocità massima, ma le virate sono più larghe che in boost. Premi indietro per la frenata d'emergenza: il razzo si ritira da solo.",
   "hud.starkarmory.no_arms": "Nessun braccio disponibile",
   "hud.starkarmory.arms_whole": "Le braccia sono integre",
   "hud.starkarmory.arm_replaced": "Braccio sostituito",

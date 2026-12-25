@@ -928,7 +928,6 @@ public final class AbilityTests {
                 TestSuits.use(player, "nano_thruster");
                 TestSuits.near(50, NaniteReserve.free(suit, chest), "thruster");
                 TestSuits.near(CommonConfig.MEGA_THRUSTER_SPEED.get(), FlightModifiers.speed(player) / speed[0], "speed");
-                check(FlightModifiers.grip(player) < 0.5, "no wider turns");
                 TestSuits.use(player, "nano_hammer");
                 TestSuits.near(35, NaniteReserve.free(suit, chest), "hammer");
             } else if (age == 25) {

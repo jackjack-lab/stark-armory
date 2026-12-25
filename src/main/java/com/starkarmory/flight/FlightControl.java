@@ -9,6 +9,9 @@ import com.starkarmory.network.BarrelRollPacket;
 import com.starkarmory.network.ModNetwork;
 import com.starkarmory.registry.ModSounds;
 import com.starkarmory.suit.SuitCapabilities;
+import com.starkarmory.ability.AbilityManager;
+import com.starkarmory.ability.ModAbilities;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -63,13 +66,17 @@ public final class FlightControl {
         this.boostHeld = held;
     }
 
-    /** Above the normal speed the brake key means an emergency: it ends in a hover, or when the key comes up. */
+    /** Above the normal speed, or with the mega thruster out, the brake key means an emergency: it ends in a hover, or when the key comes up. */
     private void tickBrake(ServerPlayer player, SuitCapabilities caps, boolean flying, double speed) {
         boolean able = this.brakeHeld && flying && caps.canFly();
         if (this.braking) {
             this.braking = able && speed * 20.0 >= CommonConfig.HOVER_BELOW.get();
-        } else if (able && this.regime.flying() && (this.boosting() || speed > FlightModel.speed(player, caps) * EMERGENCY)) {
+        } else if (able && this.regime.flying() && (this.boosting() || FlightModifiers.megaThruster(player) || speed > FlightModel.speed(player, caps) * EMERGENCY)) {
             this.braking = true;
+            if (FlightModifiers.megaThruster(player)) {
+                AbilityManager.switchOff(player, caps.suit(), player.getItemBySlot(EquipmentSlot.CHEST), ModAbilities.NANO_THRUSTER.get());
+            }
+
             caps.drain(player, Math.min(CommonConfig.BRAKE_COST.get(), caps.energy(player)));
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.EMERGENCY_BRAKE.get(), SoundSource.PLAYERS, 1.2F, 1.0F);
         }
@@ -133,7 +140,7 @@ public final class FlightControl {
         // Position packets overwrite the yaw of the tick before: it has to be kept here.
         this.turn = BodyLean.turning(this.turn, player.getYRot() - this.lastYaw, player.getXRot());
         this.lastYaw = player.getYRot();
-        this.regime.update(flying, velocity, player.getLookAngle(), this.boosting() && this.boostHeld);
+        this.regime.update(flying, velocity, player.getLookAngle(), this.boosting() && this.boostHeld, this.brakeHeld);
         if (!this.regime.flying()) {
             // Nobody hovers upside down, whatever the client says: there is just the time to come back upright.
             this.free = false;

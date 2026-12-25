@@ -118,7 +118,7 @@ public final class CommonConfig {
     public static final IntValue BOOST_TURN_HEAVY;
     public static final DoubleValue BOOST_SLIP_AGILE;
     public static final DoubleValue BOOST_SLIP_HEAVY;
-    public static final DoubleValue BOOST_COUNTER;
+    public static final DoubleValue THRUST_COUNTER;
     public static final DoubleValue HOVER_BELOW;
     public static final DoubleValue FLIGHT_ABOVE;
     public static final IntValue GLIDE_TICKS;
@@ -127,8 +127,8 @@ public final class CommonConfig {
     public static final IntValue BRAKE_TICKS_HEAVY;
     public static final DoubleValue BRAKE_MISSING;
     public static final IntValue BRAKE_COST;
-    public static final DoubleValue TURN_FORCE;
-    public static final DoubleValue TURN_LOSS;
+    public static final DoubleValue FLIGHT_SLIP_AGILE;
+    public static final DoubleValue FLIGHT_SLIP_HEAVY;
     public static final DoubleValue DIVE_PULL;
     public static final DoubleValue DIVE_SPEED;
     public static final DoubleValue STABILIZER_GRIP;
@@ -148,7 +148,8 @@ public final class CommonConfig {
     public static final IntValue NANO_HELMET_TICKS;
     public static final IntValue NANO_WEAPON_TICKS;
     public static final DoubleValue MEGA_THRUSTER_SPEED;
-    public static final DoubleValue MEGA_THRUSTER_GRIP;
+    public static final DoubleValue MEGA_THRUSTER_SLIP;
+    public static final IntValue MEGA_THRUSTER_TURN;
     public static final IntValue CONDUCTOR_CHARGE;
     public static final IntValue CONDUCTOR_TICKS;
     public static final DoubleValue CONDUCTOR_BONUS;
@@ -234,7 +235,8 @@ public final class CommonConfig {
         NANO_MELT_TICKS = b.comment("Ticks a nanotech suit takes to flow back into the reactor").defineInRange("meltTicks", 20, 6, 200);
         NANO_WEAPON_TICKS = b.comment("Ticks a nanotech weapon takes to grow out of the hand").defineInRange("weaponTicks", 7, 2, 40);
         MEGA_THRUSTER_SPEED = b.comment("Flight speed with the mega thruster (1 = as usual)").defineInRange("megaThrusterSpeed", 1.8, 1.0, 5.0);
-        MEGA_THRUSTER_GRIP = b.comment("How well the mega thruster turns (1 = as usual, lower = wider turns)").defineInRange("megaThrusterGrip", 0.35, 0.05, 1.0);
+        MEGA_THRUSTER_TURN = b.comment("Ticks a suit with the mega thruster takes to turn right round, back to nine tenths of the speed").defineInRange("megaThrusterTurn", 60, 4, 400);
+        MEGA_THRUSTER_SLIP = b.comment("Share of the sideways speed a suit with the mega thruster loses each tick").defineInRange("megaThrusterSlip", 0.09, 0.01, 1.0);
         CONDUCTOR_CHARGE = b.comment("FE the reactor gets from an absorbed lightning bolt").defineInRange("lightningCharge", 100000, 0, 100000000);
         CONDUCTOR_TICKS = b.comment("Ticks the extra damage after a bolt lasts").defineInRange("lightningBonusTicks", 200, 0, 12000);
         CONDUCTOR_BONUS = b.comment("Extra damage after a bolt (0.5 = +50%)").defineInRange("lightningBonus", 0.5, 0.0, 10.0);
@@ -252,7 +254,7 @@ public final class CommonConfig {
         BOOST_TURN_HEAVY = b.comment("The same for the heaviest suits").defineInRange("boostTurnHeavy", 50, 4, 400);
         BOOST_SLIP_AGILE = b.comment("Share of the sideways speed the quickest suits lose each tick in a boost").defineInRange("boostSlipAgile", 0.2, 0.01, 1.0);
         BOOST_SLIP_HEAVY = b.comment("The same for the heaviest suits").defineInRange("boostSlipHeavy", 0.12, 0.01, 1.0);
-        BOOST_COUNTER = b.comment("How much stronger the thrust is while a boosting suit still moves backwards").defineInRange("boostCounter", 3.0, 1.0, 20.0);
+        THRUST_COUNTER = b.comment("How much stronger the thrust is while a suit still moves against it, in any kind of flight").defineInRange("boostCounter", 3.0, 1.0, 20.0);
         HOVER_BELOW = b.comment("Blocks per second under which a flying suit goes back to hovering, upright").defineInRange("hoverBelow", 7.0, 1.0, 60.0);
         FLIGHT_ABOVE = b.comment("Forward speed, in blocks per second, over which a hovering suit starts to fly like a plane").defineInRange("flightAbove", 10.0, 1.0, 60.0);
         GLIDE_TICKS = b.comment("Ticks a suit without thrust glides from full speed to hovering").defineInRange("glideTicks", 60, 5, 1200);
@@ -261,8 +263,8 @@ public final class CommonConfig {
         BRAKE_TICKS_HEAVY = b.comment("The same for the heaviest suits").defineInRange("brakeTicksHeavy", 30, 2, 400);
         BRAKE_MISSING = b.comment("How much longer it takes for each of the four thrusters that is not mounted").defineInRange("brakeMissing", 0.25, 0.0, 5.0);
         BRAKE_COST = b.comment("FE used by an emergency brake").defineInRange("brakeCost", 1500, 0, 1000000);
-        TURN_FORCE = b.comment("How tight the turns are: higher is tighter").defineInRange("turnForce", 0.055, 0.005, 1.0);
-        TURN_LOSS = b.comment("Speed lost in tight turns").defineInRange("turnLoss", 0.25, 0.0, 2.0);
+        FLIGHT_SLIP_AGILE = b.comment("Share of the sideways speed the quickest suits lose each tick in normal flight: higher is tighter turns").defineInRange("flightSlipAgile", 0.12, 0.01, 1.0);
+        FLIGHT_SLIP_HEAVY = b.comment("The same for the heaviest suits").defineInRange("flightSlipHeavy", 0.08, 0.01, 1.0);
         DIVE_PULL = b.comment("Speed won each tick in a vertical dive and lost in a vertical climb, in blocks per tick").defineInRange("divePull", 0.015, 0.0, 0.2);
         DIVE_SPEED = b.comment("Most a dive can reach, against the full speed of the suit").defineInRange("diveSpeed", 1.35, 1.0, 3.0);
         STABILIZER_GRIP = b.comment("Grip in turns of the suits with stabilizers, outside a boost").defineInRange("stabilizerGrip", 1.25, 1.0, 5.0);
