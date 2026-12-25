@@ -42,7 +42,7 @@
             "# 3. Power",
             "- The {item:starkarmory:arc_reactor} makes energy and charges the suits. Put the {item:starkarmory:repair_station} and the {item:starkarmory:hall_of_armor} cases next to it.",
             "# 4. The new element",
-            "- After the Mk3, research the **new element**: every chestplate from the Mk6 on needs it, and it cures palladium poisoning. See {entry:materials/new_element|The New Element}.",
+            "- After the {suit:mark_3}, research the **new element**: every chestplate from the {suit:mark_6} on needs it, and it cures palladium poisoning. See {entry:materials/new_element|The New Element}.",
             "---",
             "# 5. Calling the suits",
             "- The {suit:mark_42} project fabricates the **subdermal implants**: register your suits and, called from the {entry:protocols/glasses|glasses}, they land on your body anywhere. See {entry:deploy/implant|Subdermal Implants}.",
@@ -178,7 +178,7 @@
             },
             "---",
             "You need it for the **arc reactor core** and to synthesise the new element.",
-            "Careful: the suits with a palladium reactor, Mk2 to Mk5, poison you over time. See {entry:energy/palladium|Palladium Poisoning}."
+            "Careful: the suits with a palladium reactor, {suit:mark_2} to {suit:mark_5}, poison you over time. See {entry:energy/palladium|Palladium Poisoning}."
           ]
         },
         {
@@ -190,7 +190,7 @@
             {
               "recipe": "starkarmory:gold_titanium_alloy"
             },
-            "Two alloy ingots make three **alloy plates**, the shell of almost every suit from the Mk3 on.",
+            "Two alloy ingots make three **alloy plates**, the shell of almost every suit from the {suit:mark_3} on.",
             {
               "recipe": "starkarmory:alloy_plate"
             }
@@ -231,7 +231,7 @@
             },
             "---",
             "# Arc reactor core",
-            "The palladium reactor: it goes into the chest of the Mk1 to Mk5 and into the Arc Reactor block.",
+            "The palladium reactor: it goes into the chest of the {suit:mark_1} to {suit:mark_5} and into the Arc Reactor block.",
             {
               "recipe": "starkarmory:arc_reactor_core"
             },
@@ -253,7 +253,7 @@
             },
             "---",
             "Once researched, the bench fabricates:",
-            "- the {item:starkarmory:new_element}, which goes into the chest of every suit from the Mk6 on;",
+            "- the {item:starkarmory:new_element}, which goes into the chest of every suit from the {suit:mark_6} on;",
             "- the {item:starkarmory:new_element_reactor}, which cures palladium poisoning for good. See {entry:energy/palladium|Palladium Poisoning}.",
             "Right-click a palladium {item:starkarmory:arc_reactor} with a new element: the reactor switches to the new element and makes four times as much."
           ]
@@ -278,7 +278,7 @@
             {
               "research": "mark_1"
             },
-            "The Mk1 is iron, cannot fly and has no night vision, but it has flamethrowers and leaps on rockets. Its chest needs an {item:starkarmory:arc_reactor_core}, so you already need some palladium."
+            "The {suit:mark_1} is iron, cannot fly and has no night vision, but it has flamethrowers and leaps on rockets. Its chest needs an {item:starkarmory:arc_reactor_core}, so you already need some palladium."
           ]
         },
         {
@@ -301,7 +301,7 @@
             "- A bench runs one research at a time, but you can build more than one.",
             "- Research is **yours**: it counts at every bench, but each player does their own.",
             "- The bench keeps working when you close it, as long as that part of the world stays loaded.",
-            "- Some projects fabricate other things too: the briefcase with the Mk5, the bracelets with the Mk7, the implants with the Mk42."
+            "- Some projects fabricate other things too: the briefcase with the {suit:mark_5}, the bracelets with the {suit:mark_7}, the implants with the {suit:mark_42}."
           ]
         },
         {
@@ -310,13 +310,13 @@
           "icon": "starkarmory:alloy_plate",
           "content": [
             "Each generation of suits asks for different materials:",
-            "- **Mk1**: iron and redstone; iron pieces.",
-            "- **Mk2**, the prototype: titanium, redstone and iron; titanium pieces.",
+            "- **{suit:mark_1}**: iron and redstone; iron pieces.",
+            "- **{suit:mark_2}**, the prototype: titanium, redstone and iron; titanium pieces.",
             "- **All the others**: gold-titanium alloy, HUD chips and redstone blocks, plus diamonds for the most famous; alloy plate pieces.",
             "- On top of that **mechs** need iron blocks, the **Legion** and modular suits an AI core, **nanotech** suits nanites, and the last of the line netherite and a nether star.",
             "---",
             "The pieces always use the same components: a HUD chip in the helmet, the reactor and repulsor nodes in the chestplate, servo motors in the leggings, thrusters in the boots of flying suits.",
-            "The chestplate's reactor is the {item:starkarmory:arc_reactor_core} for the Mk1 to Mk5, and the {item:starkarmory:new_element} for every other suit.",
+            "The chestplate's reactor is the {item:starkarmory:arc_reactor_core} for the {suit:mark_1} to {suit:mark_5}, and the {item:starkarmory:new_element} for every other suit.",
             "The research cards in the **Suits** chapter show the exact costs and times."
           ]
         },
@@ -335,7 +335,7 @@
             "---",
             "# Side branches",
             "- {suit:war_machine_mk1} → {suit:iron_patriot} → {suit:war_machine_mk2}",
-            "- {suit:mark_7} → {suit:mark_8}, and from the Mk8 the whole **Legion** up to the Mk41; the {suit:mark_38} needs the {suit:mark_24} instead.",
+            "- {suit:mark_7} → {suit:mark_8}, and from the {suit:mark_8} the whole **Legion** up to the {suit:mark_41}; the {suit:mark_38} needs the {suit:mark_24} instead.",
             "- {suit:mark_42} → {suit:mark_44}, {suit:extremis}, {suit:space_armor}",
             "- {suit:mark_44} → {suit:mark_48}, {suit:iron_monger}, {suit:thorbuster}",
             "- {suit:extremis} → {suit:bleeding_edge} → {suit:model_prime}",
@@ -488,7 +488,7 @@
             "---",
             "Crashing into a wall at high speed damages the helmet and chestplate.",
             "Hitting the ground hard, on the other hand, is a **superhero landing**: a shockwave that does not hurt you.",
-            "Nanotech suits repair themselves by eating the nanites in your inventory; the Extremis and the Superior repair themselves at the cost of your food."
+            "Nanotech suits repair themselves by eating the nanites in your inventory; the {suit:extremis} and the {suit:superior_iron_man} repair themselves at the cost of your food."
           ]
         },
         {
@@ -533,7 +533,7 @@
             "- Right-click with an empty hand: you put on the suit on display.",
             "- Sneaking, empty-handed, at an empty case: you store the suit you are wearing.",
             "- Sneaking, empty-handed, with a complete suit in the case: you **register** it (implants needed).",
-            "- Mechs (Mark XXXVIII, XLIV, XLVIII and Iron Monger) only fit the {item:starkarmory:mech_case}, 3x3x3 blocks big: it grows away from you and breaks as one.",
+            "- Mechs ({suit:mark_38}, {suit:mark_44}, {suit:mark_48} and {suit:iron_monger}) only fit the {item:starkarmory:mech_case}, 3x3x3 blocks big: it grows away from you and breaks as one.",
             {
               "recipe": "starkarmory:mech_case"
             },
@@ -635,10 +635,10 @@
             "- While slow you hover, always upright. Gain speed forward and you switch to **flight**: the suit stretches out and keeps its momentum.",
             "---",
             "**Boost**: hold {key:key.sprint} for three seconds. A ring closes around the crosshair, then off you go for as long as the key stays down. It is 2.2 to 3.5 times faster and uses a lot of energy.",
-            "The Mk7, Mk22, Mk30, Mk39, Mk40 and those from the Mk42 on have **stabilizers**: more speed, tighter turns and barrel rolls without waiting. On nanotech suits you can see them grow out of the back.",
+            "The {suit:mark_7}, {suit:mark_22}, {suit:mark_30}, {suit:mark_39}, {suit:mark_40} and those from the {suit:mark_42} on have **stabilizers**: more speed, tighter turns and barrel rolls without waiting. On nanotech suits you can see them grow out of the back.",
             "The {suit:mark_1} and the mechs do not fly.",
             "---",
-            "Some suits, like the Mk2 and those of the Legion, have a **maximum altitude**: above it the thrusters freeze and you sink slowly.",
+            "Some suits, like the {suit:mark_2} and those of the Legion, have a **maximum altitude**: above it the thrusters freeze and you sink slowly.",
             "Dive into the ground for a **superhero landing**: a shockwave hurts nearby hostiles and pushes the rest away.",
             "If you crash into a wall instead, the suit takes damage.",
             "How far the camera leans is set in `starkarmory-client.toml`, entry `cameraRoll`."
@@ -652,8 +652,8 @@
             "With the helmet closed, in first person, the visor shows altitude, speed, energy, piece integrity, a compass and the messages of {assistant}, your assistant.",
             "- {key:key.starkarmory.toggle_hud} hides or shows it.",
             "- {key:key.starkarmory.faceplate} opens the faceplate, which lifts forward and bares the face. With it open the visor is off. Nanotech suits pull back the whole helmet.",
-            "- From the Mk6 on, a closed suit is watertight. Underwater, opening the faceplate or losing a piece lets the water in and your air runs out; close it and the air comes back.",
-            "- {key:key.starkarmory.night_vision} turns on night vision; the Mk1 does not have it.",
+            "- From the {suit:mark_6} on, a closed suit is watertight. Underwater, opening the faceplate or losing a piece lets the water in and your air runs out; close it and the air comes back.",
+            "- {key:key.starkarmory.night_vision} turns on night vision; the {suit:mark_1} does not have it.",
             "---",
             "# Target lock",
             "The visor locks onto up to 6 hostile mobs in front of you by itself, in sight and within 48 blocks, and frames them with name, health and distance. Missiles go for them.",
@@ -687,7 +687,7 @@
           "title": "Mechs",
           "icon": "starkarmory:mark_44_helmet",
           "content": [
-            "The Hulkbusters, the Iron Monger and the Mk38 are **mechs**: too big to wear, they are ridden like a mount.",
+            "The {suit:mark_44}, the {suit:mark_48}, the {suit:iron_monger} and the {suit:mark_38} are **mechs**: too big to wear, they are ridden like a mount.",
             "- To climb in, put the four pieces on by hand, and they become the mech with you inside, or right-click one of your standing mechs.",
             "- Move with the movement keys; {key:key.jump} leaps, further if you hold it.",
             "- {key:key.starkarmory.repulsor}: heavy punch. {key:key.starkarmory.unibeam}: grab, then press again to throw. {key:key.starkarmory.missiles}: ground slam.",
@@ -713,7 +713,7 @@
               "recipe": "starkarmory:dressing_platform"
             },
             "The arms under the floor screw the suit onto you, from the boots to the helmet, in about three seconds, and take it off just as fast. You do not have to stand still: the arms follow you as long as you are on the platform.",
-            "The Mk1, Mk2, Mk3, Mk4, Mk6 and War Machine Mk1 go on and come off **only this way**. The others can use it if you like.",
+            "The {suit:mark_1}, {suit:mark_2}, {suit:mark_3}, {suit:mark_4}, {suit:mark_6} and {suit:war_machine_mk1} go on and come off **only this way**. The others can use it if you like.",
             "- It takes 3x3 blocks: dig a hole one block deep and put it in, level with the floor.",
             "- Right-click with the pieces in hand to load them, then step on.",
             "- To take a suit off, step onto an empty platform.",
@@ -727,7 +727,7 @@
             "**In a row**: up to five platforms in line become one machine that shares energy and suits. The arms slide on rails and follow you as you walk, both ways. On a row the suit goes on and comes off in a second and a half, even just walking across.",
             "- If you run they slow down, if you leave they draw back and go on when you return.",
             "- **Quick change**: choose another suit on the panel, the arms take off an old piece and fit the new one, one at a time.",
-            "- **Go to the platform**: from glasses, tablet or holographic table you send a suit to the platform you want; it goes down a hatch and waits for you. The Mk1 does not fly, and mechs and nanotech do not fit."
+            "- **Go to the platform**: from glasses, tablet or holographic table you send a suit to the platform you want; it goes down a hatch and waits for you. The {suit:mark_1} does not fly, and mechs and nanotech do not fit."
           ]
         },
         {
@@ -816,7 +816,7 @@
           "title": "Nanotech Suits",
           "icon": "starkarmory:nano_reactor_mark_50",
           "content": [
-            "The nanotech suits, that is the Mk50, Mk85 and Bleeding Edge, exist only as a **reactor**: it holds the suit, the nanites, the energy, the damage and the upgrades.",
+            "The nanotech suits, that is the {suit:mark_50}, {suit:mark_85} and {suit:bleeding_edge}, exist only as a **reactor**: it holds the suit, the nanites, the energy, the damage and the upgrades.",
             "- Hold right click with the reactor in your hand: it goes into your chest and the one you had returns to the inventory.",
             "- Tap {key:key.starkarmory.recall}: the nanites flow out and cover the body, starting from the chest. Tap it again: they flow back, even with no energy left.",
             "- Other armor you wear goes to the inventory first: with no room for it, the suit does not form.",
@@ -833,7 +833,7 @@
           "title": "Nanite shapes",
           "icon": "starkarmory:nanites",
           "content": [
-            "Mk50, Mk85 and Bleeding Edge build weapons and tools out of their nanites. Hold {key:key.starkarmory.nano_wheel}, point at a shape and let go: it is built at once. The middle shows how many nanites and how much energy it takes.",
+            "{suit:mark_50}, {suit:mark_85} and {suit:bleeding_edge} build weapons and tools out of their nanites. Hold {key:key.starkarmory.nano_wheel}, point at a shape and let go: it is built at once. The middle shows how many nanites and how much energy it takes.",
             "Shapes that stay out keep their nanites busy until you put them away. Blows use them up, and they grow back away from fights.",
             "- **Mega thruster**: a single rocket instead of your feet. Very fast, but it turns wider than a boost: about a second and a half for a right angle, three to go back. {key:key.back} is the emergency brake and folds it away.",
             "- **Energy shield**: absorbs 40 damage from the front and cracks before it breaks.",
@@ -848,17 +848,17 @@
           "title": "Briefcase and Bracelets",
           "icon": "starkarmory:recall_bracelets",
           "content": [
-            "# Briefcase (Mk5)",
+            "# Briefcase",
             "With the {suit:mark_5} project the bench fabricates the suit already folded into its {item:starkarmory:suitcase}.",
             "- Right-click on the ground or in the air: the briefcase opens and the suit climbs onto you.",
-            "- Wearing the Mk5, {key:key.starkarmory.leave_suit} folds it back into the briefcase, which goes into your inventory.",
+            "- Wearing the {suit:mark_5}, {key:key.starkarmory.leave_suit} folds it back into the briefcase, which goes into your inventory.",
             "No implants needed. While it is folded in the briefcase, though, it does not answer calls.",
             "---",
-            "# Recall bracelets (Mk7)",
+            "# Recall bracelets",
             "With the {suit:mark_7} project the bench fabricates the {item:starkarmory:recall_bracelets}. Keep them in your inventory:",
-            "- the registered Mk7, called from the glasses, catches you even without implants;",
-            "- if you fall more than 30 blocks without a suit, the Mk7 flies in and catches you mid-air.",
-            "With the bracelets in your inventory you can also **register** the Mk7 without implants, in the usual two ways (see {entry:deploy/register|Registering a Suit})."
+            "- the registered {suit:mark_7}, called from the glasses, catches you even without implants;",
+            "- if you fall more than 30 blocks without a suit, the {suit:mark_7} flies in and catches you mid-air.",
+            "With the bracelets in your inventory you can also **register** the {suit:mark_7} without implants, in the usual two ways (see {entry:deploy/register|Registering a Suit})."
           ]
         },
         {
@@ -975,7 +975,7 @@
           "icon": "minecraft:shield",
           "content": [
             "Some suits, left standing with {key:key.starkarmory.leave_suit}, **stand guard**: they fight off hostile mobs that come close, within 16 blocks.",
-            "Sentry mode belongs to the {suit:mark_7}, the whole Legion, the modular suits, the nanotech suits and the War Machines. Mechs stay put when you climb out: use the {entry:protocols/orders|orders} to have them fight.",
+            "Sentry mode belongs to the {suit:mark_7}, the whole Legion, the modular suits, the nanotech suits, the {suit:war_machine_mk1} and the {suit:war_machine_mk2}. Mechs stay put when you climb out: use the {entry:protocols/orders|orders} to have them fight.",
             "They use their own energy and can be broken. If destroyed they drop their pieces as scrap to repair, unless the server is set up otherwise.",
             "Right-click to step back in, or call them from the glasses."
           ]
@@ -1034,7 +1034,7 @@
           "title": "House Party Protocol",
           "icon": "starkarmory:mark_33_helmet",
           "content": [
-            "Deploys all the **Legion** suits (Mk8–Mk41) you have registered at once: they leave their cases or come down from the sky in formation and fight at your side.",
+            "Deploys all the **Legion** suits ({suit:mark_8}–{suit:mark_41}) you have registered at once: they leave their cases or come down from the sky in formation and fight at your side.",
             "# What it takes",
             "- a {item:starkarmory:jarvis_core} touching a Hall of Armor case, opened at least once;",
             "- at least **6** registered Legion suits (the server can change the number);",
@@ -1203,14 +1203,14 @@
           "icon": "minecraft:redstone_torch",
           "content": [
             "# The suit will not fly",
-            "You need all four pieces of the same suit and some energy in the chestplate. The Mk1 and the mechs cannot fly.",
+            "You need all four pieces of the same suit and some energy in the chestplate. The {suit:mark_1} and the mechs cannot fly.",
             "# The recall does nothing",
             "You need the implants and a registered suit that is in a case, standing on its own or folded into the reactor. In your inventory or a chest it is loose and will not answer.",
             "---",
             "# I cannot wear a piece",
             "It is damaged: repair it fully at the repair station.",
             "# The bench will not research",
-            "Check the materials in the grid, that the previous project is researched and that the bench is not already busy. The crude workbench only does the Mk1.",
+            "Check the materials in the grid, that the previous project is researched and that the bench is not already busy. The crude workbench only does the {suit:mark_1}.",
             "---",
             "# I am slow and losing health",
             "It is palladium poisoning: install the new element reactor.",
@@ -1225,7 +1225,7 @@
     "mark_1": "Rough iron welded in a hurry, with a flamethrower on each wrist. It cannot fly: it leaps on rockets, and its scrap rocket is loaded with the gunpowder you carry. Its front takes hits well; its back, far less.",
     "mark_2": "The first prototype that truly flies, all silvery titanium. It can cut its thrusters and drop onto the ground like a shell. Fly too high or through the cold, though, and ice shuts it down.",
     "mark_3": "Red and gold, in an alloy that no longer ices up. Its shoulder turrets pick out the hostiles by themselves and hit them all at once, never touching a bystander.",
-    "mark_4": "The Mk3 refined, with a filter that keeps out poison, hunger and nausea and slows the palladium down. Its thermal flares fill the sky and throw off anything fired at you.",
+    "mark_4": "The {suit:mark_3} refined, with a filter that keeps out poison, hunger and nausea and slows the palladium down. Its thermal flares fill the sky and throw off anything fired at you.",
     "mark_5": "A light suit that folds into a briefcase and opens anywhere. It tears weapons out of hands: bows, crossbows, even an enderman's block.",
     "mark_6": "The first suit with the new element in its chest, and the first fully sealed: with the faceplate shut you breathe underwater, like in nearly every suit after it. Its wrist laser cuts through a whole line of enemies.",
     "mark_7": "It follows you anywhere through the bracelets: fall too far and it flies in to catch you mid-air. Its signature is the micro-missile salvo shared out among every locked target.",
@@ -1264,21 +1264,21 @@
     "mark_40": "The fastest of the Legion. With its afterburner lit it breaks the sound barrier, and the mobs it flies past are thrown aside.",
     "mark_41": "Light and modular, it locks on in an instant. In battle it comes apart: gloves, arms and legs fly at the enemies and snap back into place.",
     "mark_42": "The first suit that flies to you piece by piece wherever you are, and that you can pilot from afar. Its rocket punch flies out, strikes and returns to the wrist.",
-    "mark_43": "The Mk42 perfected: it locks on almost instantly. Its armor-piercing missiles go straight through any protection.",
+    "mark_43": "The {suit:mark_42} perfected: it locks on almost instantly. Its armor-piercing missiles go straight through any protection.",
     "mark_44": "A colossal mech that comes down from the sky in a pod. Besides punching and grabbing, it can shut an enemy inside a cage of bars.",
     "mark_45": "The first with {assistant} in the helmet. Its threat scan makes every hostile nearby glow, even through walls.",
     "mark_46": "Made for duels: {assistant} studies whoever attacks you and after a few blows shows you how to beat them. It also carries a wrist shield.",
-    "mark_47": "It can be piloted from afar like the Mk42. Its welding drones rebuild blocks destroyed by explosions.",
-    "mark_48": "The second Hulkbuster: nimbler than the first, with a reactor array that recharges by itself. From its whole body it fires a 360° repulsor nova.",
+    "mark_47": "It can be piloted from afar like the {suit:mark_42}. Its welding drones rebuild blocks destroyed by explosions.",
+    "mark_48": "The little sister of the {suit:mark_44}: nimbler, with a reactor array that recharges by itself. From its whole body it fires a 360° repulsor nova.",
     "mark_49": "A rescue suit: rather than fight, it protects. Its dome heals allies and stops projectiles.",
     "mark_50": "It lives inside the reactor on your chest and forms from nanites in a moment. Its nanite blades cut deeper than any fist, with shield and cannon a tap away.",
     "mark_85": "The last nanotech suit and the toughest. Its gauntlet wipes out every hostile around in one stroke, but it leaves you spent.",
     "war_machine_mk1": "A heavy war suit: where others rely on repulsors, it opens fire with the shoulder minigun. Left alone, it stands guard.",
-    "iron_patriot": "War Machine repainted and refined: its shoulder pulse rifle fires few shots, but precise and heavy ones.",
-    "war_machine_mk2": "The latest War Machine: its shoulder cannon fires shells that burst on impact.",
+    "iron_patriot": "The {suit:war_machine_mk1} repainted and refined: its shoulder pulse rifle fires few shots, but precise and heavy ones.",
+    "war_machine_mk2": "The {suit:war_machine_mk1} brought up to date: its shoulder cannon fires shells that burst on impact.",
     "iron_monger": "A huge, brutal mech built to crush. Its ground slam shakes everything around it.",
     "extremis": "You do not put it on: it grows out of your body, fed by your food reserves. It repairs itself and can burn food to heal you at once.",
-    "bleeding_edge": "Extremis evolved: nanites that live in the reactor and turn into any weapon. Its signature is the nanite cannon.",
+    "bleeding_edge": "The {suit:extremis} evolved: nanites that live in the reactor and turn into any weapon. Its signature is the nanite cannon.",
     "model_prime": "A suit of swappable layers: standard, stealth, heavy or space, changed in an instant for whatever lies ahead.",
     "space_armor": "Built for space: full thrust in the End, endless oxygen, and if you fall into the void it brings you back to the ground. It can also switch off gravity for the enemies around it.",
     "stealth_armor": "Black and silent: its stealth field makes it almost invisible, day and night, even in a fight.",

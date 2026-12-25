@@ -42,7 +42,7 @@
             "# 3. Energia",
             "- Il {item:starkarmory:arc_reactor} produce energia e ricarica le armature. Mettigli accanto la {item:starkarmory:repair_station} e le teche della {item:starkarmory:hall_of_armor}.",
             "# 4. Il nuovo elemento",
-            "- Dopo la Mk3 ricerca il **nuovo elemento**: dalla Mk6 in poi ogni corazza lo richiede, e cura l'avvelenamento da palladio. Vedi {entry:materials/new_element|Il nuovo elemento}.",
+            "- Dopo la {suit:mark_3} ricerca il **nuovo elemento**: dalla {suit:mark_6} in poi ogni corazza lo richiede, e cura l'avvelenamento da palladio. Vedi {entry:materials/new_element|Il nuovo elemento}.",
             "---",
             "# 5. Chiamare le armature",
             "- Con il progetto della {suit:mark_42} fabbrichi gli **impianti sottocutanei**: registri le armature e, chiamate dagli {entry:protocols/glasses|occhiali}, ti arrivano addosso ovunque. Vedi {entry:deploy/implant|Impianti sottocutanei}.",
@@ -178,7 +178,7 @@
             },
             "---",
             "Ti serve per il **nucleo del reattore Arc** e per sintetizzare il nuovo elemento.",
-            "Attenzione: le armature con il reattore al palladio, dalla Mk2 alla Mk5, a lungo andare ti avvelenano. Vedi {entry:energy/palladium|Avvelenamento da palladio}."
+            "Attenzione: le armature con il reattore al palladio, dalla {suit:mark_2} all'{suit:mark_5}, a lungo andare ti avvelenano. Vedi {entry:energy/palladium|Avvelenamento da palladio}."
           ]
         },
         {
@@ -190,7 +190,7 @@
             {
               "recipe": "starkarmory:gold_titanium_alloy"
             },
-            "Due lingotti di lega fanno tre **piastre in lega**, il guscio di quasi tutte le armature dalla Mk3 in poi.",
+            "Due lingotti di lega fanno tre **piastre in lega**, il guscio di quasi tutte le armature dalla {suit:mark_3} in poi.",
             {
               "recipe": "starkarmory:alloy_plate"
             }
@@ -231,7 +231,7 @@
             },
             "---",
             "# Nucleo del reattore Arc",
-            "Il reattore al palladio: va nel petto delle armature dalla Mk1 alla Mk5 e nel blocco del reattore Arc.",
+            "Il reattore al palladio: va nel petto delle armature dalla {suit:mark_1} all'{suit:mark_5} e nel blocco del reattore Arc.",
             {
               "recipe": "starkarmory:arc_reactor_core"
             },
@@ -253,7 +253,7 @@
             },
             "---",
             "Una volta ricercato, il banco fabbrica:",
-            "- il {item:starkarmory:new_element}, che va nel petto di ogni armatura dalla Mk6 in poi;",
+            "- il {item:starkarmory:new_element}, che va nel petto di ogni armatura dalla {suit:mark_6} in poi;",
             "- il {item:starkarmory:new_element_reactor}, che cura per sempre l'avvelenamento da palladio. Vedi {entry:energy/palladium|Avvelenamento da palladio}.",
             "Clic destro con un nuovo elemento su un {item:starkarmory:arc_reactor} al palladio: il reattore passa al nuovo elemento e produce quattro volte tanto."
           ]
@@ -278,7 +278,7 @@
             {
               "research": "mark_1"
             },
-            "La Mk1 è di ferro, non vola e non ha la visione notturna, ma ha i lanciafiamme e salta a razzo. Il suo petto richiede un {item:starkarmory:arc_reactor_core}: ti serve già un po' di palladio."
+            "La {suit:mark_1} è di ferro, non vola e non ha la visione notturna, ma ha i lanciafiamme e salta a razzo. Il suo petto richiede un {item:starkarmory:arc_reactor_core}: ti serve già un po' di palladio."
           ]
         },
         {
@@ -301,7 +301,7 @@
             "- Un banco fa una ricerca alla volta, ma puoi costruirne più di uno.",
             "- Le ricerche sono **tue**: valgono su ogni banco, ma ogni giocatore fa le sue.",
             "- Il banco lavora anche se lo chiudi, finché quella zona del mondo resta caricata.",
-            "- Alcuni progetti fabbricano anche altro: la valigetta con la Mk5, i bracciali con la Mk7, gli impianti con la Mk42."
+            "- Alcuni progetti fabbricano anche altro: la valigetta con l'{suit:mark_5}, i bracciali con l'{suit:mark_7}, gli impianti con la {suit:mark_42}."
           ]
         },
         {
@@ -310,13 +310,13 @@
           "icon": "starkarmory:alloy_plate",
           "content": [
             "Ogni generazione di armature chiede materiali diversi:",
-            "- **Mk1**: ferro e redstone; pezzi in ferro.",
-            "- **Mk2**, il prototipo: titanio, redstone e ferro; pezzi in titanio.",
+            "- **{suit:mark_1}**: ferro e redstone; pezzi in ferro.",
+            "- **{suit:mark_2}**, il prototipo: titanio, redstone e ferro; pezzi in titanio.",
             "- **Tutte le altre**: lega oro-titanio, chip HUD e blocchi di redstone, più diamanti per le più famose; pezzi in piastre in lega.",
             "- In più i **mech** chiedono blocchi di ferro, la **Legione** e le componibili un nucleo IA, le **nanotech** i naniti, le ultime della serie netherite e una stella del Nether.",
             "---",
             "I pezzi usano sempre gli stessi componenti: chip HUD nel casco, reattore e nodi repulsore nella corazza, servomotori nei gambali, propulsori negli stivali di chi vola.",
-            "Il reattore della corazza è il {item:starkarmory:arc_reactor_core} dalla Mk1 alla Mk5, il {item:starkarmory:new_element} per tutte le altre.",
+            "Il reattore della corazza è il {item:starkarmory:arc_reactor_core} dalla {suit:mark_1} all'{suit:mark_5}, il {item:starkarmory:new_element} per tutte le altre.",
             "Le schede di ricerca nel capitolo **Armature** mostrano costi e tempi esatti."
           ]
         },
@@ -335,7 +335,7 @@
             "---",
             "# Rami laterali",
             "- {suit:war_machine_mk1} → {suit:iron_patriot} → {suit:war_machine_mk2}",
-            "- {suit:mark_7} → {suit:mark_8}, e dalla Mk8 tutta la **Legione** fino alla Mk41; la {suit:mark_38} chiede invece la {suit:mark_24}.",
+            "- {suit:mark_7} → {suit:mark_8}, e dalla {suit:mark_8} tutta la **Legione** fino alla {suit:mark_41}; la {suit:mark_38} chiede invece la {suit:mark_24}.",
             "- {suit:mark_42} → {suit:mark_44}, {suit:extremis}, {suit:space_armor}",
             "- {suit:mark_44} → {suit:mark_48}, {suit:iron_monger}, {suit:thorbuster}",
             "- {suit:extremis} → {suit:bleeding_edge} → {suit:model_prime}",
@@ -488,7 +488,7 @@
             "---",
             "Schiantarsi contro un muro ad alta velocità danneggia casco e corazza.",
             "Toccare terra forte, invece, è un **atterraggio da supereroe**: un'onda d'urto che non ti fa male.",
-            "Le armature nanotech si riparano da sole mangiando i naniti che porti nell'inventario; l'Extremis e la Superior si riparano consumando la tua fame."
+            "Le armature nanotech si riparano da sole mangiando i naniti che porti nell'inventario; la {suit:extremis} e la {suit:superior_iron_man} si riparano consumando la tua fame."
           ]
         },
         {
@@ -511,7 +511,7 @@
           "title": "Avvelenamento da palladio",
           "icon": "starkarmory:new_element_reactor",
           "content": [
-            "Le armature dalla {suit:mark_2} alla {suit:mark_5} hanno un reattore al palladio. Portarne la corazza a lungo ti avvelena:",
+            "Le armature dalla {suit:mark_2} all'{suit:mark_5} hanno un reattore al palladio. Portarne la corazza a lungo ti avvelena:",
             "- dopo circa mezz'ora d'uso arriva la lentezza;",
             "- dopo circa un'ora l'avvelenamento comincia a farti danni.",
             "L'avvelenamento **resta** anche se ti togli l'armatura. Il visore ti avvisa quando la tossicità sale.",
@@ -533,7 +533,7 @@
             "- Clic destro a mano vuota: indossi l'armatura esposta.",
             "- Accovacciato, a mano vuota, con la teca vuota: ci riponi l'armatura che indossi.",
             "- Accovacciato, a mano vuota, con un'armatura completa in teca: la **registri** (servono gli impianti).",
-            "- I mech (Mark XXXVIII, XLIV, XLVIII e Iron Monger) stanno solo nella {item:starkarmory:mech_case}, grande 3x3x3 blocchi: cresce davanti a te e si rompe tutta insieme.",
+            "- I mech ({suit:mark_38}, {suit:mark_44}, {suit:mark_48} e {suit:iron_monger}) stanno solo nella {item:starkarmory:mech_case}, grande 3x3x3 blocchi: cresce davanti a te e si rompe tutta insieme.",
             {
               "recipe": "starkarmory:mech_case"
             },
@@ -635,10 +635,10 @@
             "- Da lento resti sospeso e sempre dritto. Prendendo velocità in avanti passi al **volo**: la tuta si distende e hai inerzia.",
             "---",
             "**Boost**: tieni premuto {key:key.sprint} per tre secondi. Un anello si chiude attorno al mirino, poi parti e resti in boost finché tieni il tasto. È da 2,2 a 3,5 volte più veloce e consuma molto.",
-            "La Mk7, la Mk22, la Mk30, la Mk39, la Mk40 e quelle dalla Mk42 in su hanno gli **stabilizzatori**: più velocità, virate più strette e giri completi senza attesa. Su quelle di nanotecnologia si vedono: crescono dalla schiena.",
+            "L'{suit:mark_7}, la {suit:mark_22}, la {suit:mark_30}, la {suit:mark_39}, la {suit:mark_40} e quelle dalla {suit:mark_42} in su hanno gli **stabilizzatori**: più velocità, virate più strette e giri completi senza attesa. Su quelle di nanotecnologia si vedono: crescono dalla schiena.",
             "La {suit:mark_1} e i mech non volano.",
             "---",
-            "Alcune armature, come la Mk2 e quelle della Legione, hanno una **quota massima**: sopra, i propulsori ghiacciano e scendi lentamente.",
+            "Alcune armature, come la {suit:mark_2} e quelle della Legione, hanno una **quota massima**: sopra, i propulsori ghiacciano e scendi lentamente.",
             "Se ti lanci in picchiata contro il terreno fai un **atterraggio da supereroe**: un'onda d'urto ferisce gli ostili vicini e spinge via il resto.",
             "Se invece ti schianti contro un muro, la tuta si danneggia.",
             "Quanto si inclina la camera si regola in `starkarmory-client.toml`, voce `cameraRoll`."
@@ -652,8 +652,8 @@
             "Con il casco chiuso, in prima persona, il visore mostra quota, velocità, energia, integrità dei pezzi, bussola e i messaggi di {assistant}, il tuo assistente.",
             "- {key:key.starkarmory.toggle_hud} lo nasconde o lo mostra.",
             "- {key:key.starkarmory.faceplate} apre la visiera, che si alza in avanti e scopre il viso. A visiera aperta il visore è spento. Le nanotech ritirano tutto il casco.",
-            "- Dalla Mk6 in poi la tuta chiusa è stagna. Sott'acqua, se apri la visiera o perdi un pezzo, l'acqua entra e l'aria cala; se la richiudi, l'aria torna.",
-            "- {key:key.starkarmory.night_vision} accende la visione notturna; la Mk1 non ce l'ha.",
+            "- Dalla {suit:mark_6} in poi la tuta chiusa è stagna. Sott'acqua, se apri la visiera o perdi un pezzo, l'acqua entra e l'aria cala; se la richiudi, l'aria torna.",
+            "- {key:key.starkarmory.night_vision} accende la visione notturna; la {suit:mark_1} non ce l'ha.",
             "---",
             "# Aggancio dei bersagli",
             "Il visore aggancia da solo fino a 6 mob ostili davanti a te, in vista ed entro 48 blocchi, e li incornicia con nome, salute e distanza. I missili vanno su di loro.",
@@ -687,7 +687,7 @@
           "title": "Mech",
           "icon": "starkarmory:mark_44_helmet",
           "content": [
-            "Le Hulkbuster, l'Iron Monger e la Mk38 sono **mech**: troppo grandi per indossarli, si guidano come una cavalcatura.",
+            "La {suit:mark_44}, la {suit:mark_48}, la {suit:iron_monger} e la {suit:mark_38} sono **mech**: troppo grandi per indossarli, si guidano come una cavalcatura.",
             "- Per salire indossa a mano i quattro pezzi, che diventano il mech con te dentro, oppure fai clic destro su un tuo mech in piedi.",
             "- Ti muovi con i tasti di movimento; {key:key.jump} fa un balzo, più lungo se lo tieni premuto.",
             "- {key:key.starkarmory.repulsor}: pugno pesante. {key:key.starkarmory.unibeam}: afferra, poi premi di nuovo per lanciare. {key:key.starkarmory.missiles}: colpo a terra.",
@@ -713,7 +713,7 @@
               "recipe": "starkarmory:dressing_platform"
             },
             "I bracci sotto il pavimento ti avvitano addosso l'armatura, dagli stivali al casco, in circa tre secondi, e te la tolgono altrettanto in fretta. Non devi stare fermo: i bracci ti seguono finché resti sulla piattaforma.",
-            "La Mk1, la Mk2, la Mk3, la Mk4, la Mk6 e la War Machine Mk1 si mettono e si tolgono **solo così**. Le altre possono usarla se vuoi.",
+            "La {suit:mark_1}, la {suit:mark_2}, la {suit:mark_3}, la {suit:mark_4}, la {suit:mark_6} e la {suit:war_machine_mk1} si mettono e si tolgono **solo così**. Le altre possono usarla se vuoi.",
             "- Occupa 3x3 blocchi: scava una buca profonda uno e posala dentro, resta a filo del pavimento.",
             "- Clic destro con i pezzi in mano per caricarli, poi sali.",
             "- Per smontare l'armatura sali su una piattaforma vuota.",
@@ -727,7 +727,7 @@
             "**In fila**: fino a cinque piattaforme in linea diventano una sola macchina, con energia e armature in comune. I bracci corrono sui binari e ti seguono mentre cammini, in un senso e nell'altro. Su una fila l'armatura si mette e si toglie in un secondo e mezzo, anche solo passandoci sopra.",
             "- Se corri rallentano, se esci si ritirano e riprendono quando torni.",
             "- **Cambio al volo**: scegli un'altra armatura dal pannello, i bracci tolgono un pezzo vecchio e montano il nuovo, uno alla volta.",
-            "- **Vai alla piattaforma**: da occhiali, tablet o tavolo olografico mandi un'armatura alla piattaforma che vuoi; scende da un portello e ti aspetta pronta. La Mk1 non vola, mech e nanotecnologia non ci vanno."
+            "- **Vai alla piattaforma**: da occhiali, tablet o tavolo olografico mandi un'armatura alla piattaforma che vuoi; scende da un portello e ti aspetta pronta. La {suit:mark_1} non vola, mech e nanotecnologia non ci vanno."
           ]
         },
         {
@@ -816,7 +816,7 @@
           "title": "Armature nanotech",
           "icon": "starkarmory:nano_reactor_mark_50",
           "content": [
-            "Le armature nanotech, cioè Mk50, Mk85 e Bleeding Edge, esistono solo come **reattore**: dentro ci sono l'armatura, i naniti, l'energia, i danni e i potenziamenti.",
+            "Le armature nanotech, cioè {suit:mark_50}, {suit:mark_85} e {suit:bleeding_edge}, esistono solo come **reattore**: dentro ci sono l'armatura, i naniti, l'energia, i danni e i potenziamenti.",
             "- Tieni premuto il tasto destro con il reattore in mano: si installa nel petto e quello che avevi torna nell'inventario.",
             "- Tocca {key:key.starkarmory.recall}: i naniti escono e ricoprono il corpo partendo dal petto. Toccalo ancora: rientrano, anche a energia zero.",
             "- Un'altra armatura indossata va prima nell'inventario: se non c'è posto, la formazione non parte.",
@@ -833,7 +833,7 @@
           "title": "Forme dei naniti",
           "icon": "starkarmory:nanites",
           "content": [
-            "Mk50, Mk85 e Bleeding Edge costruiscono armi e attrezzi con i loro naniti. Tieni {key:key.starkarmory.nano_wheel}, punta una forma e lascia: si costruisce subito. Al centro leggi quanti naniti e quanta energia chiede.",
+            "{suit:mark_50}, {suit:mark_85} e {suit:bleeding_edge} costruiscono armi e attrezzi con i loro naniti. Tieni {key:key.starkarmory.nano_wheel}, punta una forma e lascia: si costruisce subito. Al centro leggi quanti naniti e quanta energia chiede.",
             "Le forme che restano fuori tengono occupati i naniti finché non le ritiri. I colpi li consumano, e ricrescono lontano dai combattimenti.",
             "- **Mega propulsore**: un solo razzo al posto dei piedi. Velocissimo, ma vira più largo del boost: circa un secondo e mezzo per una curva ad angolo retto, tre per tornare indietro. {key:key.back} frena d'emergenza e lo ritira.",
             "- **Scudo di energia**: assorbe 40 danni da davanti e si incrina prima di cedere.",
@@ -848,17 +848,17 @@
           "title": "Valigetta e bracciali",
           "icon": "starkarmory:recall_bracelets",
           "content": [
-            "# Valigetta (Mk5)",
-            "Con il progetto della {suit:mark_5} il banco fabbrica l'armatura già piegata nella sua {item:starkarmory:suitcase}.",
+            "# Valigetta",
+            "Con il progetto dell'{suit:mark_5} il banco fabbrica l'armatura già piegata nella sua {item:starkarmory:suitcase}.",
             "- Clic destro a terra o in aria: la valigetta si apre e l'armatura ti sale addosso.",
-            "- Con la Mk5 addosso, {key:key.starkarmory.leave_suit} la richiude nella valigetta, che torna nell'inventario.",
+            "- Con l'{suit:mark_5} addosso, {key:key.starkarmory.leave_suit} la richiude nella valigetta, che torna nell'inventario.",
             "Non servono impianti. Finché è chiusa in valigetta, però, non risponde alle chiamate.",
             "---",
-            "# Bracciali di richiamo (Mk7)",
-            "Con il progetto della {suit:mark_7} il banco fabbrica i {item:starkarmory:recall_bracelets}. Tienili nell'inventario:",
-            "- la Mk7 registrata, chiamata dagli occhiali, ti si aggancia addosso anche senza impianti;",
-            "- se cadi per più di 30 blocchi senza armatura, la Mk7 vola a prenderti al volo.",
-            "Con i bracciali nell'inventario puoi anche **registrare** la Mk7 senza impianti, nei due modi soliti (vedi {entry:deploy/register|Registrare un'armatura})."
+            "# Bracciali di richiamo",
+            "Con il progetto dell'{suit:mark_7} il banco fabbrica i {item:starkarmory:recall_bracelets}. Tienili nell'inventario:",
+            "- l'{suit:mark_7} registrata, chiamata dagli occhiali, ti si aggancia addosso anche senza impianti;",
+            "- se cadi per più di 30 blocchi senza armatura, l'{suit:mark_7} vola a prenderti al volo.",
+            "Con i bracciali nell'inventario puoi anche **registrare** l'{suit:mark_7} senza impianti, nei due modi soliti (vedi {entry:deploy/register|Registrare un'armatura})."
           ]
         },
         {
@@ -975,7 +975,7 @@
           "icon": "minecraft:shield",
           "content": [
             "Alcune armature, lasciate in piedi con {key:key.starkarmory.leave_suit}, **fanno la guardia**: combattono da sole i mob ostili che si avvicinano, entro 16 blocchi.",
-            "Hanno la modalità sentinella la {suit:mark_7}, tutta la Legione, le componibili, le nanotech e le War Machine. I mech, quando scendi, restano fermi: per farli combattere usa gli {entry:protocols/orders|ordini}.",
+            "Hanno la modalità sentinella l'{suit:mark_7}, tutta la Legione, le componibili, le nanotech, la {suit:war_machine_mk1} e l'{suit:war_machine_mk2}. I mech, quando scendi, restano fermi: per farli combattere usa gli {entry:protocols/orders|ordini}.",
             "Consumano la loro energia e si possono rompere. Se vengono distrutte lasciano i pezzi a terra come rottami da riparare, se il server non è impostato diversamente.",
             "Clic destro per rientrarci, oppure chiamale dagli occhiali."
           ]
@@ -1011,7 +1011,7 @@
           "title": "Pilotaggio remoto",
           "icon": "minecraft:ender_eye",
           "content": [
-            "La {suit:mark_42} e la {suit:mark_47} si possono pilotare a distanza: guardi dai loro occhi e le guidi, mentre il tuo corpo resta dov'è.",
+            "La {suit:mark_42} e l'{suit:mark_47} si possono pilotare a distanza: guardi dai loro occhi e le guidi, mentre il tuo corpo resta dov'è.",
             "- Lasciala in piedi da qualche parte, poi, con gli occhiali accesi, sceglila nel menu (di solito è in **Altrove**) e apri **Pilota a distanza**.",
             "- Ti muovi con i tasti di movimento, {key:key.jump} e {key:key.sneak} per salire e scendere, attacco per sparare.",
             "- {key:key.starkarmory.leave_suit} ti riporta nel tuo corpo; l'armatura resta di guardia.",
@@ -1034,7 +1034,7 @@
           "title": "Protocollo House Party",
           "icon": "starkarmory:mark_33_helmet",
           "content": [
-            "Schiera tutte insieme le armature della **Legione** (Mk8–Mk41) che hai registrato: escono dalle teche o scendono dal cielo in formazione e combattono al tuo fianco.",
+            "Schiera tutte insieme le armature della **Legione** ({suit:mark_8}–{suit:mark_41}) che hai registrato: escono dalle teche o scendono dal cielo in formazione e combattono al tuo fianco.",
             "# Cosa serve",
             "- un {item:starkarmory:jarvis_core} a contatto con una teca della Hall of Armor, aperto almeno una volta;",
             "- almeno **6** armature della Legione registrate (il server può cambiare il numero);",
@@ -1203,14 +1203,14 @@
           "icon": "minecraft:redstone_torch",
           "content": [
             "# L'armatura non vola",
-            "Servono tutti e quattro i pezzi della stessa armatura e un po' di energia nella corazza. La Mk1 e i mech non volano.",
+            "Servono tutti e quattro i pezzi della stessa armatura e un po' di energia nella corazza. La {suit:mark_1} e i mech non volano.",
             "# Il richiamo non fa niente",
             "Servono gli impianti e un'armatura registrata che sia in una teca, in piedi da sola o riposta nel reattore. Se è nell'inventario o in una cassa è sparsa e non risponde.",
             "---",
             "# Non riesco a indossare un pezzo",
             "È danneggiato: riparalo del tutto alla stazione di riparazione.",
             "# Il banco non ricerca",
-            "Controlla i materiali nella griglia, che il progetto precedente sia ricercato e che il banco non stia già lavorando. Il banco di fortuna fa solo la Mk1.",
+            "Controlla i materiali nella griglia, che il progetto precedente sia ricercato e che il banco non stia già lavorando. Il banco di fortuna fa solo la {suit:mark_1}.",
             "---",
             "# Sono lento e perdo vita",
             "È l'avvelenamento da palladio: installa il reattore a nuovo elemento.",
@@ -1225,7 +1225,7 @@
     "mark_1": "Ferro grezzo saldato in fretta, con un lanciafiamme su ogni polso. Non vola: salta a razzo, e il suo razzo artigianale va caricato con la polvere da sparo che porti con te. Davanti regge bene i colpi, alle spalle molto meno.",
     "mark_2": "Il primo prototipo che vola davvero, tutto titanio argentato. Può spegnere i propulsori e piombare a terra come un proiettile. Ma se vola troppo in alto o nel freddo, il ghiaccio lo ferma.",
     "mark_3": "Rosso e oro, in una lega che non ghiaccia più. Le torrette sulle spalle scelgono da sole i bersagli ostili e li colpiscono tutti insieme, senza mai sfiorare chi non c'entra.",
-    "mark_4": "La Mk3 rifinita, con un filtro che tiene fuori veleno, fame e nausea e rallenta il palladio. I suoi flare termici riempiono il cielo e deviano tutto quello che ti sparano contro.",
+    "mark_4": "La {suit:mark_3} rifinita, con un filtro che tiene fuori veleno, fame e nausea e rallenta il palladio. I suoi flare termici riempiono il cielo e deviano tutto quello che ti sparano contro.",
     "mark_5": "Un'armatura leggera che sta in una valigetta e si apre ovunque. Strappa le armi di mano: archi, balestre, persino il blocco di un enderman.",
     "mark_6": "La prima armatura con il nuovo elemento nel petto, e la prima a tenuta stagna: a visiera chiusa respiri sott'acqua, come in quasi tutte quelle venute dopo. Il laser dal polso taglia un'intera fila di nemici.",
     "mark_7": "Ti segue ovunque grazie ai bracciali: se cadi da troppo in alto, vola a prenderti al volo. La sua firma è la salva di micro-missili divisa tra tutti i bersagli agganciati.",
@@ -1264,21 +1264,21 @@
     "mark_40": "La più veloce della Legione. Col postbruciatore acceso rompe il muro del suono, e i mob che sfiora vengono sbalzati via.",
     "mark_41": "Leggera e componibile, si aggancia in un istante. In battaglia si scompone: guanti, braccia e gambe volano contro i nemici e tornano al loro posto.",
     "mark_42": "La prima armatura che arriva pezzo per pezzo ovunque tu sia, e che puoi pilotare a distanza. Il suo pugno-razzo vola, colpisce e torna al polso.",
-    "mark_43": "La Mk42 perfezionata: si aggancia quasi all'istante. I suoi missili anticorazza passano attraverso qualunque protezione.",
+    "mark_43": "La {suit:mark_42} perfezionata: si aggancia quasi all'istante. I suoi missili anticorazza passano attraverso qualunque protezione.",
     "mark_44": "Un mech colossale che scende dal cielo in una capsula. Oltre a pugni e prese, sa chiudere un nemico in una gabbia di sbarre.",
     "mark_45": "La prima con {assistant} nel casco. La scansione delle minacce fa brillare ogni ostile nei dintorni, anche dietro i muri.",
     "mark_46": "Pensata per i duelli: {assistant} studia chi ti attacca e dopo pochi colpi ti mostra come batterlo. Ha anche uno scudo da polso.",
-    "mark_47": "Si pilota a distanza come la Mk42. I suoi droni saldatori ricostruiscono i blocchi distrutti dalle esplosioni.",
-    "mark_48": "La seconda Hulkbuster: più agile della prima, con reattori multipli che si ricaricano da soli. Da tutto il corpo spara una nova di repulsori a 360°.",
+    "mark_47": "Si pilota a distanza come la {suit:mark_42}. I suoi droni saldatori ricostruiscono i blocchi distrutti dalle esplosioni.",
+    "mark_48": "La sorella minore della {suit:mark_44}: più agile, con reattori multipli che si ricaricano da soli. Da tutto il corpo spara una nova di repulsori a 360°.",
     "mark_49": "Un'armatura da soccorso: invece di combattere protegge. La sua cupola cura gli alleati e ferma i proiettili.",
     "mark_50": "Vive dentro il reattore sul petto e si forma dai naniti in un attimo. Le lame di naniti tagliano più di qualunque pugno, e scudo e cannone sono a un tocco di distanza.",
     "mark_85": "L'ultima armatura nanotech, la più resistente. Il suo guanto cancella in un colpo ogni ostile intorno, ma ti lascia stremato.",
     "war_machine_mk1": "Un'armatura da guerra pesante: dove le altre usano i repulsori, lei apre il fuoco con la minigun sulla spalla. Lasciata sola, fa la guardia.",
-    "iron_patriot": "La War Machine ridipinta e affinata: il fucile a impulsi sulla spalla spara pochi colpi, ma precisi e pesanti.",
-    "war_machine_mk2": "La War Machine più recente: il cannone sulla spalla spara colpi che esplodono all'impatto.",
+    "iron_patriot": "La {suit:war_machine_mk1} ridipinta e affinata: il fucile a impulsi sulla spalla spara pochi colpi, ma precisi e pesanti.",
+    "war_machine_mk2": "La {suit:war_machine_mk1} rimodernata: il cannone sulla spalla spara colpi che esplodono all'impatto.",
     "iron_monger": "Un mech enorme e brutale, costruito per schiacciare. Il suo schianto a terra fa tremare tutto intorno.",
     "extremis": "Non si indossa: cresce dal tuo corpo, nutrita dalle tue riserve di cibo. Si ripara da sola e può bruciare il cibo per guarirti all'istante.",
-    "bleeding_edge": "L'evoluzione dell'Extremis: naniti che vivono nel reattore e diventano qualunque arma. La sua firma è il cannone di naniti.",
+    "bleeding_edge": "L'evoluzione della {suit:extremis}: naniti che vivono nel reattore e diventano qualunque arma. La sua firma è il cannone di naniti.",
     "model_prime": "Un'armatura a strati intercambiabili: standard, stealth, pesante o spaziale, cambiati in un istante a seconda di cosa ti aspetta.",
     "space_armor": "Costruita per lo spazio: piena spinta nell'End, ossigeno infinito, e se cadi nel vuoto ti riporta a terra. Sa anche togliere la gravità ai nemici intorno.",
     "stealth_armor": "Nera e silenziosa: il campo stealth la rende quasi invisibile, giorno e notte, anche mentre combatte.",

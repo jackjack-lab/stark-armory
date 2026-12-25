@@ -125,6 +125,41 @@ public final class ChatTests {
         }
     }
 
+    /** Only the name of the design is shown, in both languages; whoever says "mark 42" or "bleeding edge" is still understood. */
+    @GameTest(template = "empty")
+    public static void suitsAreShownByTheirOwnName(GameTestHelper helper) {
+        List<String> wrong = new java.util.ArrayList<>();
+        for (String language : new String[]{"it_it", "en_us"}) {
+            com.google.gson.JsonObject texts;
+            try (var in = new java.io.InputStreamReader(ChatTests.class.getResourceAsStream("/assets/starkarmory/lang/" + language + ".json"), java.nio.charset.StandardCharsets.UTF_8)) {
+                texts = com.google.gson.JsonParser.parseReader(in).getAsJsonObject();
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException(e);
+            }
+
+            Set<String> seen = new java.util.HashSet<>();
+            for (SuitDefinition suit : com.starkarmory.suit.ModSuits.all()) {
+                String name = texts.get(suit.translationKey()).getAsString();
+                if (name.contains("\"") || name.matches(".*\\b(Mark|Mk)\\b.*") || !seen.add(name)) {
+                    wrong.add(language + " " + name);
+                } else {
+                    named(name, suit.id());
+                }
+
+                String reactor = "item.starkarmory.nano_reactor_" + suit.id();
+                if (texts.has(reactor)) {
+                    String wanted = language.equals("it_it") ? "Reattore " + name : name + " Reactor";
+                    if (!texts.get(reactor).getAsString().equals(wanted)) {
+                        wrong.add(texts.get(reactor).getAsString() + " instead of " + wanted);
+                    }
+                }
+            }
+        }
+
+        check(wrong.isEmpty(), wrong.size() + " names: " + wrong);
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void suitsAreFoundByNumberAndName(GameTestHelper helper) {
         named("chiamami la Mark 42", "mark_42");

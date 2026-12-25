@@ -96,9 +96,8 @@ public final class SuitNames {
                 JsonObject texts = texts(language);
                 for (SuitDefinition suit : ModSuits.all()) {
                     String name = texts.has(suit.translationKey()) ? texts.get(suit.translationKey()).getAsString() : "";
-                    int quote = name.indexOf('"');
-                    if (quote >= 0) {
-                        list.add(new Alias(plain(name.substring(quote)).strip(), suit));
+                    if (!name.isEmpty()) {
+                        list.add(new Alias(plain(name).strip(), suit));
                     }
                 }
             }
