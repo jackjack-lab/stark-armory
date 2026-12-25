@@ -1,5 +1,19 @@
 # Versioni
 
+## 2.3 (25/12/2026)
+
+**Repulsori**
+- Si puntano entrambi i palmi e si spara a turno: prima la mano destra, poi la sinistra, mai insieme.
+- Ogni mano ha la sua carica: quando una spara, l'altra tiene la sua. Sotto il mirino ci sono due barre, e una linea indica la mano che spara dopo.
+- La carica piena arriva in 16 tick invece di 24 (`repulsor.handChargeTicks`, al posto di `chargeTicks`).
+- Servono entrambe le mani vuote. Con un oggetto in mano la mira non parte, e se si raccoglie qualcosa si interrompe.
+- Il braccio sinistro si muove come il destro: mira, rinculo e luce nel palmo, in prima e in terza persona.
+- Con lo scudo alzato, o con un solo braccio corazzato, spara solo la mano libera.
+- Anche le tute della Legione e quelle di guardia alternano le mani.
+
+**Suoni**
+- Propulsori rifatti da zero: il rombo di un jet con il fischio della turbina sopra. Nuovi anche accensione, spegnimento e partenza del turbo.
+
 ## 2.2 (25/12/2026)
 
 **Novità**

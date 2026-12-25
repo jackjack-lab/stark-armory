@@ -44,8 +44,12 @@ public final class ShellAttacks {
     }
 
     public static Vec3 muzzle(SuitShellEntity shell) {
+        return muzzle(shell, false);
+    }
+
+    private static Vec3 muzzle(SuitShellEntity shell, boolean left) {
         double yaw = shell.yBodyRot * (float) (Math.PI / 180.0);
-        double side = 0.3 * shell.getBbWidth() / 0.6;
+        double side = (left ? -0.3 : 0.3) * shell.getBbWidth() / 0.6;
         return shell.position().add(-Math.cos(yaw) * side, shell.getBbHeight() * 0.72, -Math.sin(yaw) * side);
     }
 
@@ -73,7 +77,7 @@ public final class ShellAttacks {
             return false;
         }
 
-        Vec3 from = muzzle(shell);
+        Vec3 from = muzzle(shell, shell.nextHand());
         Vec3 direction = aimPoint(target).subtract(from).normalize();
         level.addFreshEntity(RepulsorBlastEntity.create(level, shell, from, direction.scale(2.2), 0.3F, damage(shell, 5.0F), 0.0F, glow(shell)));
         sound(level, shell, ModSounds.REPULSOR_FIRE.get(), 1.1F);
@@ -86,7 +90,7 @@ public final class ShellAttacks {
             return false;
         }
 
-        Vec3 from = muzzle(shell);
+        Vec3 from = muzzle(shell, shell.nextHand());
         Vec3 direction = point.subtract(from).normalize();
         float burst = charge >= 0.6F ? 1.0F + charge * 0.5F : 0.0F;
         level.addFreshEntity(

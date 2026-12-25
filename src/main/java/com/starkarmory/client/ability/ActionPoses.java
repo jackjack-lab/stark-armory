@@ -1,14 +1,11 @@
 package com.starkarmory.client.ability;
 
-import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.ability.AbilityTargets;
-import com.starkarmory.ability.AbilityToggles;
 import com.starkarmory.ability.ActionPose;
 import com.starkarmory.ability.ArmAim;
 import com.starkarmory.ability.ModAbilities;
 import com.starkarmory.entity.SuitShellEntity;
 import com.starkarmory.ability.impl.NanoShieldAbility;
-import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.registry.ModParticles;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -20,9 +17,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix3f;
@@ -30,6 +25,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public final class ActionPoses {
+    private static final boolean[] HANDS = {false, true};
     private static final int MAX_HOLD = 600;
     private static final float RECALL_MAX_YAW = 100.0F;
     private static final Map<Integer, ActionPoses.Entry> POSES = new HashMap<>();
@@ -50,12 +46,26 @@ public final class ActionPoses {
         return POSES.values().stream().anyMatch(ActionPoses.Entry::aiming);
     }
 
+    /** Every palm that is aiming: the wearer, and whether it is the left one. */
     public static void forEachAiming(ClientLevel level, BiConsumer<LivingEntity, Boolean> action) {
         POSES.forEach((id, entry) -> {
             if (entry.aiming() && level.getEntity(id) instanceof LivingEntity living) {
-                action.accept(living, entry.pose == ActionPose.REPULSOR_LEFT);
+                for (boolean left : HANDS) {
+                    if (aims(living, entry.pose, left)) {
+                        action.accept(living, left);
+                    }
+                }
             }
         });
+    }
+
+    private static boolean aims(LivingEntity entity, ActionPose pose, boolean left) {
+        return pose.aims(left) && !(left && NanoShieldAbility.up(entity));
+    }
+
+    public static boolean aiming(LivingEntity entity, boolean left) {
+        ActionPoses.Entry entry = POSES.get(entity.getId());
+        return entry != null && entry.aiming() && aims(entity, entry.pose, left);
     }
 
     public static ActionPose pose(LivingEntity entity) {
@@ -63,45 +73,46 @@ public final class ActionPoses {
         return entry == null ? ActionPose.NONE : entry.pose;
     }
 
-    public static boolean leftHand(LivingEntity entity) {
+    /** The hand that fires at the next click, by the rule of the server: the one that has charged longer, the right one first. */
+    public static boolean nextLeft(LivingEntity entity) {
         ActionPoses.Entry entry = POSES.get(entity.getId());
-        return entry != null && entry.pose == ActionPose.REPULSOR_LEFT;
+        return entry != null && aiming(entity, true) && (!aiming(entity, false) || entry.hands[1].start < entry.hands[0].start);
     }
 
-    /** How charged the aiming hand is, 0 to 1. */
-    public static float charge(LivingEntity entity, float partialTick) {
-        ActionPoses.Entry entry = POSES.get(entity.getId());
-        return entry == null || !entry.aiming()
-            ? 0.0F
-            : Mth.clamp((gameTime() - entry.start + partialTick) / ModAbilities.REPULSOR.get().maxChargeTicks(), 0.0F, 1.0F);
+    /** How charged an aiming hand is, 0 to 1. */
+    public static float charge(LivingEntity entity, boolean left, float partialTick) {
+        return aiming(entity, left)
+            ? Mth.clamp((gameTime() - POSES.get(entity.getId()).hand(left).start + partialTick) / ModAbilities.REPULSOR.get().maxChargeTicks(), 0.0F, 1.0F)
+            : 0.0F;
     }
 
-    /** Kick of the last shot, 1 right after it and 0 when the arm has settled. */
-    public static float recoil(LivingEntity entity, float partialTick) {
-        ActionPoses.Entry entry = POSES.get(entity.getId());
-        if (entry == null || !entry.shot) {
+    /** Kick of the last shot of a hand, 1 right after it and 0 when the arm has settled. */
+    public static float recoil(LivingEntity entity, boolean left, float partialTick) {
+        if (!aiming(entity, left) || !POSES.get(entity.getId()).hand(left).shot) {
             return 0.0F;
         }
 
-        float left = 1.0F - Mth.clamp((gameTime() - entry.start + partialTick) / RECOIL_TICKS, 0.0F, 1.0F);
-        return left * left;
+        float rest = 1.0F - Mth.clamp((gameTime() - POSES.get(entity.getId()).hand(left).start + partialTick) / RECOIL_TICKS, 0.0F, 1.0F);
+        return rest * rest;
     }
 
-    /** How far up the aiming arm is, 0 to 1: four ticks up, then still; four ticks down. */
-    public static float raised(LivingEntity entity, float partialTick) {
+    /** How far up an aiming arm is, 0 to 1: four ticks up, then still; four ticks down. */
+    public static float raised(LivingEntity entity, boolean left, float partialTick) {
         ActionPoses.Entry entry = POSES.get(entity.getId());
         if (entry != null) {
-            return entry.aiming() ? ease((gameTime() - entry.raised + partialTick) / RAISE_TICKS) : 0.0F;
+            return aiming(entity, left) ? ease((gameTime() - entry.start + partialTick) / RAISE_TICKS) : 0.0F;
         }
 
         ActionPoses.Lowering lowering = LOWERING.get(entity.getId());
-        return lowering == null ? 0.0F : ease(1.0F - (gameTime() - lowering.start + partialTick) / RAISE_TICKS);
+        return lowering == null || !aims(entity, lowering.pose, left) ? 0.0F : ease(1.0F - (gameTime() - lowering.start + partialTick) / RAISE_TICKS);
     }
 
-    /** The hand that is aiming, or was until a moment ago. */
-    public static boolean raisedLeft(LivingEntity entity) {
-        ActionPoses.Lowering lowering = LOWERING.get(entity.getId());
-        return leftHand(entity) || lowering != null && lowering.pose == ActionPose.REPULSOR_LEFT;
+    /** One of the aiming hands has fired. */
+    public static void shot(int entityId, boolean left) {
+        ActionPoses.Entry entry = POSES.get(entityId);
+        if (entry != null && entry.aiming()) {
+            entry.hands[left ? 1 : 0] = new Hand(gameTime(), true);
+        }
     }
 
     private static float ease(float share) {
@@ -128,13 +139,12 @@ public final class ActionPoses {
 
             POSES.remove(entityId);
         } else {
-            boolean shot = before != null && before.aiming() && ticks == ActionPose.HELD && before.pose == pose;
             ActionPoses.Entry entry = new ActionPoses.Entry(
-                pose, now + (ticks <= 0 ? 600 : ticks), charging, aimYaw, aimPitch, ticks == ActionPose.HELD, now, shot ? before.raised : now, shot
+                pose, now + (ticks <= 0 ? 600 : ticks), charging, aimYaw, aimPitch, ticks == ActionPose.HELD, now, new Hand[]{new Hand(now, false), new Hand(now, false)}
             );
             POSES.put(entityId, entry);
             LOWERING.remove(entityId);
-            if (entry.aiming() && !shot && Minecraft.getInstance().level.getEntity(entityId) instanceof LivingEntity living) {
+            if (entry.aiming() && Minecraft.getInstance().level.getEntity(entityId) instanceof LivingEntity living) {
                 AimEffects.startSound(living);
             }
         }
@@ -181,21 +191,20 @@ public final class ActionPoses {
             ActionPoses.Entry entry = POSES.get(entity.getId());
             if (entry != null && entry.pose == ActionPose.RECALL) {
                 recall(model, entity);
-            } else if (entry != null && entry.aiming()) {
+            } else if (entry != null && !entry.aiming()) {
                 float partialTick = Mth.frac(ageInTicks);
-                stretch(model, entity, leftHand(entity), raised(entity, partialTick), recoil(entity, partialTick), partialTick);
-            } else if (entry != null) {
-                float partialTick = Mth.frac(ageInTicks);
-                pose(model, entity, entry.pose, ease((gameTime() - entry.raised + partialTick) / RAISE_TICKS), partialTick);
+                pose(model, entity, entry.pose, ease((gameTime() - entry.start + partialTick) / RAISE_TICKS), partialTick);
             } else {
                 float partialTick = Mth.frac(ageInTicks);
-                float left = raised(entity, partialTick);
-                if (left > 0.0F) {
-                    stretch(model, entity, raisedLeft(entity), left, 0.0F, partialTick);
+                for (boolean left : HANDS) {
+                    float up = raised(entity, left, partialTick);
+                    if (up > 0.0F) {
+                        stretch(model, entity, left, up, recoil(entity, left, partialTick), partialTick);
+                    }
                 }
             }
 
-            if (shieldUp(entity)) {
+            if (NanoShieldAbility.up(entity)) {
                 model.leftArm.xRot = model.leftArm.xRot * 0.5F - 0.94F;
                 model.leftArm.yRot = 0.52F;
                 model.leftArm.zRot = 0.0F;
@@ -213,6 +222,7 @@ public final class ActionPoses {
             case CLAMP:
                 stretch(model, entity, true, amount, 0.0F, partialTick);
                 break;
+            case REPULSORS:
             case TWIN:
             case RAM:
                 stretch(model, entity, false, amount, 0.0F, partialTick);
@@ -250,14 +260,6 @@ public final class ActionPoses {
         }
     }
 
-    private static boolean shieldUp(LivingEntity entity) {
-        ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
-        return chest.getItem() instanceof SuitArmorItem
-            && AbilityToggles.anyOn(chest)
-            && AbilityToggles.anyActive(chest, NanoShieldAbility.class)
-            && SuitCapabilities.fullSuit(entity) != null;
-    }
-
     private static void gather(ClientLevel level, LivingEntity entity, ActionPose pose) {
         Vec3 origin = switch (pose) {
             case REPULSOR_LEFT, LASER -> AbilityTargets.handPos(entity, true);
@@ -281,10 +283,18 @@ public final class ActionPoses {
         return mc.level == null ? 0L : mc.level.getGameTime();
     }
 
-    private record Entry(ActionPose pose, long end, boolean charging, float aimYaw, float aimPitch, boolean held, long start, long raised, boolean shot) {
+    private record Entry(ActionPose pose, long end, boolean charging, float aimYaw, float aimPitch, boolean held, long start, Hand[] hands) {
+        Hand hand(boolean left) {
+            return this.hands[left ? 1 : 0];
+        }
+
         boolean aiming() {
             return this.held && this.charging;
         }
+    }
+
+    /** Since when a hand has been charging, and whether a shot set it back. */
+    private record Hand(long start, boolean shot) {
     }
 
     private record Lowering(ActionPose pose, long start) {

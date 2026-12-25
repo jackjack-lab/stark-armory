@@ -11,6 +11,8 @@ public final class AbilityState {
     @Nullable
     private Ability charging;
     private long chargeStart;
+    /** Since when each hand has been gathering its charge: right, left. */
+    private final long[] handStart = new long[2];
     @Nullable
     private Ability channel;
     private int channelTick;
@@ -19,7 +21,6 @@ public final class AbilityState {
     private final Map<ResourceLocation, Integer> toggleTicks = new HashMap<>();
     private final Map<ResourceLocation, Long> fullAt = new HashMap<>();
     private int flareTicks;
-    private boolean leftHandNext;
     private float pendingUpkeep;
 
     public boolean onCooldown(Ability ability, long now) {
@@ -47,6 +48,17 @@ public final class AbilityState {
     public void startCharging(Ability ability, long now) {
         this.charging = ability;
         this.chargeStart = now;
+        this.handStart[0] = now;
+        this.handStart[1] = now;
+    }
+
+    public long handStart(boolean left) {
+        return this.handStart[left ? 1 : 0];
+    }
+
+    /** This hand has fired: it starts again, the other keeps what it has. */
+    public void restartHand(boolean left, long now) {
+        this.handStart[left ? 1 : 0] = now;
     }
 
     public void stopCharging() {
@@ -107,12 +119,6 @@ public final class AbilityState {
 
     public void setFlareTicks(int ticks) {
         this.flareTicks = Math.max(0, ticks);
-    }
-
-    public boolean nextHandLeft() {
-        boolean left = this.leftHandNext;
-        this.leftHandNext = !this.leftHandNext;
-        return left;
     }
 
     public int addUpkeep(float amount, boolean settle) {

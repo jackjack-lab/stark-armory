@@ -6,6 +6,7 @@ import com.starkarmory.ability.AbilityToggles;
 import com.starkarmory.ability.InputType;
 import com.starkarmory.ability.ModAbilities;
 import com.starkarmory.client.ability.AbilityCooldowns;
+import com.starkarmory.client.ability.ActionPoses;
 import com.starkarmory.client.ability.ClientAbilities;
 import com.starkarmory.client.input.SuitKeys;
 import com.starkarmory.suit.SuitAccess;
@@ -22,6 +23,7 @@ import org.jetbrains.annotations.Nullable;
 public final class AbilityHud {
     private static final int SLOT = 20;
     private static final int GAP = 4;
+    private static final int HAND_BAR = 22;
 
     private AbilityHud() {
     }
@@ -44,7 +46,7 @@ public final class AbilityHud {
                 x += 24;
             }
 
-            drawCharge(graphics, cx, cy, color);
+            drawCharge(graphics, player, cx, cy, color, partialTick);
         }
     }
 
@@ -82,8 +84,11 @@ public final class AbilityHud {
         graphics.fill(x + 20 - 1, y + 1, x + 20, y + 20 - 1, argb);
     }
 
-    private static void drawCharge(GuiGraphics graphics, int cx, int cy, int color) {
-        if (ClientAbilities.charging() != null) {
+    private static void drawCharge(GuiGraphics graphics, LocalPlayer player, int cx, int cy, int color, float partialTick) {
+        if (ClientAbilities.aiming()) {
+            hand(graphics, player, false, cx + 2, cy + 14, color, partialTick);
+            hand(graphics, player, true, cx - 2 - HAND_BAR, cy + 14, color, partialTick);
+        } else if (ClientAbilities.charging() != null) {
             float progress = ClientAbilities.chargeProgress();
             int barWidth = 40;
             int x = cx - barWidth / 2;
@@ -91,6 +96,20 @@ public final class AbilityHud {
             graphics.fill(x, y, x + barWidth, y + 3, 1610612736);
             int fillColor = progress >= 1.0F ? -1 : HudWidgets.argb(color, 224);
             graphics.fill(x, y, x + Math.round(barWidth * progress), y + 3, fillColor);
+        }
+    }
+
+    /** A bar for each palm, filling from the crosshair outwards; the line below marks the one that fires next. */
+    private static void hand(GuiGraphics graphics, LocalPlayer player, boolean left, int x, int y, int color, float partialTick) {
+        if (ActionPoses.aiming(player, left)) {
+            float charge = ActionPoses.charge(player, left, partialTick);
+            int filled = Math.round(HAND_BAR * charge);
+            int from = left ? x + HAND_BAR - filled : x;
+            graphics.fill(x, y, x + HAND_BAR, y + 3, 1610612736);
+            graphics.fill(from, y, from + filled, y + 3, charge >= 1.0F ? -1 : HudWidgets.argb(color, 224));
+            if (ActionPoses.nextLeft(player) == left) {
+                graphics.fill(x, y + 4, x + HAND_BAR, y + 5, HudWidgets.argb(color, 224));
+            }
         }
     }
 

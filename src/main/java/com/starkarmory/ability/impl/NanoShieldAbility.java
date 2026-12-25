@@ -4,13 +4,18 @@ import com.starkarmory.ability.Ability;
 import com.starkarmory.ability.AbilityContext;
 import com.starkarmory.ability.AbilityManager;
 import com.starkarmory.ability.AbilitySlot;
+import com.starkarmory.ability.AbilityToggles;
 import com.starkarmory.ability.AbilityTuning;
 import com.starkarmory.ability.InputType;
+import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.registry.ModSounds;
+import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.suit.SuitDefinition;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -34,6 +39,15 @@ public final class NanoShieldAbility extends Ability {
     public NanoShieldAbility(boolean nanites) {
         super(Ability.Properties.of(AbilitySlot.SECONDARY, InputType.TOGGLE).energy(500).cooldown(10));
         this.nanites = nanites;
+    }
+
+    /** Whether the left arm is holding a shield. */
+    public static boolean up(LivingEntity entity) {
+        ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
+        return chest.getItem() instanceof SuitArmorItem
+            && AbilityToggles.anyOn(chest)
+            && AbilityToggles.anyActive(chest, NanoShieldAbility.class)
+            && SuitCapabilities.fullSuit(entity) != null;
     }
 
     public boolean nanites() {

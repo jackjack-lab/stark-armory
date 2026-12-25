@@ -29,11 +29,18 @@ public final class RecallHand {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player != null) {
-            float up = ActionPoses.raised(player, event.getPartialTick());
-            if (up > 0.0F) {
+            float up = ActionPoses.raised(player, false, event.getPartialTick());
+            float upLeft = ActionPoses.raised(player, true, event.getPartialTick());
+            if (up > 0.0F || upLeft > 0.0F) {
                 event.setCanceled(true);
                 if (event.getHand() == InteractionHand.MAIN_HAND) {
-                    aim(event, player, up);
+                    if (up > 0.0F) {
+                        aim(event, player, false, up);
+                    }
+
+                    if (upLeft > 0.0F) {
+                        aim(event, player, true, upLeft);
+                    }
                 }
 
                 return;
@@ -77,10 +84,9 @@ public final class RecallHand {
     }
 
     /** The whole arm stretched towards the crosshair. It starts from a clean pose: walking and turning do not sway it. */
-    private static void aim(RenderHandEvent event, LocalPlayer player, float up) {
-        boolean right = !ActionPoses.raisedLeft(player);
-        float side = right ? 1.0F : -1.0F;
-        float recoil = ActionPoses.recoil(player, event.getPartialTick());
+    private static void aim(RenderHandEvent event, LocalPlayer player, boolean left, float up) {
+        float side = left ? -1.0F : 1.0F;
+        float recoil = ActionPoses.recoil(player, left, event.getPartialTick());
         float down = 1.0F - up;
         Vector3f shoulder = new Vector3f(side * 0.43F, -0.43F - 0.5F * down, -0.12F + 0.3F * down + 0.1F * recoil);
         Vector3f sight = new Vector3f(side * -0.17F, 0.17F + 0.12F * recoil - 0.5F * down, -0.9F).normalize();
@@ -94,11 +100,11 @@ public final class RecallHand {
         // Minecraft draws a resting arm a little outwards: undone here, or the palm would miss its light.
         pose.mulPose(Axis.ZP.rotation(side * -0.1F));
         pose.translate(side * 5.0F / 16.0F, -2.0F / 16.0F, 0.0F);
-        renderArm(pose, event.getMultiBufferSource(), event.getPackedLight(), player, right);
+        renderArm(pose, event.getMultiBufferSource(), event.getPackedLight(), player, !left);
         pose.popPose();
-        if (ActionPoses.aiming(player)) {
+        if (ActionPoses.aiming(player, left)) {
             float reach = (float)(22.5 - SuitPoints.of(player).hand().y) / 16.0F;
-            AimEffects.inHand(event.getMultiBufferSource(), player, sight.mul(reach).add(shoulder), event.getPartialTick());
+            AimEffects.inHand(event.getMultiBufferSource(), player, left, sight.mul(reach).add(shoulder), event.getPartialTick());
         }
     }
 

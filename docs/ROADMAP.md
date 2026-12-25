@@ -134,4 +134,7 @@ Piano, nell'ordine 1, 2, 3, 5, 4: 1 = due regimi di volo con modello da aereo. 2
 
 ## 2.2
 - Fatto: vetro delle teche, capsula che manda fuori un pezzo alla volta, passo dei mech, suono che segue il volo, ingresso nella tuta camminando.
-- Da fare: rifare il timbro dei propulsori (`tools/gen_sounds.py`, `thrust` e `turbine`), che non convince.
+- Timbro dei propulsori: rifatto nella 2.3.
+
+## 2.3
+- Fatto: repulsori a due mani con cariche separate (`AbilityState.handStart`, `RepulsorShotPacket`), rombo da jet fatto di rumore filtrato invece che di note; `tools/check_loops.py` ne controlla il timbro.

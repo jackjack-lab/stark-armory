@@ -60,7 +60,7 @@ public final class ClientAbilities {
             slot(mc, suit, AbilitySlot.MISSILES, SuitKeys.MISSILES);
             wheel(mc, suit);
             nanoWheel(mc, suit);
-            if (aiming() && (suit == null || !SuitAccess.allows(player, charging))) {
+            if (aiming() && (suit == null || !SuitAccess.allows(player, charging) || charging.obstacle(player) != null)) {
                 PRESSED.remove(charging.slot());
                 charging = null;
             }
@@ -93,7 +93,11 @@ public final class ClientAbilities {
             } else if (down && AbilityCooldowns.ticksLeft(ability) <= 0 && SuitAccess.allows(mc.player, ability)) {
                 // Between two shots the key simply waits, so holding it never goes to waste.
                 HANDLED.add(slot);
-                if (mc.player.getAbilities().instabuild || SuitEnergy.get(mc.player) >= ability.energyCost(suit, 0.0F)) {
+                Component obstacle = ability.obstacle(mc.player);
+                if (obstacle != null) {
+                    HudMessages.add(obstacle, true);
+                    deny(mc);
+                } else if (mc.player.getAbilities().instabuild || SuitEnergy.get(mc.player) >= ability.energyCost(suit, 0.0F)) {
                     press(mc, suit, slot);
                 } else {
                     deny(mc);
@@ -110,7 +114,7 @@ public final class ClientAbilities {
         }
     }
 
-    /** Before vanilla reads the mouse: with a hand in aim every click is a shot. */
+    /** Before vanilla reads the mouse: with the hands in aim every click is a shot. */
     public static void takeClicks(Minecraft mc) {
         if (mc.player != null && aiming()) {
             boolean clicked = false;
@@ -125,7 +129,6 @@ public final class ClientAbilities {
 
             if (clicked && AbilityCooldowns.ticksLeft(charging) <= 0) {
                 ModNetwork.sendToServer(new RepulsorFirePacket());
-                chargeTicks = 0;
             }
         }
     }

@@ -56,7 +56,7 @@ public final class AimEffects {
                 Vec3 palm = ArmAim.palm(entity, partialTick, left).add(entity.getViewVector(partialTick).scale(0.04)).subtract(camera.getPosition());
                 glow(
                     poseStack.last().pose(), consumer, palm.toVector3f(), camera.getUpVector(), camera.getLeftVector(),
-                    color(entity), ActionPoses.charge(entity, partialTick), ActionPoses.raised(entity, partialTick)
+                    color(entity), ActionPoses.charge(entity, left, partialTick), ActionPoses.raised(entity, left, partialTick)
                 );
             });
             buffers.endBatch(RenderType.lightning());
@@ -64,10 +64,10 @@ public final class AimEffects {
     }
 
     /** The same light on the first-person hand, which is drawn in the space of the camera. */
-    public static void inHand(MultiBufferSource buffers, LivingEntity entity, Vector3f palm, float partialTick) {
+    public static void inHand(MultiBufferSource buffers, LivingEntity entity, boolean left, Vector3f palm, float partialTick) {
         glow(
             new Matrix4f(), buffers.getBuffer(RenderType.lightning()), palm, new Vector3f(0.0F, 1.0F, 0.0F), new Vector3f(-1.0F, 0.0F, 0.0F),
-            color(entity), ActionPoses.charge(entity, partialTick), ActionPoses.raised(entity, partialTick)
+            color(entity), ActionPoses.charge(entity, left, partialTick), ActionPoses.raised(entity, left, partialTick)
         );
     }
 
@@ -127,7 +127,9 @@ public final class AimEffects {
             if (this.entity.isRemoved() || !ActionPoses.aiming(this.entity)) {
                 this.stop();
             } else {
-                float charge = ActionPoses.charge(this.entity, 0.0F);
+                // Every shot takes one hand's part out of the hum.
+                boolean both = ActionPoses.aiming(this.entity, false) && ActionPoses.aiming(this.entity, true);
+                float charge = (ActionPoses.charge(this.entity, false, 0.0F) + ActionPoses.charge(this.entity, true, 0.0F)) / (both ? 2.0F : 1.0F);
                 this.volume = 0.12F + 0.6F * charge;
                 this.pitch = 0.7F + 0.8F * charge;
                 this.follow();

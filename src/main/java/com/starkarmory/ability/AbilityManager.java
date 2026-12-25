@@ -3,6 +3,7 @@ package com.starkarmory.ability;
 import com.starkarmory.acheron.AcheronAuditor;
 import com.starkarmory.suit.NaniteReserve;
 import com.starkarmory.ability.impl.FlaresAbility;
+import com.starkarmory.ability.impl.RepulsorAbility;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.data.StarkPlayerData;
 import com.starkarmory.energy.SuitEnergy;
@@ -43,6 +44,12 @@ public final class AbilityManager {
                         ModNetwork.sendToPlayer(player, new HudMessagePacket(Component.translatable("hud.starkarmory.ability.needs_full_suit"), true));
                     }
 
+                    return;
+                }
+
+                Component obstacle = pressed ? ability.obstacle(player) : null;
+                if (obstacle != null) {
+                    ModNetwork.sendToPlayer(player, new HudMessagePacket(obstacle, true));
                     return;
                 }
 
@@ -95,7 +102,7 @@ public final class AbilityManager {
         }
     }
 
-    /** A click with the hand in aim: fires with the charge gathered so far, then the charge starts over. */
+    /** A click with the hands in aim: the one whose turn it is fires with the charge it has gathered, then starts over. */
     public static boolean fireAimed(ServerPlayer player) {
         SuitDefinition suit = SuitAccess.active(player);
         StarkPlayerData data = StarkPlayerData.get(player).orElse(null);
@@ -106,16 +113,17 @@ public final class AbilityManager {
         AbilityState state = data.abilities();
         Ability ability = state.charging();
         long now = player.level().getGameTime();
-        if (ability == null || !ability.aimed() || state.onCooldown(ability, now) || !SuitAccess.allows(player, ability)) {
+        if (!(ability instanceof RepulsorAbility repulsor) || state.onCooldown(ability, now) || !SuitAccess.allows(player, ability) || ability.obstacle(player) != null) {
             return false;
         }
 
-        float charge = Mth.clamp((float)(now - state.chargeStart()) / ability.maxChargeTicks(), 0.0F, 1.0F);
+        boolean left = repulsor.nextLeft(player, state);
+        float charge = Mth.clamp((float)(now - state.handStart(left)) / ability.maxChargeTicks(), 0.0F, 1.0F);
         if (!fire(player, suit, SuitAccess.reactor(player), state, ability, charge, AbilityContext.NO_TARGETS)) {
             return false;
         }
 
-        state.startCharging(ability, now);
+        state.restartHand(left, now);
         return true;
     }
 
@@ -215,6 +223,14 @@ public final class AbilityManager {
             Ability charging = state.charging();
             if (charging != null && !charging.aimed() && now - state.chargeStart() > charging.maxChargeTicks() + 200) {
                 finishCharge(player, suit, state);
+            }
+
+            if (charging != null && charging.aimed()) {
+                Component obstacle = charging.obstacle(player);
+                if (obstacle != null) {
+                    ModNetwork.sendToPlayer(player, new HudMessagePacket(obstacle, true));
+                    cancelCharge(player, state);
+                }
             }
 
             Ability channel = state.channel();

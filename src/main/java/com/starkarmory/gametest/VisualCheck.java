@@ -215,6 +215,38 @@ public final class VisualCheck {
     }
 
     /** The aiming arm standing, running, crouching and flying, from the eyes and from outside: STARK_GALLERY=aim. */
+    /** Both palms, with the real keys: raised, charged, a shot from each, seen from every side, then something in the hand. STARK_GALLERY=hands. */
+    private static void hands() {
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.serverLevel().setDayTime(6000L);
+            p.serverLevel().getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, p.getServer());
+        });
+        put(5, "mark_3");
+        view(6, CameraType.FIRST_PERSON, 0.0F);
+        at(30, () -> com.starkarmory.client.input.SuitKeys.REPULSOR.setDown(true));
+        shoot(33, "1_raising");
+        shoot(55, "2_full");
+        int t = 60;
+        for (CameraType camera : new CameraType[]{CameraType.FIRST_PERSON, CameraType.THIRD_PERSON_BACK, CameraType.THIRD_PERSON_FRONT}) {
+            view(t, camera, 0.0F);
+            String name = (3 + camera.ordinal()) + "_" + camera.name().toLowerCase(java.util.Locale.ROOT);
+            for (int i = 0; i < 2; i++) {
+                at(t + 20 + 8 * i, () -> net.minecraft.client.KeyMapping.click(MC.options.keyAttack.getKey()));
+                for (int k = 1; k <= 3; k++) {
+                    shoot(t + 20 + 8 * i + k, name + "_shot" + (i + 1) + "_" + k);
+                }
+            }
+
+            t += 45;
+        }
+
+        view(t, CameraType.FIRST_PERSON, 0.0F);
+        server(t + 5, p -> p.getInventory().add(new ItemStack(net.minecraft.world.item.Items.TORCH)));
+        shoot(t + 16, "6_torch_in_hand");
+        at(t + 20, () -> com.starkarmory.client.input.SuitKeys.REPULSOR.setDown(false));
+    }
+
     private static void aim() {
         server(1, p -> {
             p.getInventory().clearContent();
@@ -1845,6 +1877,11 @@ public final class VisualCheck {
         String wanted = System.getenv("STARK_GALLERY");
         if (SHOW) {
             Showreel.script(wanted);
+            return;
+        }
+
+        if ("hands".equals(wanted)) {
+            hands();
             return;
         }
 

@@ -17,11 +17,18 @@ public enum ActionPose {
     /** The left arm holds a nanite clamp. */
     CLAMP,
     /** Emitters open on the back, the arms are free. */
-    PANELS;
+    PANELS,
+    /** Both palms aim; they fire in turn. */
+    REPULSORS;
 
     /** Poses of a hand held in aim until told otherwise. */
     public static final int HELD = 72000;
     private static final ActionPose[] VALUES = values();
+
+    /** Whether a repulsor pose raises this arm. */
+    public boolean aims(boolean left) {
+        return this == REPULSORS || this == (left ? REPULSOR_LEFT : REPULSOR_RIGHT);
+    }
 
     public static ActionPose byId(int id) {
         return id >= 0 && id < VALUES.length ? VALUES[id] : NONE;

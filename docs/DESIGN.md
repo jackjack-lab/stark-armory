@@ -31,7 +31,7 @@ Fino alla 1.8 si chiamava Stark Armory. Cambia solo il nome mostrato: `starkarmo
 ## Repulsori (`Ability.aimed`)
 - Tenere R = mira e carica; clic = sparo (`RepulsorFirePacket`); rilasciare R = annulla senza costi.
 - La carica la misura il server dall'inizio della mira: il client manda solo "ho cliccato".
-- Potenza dal 30% al 100% in 24 tick (`repulsor` in config). Dopo lo sparo la carica riparte e il braccio resta teso.
+- Potenza dal 30% al 100% in 16 tick (`repulsor` in config), per ogni mano. Spara la mano carica da più tempo; la sua carica riparte, le braccia restano tese.
 - Con la mano in mira i clic non arrivano a Minecraft (`ClientAbilities.takeClicks` e `blockVanillaClicks`).
 - Se è montato solo il braccio sinistro si usa quello.
 

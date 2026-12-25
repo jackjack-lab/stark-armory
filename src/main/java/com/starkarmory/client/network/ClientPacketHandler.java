@@ -72,6 +72,10 @@ public final class ClientPacketHandler {
         ActionPoses.set(entityId, pose, ticks, charging, aimYaw, aimPitch);
     }
 
+    public static void repulsorShot(int entityId, boolean left) {
+        ActionPoses.shot(entityId, left);
+    }
+
     public static void armory(boolean implant, @Nullable UUID last, String assistant, List<ArmoryEntry> suits) {
         ClientArmory.set(implant, last, assistant, suits);
     }

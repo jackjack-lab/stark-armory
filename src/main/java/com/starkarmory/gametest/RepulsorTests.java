@@ -4,20 +4,30 @@ import static com.starkarmory.gametest.TestSuits.check;
 
 import com.starkarmory.ability.AbilityContext;
 import com.starkarmory.ability.AbilityManager;
+import com.starkarmory.ability.AbilityToggles;
 import com.starkarmory.ability.ArmAim;
 import com.starkarmory.ability.ModAbilities;
 import com.starkarmory.ability.impl.RepulsorAbility;
+import com.starkarmory.config.CommonConfig;
 import com.starkarmory.data.StarkPlayerData;
 import com.starkarmory.energy.SuitEnergy;
 import com.starkarmory.entity.RepulsorBlastEntity;
+import com.starkarmory.entity.SuitShellEntity;
+import com.starkarmory.entity.ai.ShellAttacks;
 import com.starkarmory.flight.BodyLean;
 import com.starkarmory.recall.SuitPiece;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -63,28 +73,134 @@ public final class RepulsorTests {
         });
     }
 
-    /** Full charge after 24 ticks costs the full price; the next shot starts again from the minimum. */
+    private static int fullCharge() {
+        return CommonConfig.REPULSOR_CHARGE_TICKS.get();
+    }
+
+    /** The palm the newest shot left from: true for the left one. */
+    private static boolean firedLeft(ServerPlayer player, Set<Integer> known) {
+        for (RepulsorBlastEntity blast : player.level().getEntitiesOfClass(RepulsorBlastEntity.class, player.getBoundingBox().inflate(4.0))) {
+            if (known.add(blast.getId())) {
+                Vec3 from = blast.position();
+                return from.distanceTo(ArmAim.palm(player, 1.0F, true)) < from.distanceTo(ArmAim.palm(player, 1.0F, false));
+            }
+        }
+
+        throw new GameTestAssertException("no new blast");
+    }
+
+    /** The hands fire in turn, and each one gathers its own charge: the left is still full after the right has fired. */
     @GameTest(template = "empty")
-    public static void clickFiresAndChargeRestarts(GameTestHelper helper) {
+    public static void handsTakeTurns(GameTestHelper helper) {
         ServerPlayer player = shooter(helper);
         RepulsorAbility repulsor = (RepulsorAbility)ModAbilities.REPULSOR.get();
+        Set<Integer> known = new HashSet<>();
+        check(fullCharge() < 24, "a full charge still takes " + fullCharge() + " ticks");
         int before = energy(player);
         key(player, true);
         helper.runAfterDelay(30, () -> {
             check(AbilityManager.fireAimed(player), "click did not fire");
-            check(shots(player) == 1, "expected one blast");
+            check(shots(player) == 1, "expected one blast, not " + shots(player));
+            check(!firedLeft(player, known), "the first shot is for the right hand");
             int first = before - energy(player);
             check(first == repulsor.energyCost(1.0F), "full shot cost " + first);
             check(!AbilityManager.fireAimed(player), "no pause between shots");
             helper.runAfterDelay(6, () -> {
                 int middle = energy(player);
-                check(AbilityManager.fireAimed(player), "the arm did not stay in aim");
-                int second = middle - energy(player);
-                check(second < first && second == repulsor.energyCost(6.0F / 24.0F), "second shot cost " + second);
-                player.discard();
+                check(AbilityManager.fireAimed(player), "the arms did not stay in aim");
+                check(firedLeft(player, known), "the second shot is for the left hand");
+                check(middle - energy(player) == first, "the left hand lost its charge: " + (middle - energy(player)));
+                helper.runAfterDelay(6, () -> {
+                    int last = energy(player);
+                    check(AbilityManager.fireAimed(player), "no third shot");
+                    check(!firedLeft(player, known), "the third shot is for the right hand again");
+                    int third = last - energy(player);
+                    check(third == repulsor.energyCost(12.0F / fullCharge()), "the right hand has charged for 12 ticks, paid " + third);
+                    player.discard();
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
+    /** Anything in either hand keeps the repulsors shut, and picking something up while aiming calls the aim off. */
+    @GameTest(template = "empty")
+    public static void bothHandsMustBeFree(GameTestHelper helper) {
+        ServerPlayer player = shooter(helper);
+        StarkPlayerData data = StarkPlayerData.get(player).orElseThrow();
+        for (InteractionHand hand : InteractionHand.values()) {
+            player.setItemInHand(hand, new ItemStack(Items.STICK));
+            key(player, true);
+            check(data.abilities().charging() == null, "aims with something in " + hand);
+            key(player, false);
+            player.setItemInHand(hand, ItemStack.EMPTY);
+        }
+
+        key(player, true);
+        check(data.abilities().charging() != null, "does not aim with free hands");
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TORCH));
+        check(!AbilityManager.fireAimed(player), "fires with a torch in the left hand");
+        AbilityManager.tick(player, data);
+        check(data.abilities().charging() == null, "still aims with a torch in the left hand");
+        player.discard();
+        helper.succeed();
+    }
+
+    /** One armored arm, or the left one behind the shield: the other hand fires alone and has to charge again every time. */
+    @GameTest(template = "empty")
+    public static void aLoneHandFiresByItself(GameTestHelper helper) {
+        ServerPlayer lone = TestSuits.player(helper);
+        lone.setPos(helper.absoluteVec(new Vec3(1.5, 1.0, 1.5)));
+        TestSuits.wear(lone, TestSuits.suit("mark_3"), SuitPiece.CHEST, SuitPiece.LEFT_ARM);
+        ServerPlayer shielded = shooter(helper);
+        AbilityToggles.set(shielded.getItemBySlot(EquipmentSlot.CHEST), ModAbilities.NANO_SHIELD.get(), true);
+        Set<Integer> known = new HashSet<>();
+        key(lone, true);
+        key(shielded, true);
+        helper.runAfterDelay(20, () -> {
+            check(AbilityManager.fireAimed(lone), "one arm does not fire");
+            check(firedLeft(lone, known), "only the left arm is armored");
+            known.clear();
+            lone.level().getEntitiesOfClass(RepulsorBlastEntity.class, lone.getBoundingBox().inflate(8.0)).forEach(RepulsorBlastEntity::discard);
+            check(AbilityManager.fireAimed(shielded), "no shot next to the shield");
+            check(!firedLeft(shielded, known), "fired with the hand of the shield");
+            helper.runAfterDelay(6, () -> {
+                check(AbilityManager.fireAimed(lone), "no second shot");
+                check(firedLeft(lone, known), "fired with a bare hand");
+                known.addAll(shielded.level().getEntitiesOfClass(RepulsorBlastEntity.class, shielded.getBoundingBox().inflate(8.0)).stream().map(b -> b.getId()).toList());
+                check(AbilityManager.fireAimed(shielded), "no second shot next to the shield");
+                check(!firedLeft(shielded, known), "the second shot came from the hand of the shield");
+                lone.discard();
+                shielded.discard();
                 helper.succeed();
             });
         });
+    }
+
+    /** Suits that fight by themselves use both hands too, one after the other. */
+    @GameTest(template = "empty")
+    public static void suitsOnTheirOwnTakeTurnsToo(GameTestHelper helper) {
+        ServerPlayer owner = TestSuits.player(helper);
+        Vec3 at = helper.absoluteVec(new Vec3(2.5, 1.0, 2.5));
+        SuitShellEntity shell = SuitShellEntity.create(
+            helper.getLevel(), TestSuits.suit("mark_3"), TestSuits.items(TestSuits.suit("mark_3")), at, 0.0F, null, owner.getUUID()
+        );
+        helper.getLevel().addFreshEntity(shell);
+        Set<Integer> known = new HashSet<>();
+        double[] side = new double[3];
+        for (int i = 0; i < 3; i++) {
+            check(ShellAttacks.repulsorAt(helper.getLevel(), shell, at.add(0.0, 1.0, 20.0), 0.5F), "no shot " + i);
+            for (RepulsorBlastEntity blast : helper.getLevel().getEntitiesOfClass(RepulsorBlastEntity.class, shell.getBoundingBox().inflate(3.0))) {
+                if (known.add(blast.getId())) {
+                    side[i] = blast.getX() - at.x;
+                }
+            }
+        }
+
+        check(side[0] * side[1] < 0.0 && Math.abs(side[0] - side[2]) < 0.01, "shots left from " + java.util.Arrays.toString(side));
+        shell.discard();
+        owner.discard();
+        helper.succeed();
     }
 
     /** Standing, crouching and leaning in flight: the arm points along the sight and the shot crosses the crosshair. */

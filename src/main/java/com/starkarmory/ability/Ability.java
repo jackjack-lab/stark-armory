@@ -10,6 +10,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import org.jetbrains.annotations.Nullable;
 
 public abstract class Ability {
     private final AbilitySlot slot;
@@ -42,6 +44,12 @@ public abstract class Ability {
     /** Aimed abilities charge while their key is held, fire on a click and are called off by letting go. */
     public boolean aimed() {
         return false;
+    }
+
+    /** What keeps the wearer from using it right now, or null. */
+    @Nullable
+    public Component obstacle(Player player) {
+        return null;
     }
 
     public int maxChargeTicks() {

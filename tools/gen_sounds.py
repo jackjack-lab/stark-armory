@@ -219,7 +219,8 @@ def split(buf, rng):
     hiss(buf, rng, 0.05, 0.6, 0.35, 700, 2400)
 
 
-# Flight: loops made only of tones that fit a whole number of times in the file, so the end runs into the start by itself.
+# Flight: loops made of tones that fit a whole number of times in the file, or of noise that goes through its filters twice
+# round, so the end runs into the start by itself.
 LOOP = 5.0
 
 
@@ -256,37 +257,104 @@ def level(buf, window=0.12):
     return out
 
 
+def band(noise, low, high, order=1):
+    """A ring of noise between two pitches. The first lap only settles the filters: the second one closes on itself."""
+    out = noise
+    for _ in range(order):
+        for f, keep_high in ((high, False), (low, True)):
+            k, y, src = 1 - math.exp(-math.tau * f / RATE), 0.0, out
+            for v in src:
+                y += k * (v - y)
+            out = []
+            for v in src:
+                y += k * (v - y)
+                out.append(v - y if keep_high else y)
+    power = math.sqrt(sum(v * v for v in out) / len(out))
+    return [v / power for v in out]
+
+
+def ring(rng):
+    return [rng.gauss(0, 1) for _ in range(int(LOOP * RATE))]
+
+
+def mix(*layers):
+    return [sum(vs) for vs in zip(*([g * v for v in buf] for g, buf in layers))]
+
+
 def thrust(rng):
-    return tones(rng, 38, 130, 34, -0.2) + tones(rng, 130, 520, 46, -0.9)
+    """The roar of a jet: air torn apart, without a note in it. The torn edge flutters, faster than the ear can follow."""
+    tear = band(ring(rng), 900, 3200, 2)
+    flutter = band(ring(rng), 9, 28, 2)
+    tear = [v * max(0.15, 1 + 0.45 * f) for v, f in zip(tear, flutter)]
+    return level(mix((0.75, band(ring(rng), 45, 150, 2)), (1.0, band(ring(rng), 130, 700)), (0.42, band(ring(rng), 500, 1800)), (0.3, tear)))
 
 
 def turbine(rng):
-    base = 214
-    whine = [(round(base * m * LOOP) + d, rng.uniform(0, math.tau), g) for m, g in ((1, 1.0), (2, 0.55), (3, 0.3), (5, 0.12)) for d in (-1, 0, 2)]
-    return whine + [(k, p, g * 0.16) for k, p, g in tones(rng, 700, 2600, 50, -0.5)]
+    """Blades: a whistle with its overtones, each a little blurred by the air, and the hiss of the intake."""
+    out = [(0.35, band(ring(rng), 2600, 7000, 2))]
+    for ratio, gain in ((1.0, 1.0), (1.5, 0.35), (2.0, 0.4), (3.0, 0.12)):
+        f = 1720 * ratio
+        k = round(f * LOOP)
+        wander = band(ring(rng), 3, 14, 2)
+        out.append((gain, [math.sin(math.tau * k * i / (LOOP * RATE) + 0.5 * w) for i, w in enumerate(wander)]))
+    return level(mix(*out))
 
 
 def wind(rng):
-    return tones(rng, 260, 3200, 130, -0.6)
+    return lay(tones(rng, 260, 3200, 130, -0.6))
 
 
-def muffled(parts, cut=320):
-    """What gets through the helmet: the same tones, the high ones almost gone."""
-    return [(k, p, g / (1 + (k / LOOP / cut) ** 2)) for k, p, g in parts]
+def muffled(buf, cut=420):
+    """What gets through the helmet: the same sound, the high part almost gone."""
+    k = 1 - math.exp(-math.tau * cut / RATE)
+    for _ in range(2):
+        y = 0.0
+        for v in buf:
+            y += k * (v - y)
+        out = []
+        for v in buf:
+            y += k * (v - y)
+            out.append(y)
+        buf = out
+    return level(buf)
+
+
+def roar(buf, rng, a, b, gain, center0, center1, attack=0.25):
+    """A jet that comes up and dies away: a wide hiss with a deeper one below it."""
+    for ratio, share in ((1.0, 1.0), (0.32, 1.1), (3.1, 0.35)):
+        low = wide = 0.0
+        start, n = int(a * RATE), int((b - a) * RATE)
+        for i in range(min(n, len(buf) - start)):
+            q = i / n
+            f = 2 * math.sin(math.pi * min(9000, ratio * center0 * (center1 / center0) ** q) / RATE)
+            low += f * wide
+            wide += f * (rng.uniform(-1, 1) - low - 1.1 * wide)
+            buf[start + i] += gain * share * wide * min(1, q / attack) * (1 - q) ** 0.8
+
+
+def spool(buf, at, f0, f1, length, gain):
+    """The turbine gaining or losing speed."""
+    start, n = int(at * RATE), int(length * RATE)
+    for ratio, share in ((1.0, 1.0), (1.5, 0.3), (2.0, 0.35)):
+        phase = 0.0
+        for i in range(min(n, len(buf) - start)):
+            q = i / n
+            phase += math.tau * ratio * (f0 + (f1 - f0) * (1 - (1 - q) ** 2)) / RATE
+            buf[start + i] += gain * share * math.sin(phase) * math.sin(math.pi * q) ** 0.6
 
 
 def flight_ignite(buf, rng):
-    click(buf, rng, 0.0, 0.5)
-    pulse(buf, 0.0, 48, 150, 0.5, 0.8)
-    hiss(buf, rng, 0.02, 0.7, 0.4, 300, 1500)
-    ping(buf, 0.05, 640, 0.3, 0.1, bend=0.5)
+    """The turbine picks up, the flame catches."""
+    spool(buf, 0.0, 420, 1720, 0.78, 0.09)
+    click(buf, rng, 0.06, 0.4)
+    pulse(buf, 0.06, 120, 46, 0.4, 0.55)
+    roar(buf, rng, 0.05, 0.8, 0.9, 320, 1300)
 
 
 def flight_shutdown(buf, rng):
-    pulse(buf, 0.0, 210, 34, 0.85, 0.7)
-    hiss(buf, rng, 0.0, 0.8, 0.3, 1300, 180)
-    for k in range(4):
-        ping(buf, 0.45 + 0.1 * k, 900 - 90 * k, 0.08, 0.07)
+    """The flame goes out at once, the blades take their time."""
+    roar(buf, rng, 0.0, 0.6, 0.9, 1100, 160, attack=0.03)
+    spool(buf, 0.0, 1650, 260, 0.98, 0.1)
 
 
 def boost_charge(buf, rng):
@@ -300,8 +368,8 @@ def boost_charge(buf, rng):
 def boost_launch(buf, rng):
     click(buf, rng, 0.0, 0.9)
     pulse(buf, 0.0, 150, 30, 0.7, 1.0)
-    hiss(buf, rng, 0.0, 1.1, 0.7, 2600, 320)
-    pulse(buf, 0.03, 420, 95, 0.35, 0.3)
+    roar(buf, rng, 0.0, 1.15, 1.3, 2200, 380, attack=0.04)
+    spool(buf, 0.0, 1300, 2300, 0.8, 0.07)
 
 
 def emergency_brake(buf, rng):
@@ -435,8 +503,9 @@ JOBS = [(name, make, length, i) for name, make, length in (("nano_dress", dress,
 def build(job):
     name, make, length, variant = job
     if length == LOOP:
-        parts = make(random.Random(make.__name__))
-        buf = lay(muffled(parts) if name.endswith("_inside") else parts)
+        buf = make(random.Random(make.__name__))
+        if name.endswith("_inside"):
+            buf = muffled(buf)
         # The file is cut where the wave rests near zero: there the encoder has nothing to get wrong.
         near = [abs(v) + 40 * abs(v - buf[i - 1]) for i, v in enumerate(buf)]
         calm = min(range(0, len(buf), 5), key=lambda i: sum(near[(i + d) % len(buf)] for d in range(-60, 61, 6)))

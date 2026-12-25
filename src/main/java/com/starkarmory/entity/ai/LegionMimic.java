@@ -11,6 +11,7 @@ import com.starkarmory.flight.SuitMotion;
 import com.starkarmory.flight.SuitMotionState;
 import com.starkarmory.network.ActionPosePacket;
 import com.starkarmory.network.ModNetwork;
+import com.starkarmory.network.RepulsorShotPacket;
 import com.starkarmory.suit.SuitDefinition;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -120,7 +121,7 @@ final class LegionMimic {
         if (this.actionWait > 0 && --this.actionWait == 0 && this.action != this.seenAction) {
             this.action = this.seenAction;
             switch (this.action) {
-                case AIM -> this.pose(ActionPose.REPULSOR_RIGHT, ActionPose.HELD, true);
+                case AIM -> this.pose(ActionPose.REPULSORS, ActionPose.HELD, true);
                 case UNIBEAM -> this.pose(ActionPose.UNIBEAM, 0, true);
                 default -> this.pose(ActionPose.NONE, 0, false);
             }
@@ -419,11 +420,12 @@ final class LegionMimic {
                     ? ShellAttacks.beamAt(level, this.shell, point, next.charge())
                     : ShellAttacks.repulsorAt(level, this.shell, point, next.charge());
                 if (fired) {
-                    boolean aiming = this.action == SuitMotionState.AIM;
                     if (next.beam()) {
                         this.pose(ActionPose.UNIBEAM, 14, false);
+                    } else if (this.action == SuitMotionState.AIM) {
+                        ModNetwork.sendToTrackingAndSelf(this.shell, new RepulsorShotPacket(this.shell.getId(), this.shell.leftHandFired()));
                     } else {
-                        this.pose(ActionPose.REPULSOR_RIGHT, aiming ? ActionPose.HELD : 8, aiming);
+                        this.shotPose();
                     }
                 }
             }
@@ -432,7 +434,7 @@ final class LegionMimic {
             if (this.shell.hasLineOfSight(foe)) {
                 if (this.cooldown <= 0 && ShellAttacks.repulsor(level, this.shell, foe)) {
                     this.cooldown = 18 + this.random.nextInt(8);
-                    this.pose(ActionPose.REPULSOR_RIGHT, 8, false);
+                    this.shotPose();
                 }
 
                 ShellWeapon weapon = ShellWeapon.of(suit);
@@ -441,6 +443,11 @@ final class LegionMimic {
                 }
             }
         }
+    }
+
+    /** A shot without aiming first: the arm that fired goes up for a moment. */
+    private void shotPose() {
+        this.pose(this.shell.leftHandFired() ? ActionPose.REPULSOR_LEFT : ActionPose.REPULSOR_RIGHT, 8, false);
     }
 
     private void pose(ActionPose pose, int ticks, boolean charging) {

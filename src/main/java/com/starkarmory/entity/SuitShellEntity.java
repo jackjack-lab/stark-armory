@@ -155,6 +155,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     /** Blocks between the suit and its place in the case, along the way through the front. Negative: not on that way. */
     private double inDoor = -1.0;
     private int atDoor;
+    private boolean leftNext;
     /** Goes up into the sky first and comes down there in a pod. */
     @Nullable
     private Vec3 podLanding;
@@ -173,6 +174,17 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
             .add(Attributes.ATTACK_DAMAGE, 6.0)
             .add(Attributes.ARMOR, 10.0)
             .add(Attributes.KNOCKBACK_RESISTANCE, 0.6);
+    }
+
+    /** The hand for the next repulsor shot, true for the left one: they take turns. */
+    public boolean nextHand() {
+        boolean left = this.leftNext;
+        this.leftNext = !left;
+        return left;
+    }
+
+    public boolean leftHandFired() {
+        return !this.leftNext;
     }
 
     public static SuitShellEntity create(
