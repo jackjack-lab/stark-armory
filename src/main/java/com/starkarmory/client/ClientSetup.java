@@ -39,7 +39,6 @@ import com.starkarmory.client.hud.VisorOverlay;
 import com.starkarmory.client.input.SuitKeys;
 import com.starkarmory.client.particle.GlowParticle;
 import com.starkarmory.client.particle.ThrusterFlame;
-import com.starkarmory.client.particle.ThrusterWake;
 import com.starkarmory.client.protocol.RemoteView;
 import com.starkarmory.client.render.MechRenderer;
 import com.starkarmory.client.render.MicroMissileModel;
@@ -95,13 +94,9 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void registerParticles(RegisterParticleProvidersEvent event) {
-        event.registerSpriteSet(ModParticles.THRUSTER.get(), sprites -> {
-            ThrusterWake.look(sprites);
-            return new GlowParticle.Provider(sprites, 6, 0.09F, 0.9F);
-        });
         event.registerSpriteSet(ModParticles.THRUSTER_FLAME.get(), sprites -> {
             ThrusterFlame.look(sprites);
-            return new GlowParticle.Provider(sprites, 4, 0.105F, 0.98F);
+            return new GlowParticle.Provider(sprites, 4, 0.17F, 0.98F);
         });
         event.registerSpriteSet(ModParticles.REPULSOR_SPARK.get(), sprites -> new GlowParticle.Provider(sprites, 8, 0.06F, 1.0F));
     }

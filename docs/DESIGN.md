@@ -231,3 +231,10 @@ Fino alla 1.8 si chiamava Stark Armory. Cambia solo il nome mostrato: `starkarmo
 ## Verifiche
 - `sh tools/check_visual.sh`: apre il gioco muto, recita le scene di `gametest/VisualCheck` e salva le schermate in `run-visual/screenshots`.
 - `sh tools/check_gametest.sh`: GameTest. `sh tools/check_server.sh`: avvio del server fino a "Done".
+
+## Aspetto delle armi di naniti e del fuoco (2.0)
+
+- Vestizione: invariata (bordo luminoso, strato grezzo, piastre). Il committente vuole i cubetti solo sulle armi.
+- Armi: `NanoFront` mette una reticella di cubi chiari al posto del bordo, `NanoCubes` fa fluttuare quelli sciolti, `NanoBlade` e' la lama ad arco delle tute nanotech; le altre lame restano d'acciaio.
+- Fuoco: `ThrusterFlame` disegna l'intera fiamma di un ugello (getto blu con cono bianco), dura un tick e la successiva la sostituisce. Niente resta nell'aria, quindi chi si gira non rientra nella propria scia.
+- Prove: `STARK_GALLERY=nanolook` (aspetto), `STARK_GALLERY=flames` (quanto fuoco si vede in prima persona).

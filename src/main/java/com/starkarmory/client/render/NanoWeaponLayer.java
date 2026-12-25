@@ -10,6 +10,7 @@ import com.starkarmory.ability.impl.NanoShieldAbility;
 import com.starkarmory.client.ability.ActionPoses;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.item.SuitArmorItem;
+import com.starkarmory.suit.Palette;
 import com.starkarmory.suit.SuitCapabilities;
 import java.util.HashMap;
 import java.util.Map;
@@ -90,23 +91,23 @@ public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
     ) {
         Track track = track(player);
         if (track != null) {
-            draw(poseStack, buffers, track, BLADE, this.getParentModel().rightArm);
-            draw(poseStack, buffers, track, SHIELD, this.getParentModel().leftArm);
-            draw(poseStack, buffers, track, CANNON, this.getParentModel().rightArm);
-            draw(poseStack, buffers, track, HAMMER, this.getParentModel().rightArm);
+            draw(poseStack, buffers, light, track, BLADE, this.getParentModel().rightArm);
+            draw(poseStack, buffers, light, track, SHIELD, this.getParentModel().leftArm);
+            draw(poseStack, buffers, light, track, CANNON, this.getParentModel().rightArm);
+            draw(poseStack, buffers, light, track, HAMMER, this.getParentModel().rightArm);
         }
     }
 
     public static void renderInHand(
-        PoseStack poseStack, MultiBufferSource buffers, AbstractClientPlayer player, PlayerModel<AbstractClientPlayer> body, boolean right
+        PoseStack poseStack, MultiBufferSource buffers, int light, AbstractClientPlayer player, PlayerModel<AbstractClientPlayer> body, boolean right
     ) {
         Track track = track(player);
         if (track != null && right) {
-            draw(poseStack, buffers, track, BLADE, body.rightArm);
-            draw(poseStack, buffers, track, CANNON, body.rightArm);
-            draw(poseStack, buffers, track, HAMMER, body.rightArm);
+            draw(poseStack, buffers, light, track, BLADE, body.rightArm);
+            draw(poseStack, buffers, light, track, CANNON, body.rightArm);
+            draw(poseStack, buffers, light, track, HAMMER, body.rightArm);
         } else if (track != null) {
-            draw(poseStack, buffers, track, SHIELD, body.leftArm);
+            draw(poseStack, buffers, light, track, SHIELD, body.leftArm);
         }
     }
 
@@ -144,13 +145,28 @@ public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
             }
         }
 
+        track.bow = AbilityToggles.isOn(chest, ModAbilities.NANO_BLADES.get()) || track.bow && !wanted[BLADE];
+        track.palette = ((SuitArmorItem)chest.getItem()).definition().palette();
         track.projector = AbilityToggles.isOn(chest, ModAbilities.NANO_SHIELD.get()) || track.projector && !wanted[SHIELD];
         track.seen = now;
         return track;
     }
 
-    private static void draw(PoseStack poseStack, MultiBufferSource buffers, Track track, int weapon, ModelPart arm) {
-        float age = NanoFormation.now() - track.since[weapon];
+    private static void draw(PoseStack poseStack, MultiBufferSource buffers, int light, Track track, int weapon, ModelPart arm) {
+        float now = NanoFormation.now();
+        float age = now - track.since[weapon];
+        if (weapon == BLADE && track.bow) {
+            float open = track.out[BLADE] ? age / CommonConfig.NANO_WEAPON_TICKS.get() : 1.0F - age / RETRACT_TICKS;
+            if (open > 0.0F) {
+                poseStack.pushPose();
+                arm.translateAndRotate(poseStack);
+                NanoBlade.draw(poseStack, buffers, light, track.palette, Math.min(1.0F, open), now);
+                poseStack.popPose();
+            }
+
+            return;
+        }
+
         ResourceLocation texture = TEXTURE;
         if (track.out[weapon]) {
             float share = age / CommonConfig.NANO_WEAPON_TICKS.get();
@@ -175,6 +191,17 @@ public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
             }
 
             parts[weapon].render(poseStack, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), 15728880, OverlayTexture.NO_OVERLAY);
+            float share = track.out[weapon] ? age / CommonConfig.NANO_WEAPON_TICKS.get() : 1.0F - age / RETRACT_TICKS;
+            if (share < 1.0F) {
+                poseStack.scale(1.0F / 16.0F, 1.0F / 16.0F, 1.0F / 16.0F);
+                switch (weapon) {
+                    case SHIELD -> NanoCubes.disc(poseStack, buffers, light, 1.0F, 10.0F, 7.5F, share, now, 11);
+                    case CANNON -> NanoCubes.column(poseStack, buffers, light, -1.0F, 3.0F, 7.0F, 19.0F, share, now, 13);
+                    case HAMMER -> NanoCubes.column(poseStack, buffers, light, -1.0F, 2.0F, 9.0F, 25.0F, share, now, 17);
+                    default -> { }
+                }
+            }
+
             poseStack.popPose();
         }
     }
@@ -183,6 +210,9 @@ public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
         final boolean[] out = new boolean[4];
         /** The blue field needs a small projector, not a plate. */
         boolean projector;
+        /** The nanotech suits grow the bow with the blue edge; the others keep their steel blade. */
+        boolean bow;
+        Palette palette;
         final float[] since = {-1000.0F, -1000.0F, -1000.0F, -1000.0F};
         float seen;
     }

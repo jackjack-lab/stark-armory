@@ -18,7 +18,7 @@ import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Cuts the masks of the nanotech front out of the pregenerated arrival maps: bright edge, dark raw layer, final plates.
+ * Cuts the masks of the nanotech front out of the pregenerated arrival maps: bright edge, dark raw layer, final plates. The weapons have a lattice of pale cubes instead of the edge.
  * Plain textures, no shaders. A fixed number of them is recycled, so memory stays the same whoever suits up.
  */
 public final class NanoFront {
@@ -30,6 +30,10 @@ public final class NanoFront {
     private static final int SLOTS = 32;
     private static final float EDGE = 0.018F;
     private static final float RAW = 0.10F;
+    /** Behind the front of a weapon the cubes are few, then they close up. */
+    private static final float LATTICE = 0.075F;
+    /** ABGR: white, two greys, pale blue. */
+    private static final int[] CUBES = {0xFBF8F4, 0xDFD9D3, 0xBFB6AE, 0xF2D6B6};
     private static final Map<ResourceLocation, Pixels> PIXELS = new HashMap<>();
     private static final LinkedHashMap<Key, Integer> CUTS = new LinkedHashMap<>(SLOTS, 0.75F, true);
 
@@ -102,6 +106,7 @@ public final class NanoFront {
 
     private static NativeImage compose(ResourceLocation base, ResourceLocation map, int step, Way way, boolean glow, int glowRgb) {
         boolean melt = way == Way.MELT;
+        boolean weapon = map == WEAPON_MAP || map == PLATE_MAP;
         Pixels skin = pixels(base);
         Pixels order = pixels(map);
         Pixels mask = glow ? pixels(new ResourceLocation(base.getNamespace(), base.getPath().replace(".png", "_glowmask.png"))) : null;
@@ -130,7 +135,11 @@ public final class NanoFront {
                 }
 
                 int result;
-                if (past < EDGE) {
+                if (weapon && past < LATTICE) {
+                    int cube = hash(x, y);
+                    boolean there = ((x + y & 1) == 0 ? 0.35F : -0.25F) + past / LATTICE > (cube & 0xFF) / 255.0F;
+                    result = there ? 0xFF000000 | CUBES[cube >> 11 & 3] : 0;
+                } else if (past < EDGE) {
                     result = bright;
                 } else if (glow) {
                     result = lit(mask, skin, x, y) && (melt || past >= rawBand) ? color | 0xFF000000 : 0;
@@ -149,6 +158,12 @@ public final class NanoFront {
 
     private static boolean lit(@Nullable Pixels mask, Pixels skin, int x, int y) {
         return mask != null && mask.data[y * mask.height / skin.height * mask.width + x * mask.width / skin.width] >>> 24 > 0;
+    }
+
+    private static int hash(int x, int y) {
+        int n = x * 73856093 ^ y * 19349663;
+        n = (n ^ n >>> 13) * 1274126177;
+        return n ^ n >>> 16;
     }
 
     private static int lift(int channel) {

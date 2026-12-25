@@ -326,6 +326,71 @@ public final class VisualCheck {
         at(tick, () -> key.setDown(down));
     }
 
+    /** Nanites from close by, the bow blade, and the fire from outside. STARK_GALLERY=nanolook. */
+    private static void nanolook() {
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.setGameMode(GameType.CREATIVE);
+            p.serverLevel().setDayTime(6000L);
+            p.teleportTo(p.serverLevel(), 0.5, -60.0, 0.5, 0.0F, 0.0F);
+        });
+        at(4, () -> MC.options.hideGui = true);
+        around(6, 35.0F, 1.4, 2.3);
+        dress(10);
+        for (int t : new int[]{5, 11, 14, 17, 21, 27}) {
+            shoot(10 + t, "nl_form_" + t);
+        }
+
+        ability(60, "nano_blades", true);
+        shoot(63, "nl_blade_growing");
+        shoot(75, "nl_blade");
+        around(76, -60.0F, 1.4, 2.6);
+        shoot(79, "nl_blade_side");
+        at(80, () -> MC.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND));
+        shoot(83, "nl_blade_swing");
+        at(86, () -> MC.setCameraEntity(MC.player));
+        view(87, CameraType.FIRST_PERSON, 0.0F);
+        at(87, () -> MC.options.hideGui = false);
+        server(87, p -> p.getInventory().clearContent());
+        server(88, p -> TestSuits.wear(p, TestSuits.suit("mark_50"), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0])));
+        ability(89, "nano_blades", true);
+        shoot(100, "nl_blade_inside");
+        ability(101, "nano_blades", true);
+        view(104, CameraType.THIRD_PERSON_FRONT, 0.0F);
+        ability(108, "nano_shield", true);
+        shoot(111, "nl_shield_growing");
+        ability(120, "nano_shield", true);
+        ability(130, "nano_cannon", true);
+        shoot(133, "nl_cannon_growing");
+        String[] ids = {"mark_50", "mark_2"};
+        for (int i = 0; i < ids.length; i++) {
+            String id = ids[i];
+            int t = 160 + i * 150;
+            server(t, p -> {
+                TestSuits.wear(p, TestSuits.suit(id), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0]));
+                StarkPlayerData.get(p).orElseThrow().reactor().setEnergy(Integer.MAX_VALUE);
+                p.serverLevel().setDayTime(12700L);
+                p.teleportTo(p.serverLevel(), 0.5, 100.0, 0.5, 0.0F, 0.0F);
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+            });
+            at(t + 3, () -> MC.options.hideGui = true);
+            view(t + 4, CameraType.THIRD_PERSON_FRONT, 0.0F);
+            shoot(t + 24, "nl_hover_" + id);
+            view(t + 25, CameraType.THIRD_PERSON_BACK, 20.0F);
+            hold(t + 26, MC.options.keyUp, true);
+            shoot(t + 48, "nl_fly_" + id);
+            at(t + 49, () -> MC.player.turn(400.0, 0.0));
+            shoot(t + 53, "nl_turn_" + id);
+            hold(t + 56, MC.options.keySprint, true);
+            shoot(t + 130, "nl_boost_" + id);
+            at(t + 131, () -> MC.player.turn(400.0, 0.0));
+            shoot(t + 135, "nl_boost_turn_" + id);
+            hold(t + 136, MC.options.keySprint, false);
+            hold(t + 136, MC.options.keyUp, false);
+        }
+    }
+
     /** Everything nanites can build, from behind, from the front and from inside. */
     private static void shapes() {
         server(1, p -> {
@@ -1398,24 +1463,16 @@ public final class VisualCheck {
             all.setAccessible(true);
             for (Object queue : ((java.util.Map<?, ?>)all.get(MC.particleEngine)).values()) {
                 for (Object one : (Iterable<?>)queue) {
-                    boolean firework = one.getClass().getName().contains("FireworkParticles");
-                    if (!firework && !one.getClass().getName().contains("starkarmory")
-                        || one instanceof com.starkarmory.client.particle.ThrusterWake wake && wake.skipped()) {
+                    if (!(one instanceof com.starkarmory.client.particle.ThrusterFlame flame)) {
                         continue;
                     }
 
-                    double[] at = new double[6];
-                    String[] names = {"xo", "yo", "zo", "x", "y", "z"};
-                    for (int i = 0; i < 6; i++) {
-                        java.lang.reflect.Field field = net.minecraft.client.particle.Particle.class.getDeclaredField(names[i]);
-                        field.setAccessible(true);
-                        at[i] = field.getDouble(one);
-                    }
-
-                    Vec3 point = new Vec3(at[0], at[1], at[2]).lerp(new Vec3(at[3], at[4], at[5]), partialTick).subtract(eye);
-                    double deep = point.dot(ahead);
-                    if (deep > 0.05 && deep < 60.0 && Math.abs(point.dot(up)) < deep * high + 0.1 && Math.abs(point.dot(left)) < deep * wide + 0.1) {
-                        count++;
+                    for (Vec3 slice : flame.drawn()) {
+                        Vec3 point = slice.subtract(eye);
+                        double deep = point.dot(ahead);
+                        if (deep > 0.05 && deep < 60.0 && Math.abs(point.dot(up)) < deep * high + 0.1 && Math.abs(point.dot(left)) < deep * wide + 0.1) {
+                            count++;
+                        }
                     }
                 }
             }
@@ -1426,8 +1483,13 @@ public final class VisualCheck {
         seen[0]++;
         seen[1] += count > 0 ? 1 : 0;
         seen[2] = Math.max(seen[2], count);
+        if (count > 0) {
+            STATES.computeIfAbsent(move, name -> new java.util.TreeMap<>()).merge(com.starkarmory.client.flight.FlightVisuals.state(MC.player).name(), 1, Integer::sum);
+        }
     }
 
+    /** In which state of the flight the fire was seen. */
+    private static final Map<String, Map<String, Integer>> STATES = new java.util.HashMap<>();
     private static int moveStart;
 
     private static void move(int ticks, String name, Runnable start) {
@@ -1547,7 +1609,7 @@ public final class VisualCheck {
         at(moveStart, () -> {
             move = null;
             SEEN.forEach((name, seen) -> com.starkarmory.StarkArmory.LOGGER.info(
-                "FIRE SEEN {}: {} of {} frames, up to {} particles", name, seen[1], seen[0], seen[2]));
+                "FIRE SEEN {}: {} of {} frames, up to {} particles {}", name, seen[1], seen[0], seen[2], STATES.getOrDefault(name, Map.of())));
         });
     }
 
@@ -1759,6 +1821,11 @@ public final class VisualCheck {
 
     private static void script() {
         String wanted = System.getenv("STARK_GALLERY");
+        if ("nanolook".equals(wanted)) {
+            nanolook();
+            return;
+        }
+
         if ("modlist".equals(wanted)) {
             at(60, () -> MC.setScreen(new net.minecraftforge.client.gui.ModListScreen(null)));
             at(70, () -> {

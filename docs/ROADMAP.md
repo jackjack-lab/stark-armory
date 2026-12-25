@@ -117,3 +117,9 @@ Piano, nell'ordine 1, 2, 3, 5, 4: 1 = due regimi di volo con modello da aereo. 2
 - [x] 4. Nomi: tute e reattori nanotech mostrano solo il nome del design ("Mosaico", "Reattore Linfa" / "Sap Reactor"). ID invariati. La guida cita le tute per nome, con il collegamento alla pagina; in chat "mark 42" e "bleeding edge" si capiscono ancora.
 - [x] 5. Mech: ogni clic del pilota finiva sul suo mech (gli occhi sono dentro il suo ingombro e Minecraft esclude la cavalcatura solo da fuori). Ora punta quello che ha davanti: scava, usa casse e blocchi, colpisce. Corretti anche: scavo 5 volte piu' lento perche' chi cavalca "non tocca terra", clic sinistro da 0,2 danni, fame e veleno del pilota che consumavano la macchina, bolle che finivano sott'acqua. Provato col mouse vero su tutti e quattro (`STARK_GALLERY=mech`).
 - [x] 6. Gli attacchi speciali dei mech spaccano il terreno: colpo a terra, raffica di pugni, braccio-razzo, micromissili, nova.
+
+## 1.9 e 2.0: nome, armi di naniti, fuoco
+
+- [x] Nome mostrato "Stark Solution", logo proprio (`tools/logo/`), ID interno invariato.
+- [x] Lama nanotech ad arco e cubetti solo sulle armi; vestizione come prima, su richiesta.
+- [x] Fuoco dei propulsori come getto unico; misurato in prima persona con `STARK_GALLERY=flames`.

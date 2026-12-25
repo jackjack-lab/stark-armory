@@ -464,7 +464,7 @@
   "ability.starkarmory.forearm_rockets.desc": "Rockets from the forearm, locked on the targets in your sights.",
   "ability.starkarmory.flares.desc": "Fires flares: for 3 seconds, enemy projectiles heading for you within 7 blocks are thrown off course.",
   "ability.starkarmory.wrist_laser.desc": "A thin laser from the left wrist that follows your aim for a second and a half, cutting through every enemy in line.",
-  "ability.starkarmory.nano_blades.desc": "Toggle. Nanites form a blade on the forearm: while it is out, every melee hit deals 7 extra damage and costs a little energy.",
+  "ability.starkarmory.nano_blades.desc": "Toggle. Nanites form a bow-shaped blade with an edge of energy across your fist: while it is out, every melee hit deals 7 more damage and costs a little energy.",
   "ability.starkarmory.nano_shield.desc": "Toggle. A blue field in front of you absorbs 40 damage and cracks on the way. Once broken it recharges in 12 seconds; if it holds, it mends when nobody hits it.",
   "ability.starkarmory.nano_cannon.desc": "Nanites build a cannon on the right arm: after a short wind-up it fires one heavy shot that bursts.",
   "ability.starkarmory.rocket_punch.desc": "The glove flies off along your aim, slams into whatever is in the way and comes back to lock onto the wrist. With both gloves out, wait for one to return.",

@@ -1,5 +1,14 @@
 # Versioni
 
+## 2.0 (25/12/2026)
+
+**Armi nanotech**
+- Nuova lama (Mercurio, Aurora e Linfa): un arco nei colori dell'armatura davanti al pugno, con il filo di energia azzurra.
+- Lama, scudo, cannone e martello si formano cubetto per cubetto, con naniti sciolti che fluttuano intorno. La vestizione resta quella di prima.
+
+**Volo**
+- Nuovo fuoco dei propulsori: un getto unico, stretto e continuo come una fiamma ossidrica, bianco dentro e blu fuori. Si allunga con la spinta.
+
 ## 1.9 (25/12/2026)
 
 - La mod ora si chiama **Stark Solution**. Mondi, armature, tasti e configurazione restano gli stessi.

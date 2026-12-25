@@ -464,7 +464,7 @@
   "ability.starkarmory.forearm_rockets.desc": "Razzi dall'avambraccio, agganciati ai bersagli sotto il mirino.",
   "ability.starkarmory.flares.desc": "Lancia i flare: per 3 secondi i proiettili nemici diretti verso di te entro 7 blocchi vengono deviati.",
   "ability.starkarmory.wrist_laser.desc": "Un laser sottile dal polso sinistro che segue la mira per un secondo e mezzo e taglia tutti i nemici in linea.",
-  "ability.starkarmory.nano_blades.desc": "Interruttore. I naniti formano una lama sull'avambraccio: finché è fuori, ogni colpo in mischia fa 7 danni in più e costa un po' di energia.",
+  "ability.starkarmory.nano_blades.desc": "Interruttore. I naniti formano davanti al pugno una lama ad arco con il filo di energia: finché è fuori, ogni colpo in mischia fa 7 danni in più e costa un po' di energia.",
   "ability.starkarmory.nano_shield.desc": "Interruttore. Un campo blu davanti a te assorbe 40 danni e si incrina man mano. Se cede si ricarica in 12 secondi; se regge si ripara da solo quando nessuno lo colpisce.",
   "ability.starkarmory.nano_cannon.desc": "I naniti costruiscono un cannone sul braccio destro: dopo una breve carica spara un unico colpo pesante che esplode.",
   "ability.starkarmory.rocket_punch.desc": "Il guanto parte lungo la mira, colpisce forte ciò che incontra e torna ad agganciarsi al polso. Con entrambi i guanti in volo aspetta che uno rientri.",
