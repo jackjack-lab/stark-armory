@@ -10,9 +10,13 @@
 - Il braccio sinistro si muove come il destro: mira, rinculo e luce nel palmo, in prima e in terza persona.
 - Con lo scudo alzato, o con un solo braccio corazzato, spara solo la mano libera.
 - Anche le tute della Legione e quelle di guardia alternano le mani.
+- In volo, mentre si mira, le mani non spingono: la velocità scende al 70%, turbo compreso (`repulsor.flightSpeed`).
 
 **Suoni**
-- Propulsori rifatti da zero: il rombo di un jet con il fischio della turbina sopra. Nuovi anche accensione, spegnimento e partenza del turbo.
+- Propulsori rifatti da zero: il rombo di un jet fatto di fuoco, grave e irregolare, con vampate e scoppiettii. Nuovi anche accensione, spegnimento e partenza del turbo.
+
+**Bug corretti**
+- Sparando in volo le fiamme delle mani restavano accese dove le mani non erano più. Vale anche per le altre armi che muovono un braccio e per lo scudo.
 
 ## 2.2 (25/12/2026)
 

@@ -109,6 +109,7 @@ public final class CommonConfig {
     public static final IntValue REPULSOR_CHARGE_TICKS;
     public static final DoubleValue REPULSOR_MIN_POWER;
     public static final IntValue REPULSOR_SHOT_DELAY;
+    public static final DoubleValue REPULSOR_FLIGHT_SPEED;
     public static final IntValue ROLL_COOLDOWN;
     public static final IntValue ROLL_DEFLECT_TICKS;
     public static final IntValue ROLL_COST;
@@ -238,6 +239,7 @@ public final class CommonConfig {
         REPULSOR_CHARGE_TICKS = b.comment("Ticks each hand needs to reach full power, counted from its own last shot").defineInRange("handChargeTicks", 16, 1, 400);
         REPULSOR_MIN_POWER = b.comment("Power of a shot fired without charging").defineInRange("minPower", 0.3, 0.0, 1.0);
         REPULSOR_SHOT_DELAY = b.comment("Shortest pause in ticks between the shot of one hand and that of the other").defineInRange("shotDelay", 5, 0, 200);
+        REPULSOR_FLIGHT_SPEED = b.comment("Share of the flight speed left while the hands aim instead of pushing").defineInRange("flightSpeed", 0.7, 0.1, 1.0);
         b.pop();
         b.push("nanotech");
         NANO_FORM_TICKS = b.comment("Ticks a nanotech suit takes to form").defineInRange("formTicks", 32, 8, 200);

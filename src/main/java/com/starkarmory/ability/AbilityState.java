@@ -41,6 +41,11 @@ public final class AbilityState {
         return this.charging;
     }
 
+    /** The hands are up, pointing at something. The client keeps this for its own player only. */
+    public boolean aiming() {
+        return this.charging != null && this.charging.aimed();
+    }
+
     public long chargeStart() {
         return this.chargeStart;
     }

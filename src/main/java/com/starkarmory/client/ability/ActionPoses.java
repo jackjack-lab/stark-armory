@@ -5,6 +5,7 @@ import com.starkarmory.ability.ActionPose;
 import com.starkarmory.ability.ArmAim;
 import com.starkarmory.ability.ModAbilities;
 import com.starkarmory.entity.SuitShellEntity;
+import com.starkarmory.flight.Thrusters;
 import com.starkarmory.ability.impl.NanoShieldAbility;
 import com.starkarmory.registry.ModParticles;
 import java.util.HashMap;
@@ -27,6 +28,8 @@ import org.joml.Vector3f;
 public final class ActionPoses {
     private static final boolean[] HANDS = {false, true};
     private static final int MAX_HOLD = 600;
+    /** Suits coming from further to the left than this are called with the left arm. */
+    private static final float RECALL_LEFT = -20.0F;
     private static final float RECALL_MAX_YAW = 100.0F;
     private static final Map<Integer, ActionPoses.Entry> POSES = new HashMap<>();
 
@@ -61,6 +64,19 @@ public final class ActionPoses {
 
     private static boolean aims(LivingEntity entity, ActionPose pose, boolean left) {
         return pose.aims(left) && !(left && NanoShieldAbility.up(entity));
+    }
+
+    /** The nozzles that burn right now: a hand that is up for something else has no fire where it used to be. */
+    public static Thrusters burning(LivingEntity entity) {
+        return Thrusters.of(entity).freeing(busy(entity, true), busy(entity, false));
+    }
+
+    private static boolean busy(LivingEntity entity, boolean left) {
+        float[] recall = recallAim(entity, entity.yBodyRot);
+        return pose(entity).takes(left)
+            || raised(entity, left, 1.0F) > 0.0F
+            || left && NanoShieldAbility.up(entity)
+            || recall != null && left == recall[0] < RECALL_LEFT;
     }
 
     public static boolean aiming(LivingEntity entity, boolean left) {
@@ -252,7 +268,7 @@ public final class ActionPoses {
     private static void recall(HumanoidModel<?> model, LivingEntity entity) {
         float[] aim = recallAim(entity, entity.yBodyRot);
         if (aim != null) {
-            boolean left = aim[0] < -20.0F;
+            boolean left = aim[0] < RECALL_LEFT;
             ModelPart arm = left ? model.leftArm : model.rightArm;
             arm.xRot = aim[1] * (float) (Math.PI / 180.0) - (float) (Math.PI / 2);
             arm.yRot = aim[0] * (float) (Math.PI / 180.0);

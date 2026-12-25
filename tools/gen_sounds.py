@@ -221,7 +221,7 @@ def split(buf, rng):
 
 # Flight: loops made of tones that fit a whole number of times in the file, or of noise that goes through its filters twice
 # round, so the end runs into the start by itself.
-LOOP = 5.0
+LOOP = 8.0
 
 
 def tones(rng, low, high, count, slope):
@@ -281,31 +281,56 @@ def mix(*layers):
     return [sum(vs) for vs in zip(*([g * v for v in buf] for g, buf in layers))]
 
 
+def flames(rng, low, high, depth):
+    """Licks of a flame: a gain that swells and drops without a rhythm."""
+    return [math.exp(depth * v - depth * depth / 2) for v in band(ring(rng), low, high, 2)]
+
+
+def crackle(rng, rate):
+    """Sparks and unburnt drops: tiny bursts, most of them faint, a few sharp. They run over the end into the start."""
+    n = int(LOOP * RATE)
+    out = [0.0] * n
+    for _ in range(int(rate * LOOP)):
+        at, gain, fade, last = rng.randrange(n), math.exp(rng.gauss(0, 0.45)), rng.uniform(60, 220), 0.0
+        soft = rng.uniform(0.12, 0.4)
+        for i in range(int(fade * 6)):
+            last += soft * (rng.uniform(-1, 1) - last)
+            out[(at + i) % n] += gain * last * min(1.0, i / 12) * math.exp(-i / fade)
+    return out
+
+
+def drive(buf, limit):
+    """Rounds off the highest peaks, as loud fire does in the air."""
+    return [limit * math.tanh(v / limit) for v in buf]
+
+
 def thrust(rng):
-    """The roar of a jet: air torn apart, without a note in it. The torn edge flutters, faster than the ear can follow."""
-    tear = band(ring(rng), 900, 3200, 2)
-    flutter = band(ring(rng), 9, 28, 2)
-    tear = [v * max(0.15, 1 + 0.45 * f) for v, f in zip(tear, flutter)]
-    return level(mix((0.75, band(ring(rng), 45, 150, 2)), (1.0, band(ring(rng), 130, 700)), (0.42, band(ring(rng), 500, 1800)), (0.3, tear)))
+    """Fire under pressure: a deep rumble, a body that flares, tongues of flame and crackle over it."""
+    flare = flames(rng, 2.5, 13, 0.5)
+    lick = flames(rng, 3, 18, 0.65)
+    rumble = band(ring(rng), 32, 105, 2)
+    body = band(ring(rng), 80, 330, 2)
+    tongue = band(ring(rng), 330, 1150, 2)
+    tear = band(ring(rng), 1000, 2600, 2)
+    return level(drive([
+        0.95 * r * math.sqrt(f) + 1.2 * b * f + 0.3 * t * k + 0.1 * e * min(k, 1.8) + 0.45 * c
+        for r, b, f, t, k, e, c in zip(rumble, body, flare, tongue, lick, tear, crackle(rng, 42))
+    ], 4.2), 1.0)
 
 
 def turbine(rng):
-    """Blades: a whistle with its overtones, each a little blurred by the air, and the hiss of the intake."""
-    out = [(0.35, band(ring(rng), 2600, 7000, 2))]
-    for ratio, gain in ((1.0, 1.0), (1.5, 0.35), (2.0, 0.4), (3.0, 0.12)):
-        f = 1720 * ratio
-        k = round(f * LOOP)
-        wander = band(ring(rng), 3, 14, 2)
-        out.append((gain, [math.sin(math.tau * k * i / (LOOP * RATE) + 0.5 * w) for i, w in enumerate(wander)]))
-    return level(mix(*out))
+    """The blast through the nozzle: a hoarse breath around the pitch of the blades, no whistle, uneven like the flame."""
+    lick = flames(rng, 3, 15, 0.4)
+    low, high = band(ring(rng), 420, 760, 3), band(ring(rng), 1050, 1700, 3)
+    return level(drive([(v + 0.4 * w) * k for v, w, k in zip(low, high, lick)], 2.6), 1.0)
 
 
 def wind(rng):
     return lay(tones(rng, 260, 3200, 130, -0.6))
 
 
-def muffled(buf, cut=420):
-    """What gets through the helmet: the same sound, the high part almost gone."""
+def muffled(buf, window, cut=420):
+    """What gets through the helmet: the same sound, the high part almost gone, the flares still there."""
     k = 1 - math.exp(-math.tau * cut / RATE)
     for _ in range(2):
         y = 0.0
@@ -316,12 +341,12 @@ def muffled(buf, cut=420):
             y += k * (v - y)
             out.append(y)
         buf = out
-    return level(buf)
+    return level(buf, window)
 
 
 def roar(buf, rng, a, b, gain, center0, center1, attack=0.25):
-    """A jet that comes up and dies away: a wide hiss with a deeper one below it."""
-    for ratio, share in ((1.0, 1.0), (0.32, 1.1), (3.1, 0.35)):
+    """A flame that comes up and dies away: a wide rush of air with a deeper one below it."""
+    for ratio, share in ((1.0, 1.0), (0.32, 1.3), (3.1, 0.18)):
         low = wide = 0.0
         start, n = int(a * RATE), int((b - a) * RATE)
         for i in range(min(n, len(buf) - start)):
@@ -332,29 +357,47 @@ def roar(buf, rng, a, b, gain, center0, center1, attack=0.25):
             buf[start + i] += gain * share * wide * min(1, q / attack) * (1 - q) ** 0.8
 
 
-def spool(buf, at, f0, f1, length, gain):
-    """The turbine gaining or losing speed."""
-    start, n = int(at * RATE), int(length * RATE)
-    for ratio, share in ((1.0, 1.0), (1.5, 0.3), (2.0, 0.35)):
-        phase = 0.0
-        for i in range(min(n, len(buf) - start)):
-            q = i / n
-            phase += math.tau * ratio * (f0 + (f1 - f0) * (1 - (1 - q) ** 2)) / RATE
-            buf[start + i] += gain * share * math.sin(phase) * math.sin(math.pi * q) ** 0.6
+def sparks(buf, rng, a, b, rate, gain):
+    """The crackle of the loops, between two moments and dying away."""
+    for _ in range(int(rate * (b - a))):
+        q = rng.random() ** 1.4
+        at, loud, fade, last = int((a + (b - a) * q) * RATE), gain * math.exp(rng.gauss(0, 0.7)) * (1 - 0.7 * q), rng.uniform(25, 160), 0.0
+        for i in range(min(int(fade * 6), len(buf) - at)):
+            last += 0.3 * (rng.uniform(-1, 1) - last)
+            buf[at + i] += loud * last * min(1.0, i / 12) * math.exp(-i / fade)
+
+
+def flutter(buf, rng, depth=0.5):
+    """Lets the whole sound flare like a flame."""
+    slow = fast = 0.0
+    for i in range(len(buf)):
+        slow += 0.0016 * (rng.gauss(0, 1) - slow)
+        fast += 0.0016 * (slow - fast)
+        buf[i] *= math.exp(depth * 50 * fast)
+
+
+def press(buf):
+    """Without the lonely peaks the rest can be as loud as it should."""
+    power = math.sqrt(sum(v * v for v in buf) / len(buf))
+    buf[:] = drive([v / power for v in buf], 3.0)
 
 
 def flight_ignite(buf, rng):
-    """The turbine picks up, the flame catches."""
-    spool(buf, 0.0, 420, 1720, 0.78, 0.09)
-    click(buf, rng, 0.06, 0.4)
-    pulse(buf, 0.06, 120, 46, 0.4, 0.55)
-    roar(buf, rng, 0.05, 0.8, 0.9, 320, 1300)
+    """Gas that catches: a soft thump of air, then the flame."""
+    pulse(buf, 0.03, 105, 38, 0.45, 1.0)
+    roar(buf, rng, 0.0, 0.8, 1.5, 700, 230, attack=0.12)
+    flutter(buf, rng)
+    sparks(buf, rng, 0.05, 0.7, 45, 0.5)
+    press(buf)
 
 
 def flight_shutdown(buf, rng):
-    """The flame goes out at once, the blades take their time."""
-    roar(buf, rng, 0.0, 0.6, 0.9, 1100, 160, attack=0.03)
-    spool(buf, 0.0, 1650, 260, 0.98, 0.1)
+    """The flame chokes, sputters and leaves a few sparks."""
+    roar(buf, rng, 0.0, 0.7, 1.5, 420, 95, attack=0.03)
+    pulse(buf, 0.0, 75, 32, 0.6, 0.6)
+    flutter(buf, rng, 0.8)
+    sparks(buf, rng, 0.05, 0.95, 38, 0.45)
+    press(buf)
 
 
 def boost_charge(buf, rng):
@@ -368,8 +411,10 @@ def boost_charge(buf, rng):
 def boost_launch(buf, rng):
     click(buf, rng, 0.0, 0.9)
     pulse(buf, 0.0, 150, 30, 0.7, 1.0)
-    roar(buf, rng, 0.0, 1.15, 1.3, 2200, 380, attack=0.04)
-    spool(buf, 0.0, 1300, 2300, 0.8, 0.07)
+    roar(buf, rng, 0.0, 1.15, 1.8, 900, 170, attack=0.04)
+    flutter(buf, rng)
+    sparks(buf, rng, 0.0, 1.0, 55, 0.6)
+    press(buf)
 
 
 def emergency_brake(buf, rng):
@@ -505,7 +550,7 @@ def build(job):
     if length == LOOP:
         buf = make(random.Random(make.__name__))
         if name.endswith("_inside"):
-            buf = muffled(buf)
+            buf = muffled(buf, 0.12 if make is wind else 1.0)
         # The file is cut where the wave rests near zero: there the encoder has nothing to get wrong.
         near = [abs(v) + 40 * abs(v - buf[i - 1]) for i, v in enumerate(buf)]
         calm = min(range(0, len(buf), 5), key=lambda i: sum(near[(i + d) % len(buf)] for d in range(-60, 61, 6)))

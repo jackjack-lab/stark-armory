@@ -14,6 +14,7 @@ import com.starkarmory.client.screen.AbilityWheelScreen;
 import com.starkarmory.network.AbilityInputPacket;
 import com.starkarmory.network.ModNetwork;
 import com.starkarmory.registry.ModSounds;
+import com.starkarmory.data.StarkPlayerData;
 import com.starkarmory.energy.SuitEnergy;
 import com.starkarmory.network.RepulsorFirePacket;
 import com.starkarmory.suit.SuitAccess;
@@ -68,6 +69,16 @@ public final class ClientAbilities {
             if (charging != null) {
                 chargeTicks++;
             }
+
+            // The flight is computed here: it has to know that the hands are not pushing.
+            Ability aimed = aiming() ? charging : null;
+            StarkPlayerData.get(player).map(StarkPlayerData::abilities).ifPresent(state -> {
+                if (aimed == null) {
+                    state.stopCharging();
+                } else if (state.charging() != aimed) {
+                    state.startCharging(aimed, player.level().getGameTime());
+                }
+            });
 
             if (windUp != null && --windUpTicks <= 0) {
                 release(windUp);

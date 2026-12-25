@@ -105,7 +105,7 @@
           "content": [
             "Every key can be changed under Options → Controls → Stark Solution. This page shows the ones you are using.",
             "# Weapons",
-            "- {key:key.starkarmory.repulsor}: repulsor. Hold with both hands empty to aim the palms, click to fire: first the right, then the left, and each recharges by itself. The two bars under the crosshair are the charges, the line marks the one that fires next. With the shield up only the right one fires. Some suits have another weapon here, such as the flamethrower or the mech's punch.",
+            "- {key:key.starkarmory.repulsor}: repulsor. Hold with both hands empty to aim the palms, click to fire: first the right, then the left, and each recharges by itself. The two bars under the crosshair are the charges, the line marks the one that fires next. With the shield up only the right one fires. In flight the hands do not push while they aim: you go at 70% of the speed. Some suits have another weapon here, such as the flamethrower or the mech's punch.",
             "- {key:key.starkarmory.unibeam}: chest unibeam, hold to charge.",
             "- {key:key.starkarmory.missiles}: missiles at the targets locked by the visor.",
             "- {key:key.starkarmory.ability_wheel}: hold it to open the ability wheel and pick one; tap it to use the one picked.",

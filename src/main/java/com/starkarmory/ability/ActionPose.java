@@ -30,6 +30,17 @@ public enum ActionPose {
         return this == REPULSORS || this == (left ? REPULSOR_LEFT : REPULSOR_RIGHT);
     }
 
+    /** Whether this arm is at work: it is not where a flying body keeps it, so its nozzle cannot push. */
+    public boolean takes(boolean left) {
+        return switch (this) {
+            case REPULSORS, TWIN, RAM, CANNON, UNIBEAM -> true;
+            case REPULSOR_LEFT, LASER, CLAMP -> left;
+            case REPULSOR_RIGHT, HAMMER -> !left;
+            // Which arm calls a suit depends on where it comes from: ActionPoses knows.
+            case NONE, RECALL, PANELS -> false;
+        };
+    }
+
     public static ActionPose byId(int id) {
         return id >= 0 && id < VALUES.length ? VALUES[id] : NONE;
     }

@@ -215,6 +215,39 @@ public final class VisualCheck {
     }
 
     /** The aiming arm standing, running, crouching and flying, from the eyes and from outside: STARK_GALLERY=aim. */
+    /** Aiming while flying: the fire of the hands goes out and comes back, and the suit slows down. STARK_GALLERY=aimfly. */
+    private static void aimFly() {
+        server(1, p -> p.getInventory().clearContent());
+        put(5, "mark_3");
+        server(8, p -> p.teleportTo(p.getX(), p.getY() + 60.0, p.getZ()));
+        at(12, () -> {
+            MC.player.getAbilities().flying = true;
+            MC.player.onUpdateAbilities();
+            MC.options.keyUp.setDown(true);
+        });
+        view(13, CameraType.THIRD_PERSON_BACK, 0.0F);
+        speed(68, "flying");
+        shoot(70, "1_flying");
+        at(72, () -> com.starkarmory.client.input.SuitKeys.REPULSOR.setDown(true));
+        shoot(80, "2_aiming");
+        at(90, () -> net.minecraft.client.KeyMapping.click(MC.options.keyAttack.getKey()));
+        shoot(92, "3_shot");
+        view(100, CameraType.THIRD_PERSON_FRONT, 0.0F);
+        shoot(104, "4_aiming_front");
+        view(110, CameraType.FIRST_PERSON, 0.0F);
+        shoot(116, "5_aiming_first");
+        speed(190, "aiming");
+        view(191, CameraType.THIRD_PERSON_BACK, 0.0F);
+        at(194, () -> com.starkarmory.client.input.SuitKeys.REPULSOR.setDown(false));
+        shoot(206, "6_flying_again");
+        speed(270, "flying again");
+    }
+
+    private static void speed(int tick, String when) {
+        at(tick, () -> org.slf4j.LoggerFactory.getLogger("aimfly").info("SPEED {}: {} blocks/s", when,
+            Math.round(20.0 * MC.player.position().distanceTo(new net.minecraft.world.phys.Vec3(MC.player.xo, MC.player.yo, MC.player.zo)) * 10.0) / 10.0));
+    }
+
     /** Both palms, with the real keys: raised, charged, a shot from each, seen from every side, then something in the hand. STARK_GALLERY=hands. */
     private static void hands() {
         server(1, p -> {
@@ -1877,6 +1910,11 @@ public final class VisualCheck {
         String wanted = System.getenv("STARK_GALLERY");
         if (SHOW) {
             Showreel.script(wanted);
+            return;
+        }
+
+        if ("aimfly".equals(wanted)) {
+            aimFly();
             return;
         }
 

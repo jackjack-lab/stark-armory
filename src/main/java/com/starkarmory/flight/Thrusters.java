@@ -19,6 +19,11 @@ public record Thrusters(boolean leftHand, boolean rightHand, boolean leftFoot, b
         return new Thrusters(caps.arm(true), caps.arm(false), caps.has(SuitPiece.LEFT_BOOT), caps.has(SuitPiece.RIGHT_BOOT), caps.chest());
     }
 
+    /** The same without the arms that are doing something else. */
+    public Thrusters freeing(boolean left, boolean right) {
+        return new Thrusters(this.leftHand && !left, this.rightHand && !right, this.leftFoot, this.rightFoot, this.back);
+    }
+
     public boolean hand(boolean left) {
         return left ? this.leftHand : this.rightHand;
     }

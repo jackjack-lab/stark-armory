@@ -5,6 +5,7 @@ import static com.starkarmory.gametest.TestSuits.check;
 import com.starkarmory.ability.AbilityContext;
 import com.starkarmory.ability.AbilityManager;
 import com.starkarmory.ability.AbilityToggles;
+import com.starkarmory.ability.ActionPose;
 import com.starkarmory.ability.ArmAim;
 import com.starkarmory.ability.ModAbilities;
 import com.starkarmory.ability.impl.RepulsorAbility;
@@ -15,7 +16,12 @@ import com.starkarmory.entity.RepulsorBlastEntity;
 import com.starkarmory.entity.SuitShellEntity;
 import com.starkarmory.entity.ai.ShellAttacks;
 import com.starkarmory.flight.BodyLean;
+import com.starkarmory.flight.FlightModel;
+import com.starkarmory.flight.Jet;
+import com.starkarmory.flight.Thrusters;
 import com.starkarmory.recall.SuitPiece;
+import com.starkarmory.suit.SuitCapabilities;
+import com.starkarmory.suit.SuitPoints;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.gametest.framework.GameTest;
@@ -175,6 +181,53 @@ public final class RepulsorTests {
                 helper.succeed();
             });
         });
+    }
+
+    /** The hands that aim do not push: flying is slower with them up, normal or in a boost, and back to full speed after. */
+    @GameTest(template = "empty")
+    public static void aimingSlowsTheFlight(GameTestHelper helper) {
+        ServerPlayer player = shooter(helper);
+        SuitCapabilities caps = SuitCapabilities.of(player);
+        float share = CommonConfig.REPULSOR_FLIGHT_SPEED.get().floatValue();
+        check(share < 1.0F, "no price for aiming");
+        float cruise = FlightModel.speed(player, caps);
+        float boost = FlightModel.boostSpeed(player, caps, false);
+        key(player, true);
+        TestSuits.near(cruise * share, FlightModel.speed(player, caps), "speed while aiming");
+        TestSuits.near(boost * share, FlightModel.boostSpeed(player, caps, false), "boost while aiming");
+        key(player, false);
+        TestSuits.near(cruise, FlightModel.speed(player, caps), "speed after aiming");
+        player.discard();
+        helper.succeed();
+    }
+
+    /** No fire where the hands are not: an arm that is up for a weapon has no jet, the others keep theirs. */
+    @GameTest(template = "empty")
+    public static void busyArmsHaveNoFire(GameTestHelper helper) {
+        for (ActionPose pose : ActionPose.values()) {
+            boolean left = switch (pose) {
+                case REPULSOR_LEFT, REPULSORS, TWIN, RAM, LASER, CLAMP, CANNON, UNIBEAM -> true;
+                default -> false;
+            };
+            boolean right = switch (pose) {
+                case REPULSOR_RIGHT, REPULSORS, TWIN, RAM, CANNON, UNIBEAM, HAMMER -> true;
+                default -> false;
+            };
+            check(pose.takes(true) == left && pose.takes(false) == right, pose + " takes left " + pose.takes(true) + ", right " + pose.takes(false));
+            Thrusters burning = Thrusters.ALL.freeing(pose.takes(true), pose.takes(false));
+            SuitPoints points = SuitPoints.of(TestSuits.suit("mark_3"));
+            int hands = 0;
+            for (Jet jet : Jet.of(points, burning, false, 1.0F, 0.0F)) {
+                if (jet.nozzle() == Jet.Nozzle.HAND) {
+                    hands++;
+                    check(jet.at().x > 0.0 ? !left : !right, pose + ": fire at a hand that is not there");
+                }
+            }
+
+            check(hands == (left ? 0 : 1) + (right ? 0 : 1) && burning.leftFoot() && burning.rightFoot() && burning.back(), pose + " leaves " + burning);
+        }
+
+        helper.succeed();
     }
 
     /** Suits that fight by themselves use both hands too, one after the other. */

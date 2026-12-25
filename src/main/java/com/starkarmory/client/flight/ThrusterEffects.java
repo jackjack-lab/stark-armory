@@ -1,6 +1,6 @@
 package com.starkarmory.client.flight;
 
-import com.starkarmory.flight.Thrusters;
+import com.starkarmory.client.ability.ActionPoses;
 import com.starkarmory.flight.FlightModifiers;
 import com.starkarmory.client.particle.ThrusterFlame;
 import com.starkarmory.flight.Jet;
@@ -74,7 +74,7 @@ public final class ThrusterEffects {
             BrakeEffects.dust(level, player, level.random);
         }
 
-        for (Jet jet : Jet.of(SuitPoints.of(player), Thrusters.of(player), single, entry.stretch(1.0F), brake)) {
+        for (Jet jet : Jet.of(SuitPoints.of(player), ActionPoses.burning(player), single, entry.stretch(1.0F), brake)) {
             float length;
             float radius;
             switch (jet.nozzle()) {

@@ -105,7 +105,7 @@
           "content": [
             "Tutti i tasti si cambiano in Opzioni → Controlli → Stark Solution. Qui vedi quelli che stai usando.",
             "# Armi",
-            "- {key:key.starkarmory.repulsor}: repulsore. Tieni premuto con entrambe le mani vuote per puntare i palmi, clicca per sparare: prima la destra, poi la sinistra, e ognuna si ricarica per conto suo. Le due barre sotto il mirino sono le cariche, la linea indica chi spara dopo. Con lo scudo alzato spara solo la destra. Alcune armature qui hanno un'altra arma, come il lanciafiamme o il pugno del mech.",
+            "- {key:key.starkarmory.repulsor}: repulsore. Tieni premuto con entrambe le mani vuote per puntare i palmi, clicca per sparare: prima la destra, poi la sinistra, e ognuna si ricarica per conto suo. Le due barre sotto il mirino sono le cariche, la linea indica chi spara dopo. Con lo scudo alzato spara solo la destra. In volo, mentre miri, le mani non spingono: vai al 70% della velocità. Alcune armature qui hanno un'altra arma, come il lanciafiamme o il pugno del mech.",
             "- {key:key.starkarmory.unibeam}: unibeam dal petto, tieni premuto per caricare.",
             "- {key:key.starkarmory.missiles}: missili sui bersagli agganciati dal visore.",
             "- {key:key.starkarmory.ability_wheel}: tienilo premuto per aprire la ruota delle abilità e sceglierne una; toccalo per usare quella scelta.",

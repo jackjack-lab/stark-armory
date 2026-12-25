@@ -1,5 +1,5 @@
-"""Checks the flight sounds: mono, no step where the loop closes, same loudness from start to end, and the timbre of a jet:
-a roar without notes in it, and a turbine that whistles high above it."""
+"""Checks the flight sounds: mono, no step where the loop closes, same loudness from start to end, and the timbre of a burning jet:
+a deep roar without notes in it, that flares and crackles. A steady hiss with a whistle on top is a vacuum cleaner."""
 import array, cmath, math, pathlib, subprocess, sys
 
 
@@ -32,12 +32,23 @@ def timbre(name, a):
             flat.append(math.exp(sum(map(math.log, band)) / len(band)) / (sum(band) / len(band)))
             low *= 1.26
         bright = sum(power[at(500):]) / sum(power)
-        print(f"  roar: noise {min(flat):.2f} (at least 0.35), above 500 Hz {bright:.0%} (15-60%)")
-        return min(flat) >= 0.35 and 0.15 <= bright <= 0.6
+        # Flares: how much the loudness moves from one twentieth of a second to the next
+        w = 2205
+        loud = [math.sqrt(sum(v * v for v in a[i:i + w]) / w) for i in range(0, len(a) - w, w)]
+        mean = sum(loud) / len(loud)
+        flare = math.sqrt(sum((v - mean) ** 2 for v in loud) / len(loud)) / mean
+        # Crackle: sharp spikes among the high sounds. 3 is an even hiss
+        high = [a[i + 1] - a[i] for i in range(len(a) - 1)]
+        two = sum(v * v for v in high) / len(high)
+        spikes = sum(v ** 4 for v in high) / len(high) / two ** 2
+        print(f"  roar: noise {min(flat):.2f} (at least 0.3), above 500 Hz {bright:.0%} (6-28%), flares {flare:.2f} (0.2-0.5), crackle {spikes:.1f} (6-40)")
+        return min(flat) >= 0.3 and 0.06 <= bright <= 0.28 and 0.2 <= flare <= 0.5 and 6 <= spikes <= 40
     if name == "flight_turbine":
-        top = max(range(at(60), len(power)), key=power.__getitem__) * 44100 / 65536
-        print(f"  whistle at {top:.0f} Hz (1200-3500)")
-        return 1200 <= top <= 3500
+        # The part of the sound that sits in one single note
+        top = max(range(at(60), len(power)), key=power.__getitem__)
+        note = sum(power[top - 6:top + 7]) / sum(power)
+        print(f"  turbine: single note {note:.0%} (at most 25%)")
+        return note <= 0.25
     return True
 
 
@@ -57,6 +68,8 @@ for path in sorted(OUT.glob("*.ogg")):
     # 65 of 32767 is -54 dB, below hearing under any engine; the second difference catches a corner that the plain step would miss
     bend = abs((a[1] - a[0]) - (a[0] - a[-1]))
     bends = sorted(abs(a[i + 2] - 2 * a[i + 1] + a[i]) for i in range(0, n - 2, 7))
+    # A flame may flare, but no slow swell may come back with every round
+    w = 44100 if not path.stem.startswith('flight_wind') else w
     rms = [(sum(x * x for x in a[i:i + w]) / w) ** 0.5 for i in range(0, n - w + 1, w)]
     spread = max(rms) / min(rms) - 1
     ok = mono and seam <= usual * 1.5 and bend <= max(bends[-1], 65) and spread < 0.15 and timbre(path.stem, a)

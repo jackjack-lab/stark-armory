@@ -137,4 +137,4 @@ Piano, nell'ordine 1, 2, 3, 5, 4: 1 = due regimi di volo con modello da aereo. 2
 - Timbro dei propulsori: rifatto nella 2.3.
 
 ## 2.3
-- Fatto: repulsori a due mani con cariche separate (`AbilityState.handStart`, `RepulsorShotPacket`), rombo da jet fatto di rumore filtrato invece che di note; `tools/check_loops.py` ne controlla il timbro.
+- Fatto: repulsori a due mani con cariche separate (`AbilityState.handStart`, `RepulsorShotPacket`), rombo di fuoco fatto di rumore filtrato che divampa e scoppietta (il primo tentativo, soffio costante con fischio, sembrava un aspirapolvere); braccia impegnate senza fiamma (`ActionPose.takes`, `Thrusters.freeing`) e volo al 70% in mira; `tools/check_loops.py` ne controlla il timbro.

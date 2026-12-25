@@ -72,7 +72,7 @@ public final class FlightMix {
         return switch (layer) {
             case THRUST -> this.engines * this.thrust * (0.55F + 0.25F * rush);
             case TURBINE -> this.turbine * this.thrust * (0.1F + 0.18F * rush);
-            default -> Math.min(1.0F, this.thrust * 3.0F) * 0.55F * rush * Mth.sqrt(rush);
+            default -> Math.min(1.0F, this.thrust * 3.0F) * 0.42F * rush * Mth.sqrt(rush);
         };
     }
 

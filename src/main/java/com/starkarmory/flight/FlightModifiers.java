@@ -3,6 +3,7 @@ package com.starkarmory.flight;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.LivingEntity;
 import com.starkarmory.config.CommonConfig;
+import com.starkarmory.data.StarkPlayerData;
 import com.starkarmory.ability.AbilityToggles;
 import com.starkarmory.ability.ModAbilities;
 import com.starkarmory.registry.ModEffects;
@@ -67,6 +68,11 @@ public final class FlightModifiers {
         }
 
         return factor;
+    }
+
+    /** What is left of the speed while the hands aim: they are not pushing. */
+    public static float aiming(Player player) {
+        return StarkPlayerData.get(player).map(data -> data.abilities().aiming()).orElse(false) ? CommonConfig.REPULSOR_FLIGHT_SPEED.get().floatValue() : 1.0F;
     }
 
     public static float cost(Player player) {

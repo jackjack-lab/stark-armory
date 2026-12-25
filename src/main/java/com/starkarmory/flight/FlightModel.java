@@ -142,14 +142,19 @@ public final class FlightModel {
 
     /** Blocks per tick at full thrust. */
     public static float speed(Player player, SuitCapabilities caps) {
+        return freeSpeed(player, caps) * FlightModifiers.aiming(player);
+    }
+
+    /** With the hands free to push. */
+    private static float freeSpeed(Player player, SuitCapabilities caps) {
         return caps.suit() == null ? 0.0F : caps.suit().stats().flightSpeed() * FlightTuning.CRUISE * FlightModifiers.speed(player) * caps.flightFactor();
     }
 
     /** The same during a boost, with or without the fins out. */
     public static float boostSpeed(Player player, SuitCapabilities caps, boolean stabilized) {
-        float normal = speed(player, caps);
+        float normal = freeSpeed(player, caps);
         float boosted = caps.suit() == null ? 0.0F : normal * caps.suit().stats().boostSpeed() * (stabilized ? Stabilizers.SPEED : 1.0F);
-        return Math.max(normal, Math.min(boosted, CommonConfig.BOOST_MAX_SPEED.get().floatValue() / 20.0F));
+        return Math.max(normal, Math.min(boosted, CommonConfig.BOOST_MAX_SPEED.get().floatValue() / 20.0F)) * FlightModifiers.aiming(player);
     }
 
     /**

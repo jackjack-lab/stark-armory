@@ -1,5 +1,6 @@
 package com.starkarmory.client.flight;
 
+import com.starkarmory.client.ability.ActionPoses;
 import com.starkarmory.flight.Thrusters;
 import com.starkarmory.config.ClientConfig;
 import com.starkarmory.entity.SuitShellEntity;
@@ -123,7 +124,7 @@ public final class FlightSoundController {
             double dy = this.entity.getY() - this.entity.yo;
             double dz = this.entity.getZ() - this.entity.zo;
             Thrusters mounted = Thrusters.of(this.entity);
-            this.mix.engines(mounted.count() == 0 ? 1.0F : mounted.loudness(), mounted.count() == 0 || mounted.back());
+            this.mix.engines(mounted.count() == 0 ? 1.0F : Math.max(0.35F, ActionPoses.burning(this.entity).loudness()), mounted.count() == 0 || mounted.back());
             double speed = Math.sqrt(dx * dx + dy * dy + dz * dz);
             float turn = Mth.wrapDegrees(this.entity.yBodyRot - this.entity.yBodyRotO);
             if (this.own && this.entity instanceof LocalPlayer pilot) {
