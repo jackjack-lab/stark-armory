@@ -1448,6 +1448,27 @@ public final class VisualCheck {
         MC.player.turn(yaw / 0.15, (pitch - MC.player.getXRot()) / 0.15);
     }
 
+    /** Every key of the mod against every other key of the game: what is on the same key, and whether the game calls it a conflict. STARK_GALLERY=keys. */
+    private static void keyTable() {
+        at(5, () -> {
+            com.starkarmory.StarkArmory.LOGGER.info("KEYS unibeam now on {}", com.starkarmory.client.input.SuitKeys.UNIBEAM.saveString());
+            for (net.minecraft.client.KeyMapping mine : MC.options.keyMappings) {
+                if (!mine.getCategory().equals(com.starkarmory.client.input.SuitKeys.CATEGORY)) {
+                    continue;
+                }
+
+                java.util.List<String> same = new java.util.ArrayList<>();
+                for (net.minecraft.client.KeyMapping other : MC.options.keyMappings) {
+                    if (other != mine && other.getDefaultKey().equals(mine.getDefaultKey())) {
+                        same.add(other.getName() + (mine.getKeyModifier() != other.getKeyModifier() ? " (other modifier)" : mine.getKeyConflictContext().conflicts(other.getKeyConflictContext()) ? " (CONFLICT)" : " (shared)"));
+                    }
+                }
+
+                com.starkarmory.StarkArmory.LOGGER.info("KEYS {} default {}{} with {}", mine.getName(), mine.getKeyModifier().name().equals("NONE") ? "" : mine.getKeyModifier() + "+", mine.getDefaultKey().getName(), same);
+            }
+        });
+    }
+
     /** Which movements put the fire of the pilot in front of the eyes. STARK_GALLERY=flames. */
     private static void flames() {
         moveStart = 30;
@@ -1680,7 +1701,12 @@ public final class VisualCheck {
 
     private static void script() {
         String wanted = System.getenv("STARK_GALLERY");
-        if (wanted != null && wanted.equals("flames")) {
+        if ("keys".equals(wanted)) {
+            keyTable();
+            return;
+        }
+
+        if ("flames".equals(wanted)) {
             flames();
             return;
         }

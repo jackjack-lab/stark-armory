@@ -1,10 +1,12 @@
 package com.starkarmory.client.input;
 
+import net.minecraftforge.client.loading.ClientModLoader;
 import net.minecraftforge.client.settings.KeyModifier;
 import net.minecraftforge.client.settings.IKeyConflictContext;
 import com.starkarmory.client.flight.FreeFlight;
 import com.mojang.blaze3d.platform.InputConstants.Type;
 import com.starkarmory.client.hud.HudState;
+import com.starkarmory.config.ClientConfig;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.network.KeyAction;
 import com.starkarmory.network.KeyActionPacket;
@@ -20,11 +22,12 @@ import net.minecraftforge.client.settings.KeyConflictContext;
 
 public final class SuitKeys {
     public static final String CATEGORY = "key.categories.starkarmory";
+    private static final int OLD_UNIBEAM = 71;
     public static final KeyMapping FACEPLATE = key("faceplate", 86);
     public static final KeyMapping TOGGLE_HUD = key("toggle_hud", 72);
     public static final KeyMapping NIGHT_VISION = key("night_vision", 74);
     public static final KeyMapping REPULSOR = key("repulsor", 82);
-    public static final KeyMapping UNIBEAM = key("unibeam", 71);
+    public static final KeyMapping UNIBEAM = key("unibeam", 67);
     public static final KeyMapping MISSILES = key("missiles", 77);
     public static final KeyMapping WHEEL = key("ability_wheel", 90);
     /** One key for the nanites, held, and for the glasses, tapped: not a conflict between the two, only with the rest. */
@@ -69,6 +72,23 @@ public final class SuitKeys {
         event.register(RECALL);
         event.register(LEAVE_SUIT);
         event.register(FREE_FLIGHT);
+    }
+
+    /** G opens the slots of Curios. Whoever still has the unibeam there, from the versions before 1.8, gets it moved: once, and never again if they put it back. */
+    public static void leaveCurios(Minecraft mc) {
+        // The keys in options.txt are read, and can be written, only once every mod has loaded: before that this one looks untouched.
+        if (ClientModLoader.isLoading() || mc.getOverlay() != null || ClientConfig.UNIBEAM_MOVED.get()) {
+            return;
+        }
+
+        if (UNIBEAM.getKey().getValue() == OLD_UNIBEAM && UNIBEAM.getKey().getType() == Type.KEYSYM && UNIBEAM.getKeyModifier() == KeyModifier.NONE) {
+            UNIBEAM.setToDefault();
+            KeyMapping.resetMapping();
+            mc.options.save();
+        }
+
+        ClientConfig.UNIBEAM_MOVED.set(true);
+        ClientConfig.UNIBEAM_MOVED.save();
     }
 
     public static void tick(Minecraft mc) {

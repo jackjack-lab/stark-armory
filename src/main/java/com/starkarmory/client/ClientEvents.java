@@ -66,6 +66,7 @@ public final class ClientEvents {
             ClientAbilities.takeClicks(Minecraft.getInstance());
         } else {
             Minecraft mc = Minecraft.getInstance();
+            SuitKeys.leaveCurios(mc);
             if (mc.level != null && mc.player != null) {
                 SuitKeys.tick(mc);
                 RemoteView.tick(mc);

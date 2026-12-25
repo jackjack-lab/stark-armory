@@ -15,6 +15,8 @@ maxFps:60
 guiScale:2
 joinedFirstServer:true
 O
+# righe in piu' per options.txt, per esempio un tasto gia' scelto
+[ -z "$STARK_OPTIONS" ] || echo "$STARK_OPTIONS" >> run-visual/options.txt
 LOG=build/check_visual.log
 timeout 240 ./gradlew runVisualCheck --console=plain > "$LOG" 2>&1
 grep -nE 'ERROR|Exception|FAILED|Crash' "$LOG" | grep -vE 'Narrator|realms|Realms|yggdrasil' | head -20

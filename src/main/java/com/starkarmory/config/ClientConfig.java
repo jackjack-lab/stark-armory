@@ -15,6 +15,7 @@ public final class ClientConfig {
     public static final DoubleValue FLIGHT_VOLUME;
     public static final DoubleValue CAMERA_BANK;
     public static final BooleanValue SUIT_LIST_LEFT;
+    public static final BooleanValue UNIBEAM_MOVED;
 
     private ClientConfig() {
     }
@@ -34,6 +35,9 @@ public final class ClientConfig {
         b.pop();
         b.push("flight");
         CAMERA_BANK = b.comment("How much the camera leans in turns and barrel rolls: 1 = like the body, 0 turns it off").defineInRange("cameraBank", 1.0, 0.0, 1.5);
+        b.pop();
+        b.push("keys");
+        UNIBEAM_MOVED = b.comment("Written by the mod: the unibeam key was moved from G, which belongs to Curios, to C. It happens only once").define("unibeamMoved", false);
         b.pop();
         SPEC = b.build();
     }
