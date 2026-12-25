@@ -1086,10 +1086,22 @@
           "title": "Le truppe",
           "icon": "starkarmory:acheron_plating",
           "content": [
-            "- **Corazzato**: spara da lontano e colpisce con la piastra da vicino. I colpi sono lenti: si schivano;",
-            "- **Tecnico**: non combatte, ma ripara gli altri e riaccende le macchine spente. Comincia da lui;",
-            "- **Ricognitore**: gira in volo attorno a te;",
-            "- **Torretta**: tre colpi, poi si raffredda. Una granata a impulsi la spegne, come i ricognitori."
+            "- **Corazzato**: due colpi, poi ricarica al riparo. Da vicino colpisce con la piastra. In coppia, uno ti tiene occupato e l'altro ti aggira. Se carichi un'arma contro di lui può scartare di lato;",
+            "- **Tecnico**: non combatte, ma dà l'allarme, ripara gli altri, riaccende le macchine spente e ricostruisce fino a due torrette. Comincia da lui;",
+            "- **Ricognitore**: vede solo quello che illumina. La luce è viola quando è tranquillo e rossa in allarme;",
+            "- **Torretta**: chiusa nella base finché non scatta l'allarme, e lì subisce metà dei danni. Poi tre colpi e si raffredda. Una granata a impulsi la spegne, come i ricognitori."
+          ]
+        },
+        {
+          "id": "alarm",
+          "title": "L'allarme",
+          "icon": "starkarmory:acheron_lamp",
+          "content": [
+            "Le guardie tranquille vedono solo davanti a sé, fino a 24 blocchi: accovacciati per farti notare più tardi. Chi vola si vede da 48 blocchi.",
+            "- Appena una guardia ti vede o viene colpita lo sa **tutta la base**, anche dietro i muri;",
+            "- mirano dove stai andando: cambia direzione;",
+            "- se sparisci cercano dove ti hanno visto l'ultima volta. Dopo 30 secondi tornano al loro giro;",
+            "- chi è ferito arretra verso il tecnico."
           ]
         },
         {

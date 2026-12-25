@@ -545,6 +545,43 @@ public final class VisualCheck {
     }
 
     /** The table on each of its pages, the screens and a self-destruct. */
+    /** An outpost at night: quiet, with lights and folded turrets, then on the alert. */
+    private static void guards() {
+        server(1, p -> {
+            p.getInventory().clearContent();
+            strip(p);
+            p.setGameMode(GameType.SPECTATOR);
+            ServerLevel level = p.serverLevel();
+            level.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            level.setDayTime(18000L);
+            level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+            level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
+            p.connection.teleport(217.0, -47.0, 15.0, 135.0F, 25.0F);
+        });
+        view(4, CameraType.FIRST_PERSON, 5.0F);
+        server(40, p -> {
+            var kind = com.starkarmory.acheron.base.BaseKind.OUTPOST;
+            com.starkarmory.acheron.base.AcheronBases.build(new com.starkarmory.acheron.base.BaseBuilder(p.serverLevel(), new net.minecraft.core.BlockPos(200, -61, 0), null, p.serverLevel().random, kind), kind, 20);
+        });
+        shoot(90, "guards_quiet");
+        server(92, p -> p.connection.teleport(206.5, -50.5, 15.5, -150.0F, 12.0F));
+        shoot(112, "guards_turret_folded");
+        server(114, p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 100000, 4, false, false));
+            p.connection.teleport(200.5, -60.0, 9.0, 180.0F, 0.0F);
+        });
+        for (int i = 0; i < 4; i++) {
+            shoot(150 + 25 * i, "guards_fight_" + i);
+        }
+
+        server(250, p -> {
+            p.setGameMode(GameType.SPECTATOR);
+            p.connection.teleport(206.5, -50.5, 15.5, -150.0F, 12.0F);
+        });
+        shoot(262, "guards_turret_up");
+    }
+
     /** The Consortium: everybody in a row, the three bases, the bosses at work. */
     private static void acheron() {
         server(1, p -> {
@@ -1979,6 +2016,11 @@ public final class VisualCheck {
 
         if ("shapes".equals(wanted)) {
             shapes();
+            return;
+        }
+
+        if ("guards".equals(wanted)) {
+            guards();
             return;
         }
 

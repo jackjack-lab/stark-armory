@@ -6,6 +6,7 @@ import com.starkarmory.ability.AbilityTargets;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.entity.RepulsorBlastEntity;
 import com.starkarmory.registry.ModSounds;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
@@ -40,15 +42,39 @@ public abstract class AcheronMob extends Monster {
     public static final byte RAISE = 2;
     public static final byte OPEN = 3;
     private static final EntityDataAccessor<Byte> POSE = SynchedEntityData.defineId(AcheronMob.class, EntityDataSerializers.BYTE);
+    protected static final double BOLT_SPEED = 1.25;
     private static final int GUARD_RADIUS = 16;
     private static final double CHASE = 40.0;
+    /** How far an alarm carries, and how far from its post a guard follows somebody who flies. */
+    private static final double SHOUT = 48.0;
+    private static final EntityDataAccessor<Boolean> ALERT = SynchedEntityData.defineId(AcheronMob.class, EntityDataSerializers.BOOLEAN);
+    private static final int MEMORY = 100;
+    private static final double AIRBORNE = 4.0;
     @Nullable
     private BlockPos post;
+    /** Points it walks between while everything is quiet. */
+    private List<BlockPos> round = List.of();
+    private int alarm;
+    @Nullable
+    private Vec3 lastSeen;
+    private int unseen;
+    /** How fast the target really moves: the server knows no speed for a player. */
+    private Vec3 pace = Vec3.ZERO;
+    @Nullable
+    private Vec3 paceFrom;
 
     protected AcheronMob(EntityType<? extends AcheronMob> type, Level level) {
         super(type, level);
         this.xpReward = 8;
         this.setNoGravity(this.flies());
+        if (this.flies()) {
+            // The usual one levels the head after every tick, and undoes what face() has done.
+            this.lookControl = new LookControl(this) {
+                @Override
+                public void tick() {
+                }
+            };
+        }
     }
 
     /** Whoever flies steers toward a point, without paths: in the open sky there is nothing to walk around. */
@@ -112,6 +138,7 @@ public abstract class AcheronMob extends Monster {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(POSE, REST);
+        this.entityData.define(ALERT, false);
     }
 
     public byte stance() {
@@ -122,9 +149,103 @@ public abstract class AcheronMob extends Monster {
         this.entityData.set(POSE, pose);
     }
 
+    /** Whether it is one of the guards of a base: they warn each other. The bosses and their servants mind their own fight. */
+    protected boolean guards() {
+        return true;
+    }
+
+    /** Whether it goes after whoever it is warned of. */
+    protected boolean fights() {
+        return true;
+    }
+
+    public boolean alerted() {
+        return this.entityData.get(ALERT);
+    }
+
+    /** Everybody around knows about this one now, walls or not. */
+    public void alarm(LivingEntity threat) {
+        if (this.level().isClientSide || !this.guards()) {
+            return;
+        }
+
+        if (!this.alerted()) {
+            this.playSound(ModSounds.ACHERON_ALARM.get(), 1.6F, 1.0F);
+        }
+
+        for (AcheronMob mob : this.level().getEntitiesOfClass(AcheronMob.class, this.getBoundingBox().inflate(SHOUT), other -> other.isAlive() && other.guards())) {
+            mob.warned(threat);
+        }
+    }
+
+    private void warned(LivingEntity threat) {
+        this.alarm = CommonConfig.ACHERON_ALERT_SECONDS.get() * 20;
+        this.entityData.set(ALERT, this.alarm > 0);
+        this.lastSeen = threat.position();
+        this.unseen = 0;
+        if (this.getTarget() == null && this.fights() && this.canAttack(threat)) {
+            this.setTarget(threat);
+        }
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        super.setTarget(target);
+        if (this.getTarget() != null && this.guards() && !this.level().isClientSide && !this.alerted()) {
+            this.alarm(this.getTarget());
+        }
+    }
+
+    /** Whether it would see somebody who stands in the open: in front of it, near enough, or against the sky. */
+    public boolean notices(LivingEntity who) {
+        if (this.alerted() || !this.guards()) {
+            return true;
+        }
+
+        double distance = this.distanceTo(who);
+        return distance < (who.isDiscrete() ? 1.5 : 3.0) || distance <= this.reach(who) && (!CommonConfig.ACHERON_STEALTH.get() || this.inView(who));
+    }
+
+    protected double reach(LivingEntity who) {
+        return this.airborne(who) ? CommonConfig.ACHERON_FLYER_SIGHT.get() : CommonConfig.ACHERON_SIGHT.get() * (who.isDiscrete() ? 0.6 : 1.0);
+    }
+
+    protected boolean inView(LivingEntity who) {
+        Vec3 way = who.position().subtract(this.position()).multiply(1.0, 0.0, 1.0);
+        return way.lengthSqr() < 0.01 || way.normalize().dot(Vec3.directionFromRotation(0.0F, this.getYHeadRot())) > 0.4;
+    }
+
+    protected boolean airborne(LivingEntity who) {
+        return !who.onGround() && this.floor(who.position()) < who.getY() - AIRBORNE;
+    }
+
+    /** Where the last enemy was seen, while somebody still has to go and look. */
+    @Nullable
+    public Vec3 lastSeen() {
+        return this.lastSeen;
+    }
+
+    public void forget() {
+        this.lastSeen = null;
+    }
+
+    public void patrol(List<BlockPos> round) {
+        this.round = List.copyOf(round);
+    }
+
+    public List<BlockPos> round() {
+        return this.round;
+    }
+
+    /** Where to shoot so that something this fast meets a target that keeps its way; whoever turns gets off. */
+    public Vec3 lead(LivingEntity target, Vec3 from, double speed) {
+        Vec3 at = middle(target);
+        return target == this.getTarget() ? at.add(this.pace.scale(0.8 * Math.min(30.0, at.distanceTo(from) / speed))) : at;
+    }
+
     protected void seekPlayers() {
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, AcheronMob.class).setAlertOthers());
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, AcheronMob.class));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 5, true, false, this::notices));
     }
 
     public BlockPos post() {
@@ -157,8 +278,50 @@ public abstract class AcheronMob extends Monster {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
-        if (this.tickCount % 20 == 0 && this.getTarget() != null && this.post != null && this.getTarget().distanceToSqr(this.post.getCenter()) > CHASE * CHASE) {
-            this.setTarget(null);
+        LivingEntity target = this.getTarget();
+        if (this.tickCount % 20 == 0 && target != null && this.post != null) {
+            double chase = this.airborne(target) ? Math.max(CHASE, CommonConfig.ACHERON_FLYER_SIGHT.get() + 8.0) : CHASE;
+            if (target.distanceToSqr(this.post.getCenter()) > chase * chase) {
+                this.setTarget(null);
+                target = null;
+            }
+        }
+
+        this.measure(target);
+        if (this.guards()) {
+            this.watch(target);
+        }
+    }
+
+    private void measure(@Nullable LivingEntity target) {
+        Vec3 now = target == null ? null : target.position();
+        Vec3 step = now == null || this.paceFrom == null ? Vec3.ZERO : now.subtract(this.paceFrom);
+        // A jump this long is another target or a teleport.
+        this.pace = now == null || step.lengthSqr() > 16.0 ? Vec3.ZERO : this.pace.lerp(step, 0.35);
+        this.paceFrom = now;
+    }
+
+    /** Remembers where the enemy was, gives up on whoever stays hidden, and calms down in the end. */
+    private void watch(@Nullable LivingEntity target) {
+        if (target == null) {
+            if (this.alarm > 0 && --this.alarm == 0) {
+                this.lastSeen = null;
+                this.entityData.set(ALERT, false);
+            }
+
+            return;
+        }
+
+        this.alarm = CommonConfig.ACHERON_ALERT_SECONDS.get() * 20;
+        this.entityData.set(ALERT, this.alarm > 0);
+        if (this.tickCount % 4 == 0) {
+            if (this.hasLineOfSight(target)) {
+                this.unseen = 0;
+                this.lastSeen = target.position();
+            } else if ((this.unseen += 4) > MEMORY) {
+                this.unseen = 0;
+                this.setTarget(null);
+            }
         }
     }
 
@@ -174,7 +337,16 @@ public abstract class AcheronMob extends Monster {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        return !(source.getEntity() instanceof AcheronMob) && super.hurt(source, amount);
+        if (source.getEntity() instanceof AcheronMob) {
+            return false;
+        }
+
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && this.isAlive() && source.getEntity() instanceof LivingEntity enemy && this.canAttack(enemy)) {
+            this.alarm(enemy);
+        }
+
+        return hurt;
     }
 
     protected float power(float base) {
@@ -194,7 +366,7 @@ public abstract class AcheronMob extends Monster {
     /** An unstable copy of a repulsor: slow enough to step aside, never quite straight. */
     protected void bolt(Vec3 from, Vec3 at, float damage, float size, double wobble) {
         Vec3 aim = at.subtract(from).normalize().add(this.random.triangle(0.0, wobble), this.random.triangle(0.0, wobble), this.random.triangle(0.0, wobble)).normalize();
-        this.level().addFreshEntity(RepulsorBlastEntity.create(this.level(), this, from, aim.scale(1.25), size, this.power(damage), 0.0F, this.glow()));
+        this.level().addFreshEntity(RepulsorBlastEntity.create(this.level(), this, from, aim.scale(BOLT_SPEED), size, this.power(damage), 0.0F, this.glow()));
         this.playSound(ModSounds.ACHERON_SHOT.get(), 0.9F, 0.9F + 0.2F * this.random.nextFloat());
     }
 
@@ -233,6 +405,10 @@ public abstract class AcheronMob extends Monster {
         if (this.post != null) {
             tag.put("Post", NbtUtils.writeBlockPos(this.post));
         }
+
+        if (!this.round.isEmpty()) {
+            tag.putLongArray("Round", this.round.stream().mapToLong(BlockPos::asLong).toArray());
+        }
     }
 
     @Override
@@ -241,5 +417,7 @@ public abstract class AcheronMob extends Monster {
         if (tag.contains("Post")) {
             this.guard(NbtUtils.readBlockPos(tag.getCompound("Post")));
         }
+
+        this.round = java.util.Arrays.stream(tag.getLongArray("Round")).mapToObj(BlockPos::of).toList();
     }
 }

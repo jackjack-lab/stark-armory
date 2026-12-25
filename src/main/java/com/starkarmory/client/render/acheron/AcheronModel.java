@@ -2,7 +2,7 @@ package com.starkarmory.client.render.acheron;
 
 import com.starkarmory.acheron.AcheronKind;
 import com.starkarmory.acheron.AcheronMob;
-import com.starkarmory.acheron.AcheronScout;
+import com.starkarmory.acheron.AcheronTurret;
 import javax.annotation.Nullable;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -11,6 +11,7 @@ import net.minecraft.util.Mth;
 /** Moves whatever parts a body has: legs, arms, wings, fins, floating pages. */
 public class AcheronModel<T extends AcheronMob> extends HierarchicalModel<T> {
     private static final float QUARTER = Mth.HALF_PI;
+    private static final float FOLDED = 8.0F;
     private final ModelPart root;
     private final AcheronKind kind;
 
@@ -42,7 +43,12 @@ public class AcheronModel<T extends AcheronMob> extends HierarchicalModel<T> {
 
         if (this.kind == AcheronKind.SCOUT) {
             this.scout(mob, age, pitch);
-        } else if (this.kind != AcheronKind.TURRET) {
+        } else if (mob instanceof AcheronTurret turret) {
+            // Down into its own base, guns level, until the alarm.
+            float up = turret.lift(age - mob.tickCount);
+            head.y += FOLDED * (1.0F - up);
+            head.xRot *= up;
+        } else {
             this.person(mob, walk, speed, age, yaw, pitch);
         }
     }

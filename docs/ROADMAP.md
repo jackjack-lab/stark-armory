@@ -138,3 +138,11 @@ Piano, nell'ordine 1, 2, 3, 5, 4: 1 = due regimi di volo con modello da aereo. 2
 
 ## 2.3
 - Fatto: repulsori a due mani con cariche separate (`AbilityState.handStart`, `RepulsorShotPacket`), rombo sintetizzato su un profilo misurato (`tools/check_loops.py`: basso forte, fiamma ferma e brillante fino a 10 kHz; medi sopra il basso = aspirapolvere, acuti assenti e folate lente = vento); braccia impegnate senza fiamma (`ActionPose.takes`, `Thrusters.freeing`) e volo al 70% in mira; `tools/check_loops.py` ne controlla il timbro.
+
+## 2.4 - 2.8: Consorzio Acheron, 50 miglioramenti
+Regole: niente attacchi a casa del giocatore, niente comparse fuori dalle basi, niente missioni. Le basi gia' generate restano com'erano; una a meta' fra zone vecchie e nuove si completa col vecchio progetto (`Piece` senza versione = progetto vecchio).
+- [x] 2.4 Nemici svegli: allarme, vista, pattuglie, ricerca, riparo, aggiramento, scarto, mira anticipata, contraerea, tecnico, luce dei ricognitori, torrette a scomparsa (`AcheronAlertTests`, scena `guards`).
+- [ ] 2.5 Truppe nuove (scudiero, tiratore, incursore, mortaista, segugio, disturbatore, caposquadra), gradi, difficolta', boss, Castellano.
+- [ ] 2.6 Blocchi nuovi, porte, stanze a caso, arredi, biomi, luci d'allarme, laser, condotti; avamposto nuovo.
+- [ ] 2.7 Fabbrica nuova.
+- [ ] 2.8 Piattaforma nuova, stazione sottomarina, premi, trofei, occhiali.

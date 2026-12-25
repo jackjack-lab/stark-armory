@@ -99,8 +99,9 @@ public final class AcheronBases {
         b.box(-2, 11, -5, 2, 11, -5, copper());
         b.guard(-3, 1, 5, AcheronKind.SOLDIER);
         b.guard(3, 1, 5, AcheronKind.SOLDIER);
-        b.guard(-8, 1, -2, AcheronKind.SOLDIER);
-        b.guard(8, 1, -2, AcheronKind.SOLDIER);
+        // Around the bunker, one behind the other.
+        b.guard(-8, 1, -2, AcheronKind.SOLDIER, new int[][]{{-7, 1, -10}, {7, 1, -10}, {7, 1, 7}, {-7, 1, 7}});
+        b.guard(8, 1, -2, AcheronKind.SOLDIER, new int[][]{{7, 1, 7}, {-7, 1, 7}, {-7, 1, -10}, {7, 1, -10}});
         b.guard(0, 1, -3, AcheronKind.TECHNICIAN);
         b.guard(-6, 9, 4, AcheronKind.SCOUT);
         b.guard(6, 9, 4, AcheronKind.SCOUT);
@@ -184,8 +185,8 @@ public final class AcheronBases {
             b.set(0, y, SHAFT + 1, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, Direction.NORTH));
         }
 
-        b.guard(-6, 1, 4, AcheronKind.SOLDIER);
-        b.guard(6, 1, 4, AcheronKind.SOLDIER);
+        b.guard(-6, 1, 4, AcheronKind.SOLDIER, new int[][]{{-7, 1, 7}, {-7, 1, -7}, {7, 1, -7}, {7, 1, 7}});
+        b.guard(6, 1, 4, AcheronKind.SOLDIER, new int[][]{{7, 1, -7}, {7, 1, 7}, {-7, 1, 7}, {-7, 1, -7}});
         b.guard(-5, 1, -6, AcheronKind.SOLDIER);
         b.guard(5, 1, -6, AcheronKind.SOLDIER);
         b.guard(0, 1, 13, AcheronKind.SOLDIER);
@@ -250,8 +251,8 @@ public final class AcheronBases {
         b.guard(0, 1, 18, AcheronKind.TURRET);
         b.guard(-5, 1, -5, AcheronKind.SOLDIER);
         b.guard(5, 1, -5, AcheronKind.SOLDIER);
-        b.guard(-9, 1, 9, AcheronKind.SOLDIER);
-        b.guard(9, 1, 9, AcheronKind.SOLDIER);
+        b.guard(-9, 1, 9, AcheronKind.SOLDIER, new int[][]{{-11, 1, 10}, {-15, 1, -2}, {-10, 1, -7}, {-3, 1, 3}});
+        b.guard(9, 1, 9, AcheronKind.SOLDIER, new int[][]{{11, 1, 10}, {15, 1, 0}, {10, 1, -7}, {3, 1, 3}});
         b.guard(-4, 1, -12, AcheronKind.TECHNICIAN);
         b.guard(-12, 8, 0, AcheronKind.SCOUT);
         b.guard(12, 8, 4, AcheronKind.SCOUT);

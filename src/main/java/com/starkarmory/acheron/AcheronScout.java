@@ -17,16 +17,18 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** A flying eye with a weak gun. It can also belong to the swarm of Flock, or run away with stolen papers. */
+/** A flying eye with a weak gun and a light: it sees what it lights. It can also belong to the swarm of Flock. */
 public class AcheronScout extends AcheronMob implements AcheronMachine {
     private static final int RAM_TICKS = 60;
+    /** The light: how far it goes, and the cosine of half its angle. */
+    public static final double LIGHT = 18.0;
+    public static final double SPREAD = 0.82;
     private int off;
     private int reload = 30;
     /** Swarm: who leads, which place in the ring, and how long it still rams. */
     private int leader = -1;
     private int place;
     private int ram;
-    @Nullable
 
     public AcheronScout(EntityType<? extends AcheronScout> type, Level level) {
         super(type, level);
@@ -39,8 +41,23 @@ public class AcheronScout extends AcheronMob implements AcheronMachine {
     }
 
     @Override
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    protected boolean guards() {
+        return this.leader < 0;
+    }
+
+    @Override
+    protected double reach(LivingEntity who) {
+        return LIGHT;
+    }
+
+    @Override
+    protected boolean inView(LivingEntity who) {
+        return middle(who).subtract(this.getEyePosition()).normalize().dot(this.getLookAngle()) > SPREAD;
+    }
+
+    /** Whether its light is on: not in the swarm, nor after a pulse. */
+    public boolean lit() {
+        return this.stance() != OPEN;
     }
 
     @Override
@@ -87,6 +104,7 @@ public class AcheronScout extends AcheronMob implements AcheronMachine {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        this.stance(this.off > 0 || this.leader >= 0 ? OPEN : REST);
         if (this.off > 0) {
             this.off--;
             this.setDeltaMovement(this.getDeltaMovement().multiply(0.8, 1.0, 0.8).add(0.0, -0.04, 0.0));
@@ -100,9 +118,11 @@ public class AcheronScout extends AcheronMob implements AcheronMachine {
             this.circle(target);
         } else {
             double turn = this.tickCount * 0.02 + this.getId();
-            Vec3 home = this.post().getCenter();
+            Vec3 seen = this.lastSeen();
+            Vec3 home = seen == null || seen.distanceTo(this.post().getCenter()) > 30.0 ? this.post().getCenter() : new Vec3(seen.x, Math.max(seen.y + 5.0, this.post().getY()), seen.z);
             this.steer(home.add(Math.cos(turn) * 6.0, Math.sin(turn * 2.0), Math.sin(turn) * 6.0), 0.16, 0.1);
-            this.face(this.position().add(this.getDeltaMovement().multiply(20.0, 0.0, 20.0)));
+            Vec3 ahead = this.getDeltaMovement().multiply(1.0, 0.0, 1.0);
+            this.face(this.getEyePosition().add((ahead.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, this.getYRot()) : ahead.normalize()).scale(6.0)).add(0.0, -4.2, 0.0));
         }
     }
 
@@ -116,7 +136,8 @@ public class AcheronScout extends AcheronMob implements AcheronMachine {
     private void shoot(LivingEntity target, int pause) {
         if (--this.reload <= 0 && this.hasLineOfSight(target)) {
             this.reload = pause + this.random.nextInt(20);
-            this.bolt(this.position().add(0.0, 0.1, 0.0), middle(target), 2.0F, 0.16F, 0.06);
+            Vec3 from = this.position().add(0.0, 0.1, 0.0);
+            this.bolt(from, this.lead(target, from, BOLT_SPEED), 2.0F, 0.16F, 0.06);
         }
     }
 

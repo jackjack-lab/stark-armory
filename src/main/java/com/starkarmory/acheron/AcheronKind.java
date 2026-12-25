@@ -47,7 +47,7 @@ public enum AcheronKind {
             .add(Attributes.ARMOR, this.armor)
             .add(Attributes.MOVEMENT_SPEED, this.speed)
             .add(Attributes.ATTACK_DAMAGE, 6.0)
-            .add(Attributes.FOLLOW_RANGE, this.ordinal() >= SMELTER.ordinal() ? 48.0 : 24.0)
+            .add(Attributes.FOLLOW_RANGE, 48.0)
             .add(Attributes.KNOCKBACK_RESISTANCE, this.steadiness)
             .build();
     }

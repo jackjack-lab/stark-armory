@@ -1,5 +1,24 @@
 # Versioni
 
+## 2.4 (25/12/2026)
+
+**Nemici del Consorzio Acheron**
+- Allarme comune: quando una guardia vede un giocatore o viene colpita lo sa tutta la base, anche dietro i muri.
+- Le guardie tranquille vedono solo davanti a sé. Chi è accovacciato si nota da più vicino, chi vola si vede fino a 48 blocchi.
+- Pattuglie: due guardie per base seguono un giro.
+- Se un giocatore sparisce lo cercano dove l'hanno visto l'ultima volta, poi tornano al loro posto.
+- Corazzati: due colpi, poi ricaricano al riparo. Sparano a turno, uno su due aggira il bersaglio, e possono scartare di lato quando un'arma carica è puntata su di loro. I feriti arretrano verso il tecnico.
+- Tecnico: corre alla console a dare l'allarme e ricostruisce fino a due torrette distrutte. Una torretta ricostruita ha metà della vita e non lascia oggetti.
+- Ricognitore: un cono di luce mostra quello che vede, viola da tranquillo e rosso in allarme.
+- Torretta: resta chiusa nella base finché non scatta l'allarme, e da chiusa subisce metà dei danni.
+- Tutti mirano dove il bersaglio sta andando.
+- Nuovi valori in `acheron`: `alertSeconds`, `stealth`, `sight`, `flyerSight`, `rebuildTurrets`.
+- Guida: nuova pagina "L'allarme".
+
+**Bug corretti**
+- Una guardia colpita avvisava solo quelle del suo stesso tipo.
+- In fabbrica e sulla piattaforma la console non contava una delle guardie.
+
 ## 2.3 (25/12/2026)
 
 **Repulsori**

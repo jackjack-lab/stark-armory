@@ -24,7 +24,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 public class AcheronConsoleBlockEntity extends BlockEntity {
-    private static final double GUARDED = 22.0;
+    /** From the console to the farthest guard of the largest plan, with some room to walk. */
+    private static final double GUARDED = 36.0;
     private BaseKind base = BaseKind.OUTPOST;
     private int arena = 8;
     @Nullable
@@ -45,7 +46,7 @@ public class AcheronConsoleBlockEntity extends BlockEntity {
     public int guards() {
         return this.level == null
             ? 0
-            : this.level.getEntitiesOfClass(AcheronMob.class, new AABB(this.worldPosition).inflate(GUARDED), mob -> mob.isAlive() && (mob.kind() == AcheronKind.SOLDIER || mob.kind() == AcheronKind.TURRET)).size();
+            : this.level.getEntitiesOfClass(AcheronMob.class, new AABB(this.worldPosition).inflate(GUARDED, 22.0, GUARDED), mob -> mob.isAlive() && (mob.kind() == AcheronKind.SOLDIER || mob.kind() == AcheronKind.TURRET)).size();
     }
 
     public void use(ServerPlayer player) {

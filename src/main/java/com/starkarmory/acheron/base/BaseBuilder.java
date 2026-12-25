@@ -6,6 +6,7 @@ import com.starkarmory.block.AcheronConsoleBlock;
 import com.starkarmory.block.entity.AcheronConsoleBlockEntity;
 import com.starkarmory.registry.ModBlocks;
 import com.starkarmory.registry.ModEntities;
+import java.util.Arrays;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -106,13 +107,15 @@ public final class BaseBuilder {
         }
     }
 
-    public void guard(int x, int y, int z, AcheronKind kind) {
+    /** round: the points it walks between while everything is quiet, none for whoever stays where it is. */
+    public void guard(int x, int y, int z, AcheronKind kind, int[]... round) {
         BlockPos pos = this.at(x, y, z);
         AcheronMob mob = pos == null ? null : ModEntities.acheron(kind).create(this.level.getLevel());
         if (mob != null) {
             mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, this.random.nextFloat() * 360.0F, 0.0F);
             mob.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null, null);
             mob.setPersistenceRequired();
+            mob.patrol(Arrays.stream(round).map(point -> this.center.offset(point[0], point[1], point[2])).toList());
             this.level.addFreshEntityWithPassengers(mob);
         }
     }

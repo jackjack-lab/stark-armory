@@ -1086,10 +1086,22 @@
           "title": "The troops",
           "icon": "starkarmory:acheron_plating",
           "content": [
-            "- **Trooper**: shoots from afar and strikes with its plate up close. Its shots are slow: step aside;",
-            "- **Technician**: does not fight, but mends the others and restarts machines. Start here;",
-            "- **Scout**: circles around you in the air;",
-            "- **Turret**: three shots, then it cools down. A pulse grenade switches it off, and scouts too."
+            "- **Trooper**: two shots, then it reloads behind cover. Up close it strikes with its plate. In pairs, one keeps you busy and the other goes around you. Charge a weapon at it and it may jump aside;",
+            "- **Technician**: does not fight, but gives the alarm, mends the others, restarts machines and rebuilds up to two turrets. Start here;",
+            "- **Scout**: sees only what it lights. The light is purple when all is quiet and red on the alert;",
+            "- **Turret**: folded into its base until the alarm, and it takes half the damage there. Then three shots, and it cools down. A pulse grenade switches it off, and scouts too."
+          ]
+        },
+        {
+          "id": "alarm",
+          "title": "The alarm",
+          "icon": "starkarmory:acheron_lamp",
+          "content": [
+            "Quiet guards only see what is in front of them, up to 24 blocks: crouch to be noticed later. Whoever flies is seen from 48 blocks.",
+            "- As soon as one guard sees you or is hit, **the whole base** knows, even behind walls;",
+            "- they aim where you are going: change direction;",
+            "- if you disappear they search where they last saw you. After 30 seconds they go back to their rounds;",
+            "- the wounded fall back to the technician."
           ]
         },
         {

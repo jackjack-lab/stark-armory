@@ -77,6 +77,11 @@ public final class CommonConfig {
     public static final DoubleValue ACHERON_DAMAGE;
     public static final DoubleValue ACHERON_BOSS_HEALTH;
     public static final IntValue BOSS_REST_MINUTES;
+    public static final IntValue ACHERON_ALERT_SECONDS;
+    public static final BooleanValue ACHERON_STEALTH;
+    public static final IntValue ACHERON_SIGHT;
+    public static final IntValue ACHERON_FLYER_SIGHT;
+    public static final BooleanValue ACHERON_REBUILD;
     public static final IntValue COOP_RANGE;
     public static final BooleanValue VOID_RESCUE_ENABLED;
     public static final BooleanValue GIVE_MANUAL;
@@ -413,6 +418,11 @@ public final class CommonConfig {
         ACHERON_BOSS_HEALTH = b.comment("Multiplier on the health of its bosses; every further player in the arena adds 60%")
             .defineInRange("bossHealthMultiplier", 1.0, 0.1, 20.0);
         BOSS_REST_MINUTES = b.comment("Minutes before a console can wake a beaten boss again").defineInRange("bossRestMinutes", 20, 0, 10000);
+        ACHERON_ALERT_SECONDS = b.comment("Seconds a base stays on the alert after its guards lose sight of everybody").defineInRange("alertSeconds", 30, 1, 600);
+        ACHERON_STEALTH = b.comment("Whether guards who suspect nothing only see what is in front of them, and drones what they light").define("stealth", true);
+        ACHERON_SIGHT = b.comment("Blocks at which a quiet guard sees somebody on the ground").defineInRange("sight", 24, 4, 48);
+        ACHERON_FLYER_SIGHT = b.comment("Blocks at which guards see somebody who flies").defineInRange("flyerSight", 48, 4, 48);
+        ACHERON_REBUILD = b.comment("Whether technicians put up again the turrets that were destroyed").define("rebuildTurrets", true);
         COOP_RANGE = b.comment("Blocks within which a success counts for every player").defineInRange("coopRange", 64, 8, 256);
         b.pop();
         b.push("suits");

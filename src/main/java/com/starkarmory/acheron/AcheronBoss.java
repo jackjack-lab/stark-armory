@@ -48,6 +48,11 @@ public abstract class AcheronBoss extends AcheronMob {
 
     protected abstract Feat feat();
 
+    @Override
+    protected boolean guards() {
+        return false;
+    }
+
     /** One tick of the fight, with somebody to fight. */
     protected abstract void fight(ServerLevel level, LivingEntity target);
 
