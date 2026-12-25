@@ -253,8 +253,8 @@ public final class VesperTests {
     }
 
     /** Whoever never chose follows the server; whoever chose keeps the choice. */
-    // Alone and among the last: the file with the settings is read again a moment after it is written, and the chat tests need the usual name.
-    @GameTest(template = "empty", batch = "settings")
+    // Alone: the file with the settings is read again a moment after it is written, and the chat tests need the usual name.
+    @GameTest(template = "empty", batch = "settings", timeoutTicks = 200)
     public static void theFirstNameComesFromTheServer(GameTestHelper helper) {
         ServerPlayer plain = owner(helper);
         ServerPlayer picky = owner(helper);
@@ -265,13 +265,19 @@ public final class VesperTests {
         tag.putBoolean("AssistantChosen", true);
         old.load(tag);
         com.starkarmory.config.CommonConfig.ASSISTANT_NAME.set("Ada");
-        String first = Vesper.name(plain);
-        String second = Vesper.name(picky);
-        String third = old.assistant();
-        com.starkarmory.config.CommonConfig.ASSISTANT_NAME.set("");
-        check(first.equals("Ada") && second.equals("Giorgio") && third.equals("Ada"), first + " " + second + " " + third);
-        check(Vesper.name(plain).equals("JARVIS"), "not back: " + Vesper.name(plain));
-        end(helper, plain, picky);
+        String[] names = new String[3];
+        // Two seconds each: written twice in the same moment, the file can stay with the first name.
+        helper.runAfterDelay(40, () -> {
+            names[0] = Vesper.name(plain);
+            names[1] = Vesper.name(picky);
+            names[2] = old.assistant();
+            com.starkarmory.config.CommonConfig.ASSISTANT_NAME.set("");
+        });
+        helper.runAfterDelay(80, () -> {
+            check(names[0].equals("Ada") && names[1].equals("Giorgio") && names[2].equals("Ada"), String.join(" ", names));
+            check(Vesper.name(plain).equals("JARVIS"), "not back: " + Vesper.name(plain));
+            end(helper, plain, picky);
+        });
     }
 
     /** The name is written once, in the language files: everywhere else there is a place for it. */

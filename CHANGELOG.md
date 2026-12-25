@@ -1,5 +1,26 @@
 # Versioni
 
+## 1.8 (25/12/2026)
+
+**Bug corretti**
+- Mega propulsore: non si riusciva a girare né a tornare indietro, perché la presa in curva era quasi nulla e S non frenava. Ora una curva di 90° dura circa 1,5 secondi e un'inversione circa 3, su Mercurio, Aurora e Linfa. La velocità massima è la stessa.
+- S con il mega propulsore attivo fa la frenata d'emergenza e lo ritira. Spegnendolo, la velocità scende poco alla volta.
+- Fuoco dei propulsori davanti agli occhi in prima persona: le fiamme erano calcolate sul corpo in piedi e tenevano la vecchia velocità. Ora seguono la posa vera in ogni fotogramma.
+- Il tasto G apriva Curios e accendeva l'unibeam: l'unibeam passa a C. Chi lo ha ancora su G viene spostato una volta sola; i tasti scelti da te restano.
+- Mech: ogni clic del pilota colpiva il suo stesso mech. Ora punta quello che ha davanti: si scava, si aprono casse e porte, si piazzano blocchi.
+- Mech: fame e veleno del pilota consumavano la macchina.
+
+**Volo**
+- Volo normale, turbo e mega propulsore usano la stessa spinta: segue lo sguardo, e anche il volo normale gira più stretto.
+
+**Mech**
+- Colpo a terra, raffica di pugni, braccio-razzo, micromissili e nova spaccano il terreno e i muri. Casse, macchinari e blocchi più duri dell'ardesia profonda restano. Un mech di guardia da solo non rompe niente. Si regola o si spegne nella configurazione, sezione "mechs".
+- Il tasto sinistro scava con le braccia del mech, come un attrezzo di ferro, e sui mob dà il pugno pesante.
+- Sott'acqua il pilota non finisce l'aria.
+
+**Nomi**
+- Armature e reattori nanotech mostrano solo il nome del design: "Mosaico", "Reattore Linfa". In chat "mark 42" e "bleeding edge" si capiscono ancora. Il manuale cita le armature per nome, con il collegamento alla pagina.
+
 ## 1.7 (25/12/2026)
 
 **Tornare a posto**
