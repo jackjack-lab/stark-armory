@@ -51,6 +51,7 @@ public final class PunchAbility extends Ability {
             .min(Comparator.comparingDouble(e -> e.distanceToSqr(player)))
             .orElse(null);
         showPose(player, this.left ? ActionPose.REPULSOR_LEFT : ActionPose.REPULSOR_RIGHT, 6, false);
+        com.starkarmory.block.AcheronDoorBlock.blast(ctx.level(), end, 0.4);
         if (target == null && this.shockwave <= 0.0) {
             return false;
         }

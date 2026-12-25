@@ -1,5 +1,6 @@
 package com.starkarmory.client.hud;
 
+import com.starkarmory.config.ClientConfig;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.gadget.Gadget;
 import com.starkarmory.item.GadgetItem;
@@ -79,7 +80,8 @@ public final class ClientGadgets {
         }
     }
 
-    private static List<Component> describe(Minecraft mc, LocalPlayer player, float partialTick) {
+    /** What is written there now, line by line. */
+    public static List<Component> describe(Minecraft mc, LocalPlayer player, float partialTick) {
         List<Component> lines = new ArrayList<>();
         HitResult block = player.pick(RANGE, partialTick, false);
         Vec3 eye = player.getEyePosition(partialTick);
@@ -96,7 +98,7 @@ public final class ClientGadgets {
             if (!target.getMainHandItem().isEmpty()) {
                 lines.add(Component.translatable("hud.starkarmory.scan.holds", target.getMainHandItem().getHoverName()));
             }
-        } else if (block instanceof BlockHitResult hit && block.getType() == HitResult.Type.BLOCK) {
+        } else if (ClientConfig.BLOCK_NOTE.get() && block instanceof BlockHitResult hit && block.getType() == HitResult.Type.BLOCK) {
             BlockState state = mc.level.getBlockState(hit.getBlockPos());
             float hardness = state.getDestroySpeed(mc.level, hit.getBlockPos());
             lines.add(scrambled ? nonsense(hit.getBlockPos().hashCode()) : state.getBlock().getName());

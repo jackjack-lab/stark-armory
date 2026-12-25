@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "alarm=false": {
       "model": "starkarmory:block/acheron_lamp"
+    },
+    "alarm=true": {
+      "model": "starkarmory:block/acheron_lamp_alarm"
     }
   }
 }

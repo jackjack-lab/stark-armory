@@ -28,6 +28,8 @@ public class RepulsorBlastEntity extends Projectile implements StarkProjectile {
     private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(RepulsorBlastEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(RepulsorBlastEntity.class, EntityDataSerializers.INT);
     private static final int LIFETIME = 30;
+    /** From this size on a shot can bring down an armoured door. */
+    private static final float STRONG = 0.45F;
     private float damage = 4.0F;
     private float blastRadius;
 
@@ -139,6 +141,9 @@ public class RepulsorBlastEntity extends Projectile implements StarkProjectile {
         } else {
             this.sparks(result.getLocation());
             MechRubble.shot(this.getOwner(), result.getLocation(), 1.3);
+            if (this.size() >= STRONG && !(this.getOwner() instanceof com.starkarmory.acheron.AcheronMob)) {
+                com.starkarmory.block.AcheronDoorBlock.blast(this.level(), result.getLocation(), 0.3);
+            }
             this.discard();
         }
     }

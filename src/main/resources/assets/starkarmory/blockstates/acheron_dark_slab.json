@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "starkarmory:block/acheron_dark_slab"
+    },
+    "type=top": {
+      "model": "starkarmory:block/acheron_dark_slab_top"
+    },
+    "type=double": {
+      "model": "starkarmory:block/acheron_dark_plating"
+    }
+  }
+}

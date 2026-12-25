@@ -15,6 +15,8 @@ public final class ClientConfig {
     public static final DoubleValue FLIGHT_VOLUME;
     public static final DoubleValue CAMERA_BANK;
     public static final BooleanValue SUIT_LIST_LEFT;
+    public static final BooleanValue BLOCK_NOTE;
+    public static final BooleanValue RADAR;
     public static final BooleanValue UNIBEAM_MOVED;
 
     private ClientConfig() {
@@ -27,6 +29,8 @@ public final class ClientConfig {
         HUD_COLOR = b.comment("HUD colour as 0xRRGGBB; -1 uses the colour of each suit")
             .defineInRange("color", -1, -1, 16777215);
         SUIT_LIST_LEFT = b.comment("Suit list of the glasses on the left side instead of the right one").define("suitListLeft", false);
+        BLOCK_NOTE = b.comment("What the glasses say of the block you look at; a key turns it on and off in the game").define("blockNote", true);
+        RADAR = b.comment("Frames of the visor around the hostile creatures in sight; the same key turns them on and off with a helmet on").define("radar", true);
         HUD_MINIMAL = b.comment("Show only crosshair, energy and messages").define("minimal", false);
         b.pop();
         b.push("effects");

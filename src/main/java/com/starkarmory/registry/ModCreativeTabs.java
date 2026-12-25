@@ -113,6 +113,7 @@ public final class ModCreativeTabs {
         return List.of(
             ModItems.RAW_TITANIUM,
             ModItems.TITANIUM_INGOT,
+            ModItems.ACHERON_BADGE,
             ModItems.RAW_PALLADIUM,
             ModItems.PALLADIUM_INGOT,
             ModItems.GOLD_TITANIUM_ALLOY,

@@ -1,9 +1,10 @@
 package com.starkarmory.command;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.starkarmory.acheron.base.AcheronBases;
 import com.starkarmory.acheron.base.BaseBuilder;
 import com.starkarmory.acheron.base.BaseKind;
+import com.starkarmory.acheron.base.BaseLook;
+import com.starkarmory.acheron.base.BasePlan;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -26,7 +27,8 @@ final class BaseCommands {
                 BlockPos at = BlockPos.containing(source.getPosition()).below();
                 int floor = kind == BaseKind.FACTORY ? Math.max(at.getY() - DEPTH, source.getLevel().getMinBuildHeight() + 3) : at.getY() + (kind == BaseKind.PLATFORM ? ALTITUDE : 0);
                 BlockPos center = new BlockPos(at.getX(), floor, at.getZ());
-                AcheronBases.build(new BaseBuilder(source.getLevel(), center, null, source.getLevel().random, kind), kind, Math.max(8, at.getY() - floor));
+                BasePlan.fresh(center.asLong() ^ source.getLevel().getSeed(), BaseLook.of(source.getLevel().getBiome(center)))
+                    .build(new BaseBuilder(source.getLevel(), center, null, source.getLevel().random, kind), kind, Math.max(8, at.getY() - floor));
                 source.sendSuccess(() -> Component.translatable("commands.starkarmory.base", center.getX(), center.getY(), center.getZ()), true);
                 return 1;
             }));

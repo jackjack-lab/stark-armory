@@ -101,6 +101,15 @@
           "looting_multiplier": 0.03
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "starkarmory:acheron_badge"
+        }
+      ]
     }
   ]
 }

@@ -124,6 +124,8 @@ public final class GlassesHud {
         int x = right > 0 ? right - 48 : 8;
         graphics.fill(x, y + 12, x + 40, y + 13, HudWidgets.argb(color, Math.round(50.0F * open)));
         graphics.fill(x, y + 12, x + Math.round(40.0F * charge * open), y + 13, HudWidgets.argb(HudWidgets.levelColor(charge, color), Math.round(200.0F * open)));
+        Component look = Component.translatable(ClientConfig.BLOCK_NOTE.get() ? "hud.starkarmory.glasses.look_off" : "hud.starkarmory.glasses.look_on", SuitKeys.DETAILS.getTranslatedKeyMessage());
+        HudWidgets.small(graphics, font, look, right > 0 ? right - 8.0F - font.width(look) * 0.75F : 8.0F, y + 17, color, Math.round(220.0F * open));
     }
 
     private static void write(GuiGraphics graphics, Font font, Component text, int x, int y, int rgb, int alpha, int right) {
@@ -263,19 +265,12 @@ public final class GlassesHud {
         graphics.pose().popPose();
     }
 
-    /** Which key goes on from here. */
+    /** Which keys go on from here. */
     private static void hint(GuiGraphics graphics, Font font, String key, int x, int y, int wide, boolean left, int color, float open) {
-        int alpha = Math.round(130.0F * open);
-        if (alpha < 8) {
-            return;
+        Component[] lines = {Component.translatable(key, SuitKeys.GLASSES_ORDERS.getTranslatedKeyMessage()), Component.translatable("hud.starkarmory.glasses.wheel")};
+        for (int i = 0; i < lines.length; i++) {
+            HudWidgets.small(graphics, font, lines[i], left ? x + 6.0F : x + wide - 6.0F - font.width(lines[i]) * 0.75F, y + i * 8, color, Math.round(180.0F * open));
         }
-
-        Component text = Component.translatable(key, SuitKeys.GLASSES_ORDERS.getTranslatedKeyMessage());
-        graphics.pose().pushPose();
-        graphics.pose().translate(left ? x + 6.0F : x + wide - 6.0F - font.width(text) * 0.75F, y, 0.0F);
-        graphics.pose().scale(0.75F, 0.75F, 1.0F);
-        graphics.drawString(font, text, 0, 0, HudWidgets.argb(color, alpha), true);
-        graphics.pose().popPose();
     }
 
     /** The hologram and, beside it, what there is to know. */

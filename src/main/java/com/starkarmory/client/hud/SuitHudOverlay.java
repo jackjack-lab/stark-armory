@@ -3,6 +3,7 @@ package com.starkarmory.client.hud;
 import net.minecraft.world.entity.player.Player;
 import com.starkarmory.client.armory.ClientArmory;
 import com.starkarmory.client.flight.FreeFlight;
+import com.starkarmory.client.input.SuitKeys;
 import net.minecraft.world.entity.EquipmentSlot;
 import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.suit.NaniteReserve;
@@ -77,6 +78,9 @@ public final class SuitHudOverlay {
                     );
                     graphics.drawString(font, Component.translatable(suit.translationKey()), 10, 19, HudWidgets.argb(color, 176), true);
                 }
+
+                Component radar = Component.translatable(ClientConfig.RADAR.get() ? "hud.starkarmory.radar_off" : "hud.starkarmory.radar_on", SuitKeys.DETAILS.getTranslatedKeyMessage());
+                HudWidgets.small(graphics, font, radar, 10.0F, 31.0F, color, 220);
             }
 
             HudMessages.render(graphics, font, cx, h - 72, color);

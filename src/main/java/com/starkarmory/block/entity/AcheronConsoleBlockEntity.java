@@ -1,5 +1,10 @@
 package com.starkarmory.block.entity;
 
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.Level;
+import com.starkarmory.registry.ModBlocks;
+import com.starkarmory.block.AcheronLampBlock;
 import com.starkarmory.acheron.Feat;
 import com.starkarmory.acheron.AcheronBoss;
 import com.starkarmory.acheron.AcheronKind;
@@ -25,12 +30,17 @@ import net.minecraft.world.phys.AABB;
 
 public class AcheronConsoleBlockEntity extends BlockEntity {
     /** From the console to the farthest guard of the largest plan, with some room to walk. */
-    private static final double GUARDED = 36.0;
+    private static final double GUARDED = 44.0;
+    private static final int LAMPS = 42;
+    private static final int LAMPS_HIGH = 24;
     private BaseKind base = BaseKind.OUTPOST;
     private int arena = 8;
     @Nullable
     private UUID boss;
     private long readyAt;
+    /** What the lamps show, and whether some were out of reach when it changed. */
+    private boolean red;
+    private boolean behind;
 
     public AcheronConsoleBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.ACHERON_CONSOLE.get(), pos, state);
@@ -40,6 +50,47 @@ public class AcheronConsoleBlockEntity extends BlockEntity {
         this.base = base;
         this.arena = arena;
         this.setChanged();
+    }
+
+    /** Once a second: red lamps for as long as somebody here is looking for an intruder. */
+    public static void tick(Level level, BlockPos pos, BlockState state, AcheronConsoleBlockEntity console) {
+        if (level instanceof ServerLevel server && (server.getGameTime() + pos.hashCode()) % 20L == 0L) {
+            boolean alarm = !server.getEntitiesOfClass(AcheronMob.class, new AABB(pos).inflate(GUARDED, 22.0, GUARDED), mob -> mob.isAlive() && mob.alerted()).isEmpty();
+            if (alarm != console.red || console.behind) {
+                console.red = alarm;
+                console.behind = !light(server, pos, alarm);
+                console.setChanged();
+            }
+        }
+    }
+
+    /** False when part of the base is not loaded: those lamps are for another time. */
+    private static boolean light(ServerLevel level, BlockPos center, boolean alarm) {
+        boolean all = true;
+        BlockPos low = center.offset(-LAMPS, -LAMPS_HIGH, -LAMPS);
+        BlockPos high = center.offset(LAMPS, LAMPS_HIGH, LAMPS);
+        for (int cx = low.getX() >> 4; cx <= high.getX() >> 4; cx++) {
+            for (int cz = low.getZ() >> 4; cz <= high.getZ() >> 4; cz++) {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+                if (chunk == null) {
+                    all = false;
+                    continue;
+                }
+
+                for (int cy = Math.max(level.getMinSection(), low.getY() >> 4); cy <= Math.min(level.getMaxSection() - 1, high.getY() >> 4); cy++) {
+                    if (chunk.getSection(chunk.getSectionIndexFromSectionY(cy)).maybeHas(state -> state.is(ModBlocks.ACHERON_LAMP.get()))) {
+                        for (BlockPos at : BlockPos.betweenClosed(cx << 4, cy << 4, cz << 4, (cx << 4) + 15, (cy << 4) + 15, (cz << 4) + 15)) {
+                            BlockState state = chunk.getBlockState(at);
+                            if (state.is(ModBlocks.ACHERON_LAMP.get()) && state.getValue(AcheronLampBlock.ALARM) != alarm) {
+                                level.setBlock(at, state.setValue(AcheronLampBlock.ALARM, alarm), Block.UPDATE_CLIENTS);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return all;
     }
 
     /** Guards still standing around it. */
@@ -130,6 +181,8 @@ public class AcheronConsoleBlockEntity extends BlockEntity {
         tag.putString("Base", this.base.name());
         tag.putInt("Arena", this.arena);
         tag.putLong("ReadyAt", this.readyAt);
+        tag.putBoolean("Red", this.red);
+        tag.putBoolean("Behind", this.behind);
         if (this.boss != null) {
             tag.putUUID("Boss", this.boss);
         }
@@ -146,6 +199,8 @@ public class AcheronConsoleBlockEntity extends BlockEntity {
 
         this.arena = tag.getInt("Arena");
         this.readyAt = tag.getLong("ReadyAt");
+        this.red = tag.getBoolean("Red");
+        this.behind = tag.getBoolean("Behind");
         this.boss = tag.hasUUID("Boss") ? tag.getUUID("Boss") : null;
     }
 }

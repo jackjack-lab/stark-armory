@@ -37,8 +37,10 @@ import com.starkarmory.client.hud.PalladiumOverlay;
 import com.starkarmory.client.hud.SuitHudOverlay;
 import com.starkarmory.client.hud.VisorOverlay;
 import com.starkarmory.client.input.SuitKeys;
+import com.starkarmory.client.particle.FoamRing;
 import com.starkarmory.client.particle.GlowParticle;
 import com.starkarmory.client.particle.ThrusterFlame;
+import com.starkarmory.client.particle.WaterSpray;
 import com.starkarmory.client.protocol.RemoteView;
 import com.starkarmory.client.render.MechRenderer;
 import com.starkarmory.client.render.MicroMissileModel;
@@ -96,9 +98,12 @@ public final class ClientSetup {
     public static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.THRUSTER_FLAME.get(), sprites -> {
             ThrusterFlame.look(sprites);
+            FoamRing.look(sprites);
             return new GlowParticle.Provider(sprites, 4, 0.17F, 0.98F);
         });
         event.registerSpriteSet(ModParticles.REPULSOR_SPARK.get(), sprites -> new GlowParticle.Provider(sprites, 8, 0.06F, 1.0F));
+        event.registerSpriteSet(ModParticles.WATER_MIST.get(), sprites -> new WaterSpray.Provider(sprites, true));
+        event.registerSpriteSet(ModParticles.WATER_DROP.get(), sprites -> new WaterSpray.Provider(sprites, false));
     }
 
     @SubscribeEvent

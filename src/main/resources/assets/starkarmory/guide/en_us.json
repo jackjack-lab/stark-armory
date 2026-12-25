@@ -114,6 +114,7 @@
             "- {key:key.starkarmory.toggle_hud}: shows or hides the visor HUD.",
             "- {key:key.starkarmory.night_vision}: night vision, if the helmet has it.",
             "- {key:key.starkarmory.glasses}: switches the {entry:protocols/glasses|glasses} on and off.",
+            "- {key:key.starkarmory.details}: with the glasses on, hides or shows what they say of the block you look at. With the helmet closed, the mob radar.",
             "---",
             "# Recall",
             "- {key:key.starkarmory.recall} tapped: brings the nanotech suit out of the reactor in your chest, or folds it back in.",
@@ -643,7 +644,8 @@
             "Some suits, like the {suit:mark_2} and those of the Legion, have a **maximum altitude**: above it the thrusters freeze and you sink slowly.",
             "Dive into the ground for a **superhero landing**: a shockwave hurts nearby hostiles and pushes the rest away.",
             "If you crash into a wall instead, the suit takes damage.",
-            "How far the camera leans is set in `starkarmory-client.toml`, entry `cameraRoll`."
+            "How far the camera leans is set in `starkarmory-client.toml`, entry `cameraRoll`.",
+            "Close to the water the jets stir it: standing still, rings of foam widen below you; at speed you leave a trail of spray behind. It is only for show."
           ]
         },
         {
@@ -653,6 +655,7 @@
           "content": [
             "With the helmet closed, in first person, the visor shows altitude, speed, energy, piece integrity, a compass and the messages of {assistant}, your assistant.",
             "- {key:key.starkarmory.toggle_hud} hides or shows it.",
+            "- {key:key.starkarmory.details} takes away or puts back the **mob radar**, the frames with name, health and distance. The key is written at the top left of the visor. With the radar hidden the missiles still lock on.",
             "- {key:key.starkarmory.faceplate} opens the faceplate, which lifts forward and bares the face. With it open the visor is off. Nanotech suits pull back the whole helmet.",
             "- From the {suit:mark_6} on, a closed suit is watertight. Underwater, opening the faceplate or losing a piece lets the water in and your air runs out; close it and the air comes back.",
             "- {key:key.starkarmory.night_vision} turns on night vision; the {suit:mark_1} does not have it.",
@@ -780,7 +783,7 @@
           "title": "Calling a Suit",
           "icon": "starkarmory:mark_42_helmet",
           "content": [
-            "Registered suits are called from the {entry:protocols/glasses|glasses}, when they are on. **CTRL + mouse wheel** scrolls, {key:key.starkarmory.glasses_orders} opens:",
+            "Registered suits are called from the {entry:protocols/glasses|glasses}, when they are on. **CTRL + mouse wheel** scrolls, {key:key.starkarmory.glasses_orders} or **CTRL + wheel click** opens:",
             "- first the **place** where the suit is;",
             "- then the **suit**;",
             "- then **what it should do**: the first line is **Call**.",
@@ -927,9 +930,10 @@
             "{key:key.starkarmory.glasses} switches them on and off. With a nanotech suit whose wheel is on the same key: **tap** for the glasses, **hold** for the wheel.",
             "---",
             "Lit, they show the reactor, your suits and the chosen one as a hologram in colour, with state, distance, position, charge and how whole its pieces are. They also describe what you look at.",
+            "- {key:key.starkarmory.details}: hides or shows what they say of the block you look at. Creatures are still described. The key is also written in the HUD of the glasses.",
             "# The menu",
             "- **CTRL + mouse wheel**: scroll. Half a name above or below means it goes on. In flight it cancels the countdown of the boost; during a boost the list stands still.",
-            "- {key:key.starkarmory.glasses_orders}: opens the marked line, or confirms it.",
+            "- {key:key.starkarmory.glasses_orders}, or **CTRL + wheel click**: opens the marked line, or confirms it.",
             "One list opens inside the other: the **places** where the suits are, the **suits** of that place, the **actions** for the one chosen. The last line goes back.",
             "- **Stay there** stops it where it is, without fighting.",
             "- **Pilot remotely** appears for the suits that allow it.",
@@ -1074,11 +1078,25 @@
           "icon": "starkarmory:acheron_console",
           "content": [
             "They appear only in parts of the world nobody has explored yet.",
-            "- **Outpost**: walls, towers with turrets and a bunker with the console;",
+            "- **Outpost**: walls with a walk, four towers, a keep with the console and a cellar. Walls, roofs, rooms and colours change from one to the next, and follow the biome;",
             "- **Factory**: underground. On the surface there is a hut with a ladder;",
             "- **Platform**: hanging in the sky. You get there by flying.",
             "The console answers only when the defenders around it are down: technicians and scouts do not count. Then it wakes the boss of the base; after a victory it rests for 20 minutes.",
             "The first time you beat a boss you get blueprints, materials and gadgets, you and whoever is close by."
+          ]
+        },
+        {
+          "id": "outpost",
+          "title": "Inside the outpost",
+          "icon": "starkarmory:acheron_door",
+          "content": [
+            "An outpost has a yard with a landing pad and a hangar, two barracks, a keep of two floors and a cellar with a guard room, cells and an armoured store.",
+            "- **Armoured doors**: they open with the {item:starkarmory:acheron_badge}, left by the squad leader. Or break them: an explosion, the unibeam, a charged repulsor, a powered punch or three blows by hand in a whole suit;",
+            "- **Laser grids**: they burn and raise the alarm. The {item:starkarmory:acheron_switch} in the same area turns them off;",
+            "- **Lamps**: violet when all is quiet, red for as long as somebody is looking for you;",
+            "- **Duct**: outside the walls there is a grate in the ground. Break it: the ladder leads to the store without going through the gate;",
+            "- **Towers**: the stairs inside lead to the wall walk and then to the top.",
+            "This is for outposts still to be found: those already generated stay as they were."
           ]
         },
         {

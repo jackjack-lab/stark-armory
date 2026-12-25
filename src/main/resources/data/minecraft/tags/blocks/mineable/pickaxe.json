@@ -24,6 +24,23 @@
     "starkarmory:carousel_module",
     "starkarmory:carousel_post",
     "starkarmory:carousel_core",
-    "starkarmory:carousel_seat"
+    "starkarmory:carousel_seat",
+    "starkarmory:acheron_dark_plating",
+    "starkarmory:acheron_plating_stairs",
+    "starkarmory:acheron_plating_slab",
+    "starkarmory:acheron_dark_stairs",
+    "starkarmory:acheron_dark_slab",
+    "starkarmory:acheron_beam",
+    "starkarmory:acheron_panel",
+    "starkarmory:acheron_grate",
+    "starkarmory:acheron_shutter",
+    "starkarmory:acheron_pipe",
+    "starkarmory:acheron_cable",
+    "starkarmory:acheron_glass",
+    "starkarmory:acheron_crate",
+    "starkarmory:acheron_screen",
+    "starkarmory:acheron_door",
+    "starkarmory:acheron_laser",
+    "starkarmory:acheron_switch"
   ]
 }

@@ -9,6 +9,12 @@ import com.starkarmory.block.CarouselPartBlock;
 import com.starkarmory.block.CarouselModuleBlock;
 import com.starkarmory.item.NamedBlockItem;
 import com.starkarmory.block.AcheronConsoleBlock;
+import com.starkarmory.block.AcheronDoorBlock;
+import com.starkarmory.block.AcheronLampBlock;
+import com.starkarmory.block.AcheronLaserBlock;
+import com.starkarmory.block.AcheronPipeBlock;
+import com.starkarmory.block.AcheronScreenBlock;
+import com.starkarmory.block.AcheronSwitchBlock;
 import com.starkarmory.block.AcheronValveBlock;
 import com.starkarmory.block.HoloTableBlock;
 import com.starkarmory.block.CarouselBlock;
@@ -36,6 +42,10 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.GlassBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.material.MapColor;
@@ -106,7 +116,25 @@ public final class ModBlocks {
         "holo_table", () -> new HoloTableBlock(machine().noOcclusion().lightLevel(s -> 9).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
     );
     public static final RegistryObject<Block> ACHERON_PLATING = block("acheron_plating", () -> new Block(machine().strength(5.0F, 12.0F)));
-    public static final RegistryObject<Block> ACHERON_LAMP = block("acheron_lamp", () -> new Block(machine().lightLevel(s -> 14)));
+    public static final RegistryObject<AcheronLampBlock> ACHERON_LAMP = block("acheron_lamp", () -> new AcheronLampBlock(machine().lightLevel(s -> 14)));
+    public static final RegistryObject<Block> ACHERON_DARK_PLATING = block("acheron_dark_plating", () -> new Block(machine().strength(5.0F, 12.0F)));
+    public static final RegistryObject<StairBlock> ACHERON_PLATING_STAIRS = block("acheron_plating_stairs", () -> new StairBlock(() -> ACHERON_PLATING.get().defaultBlockState(), machine().strength(5.0F, 12.0F)));
+    public static final RegistryObject<SlabBlock> ACHERON_PLATING_SLAB = block("acheron_plating_slab", () -> new SlabBlock(machine().strength(5.0F, 12.0F)));
+    public static final RegistryObject<StairBlock> ACHERON_DARK_STAIRS = block("acheron_dark_stairs", () -> new StairBlock(() -> ACHERON_DARK_PLATING.get().defaultBlockState(), machine().strength(5.0F, 12.0F)));
+    public static final RegistryObject<SlabBlock> ACHERON_DARK_SLAB = block("acheron_dark_slab", () -> new SlabBlock(machine().strength(5.0F, 12.0F)));
+    public static final RegistryObject<RotatedPillarBlock> ACHERON_BEAM = block("acheron_beam", () -> new RotatedPillarBlock(machine().strength(5.0F, 12.0F)));
+    public static final RegistryObject<Block> ACHERON_PANEL = block("acheron_panel", () -> new Block(machine().lightLevel(s -> 7)));
+    /** Weak on purpose: this is how one gets in through the ducts. */
+    public static final RegistryObject<Block> ACHERON_GRATE = block("acheron_grate", () -> new Block(machine().strength(0.6F, 1.0F).noOcclusion().isViewBlocking((s, l, p) -> false)));
+    public static final RegistryObject<net.minecraft.world.level.block.TrapDoorBlock> ACHERON_SHUTTER = block("acheron_shutter", () -> new net.minecraft.world.level.block.TrapDoorBlock(machine().strength(3.0F, 6.0F).noOcclusion(), net.minecraft.world.level.block.state.properties.BlockSetType.DARK_OAK));
+    public static final RegistryObject<AcheronPipeBlock> ACHERON_PIPE = block("acheron_pipe", () -> new AcheronPipeBlock(8, machine().noOcclusion()));
+    public static final RegistryObject<AcheronPipeBlock> ACHERON_CABLE = block("acheron_cable", () -> new AcheronPipeBlock(4, machine().noOcclusion()));
+    public static final RegistryObject<GlassBlock> ACHERON_GLASS = block("acheron_glass", () -> new GlassBlock(Properties.copy(Blocks.PURPLE_STAINED_GLASS).strength(1.5F, 6.0F)));
+    public static final RegistryObject<Block> ACHERON_CRATE = block("acheron_crate", () -> new Block(machine().strength(2.0F, 4.0F)));
+    public static final RegistryObject<AcheronScreenBlock> ACHERON_SCREEN = block("acheron_screen", () -> new AcheronScreenBlock(machine().lightLevel(s -> 9)));
+    public static final RegistryObject<AcheronDoorBlock> ACHERON_DOOR = block("acheron_door", () -> new AcheronDoorBlock(machine().strength(30.0F, 6.0F).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+    public static final RegistryObject<AcheronLaserBlock> ACHERON_LASER = block("acheron_laser", () -> new AcheronLaserBlock(machine().noCollission().noOcclusion().lightLevel(s -> s.getValue(AcheronLaserBlock.LIT) ? 6 : 0)));
+    public static final RegistryObject<AcheronSwitchBlock> ACHERON_SWITCH = block("acheron_switch", () -> new AcheronSwitchBlock(machine().lightLevel(s -> 5)));
     public static final RegistryObject<AcheronValveBlock> ACHERON_VALVE = block("acheron_valve", () -> new AcheronValveBlock(machine()));
     /** Nobody can take it away: other players need it too. */
     public static final RegistryObject<AcheronConsoleBlock> ACHERON_CONSOLE = block(

@@ -7,27 +7,134 @@ import com.starkarmory.block.entity.AcheronConsoleBlockEntity;
 import com.starkarmory.registry.ModBlocks;
 import com.starkarmory.registry.ModEntities;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /** Puts a base down around its center, or only the part of it inside a box while a world is made. */
 public final class BaseBuilder {
-    private static final int FLAGS = 2;
+    /** As a world does it while it is made: nothing looks at its neighbours, every shape is the drawn one. */
+    private static final int FLAGS = 2 | 16;
     private final ServerLevelAccessor level;
     private final BlockPos center;
     @Nullable
     private final BoundingBox clip;
     private final RandomSource random;
     private final BaseKind kind;
+    /** Points to be able to walk to, with their names. */
+    private final Map<String, BlockPos> marks = new LinkedHashMap<>();
+    private Map<Block, Block[]> mixes = Map.of();
+    private long seed;
+    private boolean flip;
+    @Nullable
+    private BoundingBox reach;
+
+    /** Everything that is left to chance comes from here: every slice of a base must draw the same. flip: east becomes west. */
+    public void vary(long seed, boolean flip) {
+        this.seed = seed;
+        this.flip = flip;
+    }
+
+    /** From here on the blocks of this palette are mixed with others like them. */
+    public void dress(BasePalette palette) {
+        this.mixes = palette.mixes();
+    }
+
+    /** Small patches of two blocks, broken here and there: noise on every single block would look like sand. */
+    private BlockState mixed(int x, int y, int z, BlockState state) {
+        Block[] others = this.mixes.get(state.getBlock());
+        if (others == null) {
+            return state;
+        }
+
+        int roll = this.pick(x, y, z, 4) == 0 ? this.pick(x + 512, y, z, others.length) : this.pick(Math.floorDiv(x, 2), y + 512, Math.floorDiv(z, 2), others.length);
+        return others[roll].withPropertiesOf(state);
+    }
+
+    /** A number below most, always the same for the same place. */
+    public int pick(int x, int y, int z, int most) {
+        return RandomSource.create(this.seed ^ Mth.getSeed(x, y, z)).nextInt(most);
+    }
+
+    public void mark(String name, int x, int y, int z) {
+        String key = name;
+        for (int i = 2; this.marks.containsKey(key); i++) {
+            key = name + i;
+        }
+
+        this.marks.put(key, this.turned(x, y, z));
+    }
+
+    public Map<String, BlockPos> marks() {
+        return this.marks;
+    }
+
+    /** What the drawing touches, whether or not this slice is asked for it. */
+    @Nullable
+    public BoundingBox reach() {
+        return this.reach;
+    }
+
+    private BlockPos turned(int x, int y, int z) {
+        return this.center.offset(this.flip ? -x : x, y, z);
+    }
+
+    /** Snow or moss on whatever lies open to the sky. */
+    public void weather(BasePalette palette, int x0, int z0, int x1, int z1, int y0, int y1) {
+        if (palette.look() != BaseLook.SNOW && palette.look() != BaseLook.MOSS) {
+            return;
+        }
+
+        for (int x = x0; x <= x1; x++) {
+            for (int z = z0; z <= z1; z++) {
+                for (int y = y1; y >= y0; y--) {
+                    BlockPos pos = this.at(x, y, z);
+                    if (pos == null) {
+                        break;
+                    }
+
+                    BlockState state = this.level.getBlockState(pos);
+                    if (!state.isAir()) {
+                        if (state.isFaceSturdy(this.level, pos, Direction.UP) && this.level.getBlockState(pos.above()).isAir()) {
+                            if (palette.look() == BaseLook.SNOW) {
+                                this.set(x, y + 1, z, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1 + this.pick(x, y, z, 2)));
+                            } else if (this.pick(x, y, z, 3) == 0) {
+                                this.set(x, y + 1, z, Blocks.MOSS_CARPET.defaultBlockState());
+                            }
+                        }
+
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    /** The first free height over the land there, counted from the floor of the base; null outside this slice. */
+    @Nullable
+    public Integer land(int x, int z) {
+        BlockPos pos = this.at(x, 0, z);
+        if (pos == null) {
+            return null;
+        }
+
+        return this.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) - this.center.getY();
+    }
 
     public BaseBuilder(ServerLevelAccessor level, BlockPos center, @Nullable BoundingBox clip, RandomSource random, BaseKind kind) {
         this.level = level;
@@ -39,14 +146,16 @@ public final class BaseBuilder {
 
     @Nullable
     private BlockPos at(int x, int y, int z) {
-        BlockPos pos = this.center.offset(x, y, z);
+        BlockPos pos = this.turned(x, y, z);
+        this.reach = this.reach == null ? new BoundingBox(pos) : this.reach.encapsulate(pos);
         return (this.clip == null || this.clip.isInside(pos)) && !this.level.isOutsideBuildHeight(pos) ? pos : null;
     }
 
     public void set(int x, int y, int z, BlockState state) {
         BlockPos pos = this.at(x, y, z);
         if (pos != null) {
-            this.level.setBlock(pos, state, FLAGS);
+            state = this.mixed(x, y, z, state);
+            this.level.setBlock(pos, this.flip ? state.mirror(Mirror.FRONT_BACK) : state, FLAGS);
         }
     }
 
@@ -84,14 +193,14 @@ public final class BaseBuilder {
                 return;
             }
 
-            this.level.setBlock(pos, state, FLAGS);
+            this.level.setBlock(pos, this.mixed(x, y - i, z, state), FLAGS);
         }
     }
 
     public void chest(int x, int y, int z, Direction facing) {
         BlockPos pos = this.at(x, y, z);
         if (pos != null) {
-            this.level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing), FLAGS);
+            this.level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, this.flip && facing.getAxis() == Direction.Axis.X ? facing.getOpposite() : facing), FLAGS);
             RandomizableContainerBlockEntity.setLootTable(this.level, this.random, pos, this.kind.loot());
         }
     }
@@ -115,7 +224,7 @@ public final class BaseBuilder {
             mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, this.random.nextFloat() * 360.0F, 0.0F);
             mob.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(pos), MobSpawnType.STRUCTURE, null, null);
             mob.setPersistenceRequired();
-            mob.patrol(Arrays.stream(round).map(point -> this.center.offset(point[0], point[1], point[2])).toList());
+            mob.patrol(Arrays.stream(round).map(point -> this.turned(point[0], point[1], point[2])).toList());
             this.level.addFreshEntityWithPassengers(mob);
         }
     }

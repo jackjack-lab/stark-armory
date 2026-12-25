@@ -63,6 +63,7 @@ public final class ThrusterEffects {
             return;
         }
 
+        WaterWash.tick(level, player, reduced);
         FlightState state = entry.state();
         boolean braking = state == FlightState.BRAKE;
         // The brake burns harder than anything else.

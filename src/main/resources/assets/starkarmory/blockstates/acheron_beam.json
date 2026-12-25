@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "starkarmory:block/acheron_beam",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "starkarmory:block/acheron_beam"
+    },
+    "axis=z": {
+      "model": "starkarmory:block/acheron_beam",
+      "x": 90
+    }
+  }
+}

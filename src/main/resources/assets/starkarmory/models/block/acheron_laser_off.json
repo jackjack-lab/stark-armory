@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "starkarmory:block/acheron_dark_plating"
+  },
+  "elements": []
+}

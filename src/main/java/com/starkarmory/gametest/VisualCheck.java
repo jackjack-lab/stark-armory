@@ -67,6 +67,7 @@ public final class VisualCheck {
                 return;
             }
 
+            boolean land = "land".equals(System.getenv("STARK_GALLERY"));
             LevelSettings settings = new LevelSettings(
                 "visual", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT
             );
@@ -74,8 +75,8 @@ public final class VisualCheck {
                 .createFreshLevel(
                     "visual",
                     settings,
-                    new WorldOptions(1L, false, false),
-                    access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions()
+                    new WorldOptions(land ? 2026L : 1L, land, false),
+                    access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(land ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions()
                 );
         } else if (MC.player != null && MC.level != null && MC.getSingleplayerServer() != null) {
             if (SCRIPT.isEmpty()) {
@@ -819,6 +820,218 @@ public final class VisualCheck {
             var icon = MC.getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS).apply(com.starkarmory.StarkArmory.id("slot/empty_glasses_slot"));
             com.mojang.logging.LogUtils.getLogger().info("slot icon: {}", icon.contents().name());
         });
+    }
+
+    /** Outposts where the world itself put them. */
+    private static void land() {
+        at(1, () -> MC.options.hideGui = true);
+        for (int i = 0; i < 2; i++) {
+            int n = i + 1;
+            net.minecraft.core.BlockPos[] found = new net.minecraft.core.BlockPos[1];
+            server(5 + i * 400, p -> {
+                p.setGameMode(GameType.SPECTATOR);
+                p.serverLevel().setDayTime(3000L);
+                var registry = p.serverLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+                var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, com.starkarmory.StarkArmory.id("acheron_outpost"));
+                var from = new net.minecraft.core.BlockPos(new int[]{0, 6000, -6000}[n], 64, new int[]{0, 3000, 5000}[n]);
+                var hit = p.serverLevel().getChunkSource().getGenerator().findNearestMapStructure(p.serverLevel(), net.minecraft.core.HolderSet.direct(registry.getHolderOrThrow(key)), from, 100, false);
+                var start = p.serverLevel().getChunk(hit.getFirst()).getStartForStructure(registry.getOrThrow(key));
+                var box = start.getBoundingBox();
+                found[0] = new net.minecraft.core.BlockPos(box.minX() + 25, box.minY() + 8, box.minZ() + 25);
+                com.mojang.logging.LogUtils.getLogger().info("LAND {} at {} in {}", n, found[0], p.serverLevel().getBiome(found[0]).unwrapKey());
+                p.teleportTo(p.serverLevel(), found[0].getX() + 44.5, found[0].getY() + 30, found[0].getZ() + 56.5, 142.0F, 27.0F);
+            });
+            server(370 + i * 400, p -> {
+                // What really stands there, whatever the picture had time to draw.
+                int solid = 0;
+                int hanging = 0;
+                for (int x = -25; x <= 25; x++) {
+                    for (int z = -25; z <= 25; z++) {
+                        var foot = found[0].offset(x, 0, z);
+                        solid += p.serverLevel().getBlockState(foot).isAir() ? 0 : 1;
+                        if (!p.serverLevel().getBlockState(foot).isAir() && p.serverLevel().getBlockState(foot.below(3)).isAir()) {
+                            hanging++;
+                            int deep = 3;
+                            while (deep < 40 && p.serverLevel().getBlockState(foot.below(deep)).isAir()) {
+                                deep++;
+                            }
+
+                            if (hanging % 8 == 1) {
+                                com.mojang.logging.LogUtils.getLogger().info("LAND {} hangs at {} {} {}, ground {} below, 1 below {}", n, x, z, p.serverLevel().getBlockState(foot), deep, p.serverLevel().getBlockState(foot.below()));
+                            }
+                        }
+                    }
+                }
+
+                com.mojang.logging.LogUtils.getLogger().info("LAND {} camera {} mode {} riding {}", n, p.position().subtract(found[0].getX(), found[0].getY(), found[0].getZ()), p.gameMode.getGameModeForPlayer(), p.getCamera());
+                p.teleportTo(p.serverLevel(), found[0].getX() + 44.5, found[0].getY() + 30, found[0].getZ() + 56.5, 142.0F, 27.0F);
+                com.mojang.logging.LogUtils.getLogger().info("LAND {} solid {} hanging {} chunks drawn {}", n, solid, hanging, MC.levelRenderer.countRenderedChunks());
+            });
+            shoot(395 + i * 400, "land_" + n);
+        }
+    }
+
+    /** The four looks of the outpost from above, then one from the inside. */
+    private static void outposts() {
+        var looks = com.starkarmory.acheron.base.BaseLook.values();
+        int y = -52;
+        at(1, () -> MC.options.hideGui = true);
+        for (int i = 0; i < looks.length; i++) {
+            int now = i;
+            int x = 200 * i;
+            int t = 5 + i * 80;
+            server(t, p -> {
+                p.setGameMode(GameType.SPECTATOR);
+                p.serverLevel().setDayTime(3000L);
+                p.teleportTo(p.serverLevel(), x + 34.5, y + 26, 45.5, 143.0F, 32.0F);
+            });
+            server(t + 12, p -> com.starkarmory.acheron.base.BasePlan.fresh(now * 991L + 5L, looks[now]).build(
+                new com.starkarmory.acheron.base.BaseBuilder(p.serverLevel(), new net.minecraft.core.BlockPos(x, y, 0), null, p.serverLevel().random, com.starkarmory.acheron.base.BaseKind.OUTPOST), com.starkarmory.acheron.base.BaseKind.OUTPOST, 0));
+            shoot(t + 75, "outpost_" + looks[now].name().toLowerCase(java.util.Locale.ROOT));
+        }
+
+        server(326, p -> {
+            for (var pattern : com.starkarmory.acheron.base.WallPattern.values()) {
+                int n = pattern.ordinal();
+                var b = new com.starkarmory.acheron.base.BaseBuilder(p.serverLevel(), new net.minecraft.core.BlockPos(n % 3 * 27, -60 + n / 3 * 12, 700), null, p.serverLevel().random, com.starkarmory.acheron.base.BaseKind.OUTPOST);
+                var palette = com.starkarmory.acheron.base.BasePalette.of(looks[n % 4]);
+                b.dress(palette);
+                pattern.raise(b, palette, 0, 0, 24, 0, 0, 9, net.minecraft.core.Direction.SOUTH, true, true);
+            }
+
+            p.teleportTo(p.serverLevel(), 44.0, -48.0, 733.0, 170.0F, 6.0F);
+        });
+        shoot(372, "walls");
+        Object[][] inside = {
+            {"gate", 0.5, 1.0, 40.5, 180.0F, 0.0F}, {"yard", 0.5, 2.5, 19.5, 180.0F, 5.0F}, {"hall", 0.5, 2.0, -8.0, 180.0F, -5.0F}, {"cells", 6.5, -4.0, -11.5, 90.0F, 5.0F},
+            {"room", -5.5, 2.0, -15.5, 90.0F, 15.0F}, {"hangar", 2.5, 2.0, 3.5, 90.0F, 0.0F}, {"pad", 2.5, 4.0, 10.5, 235.0F, 15.0F}, {"walk", -20.5, 6.5, 12.5, 180.0F, 5.0F}
+        };
+        for (int i = 0; i < inside.length; i++) {
+            Object[] eye = inside[i];
+            int t = 380 + i * 14;
+            server(t, p -> p.teleportTo(p.serverLevel(), (double)eye[1], y + (double)eye[2] - 0.6, (double)eye[3], (float)eye[4], (float)eye[5]));
+            shoot(t + 12, "in_" + eye[0]);
+        }
+    }
+
+    /** Rings under whoever stands over the water, a trail behind whoever flies low over it. */
+    private static void wash() {
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.serverLevel().setDayTime(3000L);
+            net.minecraft.core.BlockPos.betweenClosed(-14, -61, 290, 14, -61, 640).forEach(pos -> p.serverLevel().setBlock(pos, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2));
+            p.teleportTo(p.serverLevel(), 0.5, -58.0, 300.5, 0.0F, 0.0F);
+            TestSuits.wear(p, TestSuits.suit("mark_7"), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0]));
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        });
+        view(12, CameraType.THIRD_PERSON_BACK, 32.0F);
+        shoot(60, "wash_hover");
+        view(61, CameraType.FIRST_PERSON, 55.0F);
+        shoot(75, "wash_hover_inside");
+        view(76, CameraType.THIRD_PERSON_FRONT, 0.0F);
+        hold(77, MC.options.keyUp, true);
+        at(100, () -> MC.player.setXRot(0.0F));
+        shoot(110, "wash_fly");
+        hold(111, MC.options.keySprint, true);
+        view(112, CameraType.THIRD_PERSON_BACK, 0.0F);
+        for (int t = 180; t <= 200; t += 10) {
+            int now = t;
+            at(t, () -> com.mojang.logging.LogUtils.getLogger().info("WASH {} speed {} over {} particles {}", now, String.format(java.util.Locale.ROOT, "%.2f", MC.player.position().distanceTo(new net.minecraft.world.phys.Vec3(MC.player.xo, MC.player.yo, MC.player.zo))), com.starkarmory.flight.Wash.water(MC.level, MC.player), MC.particleEngine.countParticles()));
+        }
+
+        shoot(181, "wash_boost");
+        at(182, () -> MC.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        shoot(190, "wash_boost_front");
+        // From the shore, while it goes by.
+        at(200, () -> {
+            var stand = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(MC.level);
+            stand.moveTo(17.0, -58.5, MC.player.getZ() + 48.0, 65.0F, 0.0F);
+            stand.setYHeadRot(65.0F);
+            stand.yHeadRotO = 65.0F;
+            stand.setInvisible(true);
+            stand.setNoGravity(true);
+            MC.level.putNonPlayerEntity(987654, stand);
+            MC.options.setCameraType(CameraType.FIRST_PERSON);
+            MC.setCameraEntity(stand);
+        });
+        for (int t = 210; t <= 218; t += 2) {
+            shoot(t, "wash_shore_" + t);
+        }
+    }
+
+    private static void says(String what, boolean right) {
+        com.mojang.logging.LogUtils.getLogger().info("GLASSES KEYS {}: {}", right ? "ok" : "WRONG", what);
+    }
+
+    private static boolean middle(int modifiers) {
+        return net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(new net.minecraftforge.client.event.InputEvent.MouseButton.Pre(2, 1, modifiers));
+    }
+
+    /** CTRL and the wheel pressed open the marked line; one key hides what they say of a block, and only that. */
+    private static void glassesKeys() {
+        var look = com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(73);
+        java.util.function.Supplier<java.util.List<net.minecraft.network.chat.Component>> note = () -> com.starkarmory.client.hud.ClientGadgets.describe(MC, MC.player, 1.0F);
+        server(1, p -> {
+            strip(p);
+            var data = com.starkarmory.armory.ArmorySavedData.get(p.server);
+            for (String id : new String[]{"mark_7", "mark_42"}) {
+                var suit = TestSuits.suit(id);
+                var record = data.create(UUID.randomUUID(), p.getUUID(), suit);
+                record.setHall(p.level().dimension(), new net.minecraft.core.BlockPos(0, -60, 260), TestSuits.items(suit));
+                data.changed(record);
+            }
+
+            com.starkarmory.gadget.Glasses.wear(p, new ItemStack(com.starkarmory.gadget.Gadget.SCAN_GLASSES.item()));
+        });
+        view(4, CameraType.FIRST_PERSON, 60.0F);
+        at(10, () -> says("with the glasses off the button is the game's", !middle(2)));
+        server(11, com.starkarmory.gadget.Glasses::toggle);
+        at(40, () -> {
+            says("starts among the places", com.starkarmory.client.glasses.GlassesConsole.menu().level() == com.starkarmory.gadget.SuitMenu.Level.PLACES);
+            says("without CTRL the button is the game's", !middle(0));
+            says("without CTRL nothing opens", com.starkarmory.client.glasses.GlassesConsole.menu().level() == com.starkarmory.gadget.SuitMenu.Level.PLACES);
+            says("with CTRL it is taken", middle(2));
+            says("with CTRL it opens the place", com.starkarmory.client.glasses.GlassesConsole.menu().level() == com.starkarmory.gadget.SuitMenu.Level.SUITS);
+            says("the block is described", !note.get().isEmpty());
+        });
+        shoot(50, "glasses_note_on");
+        at(52, () -> net.minecraft.client.KeyMapping.click(look));
+        at(56, () -> says("the key hides the block", note.get().isEmpty()));
+        shoot(60, "glasses_note_off");
+        server(62, p -> {
+            var cow = net.minecraft.world.entity.EntityType.COW.create(p.serverLevel());
+            cow.setNoAi(true);
+            cow.setPos(p.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, p.getYRot()).scale(3.0)));
+            p.serverLevel().addFreshEntity(cow);
+        });
+        view(63, CameraType.FIRST_PERSON, 15.0F);
+        at(80, () -> says("a creature is still described", !note.get().isEmpty()));
+        view(81, CameraType.FIRST_PERSON, 85.0F);
+        at(84, () -> net.minecraft.client.KeyMapping.click(look));
+        at(88, () -> says("the key shows it again", !note.get().isEmpty()));
+        // The same key, with a visor on, is for the frames around the enemies; the missiles still find them.
+        server(90, p -> {
+            p.server.setDifficulty(Difficulty.NORMAL, true);
+            TestSuits.wear(p, TestSuits.suit("mark_7"), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0]));
+            var zombie = net.minecraft.world.entity.EntityType.HUSK.create(p.serverLevel());
+            zombie.setNoAi(true);
+            zombie.setPos(p.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, p.getYRot()).scale(6.0)));
+            p.serverLevel().addFreshEntity(zombie);
+        });
+        view(91, CameraType.FIRST_PERSON, 5.0F);
+        at(120, () -> says("the visor frames the enemy", com.starkarmory.client.hud.TargetTracker.shown().stream().anyMatch(e -> e.getType() == net.minecraft.world.entity.EntityType.HUSK)));
+        shoot(122, "radar_on");
+        at(124, () -> net.minecraft.client.KeyMapping.click(look));
+        at(128, () -> {
+            says("the key takes the frames away", com.starkarmory.client.hud.TargetTracker.shown().isEmpty());
+            says("the missiles still have their target", com.starkarmory.client.hud.TargetTracker.targets().stream().anyMatch(e -> e.getType() == net.minecraft.world.entity.EntityType.HUSK));
+            says("no outline either", com.starkarmory.client.hud.TargetTracker.targets().stream().noneMatch(com.starkarmory.client.ability.SuitSenses::highlighted));
+            says("the block of the glasses is another matter", com.starkarmory.config.ClientConfig.BLOCK_NOTE.get());
+        });
+        shoot(130, "radar_off");
+        at(132, () -> net.minecraft.client.KeyMapping.click(look));
+        at(136, () -> says("the key puts the frames back", com.starkarmory.client.hud.TargetTracker.shown().stream().anyMatch(e -> e.getType() == net.minecraft.world.entity.EntityType.HUSK)));
     }
 
     private static void vesper() {
@@ -2116,6 +2329,26 @@ public final class VisualCheck {
 
         if ("acheron".equals(wanted)) {
             acheron();
+            return;
+        }
+
+        if ("land".equals(wanted)) {
+            land();
+            return;
+        }
+
+        if ("outposts".equals(wanted)) {
+            outposts();
+            return;
+        }
+
+        if ("wash".equals(wanted)) {
+            wash();
+            return;
+        }
+
+        if ("glasses_keys".equals(wanted)) {
+            glassesKeys();
             return;
         }
 

@@ -32,16 +32,18 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.InputEvent.MouseButton;
 import net.minecraftforge.client.event.InputEvent.MouseScrollingEvent;
 import net.minecraftforge.event.TickEvent.ClientTickEvent;
 import net.minecraftforge.event.TickEvent.Phase;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 /**
- * What the glasses do with the hands: CTRL and the wheel scroll the list, CTRL and Enter open the marked line or do it, the middle button
- * calls the marked suit.
+ * What the glasses do with the hands: CTRL and the wheel scroll the list, CTRL and Enter, or CTRL and the wheel pressed, open the marked
+ * line or do it, the middle button alone calls the marked suit.
  */
 @EventBusSubscriber(modid = "starkarmory", value = Dist.CLIENT)
 public final class GlassesConsole {
@@ -188,9 +190,8 @@ public final class GlassesConsole {
         }
 
         // Held down it repeats itself: that would run through all three lists.
-        if (enter && !confirming && active && mc.screen == null && !LocalFlightController.boosting()) {
-            LocalFlightController.cancelCountdown();
-            confirm();
+        if (enter && !confirming && active && mc.screen == null) {
+            press();
         }
 
         confirming = SuitKeys.GLASSES_ORDERS.isDown();
@@ -203,6 +204,24 @@ public final class GlassesConsole {
             if (clicked) {
                 ModNetwork.sendToServer(new VesperOrderPacket(Order.CALL, List.of(MENU.suit()), null));
             }
+        }
+    }
+
+    /** Not while boosting, where the list stands still. */
+    private static void press() {
+        if (!LocalFlightController.boosting()) {
+            LocalFlightController.cancelCountdown();
+            confirm();
+        }
+    }
+
+    /** Taken before the game sees it: with CTRL the button opens, it does not call the suit. */
+    @SubscribeEvent
+    public static void onButton(MouseButton.Pre event) {
+        boolean control = (event.getModifiers() & GLFW.GLFW_MOD_CONTROL) != 0;
+        if (control && event.getButton() == GLFW.GLFW_MOUSE_BUTTON_MIDDLE && event.getAction() == GLFW.GLFW_PRESS && Minecraft.getInstance().screen == null && active()) {
+            event.setCanceled(true);
+            press();
         }
     }
 

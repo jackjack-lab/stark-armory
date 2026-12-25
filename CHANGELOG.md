@@ -1,5 +1,32 @@
 # Versioni
 
+## 2.6 (25/12/2026)
+
+**Occhiali e visore**
+- Occhiali: la voce scelta si apre anche con CTRL + rotella premuta, oltre che con CTRL + Invio.
+- Nuovo tasto, I: con gli occhiali nasconde o mostra le informazioni sul blocco che guardi, con l'armatura il radar dei mob (riquadri, nome, vita e contorno). I missili agganciano anche a radar nascosto.
+- Il tasto è scritto nell'HUD e si cambia dai controlli. La scelta resta salvata.
+
+**Volo sull'acqua**
+- In hover vicino all'acqua si allargano anelli di schiuma, con spruzzi soffiati verso l'esterno.
+- In velocità l'armatura si lascia dietro una scia alta di spruzzi.
+
+**Avamposto nuovo**
+- Mura con camminamento, quattro torri con scala interna, mastio a due piani, sotterraneo con celle e deposito, hangar, piazzola con navetta, due casermette e strada che segue il terreno.
+- Sei motivi per i muri, con blocchi simili mescolati, pilastri, archi, persiane, davanzali e cornici fatti di scale e slab.
+- Quattro tipi di tetto. Muri e tetti si combinano in modo diverso in ogni avamposto.
+- Stanze scelte a caso: dormitorio, armeria e sala radio ci sono sempre; magazzino, ufficio, officina, mensa e laboratorio variano.
+- Colori secondo il bioma: deserto, neve, giungla e palude, resto del mondo.
+- Porte blindate: si aprono con il tesserino del caposquadra o si sfondano con un colpo potente. Le guardie le aprono da sole.
+- Griglie laser che bruciano e danno l'allarme, con pannello per spegnerle.
+- Le lampade diventano rosse durante l'allarme.
+- Un condotto fuori dalle mura porta al deposito.
+- 17 blocchi nuovi del Consorzio Acheron.
+- Solo negli avamposti ancora da generare.
+
+**Guida**
+- Nuova pagina "Dentro l'avamposto". Aggiornate le pagine su occhiali, visore, volo e basi.
+
 ## 2.5 (25/12/2026)
 
 **Nuove truppe del Consorzio Acheron**

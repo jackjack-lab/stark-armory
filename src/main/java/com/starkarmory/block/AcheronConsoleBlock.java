@@ -49,6 +49,12 @@ public class AcheronConsoleBlock extends BaseEntityBlock {
         return new AcheronConsoleBlockEntity(pos, state);
     }
 
+    @Nullable
+    @Override
+    public <T extends net.minecraft.world.level.block.entity.BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(Level level, BlockState state, net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
+        return level.isClientSide ? null : createTickerHelper(type, com.starkarmory.registry.ModBlockEntities.ACHERON_CONSOLE.get(), AcheronConsoleBlockEntity::tick);
+    }
+
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof AcheronConsoleBlockEntity console) {

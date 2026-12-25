@@ -1,5 +1,6 @@
 package com.starkarmory.client.hud;
 
+import com.starkarmory.config.ClientConfig;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -32,6 +33,11 @@ public final class TargetTracker {
 
     public static List<LivingEntity> targets() {
         return List.copyOf(TARGETS);
+    }
+
+    /** Those with a frame around them: the missiles know of all of them all the same. */
+    public static List<LivingEntity> shown() {
+        return ClientConfig.RADAR.get() ? targets() : List.of();
     }
 
     public static void tick(Minecraft mc) {
@@ -81,7 +87,7 @@ public final class TargetTracker {
     public static void render(GuiGraphics graphics, Font font, LocalPlayer player, int width, int height, float partialTick, int color) {
         int argb = 0xFF000000 | color;
 
-        for (LivingEntity target : TARGETS) {
+        for (LivingEntity target : shown()) {
             if (!target.isRemoved()) {
                 float[] box = screenBox(target, partialTick, width, height);
                 if (box != null) {

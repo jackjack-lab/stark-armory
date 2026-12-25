@@ -6,6 +6,7 @@ import com.starkarmory.registry.ModEffects;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.tags.BlockTags;
 import com.starkarmory.client.hud.HudState;
+import com.starkarmory.config.ClientConfig;
 import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.ability.AbilityToggles;
 import com.starkarmory.ability.ModAbilities;
@@ -37,6 +38,7 @@ public final class SuitSenses {
     public static boolean highlighted(Entity entity) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null
+            && ClientConfig.RADAR.get()
             && entity instanceof Enemy
             && entity.distanceToSqr(player) < 576.0
             && HudState.visorActive(Minecraft.getInstance())

@@ -25,6 +25,19 @@ public final class HudWidgets {
     private HudWidgets() {
     }
 
+    /** Three quarters of the usual size, for what is only a reminder. */
+    public static void small(GuiGraphics graphics, Font font, Component text, float x, float y, int rgb, int alpha) {
+        if (alpha < 8) {
+            return;
+        }
+
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y, 0.0F);
+        graphics.pose().scale(0.75F, 0.75F, 1.0F);
+        graphics.drawString(font, text, 0, 0, argb(rgb, alpha), true);
+        graphics.pose().popPose();
+    }
+
     public static int argb(int rgb, int alpha) {
         return alpha << 24 | rgb & 16777215;
     }

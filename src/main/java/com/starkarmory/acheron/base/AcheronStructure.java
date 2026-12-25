@@ -6,6 +6,7 @@ import com.starkarmory.config.CommonConfig;
 import com.starkarmory.registry.ModStructures;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.QuartPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.RandomSource;
@@ -18,7 +19,9 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraftforge.common.world.PieceBeardifierModifier;
 
 /** Only new chunks can hold one: what players have already seen or built stays as it is. */
 public class AcheronStructure extends Structure {
@@ -27,7 +30,7 @@ public class AcheronStructure extends Structure {
     );
     private static final int DEPTH = 34;
     private static final int ALTITUDE = 75;
-    private static final int SLOPE = 9;
+    private static final int SLOPE = 12;
     private final BaseKind kind;
 
     public AcheronStructure(StructureSettings settings, BaseKind kind) {
@@ -50,8 +53,8 @@ public class AcheronStructure extends Structure {
             case OUTPOST -> {
                 int least = ground;
                 int most = ground;
-                for (int i = 0; i < 4; i++) {
-                    int corner = height(context, x + (i % 2 == 0 ? -11 : 11), z + (i < 2 ? -11 : 11));
+                for (int i = 0; i < 9; i++) {
+                    int corner = height(context, x + (i % 3 - 1) * 20, z + (i / 3 - 1) * 20);
                     least = Math.min(least, corner);
                     most = Math.max(most, corner);
                 }
@@ -75,7 +78,9 @@ public class AcheronStructure extends Structure {
 
         BlockPos center = new BlockPos(x, y, z);
         int up = shaft;
-        return Optional.of(new GenerationStub(center, pieces -> pieces.addPiece(new Piece(this.kind, center, up))));
+        BaseLook look = BaseLook.of(context.biomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), context.randomState().sampler()));
+        BasePlan plan = BasePlan.fresh(context.random().nextLong(), look);
+        return Optional.of(new GenerationStub(center, pieces -> pieces.addPiece(new Piece(this.kind, center, up, plan))));
     }
 
     private static int height(GenerationContext context, int x, int z) {
@@ -88,13 +93,15 @@ public class AcheronStructure extends Structure {
     }
 
     /** The whole base: every chunk builds its own slice of it. */
-    public static class Piece extends StructurePiece {
+    public static class Piece extends StructurePiece implements PieceBeardifierModifier {
+        private final BasePlan plan;
         private final BaseKind kind;
         private final BlockPos center;
         private final int shaft;
 
-        public Piece(BaseKind kind, BlockPos center, int shaft) {
-            super(ModStructures.ACHERON_PIECE.get(), 0, box(kind, center, shaft));
+        public Piece(BaseKind kind, BlockPos center, int shaft, BasePlan plan) {
+            super(ModStructures.ACHERON_PIECE.get(), 0, box(kind, center, shaft, plan));
+            this.plan = plan;
             this.kind = kind;
             this.center = center;
             this.shaft = shaft;
@@ -105,12 +112,13 @@ public class AcheronStructure extends Structure {
             this.kind = BaseKind.valueOf(tag.getString("Base"));
             this.center = NbtUtils.readBlockPos(tag.getCompound("Center"));
             this.shaft = tag.getInt("Shaft");
+            this.plan = BasePlan.load(tag);
         }
 
-        private static BoundingBox box(BaseKind kind, BlockPos center, int shaft) {
-            int r = kind.radius();
+        private static BoundingBox box(BaseKind kind, BlockPos center, int shaft, BasePlan plan) {
+            int r = plan.radius(kind);
             return new BoundingBox(
-                center.getX() - r, center.getY() + kind.low(), center.getZ() - r, center.getX() + r, center.getY() + Math.max(kind.high(), shaft + 6), center.getZ() + r
+                center.getX() - r, center.getY() + plan.low(kind), center.getZ() - r, center.getX() + r, center.getY() + Math.max(plan.high(kind), shaft + 6), center.getZ() + (plan.redrawn(kind) ? OutpostPlan.ROAD : r)
             );
         }
 
@@ -119,13 +127,38 @@ public class AcheronStructure extends Structure {
             tag.putString("Base", this.kind.name());
             tag.put("Center", NbtUtils.writeBlockPos(this.center));
             tag.putInt("Shaft", this.shaft);
+            this.plan.save(tag);
         }
 
         @Override
         public void postProcess(
             WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random, BoundingBox slice, ChunkPos chunk, BlockPos pivot
         ) {
-            AcheronBases.build(new BaseBuilder(level, this.center, slice, random, this.kind), this.kind, this.shaft);
+            this.plan.build(new BaseBuilder(level, this.center, slice, random, this.kind), this.kind, this.shaft);
+        }
+
+        public BasePlan plan() {
+            return this.plan;
+        }
+
+        /** The land is levelled at the floor, not at the bottom of the cellar. */
+        @Override
+        public BoundingBox getBeardifierBox() {
+            if (!this.plan.redrawn(this.kind)) {
+                return this.boundingBox;
+            }
+
+            return new BoundingBox(this.center.getX() - 24, this.center.getY() + 1, this.center.getZ() - 24, this.center.getX() + 24, this.center.getY() + 18, this.center.getZ() + 24);
+        }
+
+        @Override
+        public TerrainAdjustment getTerrainAdjustment() {
+            return this.kind == BaseKind.OUTPOST ? TerrainAdjustment.BEARD_THIN : TerrainAdjustment.NONE;
+        }
+
+        @Override
+        public int getGroundLevelDelta() {
+            return 0;
         }
     }
 }

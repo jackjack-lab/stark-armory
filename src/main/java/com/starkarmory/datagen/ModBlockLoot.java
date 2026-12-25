@@ -42,11 +42,28 @@ public final class ModBlockLoot extends BlockLootSubProvider {
             ModBlocks.ACHERON_PLATING.get(),
             ModBlocks.ACHERON_LAMP.get(),
             ModBlocks.ACHERON_VALVE.get(),
+            ModBlocks.ACHERON_DARK_PLATING.get(),
+            ModBlocks.ACHERON_PLATING_STAIRS.get(),
+            ModBlocks.ACHERON_DARK_STAIRS.get(),
+            ModBlocks.ACHERON_BEAM.get(),
+            ModBlocks.ACHERON_PANEL.get(),
+            ModBlocks.ACHERON_GRATE.get(),
+            ModBlocks.ACHERON_SHUTTER.get(),
+            ModBlocks.ACHERON_PIPE.get(),
+            ModBlocks.ACHERON_CABLE.get(),
+            ModBlocks.ACHERON_GLASS.get(),
+            ModBlocks.ACHERON_CRATE.get(),
+            ModBlocks.ACHERON_SCREEN.get(),
+            ModBlocks.ACHERON_DOOR.get(),
+            ModBlocks.ACHERON_LASER.get(),
+            ModBlocks.ACHERON_SWITCH.get(),
             ModBlocks.VESPER_CORE.get()
         }) {
             this.dropSelf(block);
         }
 
+        this.add(ModBlocks.ACHERON_PLATING_SLAB.get(), this::createSlabItemTable);
+        this.add(ModBlocks.ACHERON_DARK_SLAB.get(), this::createSlabItemTable);
         this.dropOther(ModBlocks.OLD_CAROUSEL.get(), ModBlocks.CAROUSEL.get());
         this.dropOther(ModBlocks.CAROUSEL_CORE.get(), ModBlocks.CAROUSEL_MODULE.get());
         this.dropOther(ModBlocks.CAROUSEL_SEAT.get(), ModBlocks.CAROUSEL_MODULE.get());

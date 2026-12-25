@@ -27,6 +27,9 @@ public final class AbilityExplosions {
             ExplosionInteraction blocks = CommonConfig.EXPLOSIONS_BREAK_BLOCKS.get() ? ExplosionInteraction.TNT : ExplosionInteraction.NONE;
             level.explode(projectile, pos.x, pos.y, pos.z, radius, blocks);
             MechRubble.shot(owner, pos, radius);
+            if (!(owner instanceof com.starkarmory.acheron.AcheronMob)) {
+                com.starkarmory.block.AcheronDoorBlock.blast(level, pos, 0.8);
+            }
             if (source == null) {
                 source = level.damageSources().explosion(projectile, owner);
             }

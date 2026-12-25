@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "starkarmory:block/acheron_plating",
+    "top": "starkarmory:block/acheron_plating",
+    "side": "starkarmory:block/acheron_plating"
+  }
+}

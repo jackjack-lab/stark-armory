@@ -114,6 +114,7 @@
             "- {key:key.starkarmory.toggle_hud}: mostra o nasconde l'HUD del visore.",
             "- {key:key.starkarmory.night_vision}: visione notturna, se il casco ce l'ha.",
             "- {key:key.starkarmory.glasses}: accende e spegne gli {entry:protocols/glasses|occhiali}.",
+            "- {key:key.starkarmory.details}: con gli occhiali accesi, nasconde o mostra le informazioni sul blocco che guardi. Con il casco chiuso, il radar dei mob.",
             "---",
             "# Richiamo",
             "- {key:key.starkarmory.recall} toccato: fa uscire l'armatura nanotech dal reattore che hai nel petto, o la fa rientrare.",
@@ -643,7 +644,8 @@
             "Alcune armature, come la {suit:mark_2} e quelle della Legione, hanno una **quota massima**: sopra, i propulsori ghiacciano e scendi lentamente.",
             "Se ti lanci in picchiata contro il terreno fai un **atterraggio da supereroe**: un'onda d'urto ferisce gli ostili vicini e spinge via il resto.",
             "Se invece ti schianti contro un muro, la tuta si danneggia.",
-            "Quanto si inclina la camera si regola in `starkarmory-client.toml`, voce `cameraRoll`."
+            "Quanto si inclina la camera si regola in `starkarmory-client.toml`, voce `cameraRoll`.",
+            "Vicino all'acqua i propulsori la smuovono: da fermo si allargano anelli di schiuma, in velocità ti lasci dietro una scia di spruzzi. È solo un effetto."
           ]
         },
         {
@@ -653,6 +655,7 @@
           "content": [
             "Con il casco chiuso, in prima persona, il visore mostra quota, velocità, energia, integrità dei pezzi, bussola e i messaggi di {assistant}, il tuo assistente.",
             "- {key:key.starkarmory.toggle_hud} lo nasconde o lo mostra.",
+            "- {key:key.starkarmory.details} toglie o rimette il **radar dei mob**, cioè i riquadri con nome, salute e distanza. Il tasto è scritto in alto a sinistra nel visore. A radar nascosto i missili agganciano lo stesso.",
             "- {key:key.starkarmory.faceplate} apre la visiera, che si alza in avanti e scopre il viso. A visiera aperta il visore è spento. Le nanotech ritirano tutto il casco.",
             "- Dalla {suit:mark_6} in poi la tuta chiusa è stagna. Sott'acqua, se apri la visiera o perdi un pezzo, l'acqua entra e l'aria cala; se la richiudi, l'aria torna.",
             "- {key:key.starkarmory.night_vision} accende la visione notturna; la {suit:mark_1} non ce l'ha.",
@@ -780,7 +783,7 @@
           "title": "Chiamare un'armatura",
           "icon": "starkarmory:mark_42_helmet",
           "content": [
-            "Le armature registrate si chiamano dagli {entry:protocols/glasses|occhiali} accesi. **CTRL + rotella** scorre, {key:key.starkarmory.glasses_orders} apre:",
+            "Le armature registrate si chiamano dagli {entry:protocols/glasses|occhiali} accesi. **CTRL + rotella** scorre, {key:key.starkarmory.glasses_orders} o **CTRL + rotella premuta** apre:",
             "- prima il **luogo** dove si trova l'armatura;",
             "- poi l'**armatura**;",
             "- poi **cosa farle fare**: la prima voce è **Chiama**.",
@@ -927,9 +930,10 @@
             "{key:key.starkarmory.glasses} li accende e li spegne. Se indossi una nanotech con la ruota sullo stesso tasto: **tocca** per gli occhiali, **tieni premuto** per la ruota.",
             "---",
             "Accesi mostrano il reattore, le tue armature e quella scelta come ologramma a colori, con stato, distanza, posizione, carica e integrità dei pezzi. Descrivono anche quello che guardi.",
+            "- {key:key.starkarmory.details}: nasconde o mostra le informazioni sul blocco che guardi. Quelle sulle creature restano. Il tasto è scritto anche nell'HUD degli occhiali.",
             "# Il menu",
             "- **CTRL + rotella**: scorri. Un nome a metà sopra o sotto vuol dire che continua. In volo annulla il conto alla rovescia del boost; a boost attivo l'elenco sta fermo.",
-            "- {key:key.starkarmory.glasses_orders}: apre la voce scelta, o la conferma.",
+            "- {key:key.starkarmory.glasses_orders}, oppure **CTRL + rotella premuta**: apre la voce scelta, o la conferma.",
             "Si apre un elenco dentro l'altro: i **luoghi** dove sono le armature, le **armature** di quel luogo, le **azioni** per quella scelta. L'ultima voce torna indietro.",
             "- **Resta sul posto** la ferma dov'è, senza combattere.",
             "- **Pilota a distanza** compare per le armature che lo permettono.",
@@ -1074,11 +1078,25 @@
           "icon": "starkarmory:acheron_console",
           "content": [
             "Compaiono solo nelle zone del mondo ancora da esplorare.",
-            "- **Avamposto**: mura, torri con torrette e un bunker con la console;",
+            "- **Avamposto**: mura con camminamento, quattro torri, mastio con la console e sotterraneo. Muri, tetti, stanze e colori cambiano da uno all'altro, e seguono il bioma;",
             "- **Fabbrica**: sotto terra. In superficie c'è un casotto con una scala;",
             "- **Piattaforma**: sospesa in cielo. Ci si arriva volando.",
             "La console risponde solo quando i difensori lì attorno sono a terra: tecnici e ricognitori non contano. Allora sveglia il boss della base; dopo una vittoria riposa per 20 minuti.",
             "La prima volta che batti un boss ricevi progetti, materiali e gadget, tu e chi ti sta vicino."
+          ]
+        },
+        {
+          "id": "outpost",
+          "title": "Dentro l'avamposto",
+          "icon": "starkarmory:acheron_door",
+          "content": [
+            "Un avamposto ha un cortile con piazzola e hangar, due casermette, un mastio a due piani e un sotterraneo con posto di guardia, celle e deposito blindato.",
+            "- **Porte blindate**: si aprono con il {item:starkarmory:acheron_badge}, che lascia il caposquadra. Oppure sfondale: un'esplosione, l'unibeam, un repulsore carico, un pugno potenziato o tre colpi a mano con l'armatura completa;",
+            "- **Griglie laser**: bruciano e danno l'allarme. Il {item:starkarmory:acheron_switch} nella stessa zona le spegne;",
+            "- **Lampade**: viola quando è tutto tranquillo, rosse finché qualcuno ti cerca;",
+            "- **Condotto**: fuori dalle mura c'è una grata a terra. Rompila: la scala porta fino al deposito, senza passare dal cancello;",
+            "- **Torri**: la scala interna porta al camminamento e poi in cima.",
+            "Vale per gli avamposti ancora da scoprire: quelli già generati restano com'erano."
           ]
         },
         {

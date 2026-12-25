@@ -279,6 +279,128 @@ def blocks():
             return mix(plate(x, y), (0, 0, 0), 0.25 if r < 6.5 else 0)
         return pixel
 
+    def noise(x, y, seed, amount=0.14):
+        return 1 + amount * (random.Random(x * 31 + y * 977 + seed * 7919).random() - 0.5)
+
+    def shade(c, k):
+        return tuple(max(0, min(255, int(v * k))) for v in c)
+
+    def dark(x, y):
+        # Two wide planks of metal, each with its own edge of light.
+        row = y % 8
+        c = shade((42, 43, 54), noise(x, y, 1))
+        if row == 0:
+            c = shade(c, 1.35)
+        elif row == 7 or (x + (8 if y > 7 else 0)) % 16 == 15:
+            c = shade(c, 0.55)
+        return (92, 98, 110) if row == 4 and (x + (8 if y > 7 else 0)) % 16 in (2, 12) else c
+
+    def beam(x, y):
+        c = shade((78, 82, 96), noise(x, y, 2))
+        if x in (0, 15):
+            return shade(c, 0.5)
+        if x in (1, 14):
+            return shade(c, 1.3)
+        if 6 <= x <= 9:
+            return shade((40, 41, 50), noise(x, y, 3)) if y % 8 not in (0, 1) else COPPER
+        return c
+
+    def beam_top(x, y):
+        edge = min(x, y, 15 - x, 15 - y)
+        return shade((78, 82, 96), 0.5 if edge == 0 else 1.25 if edge == 1 else 0.6 if edge == 4 else 1.0)
+
+    def panel(x, y):
+        c = dark(x, y) if 5 > x or x > 10 else (24, 20, 34)
+        return mix(VIOLET, (255, 255, 255), 0.5) if x in (7, 8) and 1 < y < 14 else mix(c, VIOLET, 0.35) if x in (6, 9) and 1 < y < 14 else c
+
+    def grate(x, y):
+        edge = min(x, y, 15 - x, 15 - y)
+        if edge < 2:
+            return shade((92, 98, 110), 0.6 if edge == 0 else 1.1)
+        return shade((92, 98, 110), 1.0 if y % 4 == 2 else 0.6) if y % 4 in (2, 3) else None
+
+    def shutter(x, y):
+        edge = min(x, y, 15 - x, 15 - y)
+        if edge < 2:
+            return shade((70, 76, 90), 0.65 if edge == 0 else 1.15)
+        if x in (7, 8):
+            return shade((70, 76, 90), 0.9)
+        return shade((52, 56, 68), (1.25, 0.95, 0.55)[y % 3])
+
+    def pipe(x, y):
+        c = shade((74, 132, 118), (0.6, 0.8, 1.0, 1.25, 1.1, 0.95, 0.75, 0.55)[max(0, min(7, x - 4))] * noise(x, y, 4, 0.1))
+        return shade((120, 128, 140), 1.1 if y in (6, 8) else 0.8) if 6 <= y <= 9 else c
+
+    def cable(x, y):
+        return shade(((28, 28, 34), (150, 92, 60), (34, 34, 42), (120, 70, 170))[x % 4], noise(x, y, 5) * (0.7 if y % 5 == 0 else 1.0))
+
+    def glass(x, y):
+        edge = min(x, y, 15 - x, 15 - y)
+        if edge == 0:
+            return (*shade((70, 62, 96), noise(x, y, 6)), 255)
+        return (214, 170, 255, 150) if (x + y) in (9, 10, 15) else (150, 96, 214, 92)
+
+    def crate(x, y):
+        edge = min(x, y, 15 - x, 15 - y)
+        c = shade((88, 74, 58), noise(x, y, 7))
+        if edge < 2 or abs(x - y) < 1:
+            c = shade((74, 78, 90), 1.2 if edge == 1 else 0.7 if edge == 0 else 0.95)
+        return mix(VIOLET, (255, 255, 255), 0.3) if 10 <= x <= 12 and 3 <= y <= 4 else c
+
+    def door(dents):
+        def pixel(x, y):
+            c = shade((96, 100, 114), noise(x, y, 8))
+            if y in (0, 15) or x in (0, 15):
+                c = shade(c, 0.6)
+            if 6 <= y <= 9:
+                c = (222, 160, 50) if (x + y) // 3 % 2 else (30, 30, 36)
+            if x in (7, 8) and not 6 <= y <= 9:
+                c = shade((40, 41, 50), 1.0)
+            for i in range(dents):
+                r = math.hypot(x - (4 + 7 * i), y - (4 + 7 * i))
+                c = shade(c, 0.45) if r < 2 else shade(c, 1.35) if r < 3 else c
+            return c
+        return pixel
+
+    def laser(x, y):
+        return (255, 90, 80, 255) if y % 5 == 2 else (255, 30, 24, 120) if y % 5 in (1, 3) else (255, 20, 20, 16)
+
+    def display(x, y):
+        if 1 <= x <= 14 and 1 <= y <= 12:
+            wave = 7 - int(3.2 * math.sin(x * 0.9))
+            return mix(VIOLET, (255, 255, 255), 0.5) if y == wave else (92, 48, 128) if x % 4 == 1 or y % 4 == 1 else (30, 16, 44)
+        return mix(VIOLET, (255, 255, 255), 0.4) if y == 14 and x in (11, 13) else dark(x, y)
+
+    def switch(on):
+        def pixel(x, y):
+            if 4 <= x <= 11 and 2 <= y <= 13:
+                if 6 <= x <= 9 and (3 <= y <= 6 if on else 9 <= y <= 12):
+                    return (255, 70, 56) if on else (92, 220, 150)
+                return (24, 24, 30)
+            return dark(x, y)
+        return pixel
+
+    def red(x, y):
+        r = max(abs(x - 7.5), abs(y - 7.5))
+        return plate(x, y) if r > 5 else BLACK if r > 4 else mix((255, 44, 30), (255, 255, 255), 0.5 - r * 0.1)
+
+    def badge(x, y):
+        if 3 <= x <= 12 and 2 <= y <= 14:
+            if x in (3, 12) or y in (2, 14):
+                return (40, 41, 50, 255)
+            if y in (3, 4):
+                return (74, 132, 118, 255)
+            if 5 <= x <= 7 and 6 <= y <= 9:
+                return (*mix(VIOLET, (255, 255, 255), 0.35), 255)
+            return (92, 98, 110, 255) if y in (11, 13) and x < 11 or 9 <= x <= 10 and y in (6, 8) else (206, 198, 182, 255)
+        return (150, 92, 60, 255) if y < 2 and x in (6, 9) or y == 0 and 6 <= x <= 9 else (0, 0, 0, 0)
+
+    def solid(c):
+        return (0, 0, 0, 0) if c is None else c if len(c) == 4 else (*c, 255)
+
+    for name, pixel in {"dark_plating": dark, "beam": beam, "beam_top": beam_top, "panel": panel, "grate": grate, "shutter": shutter, "pipe": pipe, "cable": cable, "glass": glass, "crate": crate, "door": door(0), "door_dented_1": door(1), "door_dented_2": door(2), "laser": laser, "screen": display, "switch": switch(True), "switch_off": switch(False), "lamp_alarm": red}.items():
+        save(f"block/acheron_{name}.png", 16, 16, lambda x, y: solid(pixel(x, y)))
+    save("item/acheron_badge.png", 16, 16, badge)
     for name, pixel in {"acheron_plating": plate, "acheron_lamp": lamp, "acheron_console": screen, "acheron_valve": valve(False), "acheron_valve_open": valve(True)}.items():
         save(f"block/{name}.png", 16, 16, lambda x, y: (*pixel(x, y), 255))
 

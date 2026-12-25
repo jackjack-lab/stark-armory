@@ -1,5 +1,7 @@
 package com.starkarmory.acheron;
 
+import net.minecraft.server.level.ServerLevel;
+import com.starkarmory.block.AcheronDoorBlock;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.util.Mth;
 import com.starkarmory.ability.AbilityTargets;
@@ -377,10 +379,22 @@ public abstract class AcheronMob extends Monster {
             }
         }
 
+        if (this.horizontalCollision && this.tickCount % 5 == 0) {
+            this.openDoor();
+        }
+
         this.measure(target);
         if (this.guards()) {
             this.watch(target);
         }
+    }
+
+    /** Their own armoured doors let them through. */
+    private void openDoor() {
+        BlockPos.betweenClosedStream(this.getBoundingBox().inflate(0.6, 0.0, 0.6))
+            .filter(pos -> this.level().getBlockState(pos).getBlock() instanceof AcheronDoorBlock)
+            .findFirst()
+            .ifPresent(pos -> AcheronDoorBlock.open((ServerLevel)this.level(), pos.immutable()));
     }
 
     private void measure(@Nullable LivingEntity target) {

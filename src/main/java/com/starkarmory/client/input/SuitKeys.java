@@ -5,6 +5,7 @@ import net.minecraftforge.client.settings.KeyModifier;
 import net.minecraftforge.client.settings.IKeyConflictContext;
 import com.starkarmory.client.flight.FreeFlight;
 import com.mojang.blaze3d.platform.InputConstants.Type;
+import com.starkarmory.client.glasses.GlassesConsole;
 import com.starkarmory.client.hud.HudState;
 import com.starkarmory.config.ClientConfig;
 import com.starkarmory.item.SuitArmorItem;
@@ -19,6 +20,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.settings.KeyConflictContext;
+import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
 
 public final class SuitKeys {
     public static final String CATEGORY = "key.categories.starkarmory";
@@ -46,6 +48,8 @@ public final class SuitKeys {
     public static final KeyMapping GLASSES = new KeyMapping("key.starkarmory.glasses", SHARED, Type.KEYSYM, 88, CATEGORY);
     /** With CTRL, like the wheel that scrolls the list. */
     public static final KeyMapping GLASSES_ORDERS = new KeyMapping("key.starkarmory.glasses_orders", KeyConflictContext.IN_GAME, KeyModifier.CONTROL, Type.KEYSYM, 257, CATEGORY);
+    /** On and off: with the glasses what they say of the block, with a visor the frames around the enemies. Never both at once. */
+    public static final KeyMapping DETAILS = key("details", 73);
     public static final KeyMapping RECALL = key("recall", 66);
     public static final KeyMapping LEAVE_SUIT = key("leave_suit", 78);
 
@@ -69,6 +73,7 @@ public final class SuitKeys {
         event.register(NANO_WHEEL);
         event.register(GLASSES);
         event.register(GLASSES_ORDERS);
+        event.register(DETAILS);
         event.register(RECALL);
         event.register(LEAVE_SUIT);
         event.register(FREE_FLIGHT);
@@ -109,6 +114,15 @@ public final class SuitKeys {
             while (NIGHT_VISION.consumeClick()) {
                 if (suitHelmet) {
                     ModNetwork.sendToServer(new KeyActionPacket(KeyAction.NIGHT_VISION));
+                }
+            }
+
+            while (DETAILS.consumeClick()) {
+                BooleanValue shown = HudState.visorActive(mc) ? ClientConfig.RADAR : GlassesConsole.active() ? ClientConfig.BLOCK_NOTE : null;
+                if (shown != null) {
+                    shown.set(!shown.get());
+                    shown.save();
+                    mc.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.HUD_BEEP.get(), shown.get() ? 1.3F : 1.0F, 0.2F));
                 }
             }
 

@@ -57,7 +57,7 @@ public final class GlassesLesson {
         Object[] about = switch (line) {
             case 3 -> new Object[]{Component.keybind("key.starkarmory.glasses_orders")};
             case 4 -> new Object[]{Component.keybind("key.pickItem")};
-            case 6 -> new Object[]{Component.keybind("key.starkarmory.glasses"), Vesper.name(player)};
+            case 6 -> new Object[]{Component.keybind("key.starkarmory.glasses"), Component.keybind("key.starkarmory.details"), Vesper.name(player)};
             default -> new Object[0];
         };
         VesperChat.reply(player, Component.translatable("vesper.starkarmory.glasses." + line, about));

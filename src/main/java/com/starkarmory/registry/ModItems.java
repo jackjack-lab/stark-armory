@@ -59,6 +59,8 @@ public final class ModItems {
     public static final RegistryObject<Item> SUITCASE;
     public static final RegistryObject<Item> RAW_TITANIUM;
     public static final RegistryObject<Item> TITANIUM_INGOT;
+    /** Opens the armoured doors of the Consortium. */
+    public static final RegistryObject<Item> ACHERON_BADGE;
     public static final RegistryObject<Item> RAW_PALLADIUM;
     public static final RegistryObject<Item> PALLADIUM_INGOT;
     public static final RegistryObject<Item> GOLD_TITANIUM_ALLOY;
@@ -159,6 +161,7 @@ public final class ModItems {
         SUITCASE = ITEMS.register("suitcase", () -> new SuitcaseItem(new Properties().rarity(Rarity.RARE)));
         RAW_TITANIUM = material("raw_titanium");
         TITANIUM_INGOT = material("titanium_ingot");
+        ACHERON_BADGE = material("acheron_badge");
         RAW_PALLADIUM = material("raw_palladium");
         PALLADIUM_INGOT = material("palladium_ingot");
         GOLD_TITANIUM_ALLOY = material("gold_titanium_alloy");

@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "axis=x,lit=true": {
+      "model": "starkarmory:block/acheron_laser"
+    },
+    "axis=x,lit=false": {
+      "model": "starkarmory:block/acheron_laser_off"
+    },
+    "axis=z,lit=true": {
+      "model": "starkarmory:block/acheron_laser",
+      "y": 90
+    },
+    "axis=z,lit=false": {
+      "model": "starkarmory:block/acheron_laser_off",
+      "y": 90
+    }
+  }
+}

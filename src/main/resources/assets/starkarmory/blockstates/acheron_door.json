@@ -1,0 +1,88 @@
+{
+  "variants": {
+    "axis=x,broken=true,dents=0,open=true": {
+      "model": "starkarmory:block/acheron_door_open"
+    },
+    "axis=x,broken=true,dents=1,open=true": {
+      "model": "starkarmory:block/acheron_door_open"
+    },
+    "axis=x,broken=true,dents=2,open=true": {
+      "model": "starkarmory:block/acheron_door_open"
+    },
+    "axis=x,broken=false,dents=0,open=true": {
+      "model": "starkarmory:block/acheron_door_open"
+    },
+    "axis=x,broken=false,dents=1,open=true": {
+      "model": "starkarmory:block/acheron_door_open"
+    },
+    "axis=x,broken=false,dents=2,open=true": {
+      "model": "starkarmory:block/acheron_door_open"
+    },
+    "axis=x,broken=true,dents=0,open=false": {
+      "model": "starkarmory:block/acheron_door"
+    },
+    "axis=x,broken=true,dents=1,open=false": {
+      "model": "starkarmory:block/acheron_door_dented_1"
+    },
+    "axis=x,broken=true,dents=2,open=false": {
+      "model": "starkarmory:block/acheron_door_dented_2"
+    },
+    "axis=x,broken=false,dents=0,open=false": {
+      "model": "starkarmory:block/acheron_door"
+    },
+    "axis=x,broken=false,dents=1,open=false": {
+      "model": "starkarmory:block/acheron_door_dented_1"
+    },
+    "axis=x,broken=false,dents=2,open=false": {
+      "model": "starkarmory:block/acheron_door_dented_2"
+    },
+    "axis=z,broken=true,dents=0,open=true": {
+      "model": "starkarmory:block/acheron_door_open",
+      "y": 90
+    },
+    "axis=z,broken=true,dents=1,open=true": {
+      "model": "starkarmory:block/acheron_door_open",
+      "y": 90
+    },
+    "axis=z,broken=true,dents=2,open=true": {
+      "model": "starkarmory:block/acheron_door_open",
+      "y": 90
+    },
+    "axis=z,broken=false,dents=0,open=true": {
+      "model": "starkarmory:block/acheron_door_open",
+      "y": 90
+    },
+    "axis=z,broken=false,dents=1,open=true": {
+      "model": "starkarmory:block/acheron_door_open",
+      "y": 90
+    },
+    "axis=z,broken=false,dents=2,open=true": {
+      "model": "starkarmory:block/acheron_door_open",
+      "y": 90
+    },
+    "axis=z,broken=true,dents=0,open=false": {
+      "model": "starkarmory:block/acheron_door",
+      "y": 90
+    },
+    "axis=z,broken=true,dents=1,open=false": {
+      "model": "starkarmory:block/acheron_door_dented_1",
+      "y": 90
+    },
+    "axis=z,broken=true,dents=2,open=false": {
+      "model": "starkarmory:block/acheron_door_dented_2",
+      "y": 90
+    },
+    "axis=z,broken=false,dents=0,open=false": {
+      "model": "starkarmory:block/acheron_door",
+      "y": 90
+    },
+    "axis=z,broken=false,dents=1,open=false": {
+      "model": "starkarmory:block/acheron_door_dented_1",
+      "y": 90
+    },
+    "axis=z,broken=false,dents=2,open=false": {
+      "model": "starkarmory:block/acheron_door_dented_2",
+      "y": 90
+    }
+  }
+}

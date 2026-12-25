@@ -11,6 +11,8 @@ public final class ModParticles {
     public static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, "starkarmory");
     public static final RegistryObject<SimpleParticleType> THRUSTER_FLAME = PARTICLES.register("thruster_flame", () -> new SimpleParticleType(false));
     public static final RegistryObject<SimpleParticleType> REPULSOR_SPARK = PARTICLES.register("repulsor_spark", () -> new SimpleParticleType(false));
+    public static final RegistryObject<SimpleParticleType> WATER_MIST = PARTICLES.register("water_mist", () -> new SimpleParticleType(false));
+    public static final RegistryObject<SimpleParticleType> WATER_DROP = PARTICLES.register("water_drop", () -> new SimpleParticleType(false));
 
     private ModParticles() {
     }
