@@ -55,7 +55,7 @@
           "title": "I progressi",
           "icon": "starkarmory:arc_reactor_core",
           "content": [
-            "La mod ha i suoi **progressi**: li vedi nella schermata dei progressi del gioco ({key:key.advancements}), nella scheda **Stark Armory**. Sono in fila, dal primo metallo a tutte le armature: se non sai cosa fare, guarda il prossimo.",
+            "La mod ha i suoi **progressi**: li vedi nella schermata dei progressi del gioco ({key:key.advancements}), nella scheda **Stark Solution**. Sono in fila, dal primo metallo a tutte le armature: se non sai cosa fare, guarda il prossimo.",
             "# La strada principale",
             "- **Metallo da eroi**: Fondi il titanio.",
             "- **Con quello che c'è**: Costruisci il Banco di fortuna.",
@@ -103,7 +103,7 @@
           "title": "I tasti",
           "icon": "starkarmory:hud_chip",
           "content": [
-            "Tutti i tasti si cambiano in Opzioni → Controlli → Stark Armory. Qui vedi quelli che stai usando.",
+            "Tutti i tasti si cambiano in Opzioni → Controlli → Stark Solution. Qui vedi quelli che stai usando.",
             "# Armi",
             "- {key:key.starkarmory.repulsor}: repulsore. Tocca per un colpo, tieni premuto per caricare. Alcune armature qui hanno un'altra arma, come il lanciafiamme o il pugno del mech.",
             "- {key:key.starkarmory.unibeam}: unibeam dal petto, tieni premuto per caricare.",

@@ -72,7 +72,7 @@ public final class VisualCheck {
                 script();
             }
 
-            if (!(MC.screen instanceof net.minecraft.client.gui.screens.advancements.AdvancementsScreen || MC.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen || MC.screen instanceof com.starkarmory.client.screen.CarouselScreen || MC.screen instanceof com.starkarmory.client.screen.PickScreen)) {
+            if (!(MC.screen instanceof net.minecraftforge.client.gui.ModListScreen || MC.screen instanceof net.minecraft.client.gui.screens.advancements.AdvancementsScreen || MC.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen || MC.screen instanceof com.starkarmory.client.screen.CarouselScreen || MC.screen instanceof com.starkarmory.client.screen.PickScreen)) {
                 MC.setScreen(null);
             }
 
@@ -1759,6 +1759,20 @@ public final class VisualCheck {
 
     private static void script() {
         String wanted = System.getenv("STARK_GALLERY");
+        if ("modlist".equals(wanted)) {
+            at(60, () -> MC.setScreen(new net.minecraftforge.client.gui.ModListScreen(null)));
+            at(70, () -> {
+                if (!(MC.screen instanceof net.minecraftforge.client.gui.ModListScreen screen)) {
+                    return;
+                }
+
+                screen.children().stream().filter(net.minecraftforge.client.gui.widget.ModListWidget.class::isInstance).map(net.minecraftforge.client.gui.widget.ModListWidget.class::cast)
+                    .flatMap(list -> list.children().stream()).filter(entry -> entry.getInfo().getModId().equals("starkarmory")).findFirst().ifPresent(screen::setSelected);
+            });
+            shoot(85, "modlist");
+            return;
+        }
+
         if ("mech".equals(wanted)) {
             mechHands();
             return;

@@ -31,6 +31,6 @@ public final class SuitStatsProvider implements DataProvider {
 
     @Override
     public String getName() {
-        return "Stark Armory suit stats";
+        return "Stark Solution suit stats";
     }
 }

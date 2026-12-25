@@ -1,4 +1,8 @@
-# Stark Armory
+![Stark Solution](tools/logo/wide.png)
+
+# Stark Solution
+
+*Fino alla 1.8: Stark Armory.*
 
 Mod per Minecraft **1.20.1 (Forge)**: le armature di Iron Man, dalla Mk1 alla Mk50 e oltre, con vestizione animata, richiamo a distanza, volo, House Party e abilità diverse per ogni tuta.
 

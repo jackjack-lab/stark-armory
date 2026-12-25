@@ -55,7 +55,7 @@
           "title": "Advancements",
           "icon": "starkarmory:arc_reactor_core",
           "content": [
-            "The mod has its own **advancements**: you see them in the advancements screen of the game ({key:key.advancements}), under the tab **Stark Armory**. They stand in a row, from the first metal to every suit: if you do not know what to do, look at the next one.",
+            "The mod has its own **advancements**: you see them in the advancements screen of the game ({key:key.advancements}), under the tab **Stark Solution**. They stand in a row, from the first metal to every suit: if you do not know what to do, look at the next one.",
             "# The main road",
             "- **Metal for Heroes**: Smelt titanium.",
             "- **With What You Have**: Build the crude workbench.",
@@ -103,7 +103,7 @@
           "title": "The Keys",
           "icon": "starkarmory:hud_chip",
           "content": [
-            "Every key can be changed under Options → Controls → Stark Armory. This page shows the ones you are using.",
+            "Every key can be changed under Options → Controls → Stark Solution. This page shows the ones you are using.",
             "# Weapons",
             "- {key:key.starkarmory.repulsor}: repulsor. Tap for a shot, hold to charge. Some suits have another weapon here, such as the flamethrower or the mech's punch.",
             "- {key:key.starkarmory.unibeam}: chest unibeam, hold to charge.",

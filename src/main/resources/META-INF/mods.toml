@@ -4,8 +4,9 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="starkarmory"
-version="1.8"
-displayName="Stark Armory"
+version="1.9"
+displayName="Stark Solution"
+logoFile="stark_solution.png"
 authors="jackjack-lab"
 description='''Iron Man armors with cinematic deploy animations, recall implants, protocols and a full progression.
 Unofficial fan-made mod, not affiliated with or endorsed by Marvel, Disney, Mojang or Microsoft. All trademarks belong to their respective owners.'''

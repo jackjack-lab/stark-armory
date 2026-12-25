@@ -1,5 +1,10 @@
 # Versioni
 
+## 1.9 (25/12/2026)
+
+- La mod ora si chiama **Stark Solution**. Mondi, armature, tasti e configurazione restano gli stessi.
+- Nuovo logo, anche nell'elenco delle mod.
+
 ## 1.8 (25/12/2026)
 
 **Bug corretti**

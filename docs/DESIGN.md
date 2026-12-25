@@ -1,4 +1,6 @@
-# Stark Armory: note di progetto
+# Stark Solution: note di progetto
+
+Fino alla 1.8 si chiamava Stark Armory. Cambia solo il nome mostrato: `starkarmory` resta l'ID di mod, blocchi, oggetti, file e repository, perche' i mondi e le configurazioni esistenti dipendono da lui. Logo: `python tools/logo/gen_logo.py`.
 
 > Il progetto è stato ricostruito il 22/12/2026 decompilando `starkarmory-0.1.0.jar` (Vineflower, nomi ufficiali).
 > Il DESIGN.md originale non era nel jar: questo documento riparte dal codice.
