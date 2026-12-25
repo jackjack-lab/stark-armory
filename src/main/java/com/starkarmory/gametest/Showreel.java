@@ -302,6 +302,8 @@ public final class Showreel {
             lab();
         } else if ("show_nano".equals(wanted)) {
             nano();
+        } else if ("show_legion".equals(wanted)) {
+            legion();
         } else if ("show_party".equals(wanted)) {
             party();
         } else if ("show_fly".equals(wanted)) {
@@ -354,15 +356,15 @@ public final class Showreel {
             var shell = com.starkarmory.entity.SuitShellEntity.create(p.serverLevel(), suit, TestSuits.items(suit), p.position().add(5.0, 0.0, 0.0), -90.0F, null, p.getUUID());
             p.serverLevel().addFreshEntity(shell);
         });
-        record(160, 470, "call");
-        cam(150, 262, PAD, v(-1.2, 1.7, 3.6), v(-1.8, 1.5, 4.0), PAD, v(-3.0, 1.0, 0), v(-3.6, 1.0, 0), 58, 52);
+        record(160, 530, "call");
+        cam(150, 262, PAD, v(-0.9, 2.1, 2.5), v(-2.9, 1.7, 3.3), PAD, v(-3.9, 1.0, 0), v(-4.2, 1.0, 0), 58, 52);
         VisualCheck.server(172, p -> p.serverLevel().getEntitiesOfClass(com.starkarmory.entity.SuitShellEntity.class, p.getBoundingBox().inflate(12.0)).forEach(shell -> shell.openFor(p)));
         VisualCheck.hold(196, MC.options.keyUp, true);
         for (int t = 185; t <= 255; t += 7) {
             VisualCheck.shoot(t, "p_open_" + t);
         }
 
-        VisualCheck.hold(240, MC.options.keyUp, false);
+        VisualCheck.hold(219, MC.options.keyUp, false);
         VisualCheck.at(262, () -> {
             MC.options.setCameraType(CameraType.FIRST_PERSON);
             MC.options.hideGui = false;
@@ -374,7 +376,11 @@ public final class Showreel {
             VisualCheck.strip(p);
             empty(p);
             p.serverLevel().getEntitiesOfClass(com.starkarmory.entity.SuitShellEntity.class, p.getBoundingBox().inflate(30.0)).forEach(net.minecraft.world.entity.Entity::discard);
-            p.teleportTo(p.serverLevel(), PAD.apply(0.0F).x + 4.0, HOME.getY(), PAD.apply(0.0F).z + 1.0, 97.0F, 2.0F);
+            p.teleportTo(p.serverLevel(), PAD.apply(0.0F).x + 4.0, HOME.getY(), PAD.apply(0.0F).z + 1.0, 97.0F, -9.0F);
+            MC.execute(() -> {
+                MC.options.guiScale().set(4);
+                MC.resizeDisplay();
+            });
             com.starkarmory.gadget.Glasses.wear(p, com.starkarmory.gadget.Gadget.SCAN_GLASSES.result());
             com.starkarmory.gadget.Glasses.toggle(p);
         });
@@ -398,8 +404,8 @@ public final class Showreel {
             MC.options.setCameraType(CameraType.THIRD_PERSON_BACK);
             MC.options.hideGui = true;
         });
-        cam(384, 470, ME, v(-2.6, 1.7, 2.6), v(-3.6, 1.2, -1.4), ME, v(1.5, 1.2, 0), v(0.5, 1.1, 0), 62, 55);
-        for (int t = 388; t <= 466; t += 6) {
+        cam(384, 535, ME, v(2.6, 1.5, 2.2), v(2.9, 1.2, -1.4), ME, v(0, 1.1, 0), v(0, 1.1, 0), 62, 52);
+        for (int t = 388; t <= 526; t += 6) {
             VisualCheck.shoot(t, "p_call_" + t);
         }
     }
@@ -677,7 +683,7 @@ public final class Showreel {
             });
         }
 
-        cam(150, 285, ME, v(-8.0, 1.1, 2.5), v(-11.0, 2.4, -1.5), ME, v(3, 3.2, 0), v(3, 1.7, 0), 68, 62);
+        cam(150, 285, ME, v(-4.6, 0.8, 2.0), v(-6.8, 1.7, -1.6), ME, v(3, 2.6, 0), v(3, 1.2, 0), 66, 56);
         VisualCheck.server(285, p -> {
             p.getAbilities().flying = true;
             p.onUpdateAbilities();
@@ -685,13 +691,38 @@ public final class Showreel {
         VisualCheck.hold(286, MC.options.keyJump, true);
         VisualCheck.hold(300, MC.options.keyJump, false);
         VisualCheck.hold(300, MC.options.keyUp, true);
-        cam(285, 345, ME, v(-11.0, 1.0, 5.0), v(-9.0, 0.2, 6.5), ME, v(3, 1.4, 0), v(2, 0.8, 0), 64, 64);
-        cam(345, 430, ME, v(-9.5, 1.6, 3.5), v(-10.0, 2.6, -3.0), ME, v(3, 0.6, 0), v(3, 0.6, 0), 64, 64);
+        cam(285, 345, ME, v(-6.8, 1.0, 3.6), v(-5.4, 0.0, 4.2), ME, v(3, 1.4, 0), v(2.5, 0.8, 0), 60, 60);
+        cam(345, 430, ME, v(-5.4, 1.4, 2.6), v(-6.2, 2.0, -2.2), ME, v(4, 0.6, 0), v(4, 0.6, 0), 60, 60);
         for (int t = 180; t <= 420; t += 15) {
             VisualCheck.shoot(t, "p_party_" + t);
         }
 
         VisualCheck.hold(431, MC.options.keyUp, false);
+    }
+
+    /** Everybody, one behind the other, the giants at the back. */
+    private static void legion() {
+        stand(5, 12, 0, 0, null, 23450L);
+        VisualCheck.server(10, p -> {
+            VisualCheck.strip(p);
+            p.setInvisible(true);
+            var all = new java.util.ArrayList<>(com.starkarmory.suit.ModSuits.all());
+            all.sort(java.util.Comparator.comparing(suit -> suit.mech()));
+            for (int i = 0; i < all.size(); i++) {
+                var suit = all.get(i);
+                int row = i / 11;
+                Vec3 at = PAD.apply(0.0F).add(-(-5.0 + row * 1.9), 0.0, (i % 11 - 5) * 1.55 + (row % 2 == 0 ? 0.0 : 0.75));
+                p.serverLevel().addFreshEntity(suit.mech()
+                    ? com.starkarmory.entity.MechEntity.create(p.serverLevel(), suit, TestSuits.items(suit), at.add(-1.5, 0.0, 0.0), -90.0F, null, p.getUUID())
+                    : com.starkarmory.entity.SuitShellEntity.create(p.serverLevel(), suit, TestSuits.items(suit), at, -90.0F, null, p.getUUID()));
+            }
+        });
+        record(160, 330, "legion");
+        cam(150, 250, PAD, v(-7.6, 1.2, 7.5), v(-8.2, 1.5, -6.0), PAD, v(-1, 1.2, 3.5), v(-1, 1.2, -2.0), 58, 58);
+        cam(250, 340, PAD, v(-10.5, 2.2, 0), v(-14.5, 6.0, 0), PAD, v(0, 1.0, 0), v(0, 1.0, 0), 60, 60);
+        for (int t = 170; t <= 330; t += 16) {
+            VisualCheck.shoot(t, "p_legion_" + t);
+        }
     }
 
     private static void fly() {
@@ -748,6 +779,7 @@ public final class Showreel {
             p.teleportTo(level, feet.x, feet.y, feet.z, -90.0F, 0.0F);
             var mech = com.starkarmory.entity.MechEntity.create(level, TestSuits.suit("mark_44"), TestSuits.items(TestSuits.suit("mark_44")), feet, -90.0F, null, p.getUUID());
             com.starkarmory.energy.SuitEnergy.receive(mech.reactor(), 1000000, false);
+            mech.setInvulnerable(true);
             level.addFreshEntity(mech);
             mech.enter(p);
         });
@@ -761,7 +793,7 @@ public final class Showreel {
         VisualCheck.hold(232, MC.options.keyUp, false);
         VisualCheck.server(236, p -> {
             for (int i = 0; i < 7; i++) {
-                double angle = i * Math.PI * 2.0 / 7.0;
+                double angle = Math.toRadians(205.0 + i * 40.0);
                 zombie(p, -1.5 + Math.cos(angle) * 4.5, Math.sin(angle) * 4.5);
             }
 
@@ -770,7 +802,7 @@ public final class Showreel {
                 mob.setNoAi(false);
             });
         });
-        cam(235, 318, ME, v(-6.5, 2.6, 4.5), v(-7.0, 4.2, 2.6), ME, v(0, 1.2, 0), v(0, 1.0, 0), 62, 62);
+        cam(235, 318, ME, v(-5.6, 1.6, 3.6), v(-6.4, 3.4, 2.2), ME, v(0, 1.3, 0), v(0, 0.9, 0), 62, 62);
         VisualCheck.ability(252, "ground_slam", true);
         for (int t = 254; t <= 290; t += 4) {
             VisualCheck.shoot(t, "p_slam_" + t);
