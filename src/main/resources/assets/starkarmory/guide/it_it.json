@@ -539,7 +539,7 @@
             },
             "---",
             "Ogni teca ha una riserva di energia che ricarica la corazza esposta. Le teche affiancate si dividono l'energia: basta un reattore Arc accanto a una di loro per alimentare tutta la galleria.",
-            "Un'armatura registrata parte dalla sua teca quando la chiami e ci torna in volo quando la rimandi alla Hall.",
+            "Un'armatura registrata parte dalla sua teca quando la chiami e ci torna in volo quando la rimandi alla Hall. Prima di uscire e di entrare aspetta che il **vetro** sia salito; lascia libero lo spazio davanti.",
             "Appoggia un {item:starkarmory:jarvis_core} a una teca per controllare tutta la galleria, vedi {entry:protocols/core|Nucleo {assistant}}.",
             "Se muori, l'armatura che indossi e tutte quelle schierate tornano nelle tue teche con i danni e l'energia che avevano, anche da un'altra dimensione. Senza teche libere finiscono nel **deposito**: riprendile con il {item:starkarmory:armory_tablet} o dal Nucleo {assistant}.",
             {
@@ -632,6 +632,8 @@
             "- {key:key.jump}: sali. {key:key.sneak}: scendi.",
             "- In volo, due tocchi veloci su {key:key.left} o {key:key.right}: **giro completo** di lato. I proiettili in arrivo vengono deviati.",
             "- {key:key.starkarmory.free_flight}: **volo libero**, anche a testa in giù, solo mentre voli in avanti. Il mouse dà beccheggio e rollio, {key:key.left} e {key:key.right} virano.",
+            "- Se spegni i propulsori in quota cadi a **pancia in giù**, con la velocità che avevi; i tasti di movimento correggono un po' la rotta. Premi due volte {key:key.jump} per ripartire.",
+            "- Senza armatura, con impianti o bracciali: chiamala mentre cadi e cercherà di raggiungerti prima di terra.",
             "- Da lento resti sospeso e sempre dritto. Prendendo velocità in avanti passi al **volo**: la tuta si distende e hai inerzia.",
             "---",
             "**Boost**: tieni premuto {key:key.sprint} per tre secondi. Un anello si chiude attorno al mirino, poi parti e resti in boost finché tieni il tasto. È da 2,2 a 3,5 volte più veloce e consuma molto.",

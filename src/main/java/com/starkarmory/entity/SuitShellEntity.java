@@ -1,5 +1,8 @@
 package com.starkarmory.entity;
 
+import com.starkarmory.block.entity.HallOfArmorBlockEntity;
+import com.starkarmory.recall.DropPodDelivery;
+import com.starkarmory.recall.CaseDoor;
 import com.starkarmory.energy.ShellPower;
 import com.starkarmory.armory.Homecoming;
 import com.starkarmory.suit.NanoReactors;
@@ -92,6 +95,8 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     private static final EntityDataAccessor<String> SUIT = SynchedEntityData.defineId(SuitShellEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(SuitShellEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> ENERGY = SynchedEntityData.defineId(SuitShellEntity.class, EntityDataSerializers.BYTE);
+    /** Hundredths of the way out of its case, -1 anywhere else. */
+    private static final EntityDataAccessor<Byte> DOOR = SynchedEntityData.defineId(SuitShellEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> MOTION = SynchedEntityData.defineId(SuitShellEntity.class, EntityDataSerializers.BYTE);
     private static final RawAnimation OPEN = RawAnimation.begin().thenPlayAndHold("suit_open");
     private static final RawAnimation CLOSE = RawAnimation.begin().thenPlayAndHold("suit_close");
@@ -134,6 +139,17 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     private float opened;
     private float openedBefore;
     private int openTicks;
+    private float door = -1.0F;
+    private float doorBefore = -1.0F;
+    /** The case the suit is still on its way out of. */
+    @Nullable
+    private BlockPos leaving;
+    /** Blocks between the suit and its place in the case, along the way through the front. Negative: not on that way. */
+    private double inDoor = -1.0;
+    private int atDoor;
+    /** Goes up into the sky first and comes down there in a pod. */
+    @Nullable
+    private Vec3 podLanding;
 
     public SuitShellEntity(EntityType<? extends SuitShellEntity> type, Level level) {
         super(type, level);
@@ -191,6 +207,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         this.entityData.define(SUIT, "");
         this.entityData.define(MODE, (byte)ShellMode.STANDING.ordinal());
         this.entityData.define(ENERGY, (byte)100);
+        this.entityData.define(DOOR, (byte)-1);
         this.entityData.define(MOTION, (byte)SuitMotionState.IDLE.ordinal());
     }
 
@@ -305,7 +322,16 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
             return;
         }
         this.home = casePos;
+        if (this.level() instanceof ServerLevel level && level.dimension().equals(casePos.dimension()) && level.isLoaded(casePos.pos())
+            && level.getBlockEntity(casePos.pos()) instanceof HallOfArmorBlockEntity hall && !hall.rack().isEmpty()) {
+            // Somebody else stands there by now.
+            ArmoryRecord record = ArmorySavedData.get(level.getServer()).get(this.recordId);
+            GlobalPos other = record == null ? null : Homecoming.where(level.getServer(), record);
+            this.home = other == null ? casePos : other;
+        }
+
         this.noclipTicks = ghostTicks;
+        this.atDoor = 0;
         this.setMode(ShellMode.RETURNING);
     }
 
@@ -364,6 +390,134 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         this.setNoGravity(true);
     }
 
+    /** Waits for the glass and moves out through the front before it does anything else. */
+    public void leaveCase(BlockPos pos) {
+        this.leaving = pos;
+        this.inDoor = 0.0;
+        this.entityData.set(DOOR, (byte)0);
+    }
+
+    /** The case around it is no wall to choke in. */
+    @Override
+    public boolean isInWall() {
+        return !this.inDoor() && super.isInWall();
+    }
+
+    /** Between the glass and its place in a case: nothing but the way through the front counts. */
+    public boolean inDoor() {
+        return this.inDoor >= 0.0;
+    }
+
+    /** 0 = in its place in the case, 1 = in front of it, negative = nowhere near one. For drawing. */
+    public float door(float partialTick) {
+        if (this.tickCount <= 1) {
+            return this.entityData.get(DOOR) / 100.0F;
+        }
+
+        return this.door < 0.0F ? -1.0F : (this.doorBefore < 0.0F ? this.door : Mth.lerp(partialTick, this.doorBefore, this.door)) / 100.0F;
+    }
+
+    private void leaveStep(ServerLevel level) {
+        CaseDoor door = CaseDoor.at(level, this.leaving);
+        if (door == null || this.inDoor >= door.length()) {
+            this.leaving = null;
+            this.inDoor = -1.0;
+            this.noPhysics = false;
+            if (this.mode() != ShellMode.SELF_DESTRUCT) {
+                this.modeTicks = 0;
+            }
+
+            this.ghost(door == null ? 15 : 0);
+            return;
+        }
+
+        this.noPhysics = true;
+        if (door.open()) {
+            this.inDoor += CommonConfig.CASE_LEAVE_SPEED.get();
+        }
+
+        this.setDeltaMovement(door.along(this.inDoor).subtract(this.position()));
+    }
+
+    /** Settles in front of its case with its back to it, waits for the glass and slides in. True while it does. */
+    private boolean enterStep(ServerLevel level) {
+        CaseDoor door = CaseDoor.free(level, this.home);
+        if (door == null) {
+            this.inDoor = -1.0;
+            return false;
+        }
+
+        Vec3 half = new Vec3(0.0, this.getBbHeight() / 2.0F, 0.0);
+        if (!this.inDoor()) {
+            Vec3 center = this.position().add(half);
+            Vec3 spot = door.outside().add(half);
+            double distance = center.distanceTo(spot);
+            if (distance < 16.0) {
+                door.open();
+            }
+
+            if (distance >= 0.6) {
+                // Something right in front of the case must not hold it up for good.
+                if (distance < 3.0 && ++this.atDoor > 40) {
+                    this.ghost(2);
+                }
+
+                Vec3 next = door.approach(this.position()).add(half);
+                this.steer(center, next, center.distanceTo(next), 1.2);
+                return true;
+            }
+
+            this.inDoor = door.length();
+        }
+
+        this.noPhysics = true;
+        float yaw = Mth.approachDegrees(this.getYRot(), door.yaw(), 20.0F);
+        this.setYRot(yaw);
+        this.yBodyRot = this.yHeadRot = yaw;
+        this.setXRot(0.0F);
+        Vec3 off = door.along(this.inDoor).subtract(this.position());
+        boolean placed = off.length() < 0.05 && Mth.degreesDifferenceAbs(yaw, door.yaw()) < 1.0F;
+        if (door.open() && (placed || this.inDoor < door.length())) {
+            if (this.inDoor <= 0.0) {
+                ShellHome.arrive(this, this.home);
+                return true;
+            }
+
+            this.inDoor = Math.max(0.0, this.inDoor - CommonConfig.CASE_ENTER_SPEED.get());
+            off = door.along(this.inDoor).subtract(this.position());
+        }
+
+        this.setDeltaMovement(off.length() > 0.15 && this.inDoor >= door.length() ? off.normalize().scale(0.15) : off);
+        return true;
+    }
+
+    /** The big ones leave for the sky and come back down in a pod. */
+    public void climbForPod(LivingEntity target, Vec3 landing) {
+        this.flyTo(target, false, 0);
+        this.podLanding = landing;
+    }
+
+    private void climbStep(ServerLevel level) {
+        this.noPhysics = true;
+        this.setDeltaMovement(0.0, Math.min(1.8, 0.1 + this.modeTicks * 0.09), 0.0);
+        if (this.modeTicks < 26) {
+            return;
+        }
+
+        LivingEntity target = this.target();
+        Vec3 landing = this.podLanding;
+        this.podLanding = null;
+        this.noPhysics = false;
+        ArmorySavedData data = ArmorySavedData.get(level.getServer());
+        ArmoryRecord record = data.get(this.recordId);
+        if (target != null && record != null) {
+            record.setInFlight(level.dimension(), this.blockPosition());
+            data.changed(record);
+            DropPodDelivery.launch(level, this.recordId, target, this.ownerId, this.suit(), this.takeItems(), landing);
+            this.discard();
+        }
+    }
+
     public void ghost(int ticks) {
         this.noclipTicks = Math.max(this.noclipTicks, ticks);
     }
@@ -400,11 +554,15 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         super.tick();
         if (this.level().isClientSide) {
             this.openedBefore = this.opened;
+            this.doorBefore = this.tickCount <= 1 ? this.entityData.get(DOOR) : this.door;
+            this.door = this.entityData.get(DOOR);
             this.openTicks = this.mode() == ShellMode.OPEN ? this.openTicks + 1 : 0;
             float step = this.openTicks > TURNING_TICKS ? 1.0F / (OPENING_TICKS - TURNING_TICKS) : (this.openTicks > 0 ? 0.0F : -1.0F / CLOSING_TICKS);
             this.opened = Mth.clamp(this.opened + step, 0.0F, 1.0F);
         } else {
             this.modeTicks++;
+            CaseDoor way = this.inDoor() ? CaseDoor.at((ServerLevel)this.level(), this.leaving != null ? this.leaving : this.home == null ? null : this.home.pos()) : null;
+            this.entityData.set(DOOR, (byte)(way == null ? -1 : Math.round(100.0 * Mth.clamp(this.inDoor / way.length(), 0.0, 1.0))));
             if (this.tickCount % 10 == 0) {
                 this.entityData.set(ENERGY, (byte)Math.round(ShellPower.ratio(this) * 100.0F));
             }
@@ -454,7 +612,10 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
                 }
             }
 
-            Spacing.apart(this);
+            if (!this.inDoor()) {
+                Spacing.apart(this);
+            }
+
             if (this.motionTick < this.tickCount - 1) {
                 this.setMotion(this.ownMotion());
                 this.motionTick = -1;
@@ -518,6 +679,21 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        ServerLevel server = (ServerLevel)this.level();
+        if (this.leaving != null) {
+            this.leaveStep(server);
+            return;
+        }
+
+        if (this.podLanding != null && this.mode() == ShellMode.DRONE) {
+            this.climbStep(server);
+            return;
+        }
+
+        if (this.mode() != ShellMode.RETURNING) {
+            this.inDoor = -1.0;
+        }
+
         switch (this.mode()) {
             case DRONE:
             case CATCH:
@@ -551,7 +727,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
 
     @Override
     public void travel(Vec3 input) {
-        if (this.mode().flying() || this.isNoGravity() && !this.isVehicle()) {
+        if (this.mode().flying() || this.inDoor() || this.isNoGravity() && !this.isVehicle()) {
             if (this.isControlledByLocalInstance()) {
                 this.move(MoverType.SELF, this.getDeltaMovement());
             }
@@ -592,6 +768,14 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         if (target != null && this.modeTicks <= 900) {
             Vec3 center = this.position().add(0.0, this.getBbHeight() / 2.0F, 0.0);
             double distance = center.distanceTo(target.center());
+            if (distance < 6.0 && ShellHome.comesApart(this, this.home)) {
+                return;
+            }
+
+            if (target.reachable() && this.enterStep((ServerLevel)this.level())) {
+                return;
+            }
+
             if (!(distance < 0.6) && (target.reachable() || !(distance < 4.0))) {
                 if (target.reachable() && distance < 4.0) {
                     this.noclipTicks = Math.max(this.noclipTicks, 2);

@@ -84,6 +84,299 @@ public final class HomeTests {
         });
     }
 
+    /** Where something is, seen from a case: how far out of the front, and how far to the side of that way. */
+    private record Way(double out, double aside, double up) {
+        static Way of(GameTestHelper helper, BlockPos at, Vec3 where, Vec3 start) {
+            float yaw = com.starkarmory.block.SuitCase.yaw(helper.getLevel(), at) * net.minecraft.util.Mth.DEG_TO_RAD;
+            Vec3 front = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw));
+            Vec3 rel = where.subtract(start);
+            double out = rel.dot(front);
+            return new Way(out, rel.subtract(front.scale(out)).multiply(1.0, 0.0, 1.0).length(), Math.abs(rel.y));
+        }
+
+        /** Still in the block of the case. */
+        boolean within() {
+            return Math.abs(this.out) < 0.5 && this.aside < 0.5 && this.up < 1.0;
+        }
+
+        void check(boolean open, String what) {
+            TestSuits.check(this.aside < 0.2 && this.up < 0.2 && this.out > -0.1, what + " goes through the walls: " + this);
+            TestSuits.check(open || this.out < 0.05, what + " goes through the glass: " + this);
+        }
+    }
+
+    /** The glass goes up, the suit slides out of the front, the glass comes down; the same on the way back, slowly. */
+    @GameTest(template = "empty", timeoutTicks = 500)
+    public static void wholeSuitsUseTheDoor(GameTestHelper helper) {
+        ServerPlayer owner = owner(helper, true);
+        ArmoryRecord record = VesperTests.stored(helper, owner, "mark_7", new BlockPos(0, 1, 0));
+        GlobalPos home = record.home();
+        var hall = (com.starkarmory.block.entity.HallOfArmorBlockEntity)helper.getLevel().getBlockEntity(home.pos());
+        Vec3 feet = com.starkarmory.block.SuitCase.feet(helper.getLevel(), home.pos());
+        VesperOrders.give(owner, Order.FOLLOW, List.of(record.id()), null);
+        var shell = Deploy.find(owner, record);
+        check(shell.position().distanceTo(feet) < 0.1, "does not start in its case");
+        int[] state = new int[3];
+        Vec3[] last = {feet};
+        helper.onEachTick(() -> {
+            if (shell.isRemoved()) {
+                return;
+            }
+
+            Way way = Way.of(helper, home.pos(), shell.position(), feet);
+            // Once out it follows whoever called it, also past the case.
+            if (way.within() && (shell.inDoor() || state[0] == 1)) {
+                way.check(hall.doorOpen(), "the suit (" + shell.mode() + ", " + state[0] + ", in the door " + shell.inDoor() + ", ghost " + shell.noPhysics + ", from " + last[0].subtract(feet) + ")");
+                check(shell.position().distanceTo(last[0]) < 0.35, "not slowly: " + shell.position().distanceTo(last[0]));
+                state[state[0] == 0 ? 1 : 2]++;
+            } else if (state[0] == 0 && !shell.inDoor() && !hall.doorOpen()) {
+                state[0] = 1;
+                check(VesperOrders.give(owner, Order.HOME, List.of(record.id()), null, home) == 1, "does not go home");
+            }
+
+            last[0] = shell.position();
+        });
+        helper.succeedWhen(() -> {
+            check(state[0] == 1 && at(record, home), "not back yet: " + record.state() + " " + java.util.Arrays.toString(state));
+            check(!hall.doorOpen(), "the glass stays up");
+            if (state[1] < 8 || state[2] < 6) {
+                helper.fail("too quick to be seen: " + java.util.Arrays.toString(state));
+            }
+
+            VesperTests.end(helper, owner);
+        });
+    }
+
+    /** A called suit that travels in pieces: they stand in the case until the glass is up, then go out one by one. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void calledPiecesUseTheDoor(GameTestHelper helper) {
+        ServerPlayer owner = owner(helper, false);
+        ArmoryRecord record = VesperTests.stored(helper, owner, "mark_42", new BlockPos(0, 1, 0));
+        GlobalPos home = record.home();
+        var hall = (com.starkarmory.block.entity.HallOfArmorBlockEntity)helper.getLevel().getBlockEntity(home.pos());
+        Vec3 feet = com.starkarmory.block.SuitCase.feet(helper.getLevel(), home.pos());
+        float yaw = com.starkarmory.block.SuitCase.yaw(helper.getLevel(), home.pos());
+        StarkPlayerData.get(owner).ifPresent(data -> data.setImplant(true));
+        RecallService.call(owner, record.id(), null);
+        java.util.Set<com.starkarmory.recall.SuitPiece> seen = java.util.EnumSet.noneOf(com.starkarmory.recall.SuitPiece.class);
+        java.util.Set<com.starkarmory.recall.SuitPiece> left = java.util.EnumSet.noneOf(com.starkarmory.recall.SuitPiece.class);
+        int[] together = new int[1];
+        helper.onEachTick(() -> {
+            int now = 0;
+            for (var piece : helper.getLevel().getEntitiesOfClass(com.starkarmory.entity.SuitPieceEntity.class, new net.minecraft.world.phys.AABB(home.pos()).inflate(4.0))) {
+                if (piece.suit() == record.suit() && !left.contains(piece.piece())) {
+                    Way way = Way.of(helper, home.pos(), piece.center(), piece.piece().anchor(feet, yaw));
+                    if (way.within()) {
+                        way.check(hall.doorOpen(), piece.piece().toString());
+                        seen.add(piece.piece());
+                        now++;
+                    } else {
+                        left.add(piece.piece());
+                    }
+                }
+            }
+
+            together[0] = Math.max(together[0], now);
+        });
+        helper.succeedWhen(() -> {
+            check(com.starkarmory.suit.SuitCapabilities.fullSuit(owner) == record.suit(), "not dressed yet");
+            check(!hall.doorOpen(), "the glass stays up");
+            if (seen.size() != 8 || together[0] != 8) {
+                helper.fail("the suit does not wait in the case: " + seen + ", together " + together[0]);
+            }
+
+            VesperTests.end(helper, owner);
+        });
+    }
+
+    /** Jumping off a tower: the suit gets there before the ground does. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void theSuitCatchesWhoFalls(GameTestHelper helper) {
+        ServerPlayer owner = owner(helper, false);
+        ArmoryRecord record = VesperTests.stored(helper, owner, "mark_42", new BlockPos(0, 1, 0));
+        StarkPlayerData.get(owner).ifPresent(data -> data.setImplant(true));
+        Vec3 ground = helper.absoluteVec(new Vec3(2.5, 1.0, 2.5));
+        double[] fall = {70.0, 0.0, 0.0};
+        owner.setPos(ground.add(0.0, 70.0, 0.0));
+        helper.onEachTick(() -> {
+            boolean dressed = com.starkarmory.suit.SuitCapabilities.fullSuit(owner) == record.suit();
+            if (!dressed) {
+                fall[1] = (fall[1] + 0.08) * 0.98;
+                fall[0] = Math.max(0.0, fall[0] - fall[1]);
+                owner.setPos(ground.add(0.0, fall[0], 0.0));
+                if (++fall[2] == 10.0) {
+                    RecallService.call(owner, record.id(), null);
+                }
+
+                if (fall[0] <= 0.0) {
+                    helper.fail("on the ground after " + fall[2] + " ticks, wearing " + owner.getInventory().armor);
+                }
+            }
+        });
+        helper.succeedWhen(() -> {
+            check(com.starkarmory.suit.SuitCapabilities.fullSuit(owner) == record.suit(), "not dressed yet");
+            VesperTests.end(helper, owner);
+        });
+    }
+
+    /** The big ones have a door too: out through the front, up into the sky, down in the pod; home the same way in. */
+    @GameTest(template = "empty", timeoutTicks = 900, batch = "mechcase")
+    public static void aMechUsesTheDoorOfItsCase(GameTestHelper helper) {
+        ServerPlayer owner = owner(helper, true);
+        BlockPos base = helper.absolutePos(new BlockPos(2, 1, 24));
+        owner.setPos(helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
+        var level = helper.getLevel();
+        ModBlocks.MECH_CASE.get().build(level, base, net.minecraft.core.Direction.NORTH);
+        var data = com.starkarmory.armory.ArmorySavedData.get(owner.server);
+        data.hallOwner(GlobalPos.of(level.dimension(), base), owner.getUUID(), true);
+        var suit = TestSuits.suit("mark_44");
+        var items = TestSuits.items(suit);
+        ArmoryRecord record = data.create(java.util.UUID.randomUUID(), owner.getUUID(), suit);
+        var hall = (com.starkarmory.block.entity.HallOfArmorBlockEntity)level.getBlockEntity(base);
+        for (var slot : com.starkarmory.block.entity.SuitRack.SLOTS) {
+            ItemStack stack = items.get(com.starkarmory.block.entity.SuitRack.index(slot));
+            com.starkarmory.armory.SuitIds.stamp(stack, record.id());
+            hall.rack().set(slot, stack);
+        }
+
+        record.setHall(level.dimension(), base, hall.rack().stacks());
+        Vec3 feet = com.starkarmory.block.SuitCase.feet(level, base);
+        StarkPlayerData.get(owner).ifPresent(own -> own.setImplant(true));
+        RecallService.call(owner, record.id(), null);
+        check(Deploy.find(owner, record) != null && Deploy.find(owner, record).inDoor(), "does not start in its case: " + record.state() + " " + owner.position().distanceTo(feet));
+        boolean[] seen = new boolean[4];
+        helper.onEachTick(() -> {
+            var shell = Deploy.find(owner, record);
+            if (shell != null && !shell.isRemoved() && shell.inDoor()) {
+                Way way = Way.of(helper, base, shell.position(), feet);
+                if (way.out() < 2.3) {
+                    way.check(hall.doorOpen(), "the mech");
+                }
+
+                seen[seen[1] ? 2 : 0] |= way.out() > 0.5;
+            }
+
+            if (!level.getEntitiesOfClass(com.starkarmory.entity.DropPodEntity.class, owner.getBoundingBox().inflate(200.0)).isEmpty()) {
+                seen[1] = true;
+            }
+
+            if (seen[1] && !seen[3] && shell != null && record.state() == ArmoryState.SHELL || record.state() == ArmoryState.WORN && !seen[3]) {
+                seen[3] = VesperOrders.give(owner, Order.HOME, List.of(record.id()), null, GlobalPos.of(level.dimension(), base)) == 1;
+            }
+        });
+        helper.succeedWhen(() -> {
+            check(seen[0] && seen[1] && seen[2] && seen[3], "out, pod, in, sent: " + java.util.Arrays.toString(seen) + " " + record.state());
+            check(record.state() == ArmoryState.HALL && hall.rack().isComplete(), "not in its case: " + record.state());
+            VesperTests.end(helper, owner);
+        });
+    }
+
+    /** The foot on the ground does not slide, the other one clears it, and one of the two always carries. */
+    @GameTest(template = "empty")
+    public static void aMechPutsItsFeetDown(GameTestHelper helper) {
+        for (boolean right : new boolean[]{true, false}) {
+            Double planted = null;
+            double highest = 0.0;
+            for (double at = 0.0; at < com.starkarmory.entity.MechGait.CYCLE * 2.0; at += 0.02) {
+                var leg = com.starkarmory.entity.MechGait.leg(at, right, 1.0F);
+                var other = com.starkarmory.entity.MechGait.leg(at, !right, 1.0F);
+                check(leg.air() <= 0.01F || other.air() <= 0.01F, "both feet in the air at " + at);
+                double hips = com.starkarmory.entity.MechGait.LEG - com.starkarmory.entity.MechGait.sink(at, 1.0F);
+                if (leg.air() <= 0.0F) {
+                    double foot = at + leg.forward();
+                    check(planted == null || Math.abs(foot - planted) < 0.01, "slides from " + planted + " to " + foot);
+                    check(Math.abs(hips - leg.down()) < 0.01, "sole at " + (hips - leg.down()) + " at " + at);
+                    planted = foot;
+                } else {
+                    planted = null;
+                    highest = Math.max(highest, hips - leg.down());
+                    check(hips - leg.down() > -0.01, "through the ground: " + (hips - leg.down()) + " at " + at);
+                }
+            }
+
+            check(highest > 0.1, "drags its feet: " + highest);
+        }
+
+        helper.succeed();
+    }
+
+    /** The suit taken off goes into its case piece by piece: none waits at the glass, all are there before the suit is whole. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void piecesGoIntoTheCaseOneByOne(GameTestHelper helper) {
+        ServerPlayer owner = owner(helper, false);
+        ArmoryRecord record = VesperTests.stored(helper, owner, "mark_42", new BlockPos(0, 1, 0));
+        GlobalPos home = record.home();
+        var items = com.starkarmory.recall.SuitSource.take(owner.server, owner, record, true).items();
+        for (var slot : com.starkarmory.block.entity.SuitRack.SLOTS) {
+            owner.setItemSlot(slot, items.get(com.starkarmory.block.entity.SuitRack.index(slot)));
+        }
+
+        record.setInFlight(home.dimension(), owner.blockPosition());
+        com.starkarmory.recall.DeliveryManager.start(new com.starkarmory.recall.ReturnDelivery(helper.getLevel(), record.id(), owner, record.suit(), home, items));
+        intoTheCase(helper, owner, record, home);
+    }
+
+    /** A suit of the Legion that travels in pieces comes home whole and takes itself apart in front of the case. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void aSuitInPiecesComesApartAtItsCase(GameTestHelper helper) {
+        ServerPlayer owner = owner(helper, true);
+        ArmoryRecord record = VesperTests.stored(helper, owner, "mark_42", new BlockPos(0, 1, 0));
+        GlobalPos home = record.home();
+        VesperOrders.give(owner, Order.FOLLOW, List.of(record.id()), null);
+        check(Deploy.find(owner, record).mode() == ShellMode.LEGION, "does not follow");
+        Deploy.find(owner, record).setPos(helper.absoluteVec(new Vec3(3.5, 9.0, 3.5)));
+        check(VesperOrders.give(owner, Order.HOME, List.of(record.id()), null, home) == 1, "does not go home");
+        intoTheCase(helper, owner, record, home);
+    }
+
+    private static void intoTheCase(GameTestHelper helper, ServerPlayer owner, ArmoryRecord record, GlobalPos home) {
+        java.util.Map<com.starkarmory.recall.SuitPiece, Integer> near = new java.util.EnumMap<>(com.starkarmory.recall.SuitPiece.class);
+        java.util.Map<com.starkarmory.recall.SuitPiece, Integer> in = new java.util.EnumMap<>(com.starkarmory.recall.SuitPiece.class);
+        Vec3 middle = Vec3.atBottomCenterOf(home.pos()).add(0.0, 1.0, 0.0);
+        int[] tick = new int[1];
+        int[] most = new int[1];
+        helper.onEachTick(() -> {
+            tick[0]++;
+            int now = 0;
+            for (var piece : helper.getLevel().getEntitiesOfClass(com.starkarmory.entity.SuitPieceEntity.class, new net.minecraft.world.phys.AABB(home.pos()).inflate(4.0))) {
+                if (piece.suit() == record.suit()) {
+                    if (piece.center().distanceTo(middle) < 2.5) {
+                        near.putIfAbsent(piece.piece(), tick[0]);
+                    }
+
+                    if (piece.arrived()) {
+                        in.putIfAbsent(piece.piece(), tick[0]);
+                        now++;
+                    }
+                }
+            }
+
+            most[0] = Math.max(most[0], now);
+        });
+        helper.succeedWhen(() -> {
+            check(at(record, home), "not there yet: " + record.state() + ", near " + near + ", in " + in);
+            var rack = ((com.starkarmory.block.entity.HallOfArmorBlockEntity)helper.getLevel().getBlockEntity(home.pos())).rack();
+            for (var slot : com.starkarmory.block.entity.SuitRack.SLOTS) {
+                check(!rack.get(slot).isEmpty() && owner.getItemBySlot(slot).isEmpty(), "missing or doubled: " + slot);
+            }
+
+            if (in.size() != 8 || most[0] != 8) {
+                helper.fail("in the case one by one: " + in + ", together " + most[0]);
+            }
+
+            near.forEach((piece, since) -> {
+                if (in.get(piece) - since > 40) {
+                    helper.fail(piece + " waited at the glass for " + (in.get(piece) - since) + " ticks");
+                }
+            });
+            if (new java.util.HashSet<>(in.values()).size() < 5) {
+                helper.fail("all at once: " + in);
+            }
+
+            VesperTests.end(helper, owner);
+        });
+    }
+
     /** From one to the other without anybody in between; a case somebody is flying to is taken. */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void aSuitMovesFromOneHallToAnother(GameTestHelper helper) {

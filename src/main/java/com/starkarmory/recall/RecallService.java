@@ -90,7 +90,7 @@ public final class RecallService {
     }
 
     /** Its pieces fly on their own and find the body without implants. */
-    private static boolean inPieces(SuitDefinition suit) {
+    public static boolean inPieces(SuitDefinition suit) {
         return !suit.mech() && !isNano(suit) && !PlatformSuits.needs(suit) && suit.deployType() != DeployType.DROP_POD
             && (suit.modular() || suit.deployType() == DeployType.PIECES);
     }
@@ -332,7 +332,7 @@ public final class RecallService {
         DeliveryManager.start(
             new AssemblyDelivery(
                 level, record.id(), wearer, caller.getUUID(), suit, source.items(), AssemblyDelivery.Style.FLY, spawns, source.fromCase() && source.near()
-            )
+            ).through(CaseDoor.at(level, source.glass()))
         );
         return true;
     }
@@ -359,13 +359,13 @@ public final class RecallService {
             level.addFreshEntity(shell);
         }
 
-        int leaving = source.fromCase() ? 15 : 0;
         if (platform != null) {
-            shell.flyHome(GlobalPos.of(level.dimension(), platform.getBlockPos()), leaving);
+            shell.flyHome(GlobalPos.of(level.dimension(), platform.getBlockPos()));
         } else {
-            shell.flyTo(wearer, catchMode, leaving);
+            shell.flyTo(wearer, catchMode, 0);
         }
 
+        source.sendOut(shell);
         RecallGesture.point(caller, shell.position().add(0.0, 1.0, 0.0));
         return true;
     }
@@ -381,6 +381,14 @@ public final class RecallService {
             } else if (source.shell() != null) {
                 source.shell().flyTo(wearer, false, 0);
                 RecallGesture.point(caller, source.shell().position().add(0.0, 1.0, 0.0));
+                return true;
+            } else if (source.glass() != null) {
+                SuitShellEntity shell = SuitShellEntity.forSuit(level, suit, source.items(), source.feet(), source.yaw(), record.id(), caller.getUUID());
+                record.setShell(shell.getUUID(), level.dimension(), source.glass(), source.items());
+                level.addFreshEntity(shell);
+                shell.climbForPod(wearer, landing);
+                source.sendOut(shell);
+                RecallGesture.point(caller, source.feet().add(0.0, 1.0, 0.0));
                 return true;
             } else {
                 RecallGesture.point(caller, landing.add(0.0, 40.0, 0.0));

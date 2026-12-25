@@ -1,5 +1,7 @@
 package com.starkarmory.entity;
 
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.nbt.CompoundTag;
 import com.starkarmory.ability.AbilityTuning;
@@ -67,11 +69,14 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
     private static final int LAUNCHED = 4;
     private static final double FLIGHT_SPEED = 0.6;
     public static final float SCALE = 1.5F;
+    private double gait;
+    private double gaitBefore;
+    private float stride;
+    private float strideBefore;
     private static final double PILOT_HEIGHT = 1.1;
     private static final int LEAP_COST = 1200;
     private static final int STROKE_TICKS = 9;
     private static final float THROW_IMPACT_DAMAGE = 8.0F;
-    private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
     private static final RawAnimation HOLD = RawAnimation.begin().thenLoop("hold");
     private final List<MechEntity.Thrown> thrown = new ArrayList<>();
     private final float[] armDamage = new float[2];
@@ -630,6 +635,7 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
         if (!this.isRemoved()) {
             this.tickHeld();
             if (this.level().isClientSide) {
+                this.tickGait();
                 if (this.flying() || !this.onGround() && this.getDeltaMovement().y > 0.15) {
                     this.thrusters();
                 }
@@ -649,6 +655,49 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
                 this.entityData.set(LOCKED, AbilityToggles.isOn(this.reactor(), ModAbilities.HYDRAULIC_LOCK.get()));
             }
         }
+    }
+
+    private void tickGait() {
+        double yaw = this.yBodyRot * Mth.DEG_TO_RAD;
+        double dx = this.getX() - this.xo;
+        double dz = this.getZ() - this.zo;
+        double moved = Math.sqrt(dx * dx + dz * dz);
+        boolean walks = !this.flying() && !this.mode().flying() && moved > 0.01 && moved < 2.0 && Math.abs(this.getY() - this.yo) < 1.3;
+        this.gaitBefore = this.gait;
+        this.strideBefore = this.stride;
+        this.stride = Mth.clamp(this.stride + (walks ? 0.2F : -0.15F), 0.0F, 1.0F);
+        if (walks) {
+            // Backwards it steps backwards; sideways the legs go as if forward.
+            this.gait += dz * Math.cos(yaw) - dx * Math.sin(yaw) < -moved * 0.3 ? -moved : moved;
+            if (MechGait.steps(this.gait) != MechGait.steps(this.gaitBefore)) {
+                this.footfall(MechGait.steps(this.gait) % 2 == 0);
+            }
+        }
+    }
+
+    private void footfall(boolean right) {
+        double yaw = this.yBodyRot * Mth.DEG_TO_RAD;
+        double side = right ? -0.35 : 0.35;
+        double x = this.getX() + Math.cos(yaw) * side - Math.sin(yaw) * MechGait.REACH;
+        double z = this.getZ() + Math.sin(yaw) * side + Math.cos(yaw) * MechGait.REACH;
+        BlockState floor = this.level().getBlockState(BlockPos.containing(x, this.getY() - 0.3, z));
+        this.level().playLocalSound(x, this.getY(), z, ModSounds.LANDING_IMPACT.get(), SoundSource.NEUTRAL, 0.28F, 1.25F + this.random.nextFloat() * 0.15F, false);
+        if (!floor.isAir()) {
+            for (int i = 0; i < 10; i++) {
+                double out = this.random.nextDouble() * Math.PI * 2.0;
+                this.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, floor), x + Math.cos(out) * 0.35, this.getY() + 0.08, z + Math.sin(out) * 0.35, Math.cos(out) * 0.12, 0.12, Math.sin(out) * 0.12);
+            }
+        }
+    }
+
+    /** Blocks walked so far, for drawing. */
+    public double gait(float partialTick) {
+        return Mth.lerp(partialTick, this.gaitBefore, this.gait);
+    }
+
+    /** 0 = standing, 1 = in full stride. */
+    public float stride(float partialTick) {
+        return Mth.lerp(partialTick, this.strideBefore, this.stride);
     }
 
     private void refreshCharge() {
@@ -687,7 +736,6 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
     @Override
     public void registerControllers(ControllerRegistrar controllers) {
         super.registerControllers(controllers);
-        controllers.add(new AnimationController<>(this, "legs", 4, state -> state.isMoving() && this.onGround() ? state.setAndContinue(WALK) : PlayState.STOP));
         controllers.add(
             new AnimationController<>(this, "arms", 2, state -> this.isHolding() ? state.setAndContinue(HOLD) : PlayState.STOP)
                 .triggerableAnim("punch_right", RawAnimation.begin().thenPlay("punch_right"))

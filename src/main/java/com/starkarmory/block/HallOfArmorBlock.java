@@ -166,8 +166,8 @@ public class HallOfArmorBlock extends BaseEntityBlock implements SuitCase {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return !level.isClientSide && state.getValue(HALF) == DoubleBlockHalf.LOWER
-            ? createTickerHelper(type, ModBlockEntities.HALL_OF_ARMOR.get(), HallOfArmorBlockEntity::serverTick)
+        return state.getValue(HALF) == DoubleBlockHalf.LOWER
+            ? createTickerHelper(type, ModBlockEntities.HALL_OF_ARMOR.get(), level.isClientSide ? HallOfArmorBlockEntity::clientTick : HallOfArmorBlockEntity::serverTick)
             : null;
     }
 

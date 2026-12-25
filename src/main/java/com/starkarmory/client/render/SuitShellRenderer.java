@@ -1,5 +1,8 @@
 package com.starkarmory.client.render;
 
+import com.starkarmory.suit.SuitDefinition;
+import com.starkarmory.client.render.block.SuitDisplay;
+import com.starkarmory.client.render.block.SuitFit;
 import software.bernie.geckolib.cache.object.GeoQuad;
 import org.joml.Vector3f;
 import org.joml.Matrix4f;
@@ -23,6 +26,8 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 public class SuitShellRenderer<T extends SuitShellEntity> extends GeoEntityRenderer<T> {
+    /** Up to this part of the way out nothing about the suit moves. */
+    private static final float AT_REST = 0.35F;
     private final HumanoidModel<T> skeleton;
     private boolean posed;
     private float opened;
@@ -38,7 +43,25 @@ public class SuitShellRenderer<T extends SuitShellEntity> extends GeoEntityRende
     @Override
     public void render(T shell, float yaw, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light) {
         boolean leaning = !(shell instanceof MechEntity) && FlightPoseRenderer.lean(poseStack, shell, partialTick);
-        super.render(shell, yaw, partialTick, poseStack, buffers, light);
+        float door = shell.door(partialTick);
+        SuitDefinition suit = door < 0.0F ? null : shell.suit();
+        SuitFit.Room room = suit != null && suit.mech() ? SuitFit.Room.BIG : SuitFit.Room.SLIM;
+        SuitFit fit = suit == null ? null : SuitFit.of(suit, room);
+        if (fit != null && door < AT_REST) {
+            // Behind the glass it is still the suit on show, and the case shows its suits smaller.
+            SuitDisplay.renderInCase(shell.level(), suit, room, SuitDisplay.pieces(suit)::get, Mth.rotLerp(partialTick, shell.yBodyRotO, shell.yBodyRot), partialTick, poseStack, buffers, light);
+        } else {
+            poseStack.pushPose();
+            if (fit != null) {
+                float shown = fit.scale() / (suit.mech() ? MechEntity.SCALE : 1.0F);
+                float scale = Mth.lerp((door - AT_REST) / (1.0F - AT_REST), shown, 1.0F);
+                poseStack.scale(scale, scale, scale);
+            }
+
+            super.render(shell, yaw, partialTick, poseStack, buffers, light);
+            poseStack.popPose();
+        }
+
         if (leaning) {
             poseStack.popPose();
         }
@@ -91,9 +114,18 @@ public class SuitShellRenderer<T extends SuitShellEntity> extends GeoEntityRende
             }
         }
 
+        boolean walks = shell instanceof MechEntity && bone.getParent() == null;
+        if (walks) {
+            poseStack.pushPose();
+            MechWalk.pose((MechEntity)shell, bone, poseStack, partialTick);
+        }
+
         super.renderRecursively(
             poseStack, shell, bone, renderType, buffers, buffer, isReRender, partialTick, light, overlay, red, green, blue, alpha
         );
+        if (walks) {
+            poseStack.popPose();
+        }
     }
 
     @Override

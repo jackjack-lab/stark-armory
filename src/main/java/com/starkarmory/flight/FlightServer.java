@@ -154,7 +154,7 @@ public final class FlightServer {
             data.setTouchdownTicks(data.touchdownTicks() - 1);
             state = FlightState.TOUCHDOWN;
         } else if (!suitFlying) {
-            state = FlightState.NONE;
+            state = FreeFall.falling(player, data, motion) ? FlightState.FALL : FlightState.NONE;
         } else if (player.getY() > FlightModifiers.maxAltitude(player, caps.suit().stats())) {
             state = FlightState.ICED;
         } else if (data.flight().braking()) {
@@ -170,6 +170,7 @@ public final class FlightServer {
         data.setLean(
             data.lean()
                 .towards(
+                    state,
                     free ? BodyLean.freeTilt(state, Stance.of(caps), player.getXRot(), forward) : BodyLean.targetTilt(state, Stance.of(caps), player.getXRot(), forward, player.tickCount),
                     free ? 0.0F : BodyLean.targetRoll(state, Stance.of(caps), data.flight().turn(), motion.velocity().length()),
                     data.flight().attitude(player)

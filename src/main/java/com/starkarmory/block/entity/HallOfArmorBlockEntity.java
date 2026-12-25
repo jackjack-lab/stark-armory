@@ -1,5 +1,9 @@
 package com.starkarmory.block.entity;
 
+import net.minecraft.util.Mth;
+import com.starkarmory.config.CommonConfig;
+import com.starkarmory.block.MechCaseBlock;
+import com.starkarmory.block.HallOfArmorBlock;
 import java.util.List;
 import com.starkarmory.item.NanoReactorItem;
 import com.starkarmory.suit.NanoReactors;
@@ -46,10 +50,19 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
     public static final int CAPACITY = 200000;
     private static final int CHARGE_RATE = 2000;
     private static final int REFRESH_INTERVAL = 200;
+    /** How long the glass stays up for somebody who puts a suit in or takes it out by hand. */
+    private static final int HAND_TICKS = 10;
+    private static final int QUICK_TICKS = 4;
     private final SuitRack rack = new SuitRack(this::onRackChanged);
     private final BlockEnergy energy = new BlockEnergy(200000, 4000, 4000, this::setChanged);
     private final LazyOptional<IEnergyStorage> energyCapability = LazyOptional.of(() -> this.energy);
     private boolean validated;
+    private long glassUntil;
+    private boolean glassUp;
+    private boolean quick;
+    private int glassTicks = -1;
+    private float glass;
+    private float glassBefore;
 
     public HallOfArmorBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.HALL_OF_ARMOR.get(), pos, state);
@@ -59,7 +72,62 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
         hall.tick(level);
     }
 
+    public static void clientTick(Level level, BlockPos pos, BlockState state, HallOfArmorBlockEntity hall) {
+        hall.moveGlass(hall.glassUp, hall.glassTicks);
+    }
+
+    private void tickGlass(Level level) {
+        boolean up = level.getGameTime() < this.glassUntil;
+        int ticks = this.riseTicks();
+        if (up != this.glassUp || ticks != this.glassTicks && this.glassTicks >= 0 && this.glass > 0.0F && this.glass < 1.0F) {
+            this.glassUp = up;
+            this.glassTicks = ticks;
+            level.playSound(null, this.worldPosition, ModSounds.PLATFORM_OPEN.get(), SoundSource.BLOCKS, 0.35F, up ? 1.7F : 1.5F);
+            this.sync();
+        }
+
+        this.moveGlass(up, ticks);
+    }
+
+    private int riseTicks() {
+        int ticks = CommonConfig.CASE_GLASS_TICKS.get();
+        return this.quick ? Math.min(ticks, QUICK_TICKS) : ticks;
+    }
+
+    private void moveGlass(boolean up, int ticks) {
+        this.glassBefore = this.glass;
+        this.glass = ticks <= 0 ? (up ? 1.0F : 0.0F) : Mth.clamp(this.glass + (up ? 1.0F : -1.0F) / ticks, 0.0F, 1.0F);
+    }
+
+    /** The seats of a carousel have no glass. */
+    public boolean hasGlass() {
+        return this.getBlockState().getBlock() instanceof HallOfArmorBlock || this.getBlockState().getBlock() instanceof MechCaseBlock;
+    }
+
+    /** The glass goes up now and stays there for at least this long once it is. */
+    public void openGlass(int ticks) {
+        this.openGlass(ticks, false);
+    }
+
+    /** Quick: somebody is falling and has no time to wait. */
+    public void openGlass(int ticks, boolean quick) {
+        if (this.level != null && this.hasGlass()) {
+            this.quick = quick;
+            int rise = Math.round((1.0F - this.glass) * this.riseTicks());
+            this.glassUntil = Math.max(this.glassUntil, this.level.getGameTime() + rise + ticks);
+        }
+    }
+
+    /** 0 = shut, 1 = all the way up. */
+    public float glass(float partialTick) {
+        return Mth.lerp(partialTick, this.glassBefore, this.glass);
+    }
+
     private void tick(Level level) {
+        if (this.hasGlass()) {
+            this.tickGlass(level);
+        }
+
         if (level instanceof ServerLevel server) {
             if (!this.validated) {
                 this.ensureValidated();
@@ -219,6 +287,7 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
 
     private void clank() {
         if (this.level != null) {
+            this.openGlass(HAND_TICKS);
             this.level.playSound((Player)null, this.worldPosition, ModSounds.METAL_CLANK.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
         }
     }
@@ -232,6 +301,11 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
 
     public void piecesEdited() {
         this.onRackChanged();
+    }
+
+    /** The glass in front is all the way up. */
+    public boolean doorOpen() {
+        return !this.hasGlass() || this.glass >= 0.999F;
     }
 
     public SuitRack rack() {
@@ -277,10 +351,19 @@ public class HallOfArmorBlockEntity extends StarkBlockEntity implements DropsCon
         CompoundTag suit = new CompoundTag();
         this.rack.save(suit);
         tag.put("Suit", suit);
+        tag.putBoolean("GlassUp", this.glassUp);
+        tag.putInt("GlassTicks", Math.max(0, this.glassTicks));
     }
 
     @Override
     protected void readClient(CompoundTag tag) {
+        boolean first = this.glassTicks < 0;
+        this.glassUp = tag.getBoolean("GlassUp");
+        this.glassTicks = tag.getInt("GlassTicks");
+        if (first) {
+            this.glass = this.glassBefore = this.glassUp ? 1.0F : 0.0F;
+        }
+
         this.rack.load(tag.getCompound("Suit"));
     }
 

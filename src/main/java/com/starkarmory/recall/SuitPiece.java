@@ -1,10 +1,12 @@
 package com.starkarmory.recall;
 
+import com.starkarmory.flight.BodyLean;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import org.joml.Vector3f;
 import net.minecraft.world.phys.Vec3;
 
 public enum SuitPiece {
@@ -127,7 +129,14 @@ public enum SuitPiece {
         return new Vec3(feet.x + Mth.cos(rad) * left, feet.y + this.modelY / 16.0, feet.z + Mth.sin(rad) * left);
     }
 
+    /** On the body as it lies in the air: a wearer in flight or in a fall is not standing. */
     public Vec3 anchor(LivingEntity wearer) {
+        BodyLean lean = BodyLean.of(wearer, 1.0F);
+        if (lean.attitude() != null || Math.abs(lean.tilt()) > 20.0F) {
+            Vector3f at = lean.world(wearer.yBodyRot).transform(new Vector3f((float)this.modelX / 16.0F, (float)this.modelY / 16.0F - BodyLean.PIVOT, 0.0F));
+            return wearer.position().add(at.x, BodyLean.PIVOT + at.y, at.z);
+        }
+
         Vec3 anchor = this.anchor(wearer.position(), wearer.yBodyRot);
         return wearer.isCrouching() && this.stage >= 1 ? anchor.subtract(0.0, 0.25, 0.0) : anchor;
     }

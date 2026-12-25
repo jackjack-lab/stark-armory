@@ -95,6 +95,9 @@ public final class CommonConfig {
     public static final DoubleValue ARM_PUNCH_BONUS;
     public static final IntValue PIECE_RESERVE;
     public static final IntValue BOOT_LOSS_GRACE;
+    public static final IntValue CASE_GLASS_TICKS;
+    public static final DoubleValue CASE_LEAVE_SPEED;
+    public static final DoubleValue CASE_ENTER_SPEED;
     public static final IntValue PIECE_GAP_MIN;
     public static final IntValue PIECE_GAP_MAX;
     public static final DoubleValue PIECE_CLOSING_SPEED;
@@ -122,6 +125,9 @@ public final class CommonConfig {
     public static final DoubleValue HOVER_BELOW;
     public static final DoubleValue FLIGHT_ABOVE;
     public static final IntValue GLIDE_TICKS;
+    public static final DoubleValue FALL_HEIGHT;
+    public static final DoubleValue FALL_DRAG;
+    public static final DoubleValue FALL_STEER;
     public static final DoubleValue AIRBRAKE;
     public static final IntValue BRAKE_TICKS_AGILE;
     public static final IntValue BRAKE_TICKS_HEAVY;
@@ -261,6 +267,9 @@ public final class CommonConfig {
         HOVER_BELOW = b.comment("Blocks per second under which a flying suit goes back to hovering, upright").defineInRange("hoverBelow", 7.0, 1.0, 60.0);
         FLIGHT_ABOVE = b.comment("Forward speed, in blocks per second, over which a hovering suit starts to fly like a plane").defineInRange("flightAbove", 10.0, 1.0, 60.0);
         GLIDE_TICKS = b.comment("Ticks a suit without thrust glides from full speed to hovering").defineInRange("glideTicks", 60, 5, 1200);
+        FALL_HEIGHT = b.comment("Blocks of empty air under the feet for a pilot without thrust to fall belly down").defineInRange("fallHeight", 6.0, 2.0, 256.0);
+        FALL_DRAG = b.comment("Share of the horizontal speed lost each tick while falling with the thrusters off").defineInRange("fallDrag", 0.008, 0.0, 0.5);
+        FALL_STEER = b.comment("Horizontal speed the arms win each tick while falling, in blocks per tick; they never go beyond half a block per tick").defineInRange("fallSteer", 0.012, 0.0, 0.2);
         AIRBRAKE = b.comment("Share of the speed the airbrake takes away each tick").defineInRange("airbrake", 0.06, 0.0, 0.5);
         BRAKE_TICKS_AGILE = b.comment("Emergency brake: ticks the quickest suits take from full boost to a hover").defineInRange("brakeTicksAgile", 16, 2, 400);
         BRAKE_TICKS_HEAVY = b.comment("The same for the heaviest suits").defineInRange("brakeTicksHeavy", 30, 2, 400);
@@ -352,6 +361,11 @@ public final class CommonConfig {
         ARM_PUNCH_BONUS = b.comment("Extra damage of a bare-handed punch with an armored arm").defineInRange("armPunchBonus", 4.0, 0.0, 100.0);
         PIECE_RESERVE = b.comment("FE stored inside every piece, used while the chest is missing").defineInRange("pieceReserve", 3000, 0, 1000000);
         BOOT_LOSS_GRACE = b.comment("Ticks of unstable flight after losing the pieces that kept you in the air").defineInRange("bootLossTicks", 20, 0, 200);
+        b.pop();
+        b.push("cases");
+        CASE_GLASS_TICKS = b.comment("Ticks the glass of a case takes to go up or down").defineInRange("glassTicks", 12, 0, 100);
+        CASE_LEAVE_SPEED = b.comment("Blocks per tick a suit moves at while it leaves its case").defineInRange("leaveSpeed", 0.12, 0.02, 1.0);
+        CASE_ENTER_SPEED = b.comment("Blocks per tick a suit moves at while it goes into its case").defineInRange("enterSpeed", 0.08, 0.02, 1.0);
         b.pop();
         b.push("pieces");
         PIECE_GAP_MIN = b.comment("Shortest pause in ticks between two pieces of a called suit").defineInRange("gapMin", 5, 0, 200);

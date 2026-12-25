@@ -88,6 +88,11 @@ public final class RecoveryTests {
             check(!item.hurt(lost.owner.damageSources().lava(), 100.0F) && item.isAlive(), "a piece can be destroyed");
         }
 
+        boolean[] open = new boolean[1];
+        helper.onEachTick(() -> {
+            check(!hall.rack().isComplete() || open[0], "through the glass");
+            open[0] |= hall.doorOpen();
+        });
         helper.runAfterDelay(60, () -> check(ground(helper, lost.record.id()) == 4, "left too early"));
         helper.runAfterDelay(125, () -> check(ground(helper, lost.record.id()) == 0 && hall.rack().isEmpty(), "not on their way"));
         helper.runAfterDelay(330, () -> {

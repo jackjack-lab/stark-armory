@@ -539,7 +539,7 @@
             },
             "---",
             "Every case has an energy store that charges the chestplate on display. Side-by-side cases share their energy: one Arc Reactor next to one of them powers the whole gallery.",
-            "A registered suit leaves its case when you call it and flies back there when you send it home.",
+            "A registered suit leaves its case when you call it and flies back there when you send it home. Before it leaves or enters it waits for the **glass** to go up; keep the space in front free.",
             "Place a {item:starkarmory:jarvis_core} against a case to oversee the whole gallery, see {entry:protocols/core|{assistant} Core}.",
             "If you die, the suit you wear and every deployed one go back to your cases with the damage and energy they had, even from another dimension. With no free case they go to the **deposit**: take them back with the {item:starkarmory:armory_tablet} or from the {assistant} Core.",
             {
@@ -632,6 +632,8 @@
             "- {key:key.jump}: go up. {key:key.sneak}: go down.",
             "- In flight, two quick taps on {key:key.left} or {key:key.right}: a **barrel roll** to that side. Incoming projectiles are thrown aside.",
             "- {key:key.starkarmory.free_flight}: **free flight**, upside down too, only while you fly forward. The mouse pitches and rolls, {key:key.left} and {key:key.right} turn.",
+            "- Cut the thrusters high up and you fall **belly down**, at the speed you had; the movement keys correct your course a little. Press {key:key.jump} twice to fly again.",
+            "- Without a suit, with implants or bracelets: call one while you fall and it will try to reach you before the ground does.",
             "- While slow you hover, always upright. Gain speed forward and you switch to **flight**: the suit stretches out and keeps its momentum.",
             "---",
             "**Boost**: hold {key:key.sprint} for three seconds. A ring closes around the crosshair, then off you go for as long as the key stays down. It is 2.2 to 3.5 times faster and uses a lot of energy.",

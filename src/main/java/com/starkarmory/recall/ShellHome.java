@@ -2,6 +2,7 @@ package com.starkarmory.recall;
 
 import com.starkarmory.dressing.Platforms;
 import com.starkarmory.block.entity.DressingPlatformBlockEntity;
+import com.starkarmory.block.entity.HallOfArmorBlockEntity;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.Homecoming;
@@ -45,6 +46,25 @@ public final class ShellHome {
         return at != null && at.dimension().equals(level.dimension()) && level.isLoaded(at.pos()) && level.getBlockEntity(at.pos()) instanceof DressingPlatformBlockEntity platform
             ? platform
             : null;
+    }
+
+    /** In front of its own free case, a suit that travels in pieces goes in one piece at a time. True: the shell is no more. */
+    public static boolean comesApart(SuitShellEntity shell, @Nullable GlobalPos home) {
+        ServerLevel level = (ServerLevel)shell.level();
+        ArmorySavedData data = ArmorySavedData.get(level.getServer());
+        ArmoryRecord record = data.get(shell.recordId());
+        if (record == null || home == null || shell.suit() == null || !RecallService.inPieces(shell.suit()) || shell.isVehicle()
+            || !home.dimension().equals(level.dimension()) || !level.isLoaded(home.pos())
+            || !(level.getBlockEntity(home.pos()) instanceof HallOfArmorBlockEntity hall) || hall.big() || !hall.rack().isEmpty()) {
+            return false;
+        }
+
+        ReturnDelivery delivery = new ReturnDelivery(level, shell, home);
+        record.setInFlight(level.dimension(), shell.blockPosition());
+        data.changed(record);
+        DeliveryManager.start(delivery);
+        shell.discard();
+        return true;
     }
 
     public static void arrive(SuitShellEntity shell, @Nullable GlobalPos home) {

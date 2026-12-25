@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-public record SuitSource(@Nullable NonNullList<ItemStack> items, @Nullable Vec3 feet, float yaw, boolean fromCase, boolean near, @Nullable SuitShellEntity shell) {
+public record SuitSource(@Nullable NonNullList<ItemStack> items, @Nullable Vec3 feet, float yaw, boolean fromCase, boolean near, @Nullable SuitShellEntity shell, @Nullable BlockPos glass) {
     @Nullable
     public static SuitSource take(MinecraftServer server, LivingEntity wearer, ArmoryRecord record, boolean keepShell) {
         ServerLevel there = server.getLevel(record.dimension());
@@ -48,7 +48,11 @@ public record SuitSource(@Nullable NonNullList<ItemStack> items, @Nullable Vec3 
 
                     record.setInFlight(record.dimension(), pos);
                     hall.rack().takeAll();
-                    return new SuitSource(items, sameDim ? feet : null, yaw, true, near, null);
+                    if (near) {
+                        hall.openGlass(20);
+                    }
+
+                    return new SuitSource(items, sameDim ? feet : null, yaw, true, near, null, near && hall.hasGlass() ? pos : null);
                 }
 
                 return snapshot(record, where);
@@ -67,12 +71,12 @@ public record SuitSource(@Nullable NonNullList<ItemStack> items, @Nullable Vec3 
                 record.setInFlight(record.dimension(), record.pos());
                 platform.rack().takeAll();
                 Vec3 floor = platform.floor();
-                return new SuitSource(ready, sameDim ? floor : null, platform.front().toYRot(), true, sameDim && floor.distanceTo(wearer.position()) <= far, null);
+                return new SuitSource(ready, sameDim ? floor : null, platform.front().toYRot(), true, sameDim && floor.distanceTo(wearer.position()) <= far, null, null);
             case SHELL:
                 if ((there != null && record.holder() != null ? there.getEntity(record.holder()) : null) instanceof SuitShellEntity shell && shell.isAlive()) {
                     boolean near = sameDim && shell.distanceTo(wearer) <= far;
                     if (keepShell && near) {
-                        return new SuitSource(null, shell.position(), shell.yBodyRot, false, true, shell);
+                        return new SuitSource(null, shell.position(), shell.yBodyRot, false, true, shell, null);
                     }
 
                     NonNullList<ItemStack> items = shell.takeItems();
@@ -80,7 +84,7 @@ public record SuitSource(@Nullable NonNullList<ItemStack> items, @Nullable Vec3 
                     Vec3 feet = shell.position();
                     float yaw = shell.yBodyRot;
                     shell.discard();
-                    return new SuitSource(items, sameDim ? feet : null, yaw, false, near, null);
+                    return new SuitSource(items, sameDim ? feet : null, yaw, false, near, null, null);
                 }
 
                 return snapshot(record, where);
@@ -91,11 +95,20 @@ public record SuitSource(@Nullable NonNullList<ItemStack> items, @Nullable Vec3 
                         return null;
                     }
                     record.setInFlight(record.dimension(), record.pos());
-                    return new SuitSource(reactor.takeOut(), null, 0.0F, false, false, null);
+                    return new SuitSource(reactor.takeOut(), null, 0.0F, false, false, null, null);
                 }
                 return snapshot(record, null);
             default:
                 return null;
+        }
+    }
+
+    /** Sends a suit that was just taken from here out through the glass, or through whatever is around it. */
+    public void sendOut(SuitShellEntity shell) {
+        if (this.glass != null) {
+            shell.leaveCase(this.glass);
+        } else if (this.fromCase) {
+            shell.ghost(15);
         }
     }
 
@@ -107,6 +120,6 @@ public record SuitSource(@Nullable NonNullList<ItemStack> items, @Nullable Vec3 
 
         NonNullList<ItemStack> items = record.copySnapshot();
         record.setInFlight(record.dimension(), record.pos());
-        return new SuitSource(items, where, 0.0F, false, false, null);
+        return new SuitSource(items, where, 0.0F, false, false, null, null);
     }
 }

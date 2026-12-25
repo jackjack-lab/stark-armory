@@ -428,7 +428,11 @@ public final class LostPieces {
             wearer = null;
         }
 
-        DeliveryManager.start(new GatherDelivery(scene, id, owner, suit, items, starts, wearer, record == null ? null : record.home()));
+        // A whole suit goes wherever there is room, single pieces to the rest of theirs.
+        boolean whole = items.stream().noneMatch(ItemStack::isEmpty);
+        GlobalPos free = record == null || !whole ? null : Homecoming.where(server, record);
+        GlobalPos home = free != null || record == null ? free : record.home();
+        DeliveryManager.start(new GatherDelivery(scene, id, owner, suit, items, starts, wearer, home));
     }
 
     /** Wears a part of that suit and nothing where these pieces go. */

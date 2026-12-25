@@ -44,10 +44,15 @@ public final class VisualCheck {
     private static final boolean ON = Boolean.getBoolean("starkarmory.visual");
     private static final Minecraft MC = Minecraft.getInstance();
     private static final TreeMap<Integer, Runnable> SCRIPT = new TreeMap<>();
+    private static final boolean SHOW = String.valueOf(System.getenv("STARK_GALLERY")).startsWith("show");
     private static boolean opened;
     private static int clock = -60;
     private static String shot;
     private static int last;
+
+    static int clock() {
+        return clock;
+    }
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent event) {
@@ -57,6 +62,11 @@ public final class VisualCheck {
 
         if (!opened && MC.screen instanceof TitleScreen) {
             opened = true;
+            if (SHOW) {
+                show();
+                return;
+            }
+
             LevelSettings settings = new LevelSettings(
                 "visual", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT
             );
@@ -100,7 +110,19 @@ public final class VisualCheck {
         }
     }
 
-    private static void at(int tick, Runnable action) {
+    /** The films have a world of their own, with mountains, that stays. */
+    private static void show() {
+        if (MC.getLevelSource().levelExists("show")) {
+            MC.createWorldOpenFlows().loadLevel(new TitleScreen(), "show");
+        } else {
+            MC.createWorldOpenFlows().createFreshLevel(
+                "show", new LevelSettings("show", GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT), new WorldOptions(2026L, false, false),
+                access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.NORMAL).value().createWorldDimensions()
+            );
+        }
+    }
+
+    static void at(int tick, Runnable action) {
         SCRIPT.merge(tick, action, (a, b) -> () -> {
             a.run();
             b.run();
@@ -108,28 +130,28 @@ public final class VisualCheck {
         last = Math.max(last, tick);
     }
 
-    private static void shoot(int tick, String name) {
+    static void shoot(int tick, String name) {
         // The advancements must not cover what is looked at.
         at(tick, () -> MC.getToasts().clear());
         at(tick, () -> shot = name);
     }
 
-    private static void server(int tick, Consumer<ServerPlayer> action) {
+    static void server(int tick, Consumer<ServerPlayer> action) {
         at(tick, () -> MC.getSingleplayerServer().execute(() -> action.accept(MC.getSingleplayerServer().getPlayerList().getPlayers().get(0))));
     }
 
-    private static void view(int tick, CameraType camera, float pitch) {
+    static void view(int tick, CameraType camera, float pitch) {
         at(tick, () -> {
             MC.options.setCameraType(camera);
             MC.player.setXRot(pitch);
         });
     }
 
-    private static void ability(int tick, String id, boolean down) {
+    static void ability(int tick, String id, boolean down) {
         server(tick, p -> AbilityManager.onInput(p, new net.minecraft.resources.ResourceLocation("starkarmory", id), down, AbilityContext.NO_TARGETS));
     }
 
-    private static void strip(ServerPlayer player) {
+    static void strip(ServerPlayer player) {
         net.minecraft.world.entity.Entity mech = player.getVehicle();
         if (mech != null) {
             player.stopRiding();
@@ -322,7 +344,7 @@ public final class VisualCheck {
     }
 
     /** Bench, repeaters, glasses, drone, glove and grenade. STARK_GALLERY=gadgets. */
-    private static void hold(int tick, net.minecraft.client.KeyMapping key, boolean down) {
+    static void hold(int tick, net.minecraft.client.KeyMapping key, boolean down) {
         at(tick, () -> key.setDown(down));
     }
 
@@ -1782,7 +1804,7 @@ public final class VisualCheck {
         }
     }
 
-    private static void fill(ServerLevel level, net.minecraft.core.BlockPos pos, SuitDefinition suit) {
+    static void fill(ServerLevel level, net.minecraft.core.BlockPos pos, SuitDefinition suit) {
         var hall = (com.starkarmory.block.entity.HallOfArmorBlockEntity)level.getBlockEntity(pos);
         NonNullList<ItemStack> items = TestSuits.items(suit);
         for (EquipmentSlot slot : com.starkarmory.block.entity.SuitRack.SLOTS) {
@@ -1821,6 +1843,11 @@ public final class VisualCheck {
 
     private static void script() {
         String wanted = System.getenv("STARK_GALLERY");
+        if (SHOW) {
+            Showreel.script(wanted);
+            return;
+        }
+
         if ("nanolook".equals(wanted)) {
             nanolook();
             return;

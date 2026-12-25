@@ -116,7 +116,9 @@ public final class FlightVisuals {
                 entry.turnView();
                 entry.prevPitch = entry.seen ? entry.pitch : living.getXRot();
                 entry.pitch = entry.prevPitch + (living.getXRot() - entry.prevPitch) * SMOOTHING;
-                entry.tilt = entry.tilt + (targetTilt(living, entry.state, free) - entry.tilt) * SMOOTHING;
+                entry.tilt = entry.tilt + (targetTilt(living, entry.state, free) - entry.tilt) * BodyLean.smoothing(entry.state);
+                entry.prevFall = entry.fall;
+                entry.fall = entry.fall + ((entry.state == FlightState.FALL ? 1.0F : 0.0F) - entry.fall) * BodyLean.smoothing(entry.state);
                 float yaw = living instanceof SuitShellEntity ? living.yBodyRot : living.getYRot();
                 entry.turn = BodyLean.turning(entry.turn, entry.seen ? yaw - entry.lastYaw : 0.0F, living.getXRot());
                 entry.lastYaw = yaw;
@@ -237,6 +239,8 @@ public final class FlightVisuals {
         private float landing;
         private float brake;
         private float prevBrake;
+        private float fall;
+        private float prevFall;
         private float prevLanding;
         private boolean free;
         private boolean wantedLevel;
@@ -333,12 +337,17 @@ public final class FlightVisuals {
             return Mth.lerp(partialTick, this.prevBrake, this.brake);
         }
 
+        /** 1 = arms and legs wide, belly on the wind. */
+        public float fall(float partialTick) {
+            return Mth.lerp(partialTick, this.prevFall, this.fall);
+        }
+
         public float landing(float partialTick) {
             return Mth.lerp(partialTick, this.prevLanding, this.landing);
         }
 
         private boolean settled() {
-            return this.state == FlightState.NONE && this.view == null && this.boost == BoostPhase.OFF && this.fins == 0.0F && !this.free && this.rollTicks >= FlightControl.ROLL_TICKS && Math.abs(this.tilt) < 0.1F && Math.abs(this.roll) < 0.1F && this.pose < 0.01F && this.landing < 0.01F;
+            return this.state == FlightState.NONE && this.view == null && this.boost == BoostPhase.OFF && this.fins == 0.0F && !this.free && this.rollTicks >= FlightControl.ROLL_TICKS && Math.abs(this.tilt) < 0.1F && Math.abs(this.roll) < 0.1F && this.pose < 0.01F && this.fall < 0.01F && this.landing < 0.01F;
         }
     }
 }

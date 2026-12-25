@@ -1,5 +1,6 @@
 package com.starkarmory.entity;
 
+import com.starkarmory.flight.BodyLean;
 import com.starkarmory.ability.AbilityTargets;
 import com.starkarmory.client.recall.PieceEffects;
 import com.starkarmory.config.CommonConfig;
@@ -38,6 +39,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class SuitPieceEntity extends Entity implements GeoEntity {
     private static final EntityDataAccessor<Byte> PIECE = SynchedEntityData.defineId(SuitPieceEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<String> SUIT = SynchedEntityData.defineId(SuitPieceEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<Boolean> IN_CASE = SynchedEntityData.defineId(SuitPieceEntity.class, EntityDataSerializers.BOOLEAN);
     private static final int STUCK_TICKS = 60;
     private static final int DOCK_STUCK_TICKS = 10;
     private static final int NOCLIP_TICKS = 30;
@@ -80,6 +82,12 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
     /** Velocity in the wearer's frame: this is what steering controls while docking. */
     private Vec3 approach = Vec3.ZERO;
     private int dockAge;
+    private static final float CASE_TICKS = 4.0F;
+    private int caseTicks;
+    /** Above zero: straight to the goal at this pace, whatever is in the way. */
+    private double slide;
+    private int hurry;
+    private int fade;
     private int lockAge = -1;
     private int lockDuration;
     private Vec3 lockOffset = Vec3.ZERO;
@@ -119,6 +127,7 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
     protected void defineSynchedData() {
         this.entityData.define(PIECE, (byte)0);
         this.entityData.define(SUIT, "");
+        this.entityData.define(IN_CASE, false);
     }
 
     public SuitPiece piece() {
@@ -128,6 +137,59 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
     @Nullable
     public SuitDefinition suit() {
         return ModSuits.byId(this.entityData.get(SUIT));
+    }
+
+    /** Standing in a case: drawn as large as the case shows its suits. */
+    public void inCase(boolean inside) {
+        this.entityData.set(IN_CASE, inside);
+    }
+
+    /** The wearer hits the ground in so many ticks: be there before. 0 = no hurry. */
+    public void hurry(int ticks) {
+        this.hurry = ticks;
+    }
+
+    /** Leaves the picture to whatever takes its place, once that is there to be seen. */
+    public void fadeIn(int ticks) {
+        this.fade = ticks;
+    }
+
+    /** Hangs still in its place. */
+    public SuitPieceEntity hold() {
+        this.arrived = true;
+        return this;
+    }
+
+    /** In or out of a case: a straight line at an even pace. */
+    public void slide(Vec3 goal, double speed) {
+        this.goal = goal;
+        this.slide = speed;
+        this.arrived = false;
+    }
+
+    private void slideStep() {
+        Vec3 way = this.goal.subtract(this.center());
+        this.noPhysics = true;
+        this.setYRot(Mth.rotLerp(0.3F, this.getYRot(), this.goalYaw));
+        this.setXRot(this.getXRot() * 0.7F);
+        if (way.length() <= this.slide) {
+            this.slide = 0.0;
+            this.arrived = true;
+            this.setCenter(this.goal);
+            this.setYRot(this.goalYaw);
+            this.setXRot(0.0F);
+            this.setDeltaMovement(Vec3.ZERO);
+        } else {
+            Vec3 step = way.normalize().scale(this.slide);
+            this.setDeltaMovement(step);
+            this.setCenter(this.center().add(step));
+        }
+    }
+
+    /** 0 = as large as life, 1 = as the case shows it. */
+    public float inCase(float partialTick) {
+        boolean inside = this.entityData.get(IN_CASE);
+        return this.tickCount == 0 ? (inside ? 1.0F : 0.0F) : Mth.clamp((this.caseTicks + (inside ? partialTick : -partialTick)) / CASE_TICKS, 0.0F, 1.0F);
     }
 
     public void plan(Vec3 goal, float goalYaw, boolean lockable) {
@@ -148,6 +210,8 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
             this.dockAge = 0;
             this.lockAge = -1;
             this.lockable = true;
+            this.arrived = false;
+            this.slide = 0.0;
         }
     }
 
@@ -187,6 +251,11 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
         double closing = this.maxSpeed / 1.1 * CommonConfig.PIECE_CLOSING_SPEED.get() + this.dockAge * CommonConfig.PIECE_CLOSING_GROWTH.get();
         double force = this.maxForce + this.dockAge * 0.01;
         Vec3 center = this.center();
+        if (this.hurry > 0) {
+            closing = Math.max(closing, center.distanceTo(this.goal) / Math.max(2.0, this.hurry * 0.5));
+            force = Math.max(force, closing * 0.4);
+        }
+
         Vec3 predicted = this.goal.add(this.wearerVelocity);
         this.trackStuck(center.distanceTo(this.goal));
         boolean ghost = this.noclipTicks > 0;
@@ -226,7 +295,7 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
         this.setCenter(this.goal.add(this.lockOffset.scale(left * left)));
         this.setDeltaMovement(this.wearerVelocity);
         this.setYRot(Mth.rotLerp(0.5F, this.getYRot(), this.goalYaw));
-        this.setXRot(this.getXRot() * 0.5F);
+        this.setXRot(Mth.lerp(0.5F, this.getXRot(), this.dockTarget == null ? 0.0F : BodyLean.of(this.dockTarget, 1.0F).tilt()));
         if (this.lockAge >= this.lockDuration) {
             this.arrived = true;
             this.setYRot(this.goalYaw);
@@ -300,6 +369,10 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
         super.tick();
         if (this.level().isClientSide) {
             this.clientTick();
+        } else if (this.fade > 0) {
+            if (--this.fade == 0) {
+                this.discard();
+            }
         } else if (!this.controlled) {
             this.discard();
         } else {
@@ -314,6 +387,8 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
             } else {
                 this.dockTick(this.dockTarget);
             }
+        } else if (this.slide > 0.0) {
+            this.slideStep();
         } else if (this.arrived) {
             this.setDeltaMovement(Vec3.ZERO);
             this.setCenter(this.goal);
@@ -431,12 +506,15 @@ public class SuitPieceEntity extends Entity implements GeoEntity {
             this.setPos(x, y, z);
         }
 
+        boolean inside = this.entityData.get(IN_CASE);
+        this.caseTicks = this.tickCount <= 1 ? (inside ? (int)CASE_TICKS : 0) : Mth.clamp(this.caseTicks + (inside ? 1 : -1), 0, (int)CASE_TICKS);
+
         this.thrusters();
     }
 
     private void thrusters() {
         Vec3 motion = new Vec3(this.getX() - this.xo, this.getY() - this.yo, this.getZ() - this.zo);
-        if (!(motion.lengthSqr() < 0.0025)) {
+        if (!(motion.lengthSqr() < 0.05)) {
             Vec3 back = this.center().subtract(motion.normalize().scale(0.3));
             this.level().addParticle(ParticleTypes.SMALL_FLAME, back.x, back.y, back.z, -motion.x * 0.1, -motion.y * 0.1, -motion.z * 0.1);
             if (this.random.nextBoolean()) {

@@ -12,7 +12,9 @@ public enum FlightState {
     /** Feet just back on the ground after a normal landing. */
     TOUCHDOWN,
     /** Emergency brake: leaning back, every thruster against the motion. */
-    BRAKE;
+    BRAKE,
+    /** Thrusters off, high above the ground: belly down, arms and legs wide in the wind. */
+    FALL;
 
     private static final FlightState[] VALUES = values();
 

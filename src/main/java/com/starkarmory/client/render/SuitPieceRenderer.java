@@ -1,5 +1,6 @@
 package com.starkarmory.client.render;
 
+import com.starkarmory.client.render.block.SuitFit;
 import com.starkarmory.entity.MechEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -43,6 +44,19 @@ public class SuitPieceRenderer extends GeoEntityRenderer<SuitPieceEntity> {
         float yaw = Mth.rotLerp(partialTick, piece.yRotO, piece.getYRot());
         float lean = Mth.lerp(partialTick, piece.xRotO, piece.getXRot());
         SuitPiece part = piece.piece();
+        float settled = piece.inCase(partialTick);
+        SuitFit fit = settled == 0.0F || piece.suit() == null ? null : SuitFit.of(piece.suit(), SuitFit.Room.SLIM);
+        if (fit != null) {
+            // From the size of the suit to the one of the case, around the point the suit stands on.
+            float scale = Mth.lerp(settled, 1.0F, fit.scale());
+            double middle = piece.getBbHeight() / 2.0F;
+            double high = (scale * (part.modelY() + settled * fit.offset().y) - part.modelY()) / 16.0;
+            double side = (scale - 1.0F) * part.modelX() / 16.0;
+            poseStack.translate(Mth.cos(yaw * Mth.DEG_TO_RAD) * side, middle + high, Mth.sin(yaw * Mth.DEG_TO_RAD) * side);
+            poseStack.scale(scale, scale, scale);
+            poseStack.translate(0.0, -middle, 0.0);
+        }
+
         poseStack.translate(0.0F, piece.getBbHeight() / 2.0F, 0.0F);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
         poseStack.mulPose(Axis.XP.rotationDegrees(-lean));

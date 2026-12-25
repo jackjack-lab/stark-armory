@@ -1089,6 +1089,7 @@
   "option.starkarmory.reduced_particles": "Meno particelle",
   "subtitles.starkarmory.emergency_brake": "Frenata d'emergenza",
   "hud.starkarmory.state.brake": "FRENATA",
+  "hud.starkarmory.state.fall": "CADUTA LIBERA",
   "tooltip.starkarmory.chest_reactor.self": "Si ricarica da solo fino al 100%, senza blocchi reattore",
   "tooltip.starkarmory.chest_reactor.nano": "Shift + tasto destro tenuto: potenzia il reattore nanotech che hai nel petto",
   "tooltip.starkarmory.chest_reactor.limit": "Da solo si ricarica fino al %s%%, poi serve un blocco reattore",

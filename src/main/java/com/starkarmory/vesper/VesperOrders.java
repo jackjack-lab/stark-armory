@@ -1,5 +1,6 @@
 package com.starkarmory.vesper;
 
+import net.minecraft.core.BlockPos;
 import com.starkarmory.progress.Milestone;
 import com.starkarmory.suit.PlatformSuits;
 import com.starkarmory.suit.NanoReactors;
@@ -621,9 +622,14 @@ public final class VesperOrders {
 
         Vec3 feet = SuitCase.feet(level, record.pos());
         SuitShellEntity shell = SuitShellEntity.forSuit(level, record.suit(), items, feet, SuitCase.yaw(level, record.pos()), record.id(), record.owner());
-        record.setShell(shell.getUUID(), level.dimension(), record.pos(), items);
+        BlockPos at = record.pos();
+        record.setShell(shell.getUUID(), level.dimension(), at, items);
         hall.rack().takeAll();
         level.addFreshEntity(shell);
+        if (hall.hasGlass()) {
+            shell.leaveCase(at);
+        }
+
         return shell;
     }
 

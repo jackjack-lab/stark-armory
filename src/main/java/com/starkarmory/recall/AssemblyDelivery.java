@@ -1,5 +1,6 @@
 package com.starkarmory.recall;
 
+import net.minecraft.world.level.levelgen.Heightmap;
 import com.starkarmory.armory.SuitIds;
 import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.ability.AbilityTuning;
@@ -62,6 +63,11 @@ public final class AssemblyDelivery extends Delivery {
     private Vec3 lastSeen;
     private int faceplateCloseAt = -1;
     private int shownIncoming;
+    @Nullable
+    private CaseDoor door;
+    private int doorAt = -1;
+    /** Ticks until a falling wearer hits the ground, 0 for everybody else. */
+    private int left;
 
     public AssemblyDelivery(
         ServerLevel level,
@@ -107,10 +113,69 @@ public final class AssemblyDelivery extends Delivery {
         }
     }
 
+    /** The pieces stand in this case and leave it one by one through the front, once the glass is up. */
+    public AssemblyDelivery through(@Nullable CaseDoor door) {
+        this.door = door;
+        if (door != null) {
+            this.inbound.forEach(in -> in.inside = true);
+        }
+
+        return this;
+    }
+
+    private int untilImpact(LivingEntity wearer) {
+        double falling = this.lastSeen.y - wearer.getY();
+        if (falling < 0.5 || falling > 12.0) {
+            return 0;
+        }
+
+        double height = wearer.getY() - this.level.getHeight(Heightmap.Types.MOTION_BLOCKING, wearer.getBlockX(), wearer.getBlockZ());
+        // It only gets faster from here on.
+        return height <= 0.0 ? 1 : 1 + (int)(height / (falling + Math.min(1.0, height * 0.02)));
+    }
+
+    /** Who falls gets all pieces at once, or nearly so. */
+    private int due(AssemblyDelivery.Inbound in) {
+        return this.left > 0 ? Math.min(in.delay, this.inbound.indexOf(in)) : in.delay;
+    }
+
+    /** One piece on its way out of the case. */
+    private void leaveCase(LivingEntity wearer, AssemblyDelivery.Inbound in) {
+        if (in.entity == null) {
+            in.entity = SuitPieceEntity.create(this.level, this.suit, in.piece, in.spawn, Vec3.ZERO, this.door.yaw()).people(this.ownerId, this.wearerId).hold();
+            in.entity.inCase(true);
+            this.level.addFreshEntity(in.entity);
+        }
+
+        boolean hurry = this.left > 0;
+        if (this.door.open(hurry) && this.doorAt < 0) {
+            this.doorAt = this.age;
+        }
+
+        if (this.doorAt >= 0 && !in.sliding && this.age - this.doorAt >= this.due(in)) {
+            in.sliding = true;
+            in.entity.inCase(false);
+            in.entity.slide(in.spawn.add(this.door.step()), CommonConfig.CASE_LEAVE_SPEED.get() * (hurry ? 6.0 : 1.5));
+            this.level.playSound(null, in.spawn.x, in.spawn.y, in.spawn.z, ModSounds.METAL_CLANK.get(), SoundSource.BLOCKS, 0.6F, 1.3F);
+        } else if (in.entity.isRemoved() || in.sliding && in.entity.arrived()) {
+            in.inside = false;
+            in.launchedAt = this.age;
+            this.tune(in.entity);
+            in.entity.dock(wearer);
+        }
+    }
+
+    private void tune(SuitPieceEntity entity) {
+        if (pace(this.suit) < 0.8F || AbilityTuning.passive(this.suit, "assembly_seconds", 0.0F) > 0.0F) {
+            entity.tune(1.8, 0.26, 4.0F);
+        }
+    }
+
     @Override
     protected void update() {
         LivingEntity wearer = this.wearer();
         if (wearer != null && this.age <= TIMEOUT && !this.lostPlacedItem(wearer)) {
+            this.left = this.untilImpact(wearer);
             this.lastSeen = wearer.position();
 
             for (AssemblyDelivery.Inbound in : this.inbound) {
@@ -145,8 +210,14 @@ public final class AssemblyDelivery extends Delivery {
     }
 
     private void guide(LivingEntity wearer, AssemblyDelivery.Inbound in) {
-        if (in.entity == null) {
-            if (this.age >= in.delay) {
+        if (in.entity != null) {
+            in.entity.hurry(this.left);
+        }
+
+        if (in.inside) {
+            this.leaveCase(wearer, in);
+        } else if (in.entity == null) {
+            if (this.age >= this.due(in)) {
                 this.launch(wearer, in);
                 in.launchedAt = this.age;
             }
@@ -169,10 +240,7 @@ public final class AssemblyDelivery extends Delivery {
         SuitPieceEntity entity = SuitPieceEntity.create(this.level, this.suit, in.piece, in.spawn, start, yaw)
             .ghost(in.ghostTicks)
             .people(this.ownerId, this.wearerId);
-        if (pace(this.suit) < 0.8F || AbilityTuning.passive(this.suit, "assembly_seconds", 0.0F) > 0.0F) {
-            entity.tune(1.8, 0.26, 4.0F);
-        }
-
+        this.tune(entity);
         entity.dock(wearer);
         this.level.addFreshEntity(entity);
         in.entity = entity;
@@ -397,6 +465,8 @@ public final class AssemblyDelivery extends Delivery {
         @Nullable
         SuitPieceEntity entity;
         int launchedAt;
+        boolean inside;
+        boolean sliding;
         boolean done;
 
         Inbound(SuitPiece piece, Vec3 spawn, int delay, int ghostTicks) {

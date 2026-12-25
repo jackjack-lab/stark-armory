@@ -131,26 +131,6 @@
           "texture": "#frame"
         }
       }
-    },
-    {
-      "from": [
-        1,
-        1,
-        0.5
-      ],
-      "to": [
-        15,
-        16,
-        1
-      ],
-      "faces": {
-        "north": {
-          "texture": "#glass"
-        },
-        "south": {
-          "texture": "#glass"
-        }
-      }
     }
   ]
 }

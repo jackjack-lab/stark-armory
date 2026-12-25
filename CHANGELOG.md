@@ -1,5 +1,25 @@
 # Versioni
 
+## 2.1 (25/12/2026)
+
+**Teche della Hall of Armor**
+- Il vetro si alza prima che un'armatura chiamata esca, e si riabbassa dopo. L'armatura esce dal davanti, non più attraverso il vetro.
+- Al ritorno il vetro si alza di nuovo e l'armatura entra piano, di schiena, poi resta esposta. Vale anche per House Party, mech e pezzi persi.
+- Le armature che viaggiano a pezzi entrano un pezzo alla volta e si ricompongono dentro la teca.
+- Un mech chiamato da vicino esce dalla sua teca, sale in cielo e scende con la capsula.
+- Nuova sezione "cases" nella configurazione: durata del vetro e velocità di uscita e di entrata.
+
+**Mech**
+- Camminano davvero: un passo alla volta, con ginocchia che si piegano, corpo che oscilla sul piede d'appoggio e braccia in controtempo. I piedi non scivolano, e ogni passo fa un tonfo e alza polvere.
+
+**Caduta libera**
+- Con i propulsori spenti in quota il corpo si mette a pancia in giù, come un paracadutista, e tiene la velocità che aveva. Vale anche senza armatura, con impianti o bracciali.
+- Un'armatura a pezzi chiamata mentre cadi si sbriga: vetro più rapido, pezzi tutti insieme, addosso prima di terra se c'è abbastanza quota.
+
+**Bug corretti**
+- I pezzi di ritorno restavano fermi davanti alla teca per alcuni secondi: sbattevano contro il vetro e aspettavano il tempo massimo.
+- L'armatura che partiva dalla teca si faceva male contro le pareti.
+
 ## 2.0 (25/12/2026)
 
 **Armi nanotech**

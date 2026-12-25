@@ -66,9 +66,7 @@ public final class Deploy {
         SuitShellEntity shell = SuitShellEntity.forSuit(level, suit, source.items(), start, source.yaw(), record.id(), record.owner());
         record.setShell(shell.getUUID(), level.dimension(), BlockPos.containing(start), source.items());
         level.addFreshEntity(shell);
-        if (source.fromCase()) {
-            shell.ghost(15);
-        }
+        source.sendOut(shell);
 
         return shell;
     }

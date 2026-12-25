@@ -234,9 +234,13 @@ public final class GlassesTests {
         VesperOrders.give(player, Order.FOLLOW, suit, null);
         SuitShellEntity shell = Deploy.find(player, record);
         check(shell.mode() == ShellMode.LEGION, "does not follow");
-        Vec3 at = shell.position();
         check(VesperOrders.give(player, Order.STAY, suit, null) == 1 && shell.mode() == ShellMode.STANDING, "does not stay: " + shell.mode());
-        helper.runAfterDelay(30L, () -> {
+        // It still steps out from behind the glass first.
+        Vec3[] out = new Vec3[1];
+        helper.runAfterDelay(45L, () -> out[0] = shell.position());
+        helper.runAfterDelay(75L, () -> {
+            Vec3 at = out[0];
+            check(!shell.inDoor(), "stands in the way of the glass");
             check(shell.isAlive() && shell.mode() == ShellMode.STANDING && Math.hypot(shell.getX() - at.x, shell.getZ() - at.z) < 0.5, "went on: " + shell.mode());
             VesperTests.end(helper, player);
         });

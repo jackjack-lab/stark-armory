@@ -157,6 +157,11 @@ Fino alla 1.8 si chiamava Stark Armory. Cambia solo il nome mostrato: `starkarmo
 - `FlightMix` lavora su velocita' e spinta smorzate; una virata piega il tono al massimo del 2%.
 - Al massimo 4 tute vicine oltre alla propria. File da `tools/gen_sounds.py`, controllati da `tools/check_loops.py`.
 
+## Caduta libera (`flight/FreeFall`)
+
+- Il server decide lo stato `FALL` e lo manda a tutti; il client del giocatore tiene la velocita' (`FlightModel.fall`), l'inclinazione viene da `BodyLean`.
+- `AssemblyDelivery.untilImpact` misura quanto manca a terra: se chi chiama sta cadendo, vetro, partenze e inseguimento si regolano su quel tempo.
+
 ## Ritorno delle tute (`armory/Homecoming`, `DeathReturn`, `SuitDeposit`)
 
 - Unica strada per una tuta senza nessuno dentro: teca di casa, altra teca libera del proprietario, deposito. Mai a terra.
@@ -169,6 +174,8 @@ Fino alla 1.8 si chiamava Stark Armory. Cambia solo il nome mostrato: `starkarmo
 - `SuitFit` misura i vertici del modello, centra, riduce a 0,85 (uguale per tutte, cosi' le teste combaciano) e accosta le braccia al corpo.
 - Mani del mech: gli occhi del pilota stanno dentro l'ingombro della macchina, quindi per il solo pilota il mech non e' puntabile (`MechEntity.isPickable`), e il server rifiuta comunque i danni che vengono da lui. Il tasto sinistro scava come un attrezzo di ferro (`dig_speed` passivo in `suit_abilities`, 8 se manca; 40 FE a blocco) e sui mob e' `mech_punch`, con la sua energia e la sua pausa. Fame, veleno e wither restano al pilota.
 - Terreno (`MechRubble`): gli attacchi speciali dei mech rompono blocchi solo con un giocatore ai comandi, mai blocchi con contenuto, piu' duri di `mechs.terrainHardness` o in zone protette (passa da `BlockEvent.BreakEvent`). Si spegne con `mechs.breakTerrain`. Pugno normale e atterraggi non rompono niente.
+- Vetro: sta in `HallOfArmorBlockEntity` (`openGlass`, `doorOpen`), si disegna in `CaseGlass`, non e' nel modello del blocco. Chi passa lo tiene aperto a ogni tick; si chiude da solo 8 tick dopo. Le giostre non ne hanno (`hasGlass`).
+- `recall/CaseDoor` e' l'unica via di entrata e uscita: tute intere (`SuitShellEntity.leaveCase`, `enterStep`), pezzi (`AssemblyDelivery.through`, `ReturnDelivery.throughTheFront`), pezzi persi (`GatherDelivery.enter`). Dentro la teca tuta e pezzi si disegnano alla misura della teca.
 - La teca per mech e' di 27 blocchi: la tuta sta nel blocco centrale del pavimento, l'energia entra da qualunque lato.
 
 ## Energia (`energy/ChestReactor`, `SuitPowerHandler`, `ReactorGroup`, `WirelessGrid`)

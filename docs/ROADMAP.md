@@ -123,3 +123,11 @@ Piano, nell'ordine 1, 2, 3, 5, 4: 1 = due regimi di volo con modello da aereo. 2
 - [x] Nome mostrato "Stark Solution", logo proprio (`tools/logo/`), ID interno invariato.
 - [x] Lama nanotech ad arco e cubetti solo sulle armi; vestizione come prima, su richiesta.
 - [x] Fuoco dei propulsori come getto unico; misurato in prima persona con `STARK_GALLERY=flames`.
+
+## 2.1: teche e caduta
+
+- [x] Vetro che si alza e si abbassa per ogni tuta che esce o entra; entrata lenta, un pezzo alla volta per quelle a pezzi.
+- [x] Pezzi fermi davanti alla teca. Causa: urtavano il vetro e sotto 1,5 blocchi il controllo dei blocchi non scattava mai, quindi aspettavano i 140 tick del tempo massimo.
+- [x] Caduta a pancia in giu' con la velocita' conservata; tuta a pezzi che raggiunge chi cade.
+- [x] `gametest/Showreel` e `VisualCheck`: scene filmate a 30 fotogrammi con la telecamera libera (solo sviluppo, fuori dal jar).
+- [x] Camminata dei mech (`entity/MechGait`, `client/render/MechWalk`): ciclo legato ai blocchi percorsi. La vecchia animazione "walk" non partiva mai con un pilota a bordo.

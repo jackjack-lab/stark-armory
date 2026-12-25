@@ -1,5 +1,7 @@
 package com.starkarmory.recall;
 
+import net.minecraft.util.Mth;
+import com.starkarmory.config.CommonConfig;
 import com.starkarmory.armory.LostPieces;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.entity.SuitPieceEntity;
@@ -35,7 +37,9 @@ public final class GatherDelivery extends Delivery {
     private final ServerPlayer wearer;
     @Nullable
     private final GlobalPos home;
-    private final float yaw;
+    private float yaw;
+    /** Blocks left to its place in the case, once it is in front of the glass. */
+    private double inDoor = -1.0;
     private Vec3 feet;
     private int closedAt = -1;
 
@@ -101,14 +105,48 @@ public final class GatherDelivery extends Delivery {
     private void leave(int ticks) {
         Vec3 door = this.home == null ? null : CaseReturn.displayFeet(this.level, this.home, this.feet, 96.0);
         Vec3 goal = door != null ? door : this.home == null ? this.feet.add(0.0, 32.0, 0.0) : CaseReturn.offTowards(this.level, this.home, this.feet, 64.0);
+        CaseDoor glass = door == null ? null : CaseDoor.at(this.level, this.home.pos());
+        if (glass != null) {
+            if (this.inDoor < 0.0 && this.feet.distanceTo(glass.outside()) < 0.05) {
+                this.inDoor = glass.length();
+            }
+
+            if (this.inDoor >= 0.0) {
+                this.enter(glass);
+                return;
+            }
+
+            goal = glass.outside();
+        }
+
         Vec3 way = goal.subtract(this.feet);
         double speed = Math.min(1.4, ticks * 0.06);
-        if (ticks > LEAVE_TICKS || way.length() <= speed) {
+        if (ticks > LEAVE_TICKS || glass == null && way.length() <= speed) {
             this.finishNow();
             return;
         }
 
-        this.feet = this.feet.add(way.normalize().scale(speed));
+        this.feet = way.length() <= speed ? goal : this.feet.add(way.normalize().scale(speed));
+        this.keepShape();
+    }
+
+    /** Waits for the glass and goes in as one. */
+    private void enter(CaseDoor glass) {
+        this.yaw = Mth.approachDegrees(this.yaw, glass.yaw(), 20.0F);
+        if (glass.open() && this.yaw == Mth.approachDegrees(this.yaw, glass.yaw(), 1.0F)) {
+            if (this.inDoor <= 0.0) {
+                this.finishNow();
+                return;
+            }
+
+            this.inDoor = Math.max(0.0, this.inDoor - CommonConfig.CASE_ENTER_SPEED.get());
+        }
+
+        this.feet = glass.along(this.inDoor);
+        this.keepShape();
+    }
+
+    private void keepShape() {
         for (SuitPieceEntity piece : this.flying) {
             piece.plan(piece.piece().anchor(this.feet, this.yaw), this.yaw, true);
         }

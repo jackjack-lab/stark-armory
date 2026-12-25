@@ -22,6 +22,10 @@ public record BodyLean(float tilt, float roll, @Nullable Attitude attitude) {
     /** Turns are read and followed softly: the hand on the mouse is not steady. */
     private static final float TURN_SMOOTHING = 0.3F;
     private static final float BANK_SMOOTHING = 0.22F;
+    /** Belly down on the wind, the head a little higher than the feet. */
+    private static final float FALL_TILT = 83.0F;
+    /** Letting oneself go is slower than any manoeuvre. */
+    private static final float FALL_SMOOTHING = 0.18F;
     private static final double FULL_TILT_SPEED = 0.9;
     /** The least a flying body lies down, however slow it is or wherever it is turning. */
     private static final double LEAST_TILT = 0.5;
@@ -44,8 +48,13 @@ public record BodyLean(float tilt, float roll, @Nullable Attitude attitude) {
         this(tilt, roll, null);
     }
 
-    public BodyLean towards(float targetTilt, float targetRoll, @Nullable Attitude attitude) {
-        return new BodyLean(this.tilt + (targetTilt - this.tilt) * SMOOTHING, bank(this.roll, targetRoll), attitude);
+    /** Share of the way to a new pose done in a tick. */
+    public static float smoothing(FlightState state) {
+        return state == FlightState.FALL ? FALL_SMOOTHING : SMOOTHING;
+    }
+
+    public BodyLean towards(FlightState state, float targetTilt, float targetRoll, @Nullable Attitude attitude) {
+        return new BodyLean(this.tilt + (targetTilt - this.tilt) * smoothing(state), bank(this.roll, targetRoll), attitude);
     }
 
     /** The body in the world, front towards +z and head towards +y before turning. */
@@ -111,6 +120,7 @@ public record BodyLean(float tilt, float roll, @Nullable Attitude attitude) {
             case ICED -> Mth.sin(age * 0.4F) * 12.0F;
             case LANDING, SLAM -> 22.0F;
             case TOUCHDOWN -> 8.0F;
+            case FALL -> FALL_TILT + Mth.sin(age * 0.11F) * 3.0F;
             case NONE -> 0.0F;
         };
     }

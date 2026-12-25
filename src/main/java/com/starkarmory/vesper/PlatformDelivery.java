@@ -58,6 +58,7 @@ final class PlatformDelivery {
             return VesperOrders.unreachable(record);
         }
 
+        SuitSource out = null;
         SuitShellEntity shell = Deploy.find(player, record);
         if (shell != null && !Deploy.free(shell)) {
             return VesperOrders.unreachable(record);
@@ -86,11 +87,16 @@ final class PlatformDelivery {
             shell = SuitShellEntity.forSuit(level, suit, source.items(), start, source.yaw(), record.id(), record.owner());
             record.setShell(shell.getUUID(), level.dimension(), from, source.items());
             level.addFreshEntity(shell);
+            out = source;
         }
 
         place.reserve();
         record.lend(null);
-        shell.flyHome(GlobalPos.of(level.dimension(), place.getBlockPos()), 15);
+        shell.flyHome(GlobalPos.of(level.dimension(), place.getBlockPos()), out == null ? 15 : 0);
+        if (out != null) {
+            out.sendOut(shell);
+        }
+
         return VesperOrders.DONE;
     }
 }

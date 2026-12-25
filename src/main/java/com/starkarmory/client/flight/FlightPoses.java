@@ -29,6 +29,12 @@ public final class FlightPoses {
                     applyBrake(model, brake, ageInTicks);
                 }
 
+                float fall = entry.fall(partialTick);
+                if (fall > 0.001F) {
+                    float wind = (float)Mth.clamp(new net.minecraft.world.phys.Vec3(entity.getX() - entity.xo, entity.getY() - entity.yo, entity.getZ() - entity.zo).length() / 1.5, 0.2, 1.0);
+                    applyFall(model, fall, wind, ageInTicks + entity.getId() * 7.3F);
+                }
+
                 if (landing > 0.001F) {
                     applyLanding(model, landing);
                 }
@@ -88,6 +94,16 @@ public final class FlightPoses {
         blend(model.leftArm, amount, -Jet.BRAKE_ARM - strain, 0.0F, -0.16F);
         blend(model.rightLeg, amount, -Jet.BRAKE_LEG - strain, 0.0F, 0.09F);
         blend(model.leftLeg, amount, -Jet.BRAKE_LEG + strain, 0.0F, -0.09F);
+    }
+
+    /** Arms out at the height of the head, legs apart, all four bent back by the wind that comes from below. */
+    private static void applyFall(HumanoidModel<?> model, float amount, float wind, float age) {
+        float right = (Mth.sin(age * 1.7F) * 0.05F + Mth.sin(age * 0.23F) * 0.07F) * wind;
+        float left = (Mth.sin(age * 1.9F + 1.3F) * 0.05F + Mth.sin(age * 0.19F + 2.1F) * 0.07F) * wind;
+        blend(model.rightArm, amount, 0.25F + 0.3F * wind + right, 0.0F, 1.95F + left);
+        blend(model.leftArm, amount, 0.25F + 0.3F * wind + left, 0.0F, -1.95F - right);
+        blend(model.rightLeg, amount, 0.2F + 0.3F * wind + left * 0.8F, 0.0F, 0.3F);
+        blend(model.leftLeg, amount, 0.2F + 0.3F * wind + right * 0.8F, 0.0F, -0.3F);
     }
 
     private static void applyLanding(HumanoidModel<?> model, float amount) {

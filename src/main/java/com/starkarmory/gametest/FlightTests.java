@@ -29,6 +29,7 @@ import com.starkarmory.flight.FlightControl;
 import com.starkarmory.flight.FlightModel;
 import com.starkarmory.flight.FlightServer;
 import com.starkarmory.recall.SuitPiece;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -243,6 +244,72 @@ public final class FlightTests {
         pilot.tick(CommonConfig.BOOST_CHARGE_TICKS.get() + 1, Vec3.ZERO);
         check(pilot.data.flight().boosting() && !pilot.data.flight().stabilized(), "the Mark IV has no fins");
         pilot.player.discard();
+        helper.succeed();
+    }
+
+    /** With the thrusters off, high up, the body lies on the wind; it gets up again before the ground, and a hop is not a fall. */
+    @GameTest(template = "empty")
+    public static void withoutThrustThePilotFallsBellyDown(GameTestHelper helper) {
+        Pilot pilot = new Pilot(helper, "mark_7");
+        pilot.player.setYRot(0.0F);
+        pilot.player.setXRot(20.0F);
+        pilot.tick(10, new Vec3(0.0, 0.0, 0.1));
+        check(pilot.data.lean().tilt() < 20.0F, "not upright in a hover: " + pilot.data.lean().tilt());
+        pilot.player.getAbilities().flying = false;
+        pilot.tick(1, new Vec3(0.0, -0.1, 0.1));
+        check(pilot.data.lastFlightState() == FlightState.FALL, "state " + pilot.data.lastFlightState());
+        float first = pilot.data.lean().tilt();
+        pilot.tick(15, new Vec3(0.0, -0.6, 0.1));
+        check(pilot.data.lastFlightState() == FlightState.FALL, "stopped falling: " + pilot.data.lastFlightState());
+        float tilt = pilot.data.lean().tilt();
+        check(first < 40.0F && tilt > 70.0F && tilt < 100.0F, "lies at " + tilt + " after " + first);
+        Vector3f belly = pilot.data.lean().world(0.0F).transform(new Vector3f(0.0F, 0.0F, 1.0F));
+        check(belly.y < -0.9F, "the belly looks to " + belly);
+
+        // Back to the thrusters: at once.
+        pilot.player.getAbilities().flying = true;
+        pilot.tick(1, Vec3.ZERO);
+        check(pilot.data.lastFlightState() == FlightState.HOVER, "does not take off again: " + pilot.data.lastFlightState());
+
+        // Close to the ground the feet come first.
+        pilot.player.getAbilities().flying = false;
+        pilot.tick(5, new Vec3(0.0, -0.5, 0.0));
+        BlockPos under = pilot.player.blockPosition().below(4);
+        helper.getLevel().setBlock(under, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+        pilot.tick(2, new Vec3(0.0, -0.8, 0.0));
+        check(pilot.data.lastFlightState() == FlightState.NONE, "belly first on the ground: " + pilot.data.lastFlightState());
+        pilot.player.setPos(under.getX() + 0.5, under.getY() + 2.0, under.getZ() + 0.5);
+        pilot.player.getAbilities().flying = true;
+        pilot.tick(3, Vec3.ZERO);
+        pilot.player.getAbilities().flying = false;
+        pilot.tick(1, new Vec3(0.0, -0.1, 0.0));
+        check(pilot.data.lastFlightState() != FlightState.FALL, "a hop is a fall");
+        pilot.player.discard();
+        helper.succeed();
+    }
+
+    /** What the suit was doing when the thrusters went off goes on: the speed fades slowly, the arms only bend the way. */
+    @GameTest(template = "empty")
+    public static void theFallKeepsTheSpeed(GameTestHelper helper) {
+        Vec3 moved = new Vec3(1.5, 0.4, 0.0);
+        for (int i = 0; i < 40; i++) {
+            moved = FlightModel.fall(moved, new Vec3(0.0, moved.y - 0.08, 0.0), Vec3.ZERO);
+        }
+
+        check(moved.x > 0.9 && moved.x < 1.5, "two seconds later at " + moved.x + " of 1.5");
+        near(0.4 - 40 * 0.08, moved.y, "the fall itself is not touched");
+        Vec3 bent = new Vec3(1.0, 0.0, 0.0);
+        for (int i = 0; i < 20; i++) {
+            bent = FlightModel.fall(bent, Vec3.ZERO, new Vec3(0.0, 0.0, 1.0));
+        }
+
+        check(bent.z > 0.08 && bent.z < bent.x, "the arms bend the way by " + bent);
+        Vec3 pushed = Vec3.ZERO;
+        for (int i = 0; i < 400; i++) {
+            pushed = FlightModel.fall(pushed, Vec3.ZERO, new Vec3(0.0, 0.0, 1.0));
+        }
+
+        check(pushed.z < 0.6, "flies without thrusters: " + pushed.z);
         helper.succeed();
     }
 

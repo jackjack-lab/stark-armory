@@ -49,7 +49,7 @@ public final class FlightSoundController {
                 voice = null;
             }
 
-            if (voice == null && entry.state().thrusting() && heard.contains(entity.getId())) {
+            if (voice == null && (entry.state().thrusting() || entry.state() == FlightState.FALL) && heard.contains(entity.getId())) {
                 VOICES.put(entity.getId(), new Voice(entity, entity == viewer));
             }
         });
@@ -146,7 +146,7 @@ public final class FlightSoundController {
             }
 
             this.age++;
-            return this.gate > 0.0F && !(this.mix.silent() && !state.thrusting() && this.offTicks > 10);
+            return this.gate > 0.0F && !(this.mix.silent() && !state.thrusting() && state != FlightState.FALL && this.offTicks > 10);
         }
 
         /** Ignition, launch and shutdown, once each: a state that flickers for a moment is not an event. */

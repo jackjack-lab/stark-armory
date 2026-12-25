@@ -18,6 +18,8 @@ public final class FlightMix {
     private float thrust;
     private float speed;
     private float strain;
+    /** Nothing but air around a falling body: the wind is heard without the thrust. */
+    private float air;
     private float engines = 1.0F;
     private float turbine = 1.0F;
 
@@ -35,10 +37,11 @@ public final class FlightMix {
             case HOVER, FLY, SLAM -> 0.45F + 0.25F * share;
             case BOOST, BRAKE -> 1.0F;
             case ICED -> 0.3F;
-            case NONE, LANDING, TOUCHDOWN -> 0.0F;
+            case NONE, LANDING, TOUCHDOWN, FALL -> 0.0F;
         };
         this.thrust += (target - this.thrust) * (target == 0.0F ? 0.2F : 0.1F);
         this.speed += (float)(Math.min(speed, 4.0) - this.speed) * 0.12F;
+        this.air += ((state == FlightState.FALL ? 1.0F : 0.0F) - this.air) * 0.1F;
         this.strain += (Mth.clamp(Math.abs(turn) / 12.0F, 0.0F, 1.0F) - this.strain) * 0.1F;
     }
 
@@ -51,7 +54,7 @@ public final class FlightMix {
         return switch (layer) {
             case THRUST -> this.engines * this.thrust * (0.6F + 0.2F * rush);
             case TURBINE -> this.turbine * this.thrust * (0.16F + 0.2F * rush);
-            default -> Math.min(1.0F, this.thrust * 3.0F) * 0.55F * rush * Mth.sqrt(rush);
+            default -> Math.max(this.air, Math.min(1.0F, this.thrust * 3.0F)) * 0.55F * rush * Mth.sqrt(rush);
         };
     }
 
@@ -66,6 +69,6 @@ public final class FlightMix {
     }
 
     public boolean silent() {
-        return this.thrust < 0.01F;
+        return this.thrust < 0.01F && this.air < 0.01F;
     }
 }

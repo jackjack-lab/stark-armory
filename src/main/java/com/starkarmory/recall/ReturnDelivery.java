@@ -1,10 +1,12 @@
 package com.starkarmory.recall;
 
+import com.starkarmory.config.CommonConfig;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.Homecoming;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.entity.SuitPieceEntity;
+import com.starkarmory.entity.SuitShellEntity;
 import com.starkarmory.suit.SuitDefinition;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +38,16 @@ public final class ReturnDelivery extends Delivery {
     private static final int MAX_FLIGHT = 140;
     private static final double VISIBLE_HOME = 160.0;
     private static final double FLY_OFF = 64.0;
+    /** From here on a piece is inside the case and nothing holds it back. */
+    private static final double DOOR = 3.5;
+    /** The whole suit stands there for a moment before the case takes it. */
+    private static final int CLOSE_TICKS = 5;
+    /** So long the pieces stay on after that: the suit in the case is not drawn at once. */
+    private static final int FADE_TICKS = 3;
+    @Nullable
     private final UUID wearerId;
+    private int wholeAt = -1;
+    private int nextIn;
     private final SuitDefinition suit;
     private final GlobalPos home;
     private final NonNullList<ItemStack> items;
@@ -57,6 +68,25 @@ public final class ReturnDelivery extends Delivery {
         }
     }
 
+    /** A suit that comes home by itself takes itself apart in front of its case. */
+    public ReturnDelivery(ServerLevel level, SuitShellEntity shell, GlobalPos home) {
+        super(level, shell.recordId());
+        this.wearerId = null;
+        this.suit = shell.suit();
+        this.home = home;
+        this.lastSeen = shell.position();
+        this.items = shell.takeItems();
+        java.util.Arrays.fill(this.owned, true);
+        for (int i = 0; i < ORDER.length; i++) {
+            ReturnDelivery.Outbound out = new ReturnDelivery.Outbound(ORDER[i], 2 + i * STEP);
+            Vec3 from = out.piece.anchor(shell);
+            out.entity = SuitPieceEntity.create(level, this.suit, out.piece, from, shell.getDeltaMovement(), shell.yBodyRot).harmless();
+            out.entity.plan(from, shell.yBodyRot, false);
+            level.addFreshEntity(out.entity);
+            this.outbound.add(out);
+        }
+    }
+
     @Override
     protected void update() {
         LivingEntity wearer = this.wearer();
@@ -64,20 +94,32 @@ public final class ReturnDelivery extends Delivery {
             this.lastSeen = wearer.position();
         }
 
+        CaseDoor door = CaseReturn.displayFeet(this.level, this.home, this.lastSeen, VISIBLE_HOME) == null ? null : CaseDoor.free(this.level, this.home);
         for (ReturnDelivery.Outbound out : this.outbound) {
             if (!out.done) {
                 if (!out.gone) {
-                    if (this.age >= out.leaveAt && (wearer == null || !this.leave(wearer, out))) {
+                    if (this.age >= out.leaveAt && !this.leave(wearer, out)) {
                         this.finishNow();
                         return;
                     }
                 } else {
                     SuitPieceEntity entity = out.entity;
-                    if (entity != null && !entity.isRemoved() && !entity.arrived() && this.age - out.launchedAt <= 140) {
+                    if (door != null && entity != null && !entity.isRemoved() && this.throughTheFront(door, out)) {
+                        continue;
+                    }
+
+                    if (entity != null && !entity.isRemoved() && !entity.arrived() && this.age - out.launchedAt <= MAX_FLIGHT) {
                         ReturnDelivery.Target target = this.target(out.piece);
                         entity.plan(target.point, target.yaw, target.lockable);
+                        if (target.lockable && entity.center().distanceTo(target.point) < DOOR) {
+                            entity.ghost(2);
+                        }
                     } else {
-                        if (entity != null) {
+                        if (entity != null && entity.arrived()) {
+                            // It stays there: the suit grows inside the case.
+                            entity.inCase(true);
+                            RecallFx.settle(this.level, entity.center());
+                        } else if (entity != null) {
                             entity.discard();
                         }
 
@@ -88,11 +130,71 @@ public final class ReturnDelivery extends Delivery {
         }
 
         if (this.outbound.stream().allMatch(outx -> outx.done)) {
-            this.arriveHome();
+            if (this.wholeAt < 0) {
+                this.wholeAt = this.age;
+            }
+
+            if (door != null) {
+                door.open();
+            }
+
+            if (this.age - this.wholeAt >= CLOSE_TICKS || this.outbound.stream().allMatch(outx -> outx.entity == null || outx.entity.isRemoved())) {
+                this.arriveHome();
+            }
         }
     }
 
-    private boolean leave(LivingEntity wearer, ReturnDelivery.Outbound out) {
+    /** To a place in front of the case, and from there in, one piece after the other, while the glass is up. True until it is in. */
+    private boolean throughTheFront(CaseDoor door, ReturnDelivery.Outbound out) {
+        SuitPieceEntity entity = out.entity;
+        if (out.sliding) {
+            door.open();
+            return !entity.arrived();
+        }
+
+        Vec3 place = out.piece.anchor(door.feet(), door.yaw());
+        Vec3 spot = place.add(door.step());
+        int flown = this.age - out.launchedAt;
+        double left = entity.center().distanceTo(spot);
+        boolean open = left < 16.0 && door.open();
+        if (entity.arrived()) {
+            if (open && this.age >= this.nextIn) {
+                this.nextIn = this.age + STEP;
+                out.sliding = true;
+                entity.plan(place, door.yaw(), true);
+                entity.slide(place, CommonConfig.CASE_ENTER_SPEED.get() * 1.5);
+            }
+
+            return true;
+        }
+
+        if (flown > MAX_FLIGHT) {
+            return false;
+        }
+
+        // Its own place in the suit, seen from where the feet would be.
+        Vec3 shift = place.subtract(door.feet());
+        Vec3 next = door.approach(entity.center().subtract(shift)).add(shift);
+        entity.plan(next, door.yaw(), next.distanceTo(spot) < 0.01);
+        if (left < DOOR && ++out.atDoor > 20) {
+            entity.ghost(2);
+        }
+
+        return true;
+    }
+
+    private boolean leave(@Nullable LivingEntity wearer, ReturnDelivery.Outbound out) {
+        if (this.wearerId == null) {
+            RecallFx.settle(this.level, out.entity.center());
+            out.launchedAt = this.age;
+            out.gone = true;
+            return true;
+        }
+
+        if (wearer == null) {
+            return false;
+        }
+
         Vec3 from = out.piece.anchor(wearer);
 
         for (EquipmentSlot slot : out.piece.slots()) {
@@ -132,6 +234,14 @@ public final class ReturnDelivery extends Delivery {
     }
 
     private void arriveHome() {
+        for (ReturnDelivery.Outbound out : this.outbound) {
+            if (out.entity != null && out.sliding && out.entity.arrived()) {
+                out.entity.fadeIn(FADE_TICKS);
+            } else if (out.entity != null) {
+                out.entity.discard();
+            }
+        }
+
         CaseReturn.store(this.level.getServer(), ArmorySavedData.get(this.level.getServer()).get(this.recordId), this.home, this.items);
         this.finish();
     }
@@ -188,7 +298,7 @@ public final class ReturnDelivery extends Delivery {
 
     @Nullable
     private LivingEntity wearer() {
-        return this.level.getEntity(this.wearerId) instanceof LivingEntity living ? living : null;
+        return this.wearerId != null && this.level.getEntity(this.wearerId) instanceof LivingEntity living ? living : null;
     }
 
     @Override
@@ -202,7 +312,9 @@ public final class ReturnDelivery extends Delivery {
         @Nullable
         SuitPieceEntity entity;
         int launchedAt;
+        int atDoor;
         boolean gone;
+        boolean sliding;
         boolean done;
 
         Outbound(SuitPiece piece, int leaveAt) {

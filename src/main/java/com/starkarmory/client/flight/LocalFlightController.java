@@ -40,6 +40,9 @@ public final class LocalFlightController {
     private static final FlightRegime REGIME = new FlightRegime();
     private static double thrust;
     private static Vec3 lastPosition;
+    /** In the air since the thrusters went off; the second one after the first tick of it. */
+    private static boolean falling;
+    private static boolean thrustOff;
     private static int rollTicks = FlightControl.ROLL_TICKS;
     private static Vec3 rollStep = Vec3.ZERO;
     private static Vec3 rollMoved = Vec3.ZERO;
@@ -104,14 +107,42 @@ public final class LocalFlightController {
 
             rollMoved = rollStep();
             player.setDeltaMovement(next.add(rollMoved));
+            falling = true;
+            thrustOff = false;
         } else {
-            lastPosition = null;
+            fall(player);
+            lastPosition = falling ? player.position() : null;
             braking = false;
             REGIME.reset();
             thrust = 0.0;
             rollMoved = Vec3.ZERO;
             rollTicks = FlightControl.ROLL_TICKS;
         }
+    }
+
+    /** The thrusters went off in the air: what the suit was doing goes on, and only the air slows it down. */
+    private static void fall(LocalPlayer player) {
+        falling &= !player.onGround() && !player.getAbilities().flying && !player.isPassenger() && !player.isSpectator() && !player.isFallFlying()
+            && !player.isInWater() && !player.isInLava() && !player.onClimbable();
+        if (!falling || lastPosition == null) {
+            return;
+        }
+
+        Vec3 moved = player.position().subtract(lastPosition);
+        if (moved.lengthSqr() > TELEPORT_DISTANCE_SQR) {
+            falling = false;
+            return;
+        }
+
+        double yaw = Math.toRadians(player.getYRot());
+        Vec3 steer = new Vec3(
+            Math.cos(yaw) * player.input.leftImpulse - Math.sin(yaw) * player.input.forwardImpulse, 0.0,
+            Math.sin(yaw) * player.input.leftImpulse + Math.cos(yaw) * player.input.forwardImpulse
+        );
+        // The first tick still carries the climb or the dive of the flight.
+        Vec3 motion = thrustOff ? player.getDeltaMovement() : moved;
+        thrustOff = true;
+        player.setDeltaMovement(FlightModel.fall(moved, motion, steer.lengthSqr() > 1.0 ? steer.normalize() : steer));
     }
 
     /** Fast enough to fly like a plane. */
@@ -293,6 +324,7 @@ public final class LocalFlightController {
     }
 
     public static void reset() {
+        falling = false;
         lastPosition = null;
         REGIME.reset();
         thrust = 0.0;

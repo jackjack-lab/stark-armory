@@ -19,6 +19,8 @@ public final class FlightModel {
     private static final double OVERSPEED = 0.02;
     /** Agility from which a suit counts as one of the heaviest, and as one of the quickest. */
     private static final double HEAVY_AGILITY = 0.55;
+    /** Blocks per tick a falling body gets to on its arms alone. */
+    private static final double FALL_STEERED = 0.5;
     private static final double QUICK_AGILITY = 1.4;
 
     private FlightModel() {
@@ -115,6 +117,19 @@ public final class FlightModel {
     /** 0 for the heaviest suits, 1 for the quickest. */
     private static double quick(double agility) {
         return Mth.clamp((agility - HEAVY_AGILITY) / (QUICK_AGILITY - HEAVY_AGILITY), 0.0, 1.0);
+    }
+
+    /** One tick of free fall with the thrusters off. moved: what the last tick covered; motion: what the game makes of it; steer: where the arms push, at most one long. */
+    public static Vec3 fall(Vec3 moved, Vec3 motion, Vec3 steer) {
+        Vec3 kept = new Vec3(moved.x, 0.0, moved.z).scale(1.0 - CommonConfig.FALL_DRAG.get());
+        double most = Math.max(kept.length(), FALL_STEERED);
+        Vec3 next = kept.add(new Vec3(steer.x, 0.0, steer.z).scale(CommonConfig.FALL_STEER.get()));
+        double speed = next.length();
+        if (speed > most) {
+            next = next.scale(most / speed);
+        }
+
+        return new Vec3(next.x, motion.y, next.z);
     }
 
     /** One tick of emergency brake: the same push all along, so from top speed to a stop it takes the ticks of the config. nozzles: how many of the four are mounted. */

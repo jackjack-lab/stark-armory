@@ -28,6 +28,12 @@ public final class RecallFx {
         );
     }
 
+    /** A piece clicks into its place in a case. */
+    public static void settle(ServerLevel level, Vec3 at) {
+        level.playSound(null, at.x, at.y, at.z, ModSounds.METAL_CLANK.get(), SoundSource.BLOCKS, 0.8F, 0.95F + level.random.nextFloat() * 0.25F);
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 6, 0.12, 0.12, 0.12, 0.08);
+    }
+
     public static void release(ServerLevel level, LivingEntity wearer, SuitPiece piece) {
         Vec3 at = piece.anchor(wearer);
         level.playSound(null, at.x, at.y, at.z, ModSounds.METAL_CLANK.get(), SoundSource.PLAYERS, 0.8F, 1.25F);

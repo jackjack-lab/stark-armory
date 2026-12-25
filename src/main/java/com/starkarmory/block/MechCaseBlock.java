@@ -152,7 +152,9 @@ public class MechCaseBlock extends BaseEntityBlock implements SuitCase {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return !level.isClientSide && isBase(state) ? createTickerHelper(type, ModBlockEntities.HALL_OF_ARMOR.get(), HallOfArmorBlockEntity::serverTick) : null;
+        return isBase(state)
+            ? createTickerHelper(type, ModBlockEntities.HALL_OF_ARMOR.get(), level.isClientSide ? HallOfArmorBlockEntity::clientTick : HallOfArmorBlockEntity::serverTick)
+            : null;
     }
 
     @Override

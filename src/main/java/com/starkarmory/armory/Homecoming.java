@@ -59,6 +59,28 @@ public final class Homecoming {
         return false;
     }
 
+    /** The case it would end up in right now; null if there is no free one. */
+    @Nullable
+    public static GlobalPos where(MinecraftServer server, ArmoryRecord record) {
+        if (record.home() != null && free(server, record.home())) {
+            return record.home();
+        }
+
+        for (GlobalPos hall : ArmorySavedData.get(server).hallsOf(record.owner(), record.suit() != null && record.suit().mech())) {
+            if (free(server, hall)) {
+                return hall;
+            }
+        }
+
+        return null;
+    }
+
+    private static boolean free(MinecraftServer server, GlobalPos at) {
+        ServerLevel level = server.getLevel(at.dimension());
+        return level != null
+            && (level.isLoaded(at.pos()) ? level.getBlockEntity(at.pos()) instanceof HallOfArmorBlockEntity hall && hall.rack().isEmpty() : ArmorySavedData.get(server).hallFree(at));
+    }
+
     private static boolean place(MinecraftServer server, ArmoryRecord record, GlobalPos at, List<ItemStack> items) {
         ArmorySavedData data = ArmorySavedData.get(server);
         ServerLevel level = server.getLevel(at.dimension());

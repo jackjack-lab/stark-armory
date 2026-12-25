@@ -198,7 +198,7 @@ public final class VesperTests {
     }
 
     /** Held for two seconds, no block touched, only enemies hurt, the suit gone from the list of the living. */
-    @GameTest(template = "empty", timeoutTicks = 300)
+    @GameTest(template = "empty", batch = "destruct", timeoutTicks = 300)
     public static void selfDestructSparesBlocksAndFriends(GameTestHelper helper) {
         ServerPlayer owner = owner(helper);
         ArmoryRecord record = stored(helper, owner, "mark_7", new BlockPos(2, 1, 0));
@@ -210,6 +210,14 @@ public final class VesperTests {
         helper.getLevel().setBlock(glass, Blocks.GLASS.defaultBlockState(), 3);
         Husk enemy = helper.spawnWithNoFreeWill(EntityType.HUSK, new BlockPos(2, 1, 2));
         Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(1, 1, 2));
+        String[] hurt = new String[1];
+        long since = helper.getTick();
+        helper.onEachTick(() -> {
+            if (hurt[0] == null && cow.getHealth() < cow.getMaxHealth()) {
+                var by = cow.getLastDamageSource();
+                hurt[0] = (by == null ? null : by.getMsgId() + " by " + by.getDirectEntity() + " / " + by.getEntity()) + " in tick " + (helper.getTick() - since) + " at " + helper.relativeVec(cow.position()) + ", case front " + helper.getLevel().getBlockState(helper.absolutePos(new BlockPos(2, 1, 0)));
+            }
+        });
         List<UUID> armed = new ArrayList<>(suit);
         VesperOrders.give(owner, Order.ARM, armed, null);
         helper.runAfterDelay(41L, () -> {
@@ -221,7 +229,7 @@ public final class VesperTests {
             check(helper.getLevel().getBlockState(glass).is(Blocks.GLASS), "the glass broke");
             check(helper.getLevel().getBlockState(record.pos()).is(ModBlocks.HALL_OF_ARMOR.get()), "the case broke");
             check(!enemy.isAlive() || enemy.getHealth() < enemy.getMaxHealth(), "the enemy is unhurt");
-            check(cow.getHealth() == cow.getMaxHealth(), "the cow is hurt");
+            check(cow.getHealth() == cow.getMaxHealth(), "the cow is hurt: " + hurt[0]);
             check(VesperOrders.give(owner, Order.CALL, suit, null) == 0, "called a destroyed suit");
             end(helper, owner);
         });

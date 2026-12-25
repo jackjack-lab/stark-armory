@@ -38,8 +38,8 @@ minecraft {
             parent runs.client
             workingDirectory project.file('run-visual')
             property 'starkarmory.visual', 'true'
-            jvmArg '-Xmx2G'
-            args '--width', '960', '--height', '540'
+            jvmArg '-Xmx' + (System.getenv('STARK_MEMORY') ?: '2G')
+            args '--width', System.getenv('STARK_WIDTH') ?: '960', '--height', System.getenv('STARK_HEIGHT') ?: '540'
         }
         gameTestServer {
             workingDirectory project.file('run-gametest')
