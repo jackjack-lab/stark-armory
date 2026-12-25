@@ -13,7 +13,15 @@ public enum AcheronKind {
     TURRET(1.0F, 30.0, 12.0, 0.0, 1.0),
     SMELTER(1.7F, 320.0, 14.0, 0.24, 1.0),
     FLOCK(1.25F, 280.0, 10.0, 0.3, 1.0),
-    AUDITOR(1.4F, 380.0, 12.0, 0.28, 1.0);
+    AUDITOR(1.4F, 380.0, 12.0, 0.28, 1.0),
+    SHIELD(1.05F, 44.0, 12.0, 0.23, 0.6),
+    SNIPER(1.0F, 22.0, 6.0, 0.27, 0.0),
+    RAIDER(1.0F, 26.0, 8.0, 0.3, 0.1),
+    MORTAR(1.0F, 32.0, 10.0, 0.22, 0.3),
+    HOUND(1.0F, 18.0, 6.0, 0.36, 0.0),
+    JAMMER(1.0F, 40.0, 10.0, 0.0, 1.0),
+    CAPTAIN(1.1F, 60.0, 14.0, 0.27, 0.4),
+    CASTELLAN(1.5F, 240.0, 14.0, 0.27, 1.0);
 
     private final float scale;
     private final double health;

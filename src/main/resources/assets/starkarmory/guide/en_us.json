@@ -1077,8 +1077,8 @@
             "- **Outpost**: walls, towers with turrets and a bunker with the console;",
             "- **Factory**: underground. On the surface there is a hut with a ladder;",
             "- **Platform**: hanging in the sky. You get there by flying.",
-            "The console answers only when the troopers and turrets around it are down. The ones in the factory and on the platform wake a boss; after a victory they rest for 20 minutes.",
-            "The first time you copy the archives of an outpost or beat a boss you get blueprints, materials and gadgets, you and whoever is close by."
+            "The console answers only when the defenders around it are down: technicians and scouts do not count. Then it wakes the boss of the base; after a victory it rests for 20 minutes.",
+            "The first time you beat a boss you get blueprints, materials and gadgets, you and whoever is close by."
           ]
         },
         {
@@ -1090,6 +1090,29 @@
             "- **Technician**: does not fight, but gives the alarm, mends the others, restarts machines and rebuilds up to two turrets. Start here;",
             "- **Scout**: sees only what it lights. The light is purple when all is quiet and red on the alert;",
             "- **Turret**: folded into its base until the alarm, and it takes half the damage there. Then three shots, and it cools down. A pulse grenade switches it off, and scouts too."
+          ]
+        },
+        {
+          "id": "specialists",
+          "title": "The specialists",
+          "icon": "starkarmory:repulsor_node",
+          "content": [
+            "- **Shieldbearer**: stops almost everything from the front, except the unibeam. Hit it from behind or while it opens up to shoot;",
+            "- **Marksman**: the red line shows where it will shoot. At the end it stops following you: move then, or get behind a wall;",
+            "- **Raider**: has rockets on its back and chases whoever flies;",
+            "- **Mortarman**: shoots over walls. Get out of the ring of smoke. A roof protects you;",
+            "- **Hound**: a fast, fragile machine. A pulse grenade stops it;",
+            "- **Jammer**: a mast. On the alert it drains the power of suits within 14 blocks. Destroy it, or switch it off with a pulse grenade;",
+            "- **Captain**: whoever stands near it hits harder and lasts longer. Bring it down first."
+          ]
+        },
+        {
+          "id": "ranks",
+          "title": "Ranks and difficulty",
+          "icon": "starkarmory:acheron_plating",
+          "content": [
+            "Two soldiers of a kind are not always the same: the plates of **veterans** are bronze, those of the **elite** dark and golden. They last longer and hit harder.",
+            "At the first alarm the guards prepare for whoever they face: 15% more health for every boss you have beaten and 25% for every other player nearby. You can turn this off in the settings."
           ]
         },
         {
@@ -1109,10 +1132,11 @@
           "title": "The bosses",
           "icon": "starkarmory:acheron_valve",
           "content": [
-            "Each has three phases and gets tougher for every further player.",
-            "- **The Smelter** throws molten metal: get away from the rings of smoke. From the second phase the hall heats up and above 60% it burns: open the valves on the pillars. In the third, two jets of fire turn around her: jump over them or fly;",
-            "- **Flock** fights in the air. With at least three drones around it takes little damage: bring the swarm down first. The purple trail shows where it will dive, and after the dive it is exposed;",
-            "- **The Auditor** gives you back the last ability you used. Repeat the same one twice in a row and you do a quarter of the damage: keep changing."
+            "Each has three phases and gets tougher for every further player. During the entrance nobody can hurt the other.",
+            "- **The Castellan** holds the outpost. The shield stops blows from the front: go around it, or strike while it raises the hammer. If its charge ends in a wall it is left open. It calls for help at every phase;",
+            "- **The Smelter** throws molten metal: get away from the rings of smoke. From the second phase the hall heats up and above 60% it burns: open the valves on the pillars. She also tips the vats: a quarter of the hall smokes, then floods. The two aisles in the middle stay dry. In the third, two jets of fire turn around her: jump over them or fly;",
+            "- **Flock** fights in the air. With at least three drones around it takes little damage: bring the swarm down first. The purple trail shows where it will dive, and after the dive it is exposed. From the second phase two pylons mend the drones and call them back: destroy them;",
+            "- **The Auditor** gives you back the last ability you used. Repeat the same one twice in a row and you do a quarter of the damage: keep changing. In the third phase it appears with two paper shades: one blow makes them vanish."
           ]
         }
       ]

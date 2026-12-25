@@ -1077,8 +1077,8 @@
             "- **Avamposto**: mura, torri con torrette e un bunker con la console;",
             "- **Fabbrica**: sotto terra. In superficie c'è un casotto con una scala;",
             "- **Piattaforma**: sospesa in cielo. Ci si arriva volando.",
-            "La console risponde solo quando soldati e torrette lì attorno sono a terra. Quella di fabbrica e piattaforma sveglia un boss; dopo una vittoria riposa per 20 minuti.",
-            "La prima volta che copi gli archivi di un avamposto o batti un boss ricevi progetti, materiali e gadget, tu e chi ti sta vicino."
+            "La console risponde solo quando i difensori lì attorno sono a terra: tecnici e ricognitori non contano. Allora sveglia il boss della base; dopo una vittoria riposa per 20 minuti.",
+            "La prima volta che batti un boss ricevi progetti, materiali e gadget, tu e chi ti sta vicino."
           ]
         },
         {
@@ -1090,6 +1090,29 @@
             "- **Tecnico**: non combatte, ma dà l'allarme, ripara gli altri, riaccende le macchine spente e ricostruisce fino a due torrette. Comincia da lui;",
             "- **Ricognitore**: vede solo quello che illumina. La luce è viola quando è tranquillo e rossa in allarme;",
             "- **Torretta**: chiusa nella base finché non scatta l'allarme, e lì subisce metà dei danni. Poi tre colpi e si raffredda. Una granata a impulsi la spegne, come i ricognitori."
+          ]
+        },
+        {
+          "id": "specialists",
+          "title": "Gli specialisti",
+          "icon": "starkarmory:repulsor_node",
+          "content": [
+            "- **Scudiero**: davanti para quasi tutto, tranne l'unibeam. Colpiscilo alle spalle o mentre si scopre per sparare;",
+            "- **Tiratore**: la linea rossa mostra dove sparerà. Alla fine smette di seguirti: spostati in quel momento, o mettiti dietro un muro;",
+            "- **Incursore**: ha i razzi sulla schiena e insegue chi vola;",
+            "- **Mortaista**: tira oltre i muri. Esci dal cerchio di fumo. Un tetto ti ripara;",
+            "- **Segugio**: macchina veloce e fragile. Una granata a impulsi la ferma;",
+            "- **Disturbatore**: un'antenna. In allarme toglie energia alle tute entro 14 blocchi. Distruggila, o spegnila con una granata a impulsi;",
+            "- **Caposquadra**: chi gli sta vicino colpisce più forte e resiste di più. Abbattilo per primo."
+          ]
+        },
+        {
+          "id": "ranks",
+          "title": "Gradi e difficoltà",
+          "icon": "starkarmory:acheron_plating",
+          "content": [
+            "Due soldati uguali non sono sempre uguali: le piastre dei **veterani** sono bronzee, quelle degli **scelti** scure e dorate. Resistono e colpiscono di più.",
+            "Al primo allarme le guardie si preparano a chi hanno davanti: 15% di vita in più per ogni boss che hai battuto e 25% per ogni altro giocatore vicino. Si può spegnere nelle impostazioni."
           ]
         },
         {
@@ -1109,10 +1132,11 @@
           "title": "I boss",
           "icon": "starkarmory:acheron_valve",
           "content": [
-            "Ognuno ha tre fasi e diventa più resistente per ogni giocatore in più.",
-            "- **La Fonditrice** lancia metallo fuso: allontanati dai cerchi di fumo. Dalla seconda fase la sala si scalda e oltre il 60% brucia: apri le valvole sui pilastri. Nella terza due getti di fuoco girano attorno a lei: saltali o vola;",
-            "- **Stormo** combatte in volo. Con almeno tre droni attorno subisce pochi danni: abbatti prima lo sciame. La scia viola mostra dove si tufferà, e dopo il tuffo resta scoperto;",
-            "- **Il Revisore** ti restituisce l'ultima abilità usata. Se ripeti la stessa due volte di fila gli fai un quarto dei danni: cambia sempre."
+            "Ognuno ha tre fasi e diventa più resistente per ogni giocatore in più. Durante l'ingresso nessuno può ferire l'altro.",
+            "- **Il Castellano** tiene l'avamposto. Lo scudo ferma i colpi frontali: aggiralo, o colpiscilo mentre alza il martello. Se la sua carica finisce contro un muro resta scoperto. A ogni fase chiama rinforzi;",
+            "- **La Fonditrice** lancia metallo fuso: allontanati dai cerchi di fumo. Dalla seconda fase la sala si scalda e oltre il 60% brucia: apri le valvole sui pilastri. Rovescia anche le vasche: un quarto della sala fuma, poi si allaga. I due corridoi al centro restano asciutti. Nella terza due getti di fuoco girano attorno a lei: saltali o vola;",
+            "- **Stormo** combatte in volo. Con almeno tre droni attorno subisce pochi danni: abbatti prima lo sciame. La scia viola mostra dove si tufferà, e dopo il tuffo resta scoperto. Dalla seconda fase due piloni riparano e richiamano i droni: distruggili;",
+            "- **Il Revisore** ti restituisce l'ultima abilità usata. Se ripeti la stessa due volte di fila gli fai un quarto dei danni: cambia sempre. Nella terza fase appare con due ombre di carta: basta un colpo per farle sparire."
           ]
         }
       ]

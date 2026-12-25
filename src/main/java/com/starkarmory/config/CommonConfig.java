@@ -82,6 +82,8 @@ public final class CommonConfig {
     public static final IntValue ACHERON_SIGHT;
     public static final IntValue ACHERON_FLYER_SIGHT;
     public static final BooleanValue ACHERON_REBUILD;
+    public static final BooleanValue ACHERON_CHALLENGE;
+    public static final DoubleValue ACHERON_JAMMER_DRAIN;
     public static final IntValue COOP_RANGE;
     public static final BooleanValue VOID_RESCUE_ENABLED;
     public static final BooleanValue GIVE_MANUAL;
@@ -423,6 +425,8 @@ public final class CommonConfig {
         ACHERON_SIGHT = b.comment("Blocks at which a quiet guard sees somebody on the ground").defineInRange("sight", 24, 4, 48);
         ACHERON_FLYER_SIGHT = b.comment("Blocks at which guards see somebody who flies").defineInRange("flyerSight", 48, 4, 48);
         ACHERON_REBUILD = b.comment("Whether technicians put up again the turrets that were destroyed").define("rebuildTurrets", true);
+        ACHERON_CHALLENGE = b.comment("Whether troops have more health against players who have beaten bosses (15% each) or come together (25% each)").define("challenge", true);
+        ACHERON_JAMMER_DRAIN = b.comment("Percent of its full charge a suit loses every second near a jammer").defineInRange("jammerDrain", 0.8, 0.0, 100.0);
         COOP_RANGE = b.comment("Blocks within which a success counts for every player").defineInRange("coopRange", 64, 8, 256);
         b.pop();
         b.push("suits");

@@ -38,7 +38,7 @@ public class AcheronSoldier extends AcheronMob {
     private static final int DODGE_REST = 70;
     private int swing;
     private int reload = 15;
-    private int left = BURST;
+    private int left = -1;
     private long shotAt;
     private int dodge;
     private int dodges;
@@ -63,6 +63,40 @@ public class AcheronSoldier extends AcheronMob {
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.seekPlayers();
+    }
+
+    protected int burst() {
+        return BURST;
+    }
+
+    protected int rest() {
+        return RELOAD;
+    }
+
+    protected double range(LivingEntity target) {
+        return this.airborne(target) ? SKY_RANGE : RANGE;
+    }
+
+    protected boolean needsSight(LivingEntity target) {
+        return true;
+    }
+
+    protected boolean hides() {
+        return true;
+    }
+
+    protected boolean flanks() {
+        return true;
+    }
+
+    /** Whether it is in the middle of something and must stand still. */
+    protected boolean busy() {
+        return false;
+    }
+
+    protected void fire(LivingEntity target) {
+        Vec3 from = this.muzzle();
+        this.bolt(from, this.lead(target, from, BOLT_SPEED), 4.0F, 0.28F, 0.05);
     }
 
     public boolean reloading() {
@@ -202,9 +236,13 @@ public class AcheronSoldier extends AcheronMob {
             me.getLookControl().setLookAt(target, 30.0F, 60.0F);
             boolean sees = me.hasLineOfSight(target);
             double distance = me.distanceTo(target);
-            double range = me.airborne(target) ? SKY_RANGE : RANGE;
+            double range = me.range(target);
+            if (me.busy()) {
+                return;
+            }
+
             List<AcheronSoldier> team = me.team(target);
-            if (me.reload == 0 && sees && distance <= range && this.myTurn(team)) {
+            if (me.reload == 0 && (sees || !me.needsSight(target)) && distance <= range && this.myTurn(team)) {
                 this.shoot(target);
             }
 
@@ -216,20 +254,19 @@ public class AcheronSoldier extends AcheronMob {
         private boolean myTurn(List<AcheronSoldier> team) {
             AcheronSoldier me = AcheronSoldier.this;
             long now = me.level().getGameTime();
-            return me.left < BURST || team.stream().noneMatch(mate -> mate != me && now - mate.shotAt < TURN);
+            return me.left > 0 && me.left < me.burst() || team.stream().noneMatch(mate -> mate != me && now - mate.shotAt < TURN);
         }
 
         private void shoot(LivingEntity target) {
             AcheronSoldier me = AcheronSoldier.this;
-            Vec3 from = me.muzzle();
-            me.bolt(from, me.lead(target, from, BOLT_SPEED), 4.0F, 0.28F, 0.05);
+            me.fire(target);
             me.shotAt = me.level().getGameTime();
+            me.left = me.left <= 0 ? me.burst() : me.left;
             if (--me.left > 0) {
                 me.reload = GAP;
             } else {
-                me.left = BURST;
-                me.reload = RELOAD + me.random.nextInt(20);
-                this.cover = me.cover(target);
+                me.reload = me.rest() + me.random.nextInt(20);
+                this.cover = me.hides() ? me.cover(target) : null;
             }
         }
 
@@ -245,7 +282,7 @@ public class AcheronSoldier extends AcheronMob {
                 Vec3 flank = this.flank(target, team);
                 if (flank != null) {
                     this.go(flank, 1.1, 2.0);
-                } else if (!sees || distance > range - 2.0) {
+                } else if (!sees && me.needsSight(target) || distance > range - 2.0) {
                     this.go(target.position(), 1.0, 1.0);
                 } else {
                     me.getNavigation().stop();
@@ -267,7 +304,7 @@ public class AcheronSoldier extends AcheronMob {
         private Vec3 flank(LivingEntity target, List<AcheronSoldier> team) {
             AcheronSoldier me = AcheronSoldier.this;
             int place = team.indexOf(me);
-            if (place % 2 != 1 || me.airborne(target)) {
+            if (!me.flanks() || place % 2 != 1 || me.airborne(target)) {
                 return null;
             }
 

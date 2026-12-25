@@ -14,6 +14,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.DifficultyInstance;
@@ -48,6 +49,10 @@ public abstract class AcheronMob extends Monster {
     /** How far an alarm carries, and how far from its post a guard follows somebody who flies. */
     private static final double SHOUT = 48.0;
     private static final EntityDataAccessor<Boolean> ALERT = SynchedEntityData.defineId(AcheronMob.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Byte> RANK = SynchedEntityData.defineId(AcheronMob.class, EntityDataSerializers.BYTE);
+    private static final int RANKS = 2;
+    private static final int NOBODY = -1;
+    private static final int LED_TICKS = 40;
     private static final int MEMORY = 100;
     private static final double AIRBORNE = 4.0;
     @Nullable
@@ -55,6 +60,10 @@ public abstract class AcheronMob extends Monster {
     /** Points it walks between while everything is quiet. */
     private List<BlockPos> round = List.of();
     private int alarm;
+    private int led;
+    private int master = NOBODY;
+    private boolean prepared;
+    private double challenge = 1.0;
     @Nullable
     private Vec3 lastSeen;
     private int unseen;
@@ -139,6 +148,7 @@ public abstract class AcheronMob extends Monster {
         super.defineSynchedData();
         this.entityData.define(POSE, REST);
         this.entityData.define(ALERT, false);
+        this.entityData.define(RANK, (byte)0);
     }
 
     public byte stance() {
@@ -149,9 +159,78 @@ public abstract class AcheronMob extends Monster {
         this.entityData.set(POSE, pose);
     }
 
+    /** Recruit, veteran or elite: it shows on the plates. */
+    public int rank() {
+        return this.entityData.get(RANK);
+    }
+
+    public void rank(int rank) {
+        this.entityData.set(RANK, (byte)Mth.clamp(rank, 0, RANKS));
+        this.toughen();
+    }
+
+    private boolean ranked() {
+        return switch (this.kind()) {
+            case SOLDIER, SHIELD, SNIPER, RAIDER, MORTAR, HOUND, TECHNICIAN -> true;
+            default -> false;
+        };
+    }
+
+    /** Whether a captain is near. */
+    public boolean led() {
+        return this.led > 0;
+    }
+
+    void follow() {
+        this.led = LED_TICKS;
+    }
+
+    /** From now on it belongs to a boss: gone with it, never saved, worth nothing. */
+    public void serve(AcheronBoss master) {
+        this.master = master.getId();
+        this.xpReward = 0;
+        this.guard(master.post());
+    }
+
+    public boolean serves(AcheronBoss boss) {
+        return this.master == boss.getId();
+    }
+
+    @Nullable
+    protected AcheronBoss master() {
+        return this.level().getEntity(this.master) instanceof AcheronBoss boss ? boss : null;
+    }
+
+    protected boolean servant() {
+        return this.master != NOBODY;
+    }
+
+    /** Whoever comes with a name, or with friends, finds the base better prepared. It counts once. */
+    private void prepare(LivingEntity threat) {
+        if (this.prepared || !(threat instanceof ServerPlayer player) || !CommonConfig.ACHERON_CHALLENGE.get()) {
+            return;
+        }
+
+        this.prepared = true;
+        long bosses = java.util.Arrays.stream(Feat.values()).filter(feat -> Feat.has(player, feat)).count();
+        long friends = player.serverLevel().getPlayers(other -> other != player && other.isAlive() && !other.isSpectator() && other.distanceTo(player) < SHOUT).size();
+        double before = this.challenge;
+        this.challenge = 1.0 + 0.15 * bosses + 0.25 * friends;
+        float share = this.getHealth() / this.getMaxHealth();
+        if (this.challenge != before) {
+            this.toughen();
+            this.setHealth(this.getMaxHealth() * share);
+        }
+    }
+
     /** Whether it is one of the guards of a base: they warn each other. The bosses and their servants mind their own fight. */
     protected boolean guards() {
-        return true;
+        return !this.servant();
+    }
+
+    /** Whether its console stays closed while it stands. */
+    public boolean defends() {
+        return this.guards() && this.kind() != AcheronKind.TECHNICIAN && this.kind() != AcheronKind.SCOUT;
     }
 
     /** Whether it goes after whoever it is warned of. */
@@ -183,6 +262,7 @@ public abstract class AcheronMob extends Monster {
         this.entityData.set(ALERT, this.alarm > 0);
         this.lastSeen = threat.position();
         this.unseen = 0;
+        this.prepare(threat);
         if (this.getTarget() == null && this.fights() && this.canAttack(threat)) {
             this.setTarget(threat);
         }
@@ -260,14 +340,15 @@ public abstract class AcheronMob extends Monster {
     @Nullable
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
-        this.toughen();
+        int luck = this.random.nextInt(100);
+        this.rank(!this.ranked() || luck < 60 ? 0 : luck < 88 ? 1 : 2);
         this.guard(this.blockPosition());
         return super.finalizeSpawn(level, difficulty, reason, data, tag);
     }
 
     /** Health as the settings want it. */
     protected void toughen() {
-        this.scaleHealth(CommonConfig.ACHERON_HEALTH.get());
+        this.scaleHealth(CommonConfig.ACHERON_HEALTH.get() * (1.0 + 0.25 * this.rank()) * this.challenge);
     }
 
     protected final void scaleHealth(double scale) {
@@ -278,6 +359,15 @@ public abstract class AcheronMob extends Monster {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (this.led > 0) {
+            this.led--;
+        }
+
+        if (this.servant() && this.tickCount % 5 == 0 && (this.master() == null || !this.master().isAlive())) {
+            this.discard();
+            return;
+        }
+
         LivingEntity target = this.getTarget();
         if (this.tickCount % 20 == 0 && target != null && this.post != null) {
             double chase = this.airborne(target) ? Math.max(CHASE, CommonConfig.ACHERON_FLYER_SIGHT.get() + 8.0) : CHASE;
@@ -341,7 +431,7 @@ public abstract class AcheronMob extends Monster {
             return false;
         }
 
-        boolean hurt = super.hurt(source, amount);
+        boolean hurt = super.hurt(source, this.led() ? amount * 0.8F : amount);
         if (hurt && this.isAlive() && source.getEntity() instanceof LivingEntity enemy && this.canAttack(enemy)) {
             this.alarm(enemy);
         }
@@ -350,7 +440,7 @@ public abstract class AcheronMob extends Monster {
     }
 
     protected float power(float base) {
-        return base * CommonConfig.ACHERON_DAMAGE.get().floatValue();
+        return base * CommonConfig.ACHERON_DAMAGE.get().floatValue() * (1.0F + 0.1F * this.rank()) * (this.led() ? 1.25F : 1.0F);
     }
 
     protected Vec3 muzzle() {
@@ -372,6 +462,20 @@ public abstract class AcheronMob extends Monster {
 
     public int glow() {
         return VIOLET;
+    }
+
+    protected boolean foe(LivingEntity entity) {
+        return entity != this && AbilityTargets.canHarm(this, entity) && !(entity instanceof Player player && player.isCreative());
+    }
+
+    @Override
+    protected boolean shouldDropLoot() {
+        return !this.servant() && super.shouldDropLoot();
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return !this.servant() && super.shouldBeSaved();
     }
 
     protected void strike(LivingEntity target, DamageSource source, float damage) {
@@ -406,6 +510,9 @@ public abstract class AcheronMob extends Monster {
             tag.put("Post", NbtUtils.writeBlockPos(this.post));
         }
 
+        tag.putByte("Rank", (byte)this.rank());
+        tag.putBoolean("Prepared", this.prepared);
+        tag.putDouble("Challenge", this.challenge);
         if (!this.round.isEmpty()) {
             tag.putLongArray("Round", this.round.stream().mapToLong(BlockPos::asLong).toArray());
         }
@@ -414,6 +521,9 @@ public abstract class AcheronMob extends Monster {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        this.entityData.set(RANK, tag.getByte("Rank"));
+        this.prepared = tag.getBoolean("Prepared");
+        this.challenge = tag.contains("Challenge") ? tag.getDouble("Challenge") : 1.0;
         if (tag.contains("Post")) {
             this.guard(NbtUtils.readBlockPos(tag.getCompound("Post")));
         }

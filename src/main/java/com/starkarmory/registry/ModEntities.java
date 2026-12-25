@@ -9,6 +9,14 @@ import com.starkarmory.acheron.AcheronTechnician;
 import com.starkarmory.acheron.AcheronSoldier;
 import com.starkarmory.acheron.AcheronKind;
 import com.starkarmory.acheron.AcheronMob;
+import com.starkarmory.acheron.AcheronShieldBearer;
+import com.starkarmory.acheron.AcheronSniper;
+import com.starkarmory.acheron.AcheronRaider;
+import com.starkarmory.acheron.AcheronMortar;
+import com.starkarmory.acheron.AcheronHound;
+import com.starkarmory.acheron.AcheronJammer;
+import com.starkarmory.acheron.AcheronCaptain;
+import com.starkarmory.acheron.AcheronCastellan;
 import com.starkarmory.entity.PulseGrenadeEntity;
 import com.starkarmory.entity.HelperDroneEntity;
 import com.starkarmory.StarkArmory;
@@ -120,6 +128,14 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<AcheronSmelter>> ACHERON_SMELTER = acheron("smelter", AcheronSmelter::new, 1.5F, 3.2F, true);
     public static final RegistryObject<EntityType<AcheronFlock>> ACHERON_FLOCK = acheron("flock", AcheronFlock::new, 0.95F, 2.4F, true);
     public static final RegistryObject<EntityType<AcheronAuditor>> ACHERON_AUDITOR = acheron("auditor", AcheronAuditor::new, 1.0F, 2.8F, true);
+    public static final RegistryObject<EntityType<AcheronShieldBearer>> ACHERON_SHIELD = acheron("shield", AcheronShieldBearer::new, 0.8F, 1.95F, false);
+    public static final RegistryObject<EntityType<AcheronSniper>> ACHERON_SNIPER = acheron("sniper", AcheronSniper::new, 0.65F, 1.95F, false);
+    public static final RegistryObject<EntityType<AcheronRaider>> ACHERON_RAIDER = acheron("raider", AcheronRaider::new, 0.7F, 1.95F, false);
+    public static final RegistryObject<EntityType<AcheronMortar>> ACHERON_MORTAR = acheron("mortar", AcheronMortar::new, 0.8F, 1.95F, false);
+    public static final RegistryObject<EntityType<AcheronHound>> ACHERON_HOUND = acheron("hound", AcheronHound::new, 0.9F, 1.0F, false);
+    public static final RegistryObject<EntityType<AcheronJammer>> ACHERON_JAMMER = acheron("jammer", AcheronJammer::new, 0.9F, 2.2F, false);
+    public static final RegistryObject<EntityType<AcheronCaptain>> ACHERON_CAPTAIN = acheron("captain", AcheronCaptain::new, 0.7F, 2.0F, false);
+    public static final RegistryObject<EntityType<AcheronCastellan>> ACHERON_CASTELLAN = acheron("castellan", AcheronCastellan::new, 1.3F, 3.0F, true);
 
     private ModEntities() {
     }
@@ -140,6 +156,14 @@ public final class ModEntities {
             case SMELTER -> ACHERON_SMELTER.get();
             case FLOCK -> ACHERON_FLOCK.get();
             case AUDITOR -> ACHERON_AUDITOR.get();
+            case SHIELD -> ACHERON_SHIELD.get();
+            case SNIPER -> ACHERON_SNIPER.get();
+            case RAIDER -> ACHERON_RAIDER.get();
+            case MORTAR -> ACHERON_MORTAR.get();
+            case HOUND -> ACHERON_HOUND.get();
+            case JAMMER -> ACHERON_JAMMER.get();
+            case CAPTAIN -> ACHERON_CAPTAIN.get();
+            case CASTELLAN -> ACHERON_CASTELLAN.get();
         };
     }
 

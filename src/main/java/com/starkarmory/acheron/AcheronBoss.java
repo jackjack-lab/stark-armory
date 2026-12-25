@@ -17,6 +17,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent.BossBarColor;
 import net.minecraft.world.BossEvent.BossBarOverlay;
 import net.minecraft.world.damagesource.DamageSource;
@@ -33,6 +34,8 @@ public abstract class AcheronBoss extends AcheronMob {
     public static final double ARENA = 30.0;
     private static final int LONELY_TICKS = 300;
     private static final int TURN_TICKS = 40;
+    public static final int ENTRANCE = 60;
+    public static final int DYING = 60;
     private static final EntityDataAccessor<Byte> PHASE = SynchedEntityData.defineId(AcheronBoss.class, EntityDataSerializers.BYTE);
     protected final ServerBossEvent bar = new ServerBossEvent(this.getDisplayName(), BossBarColor.PURPLE, BossBarOverlay.PROGRESS);
     @Nullable
@@ -40,6 +43,7 @@ public abstract class AcheronBoss extends AcheronMob {
     private int lonely;
     /** Above zero while it passes to the next phase: it neither acts nor suffers. */
     private int turning;
+    private int arriving;
 
     protected AcheronBoss(EntityType<? extends AcheronBoss> type, Level level) {
         super(type, level);
@@ -65,6 +69,33 @@ public abstract class AcheronBoss extends AcheronMob {
         this.entityData.define(PHASE, (byte)1);
     }
 
+    /** Before the fight: it comes in, and nobody can touch the other. */
+    public boolean arriving() {
+        return this.arriving > 0;
+    }
+
+    /** One tick of its entrance; left goes down to zero. */
+    protected void arrive(ServerLevel level, int left) {
+    }
+
+    /** One tick of its end. */
+    protected void fall(ServerLevel level, int age) {
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY(0.5), this.getZ(), 3, 0.4, 0.6, 0.4, 0.02);
+    }
+
+    @Override
+    protected void tickDeath() {
+        this.deathTime++;
+        if (this.level() instanceof ServerLevel level && !this.isRemoved()) {
+            this.fall(level, this.deathTime);
+            if (this.deathTime >= DYING) {
+                level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, this.getX(), this.getY(0.4), this.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+                level.playSound(null, this.blockPosition(), SoundEvents.GENERIC_EXPLODE, this.getSoundSource(), 2.0F, 0.7F);
+                this.remove(RemovalReason.KILLED);
+            }
+        }
+    }
+
     public int phase() {
         return this.entityData.get(PHASE);
     }
@@ -74,7 +105,7 @@ public abstract class AcheronBoss extends AcheronMob {
         this.guard(arena);
         this.console = console;
         this.scaleHealth(CommonConfig.ACHERON_BOSS_HEALTH.get() * (1.0 + 0.6 * (Math.max(1, challengers) - 1)));
-        this.turning = TURN_TICKS;
+        this.arriving = ENTRANCE;
     }
 
     protected List<ServerPlayer> challengers() {
@@ -98,6 +129,13 @@ public abstract class AcheronBoss extends AcheronMob {
             }
         } else {
             this.lonely = 0;
+        }
+
+        if (this.arriving > 0) {
+            this.getNavigation().stop();
+            this.stance(--this.arriving > 0 ? RAISE : REST);
+            this.arrive(level, this.arriving);
+            return;
         }
 
         if (this.position().distanceToSqr(this.post().getCenter()) > ARENA * ARENA) {
@@ -141,7 +179,7 @@ public abstract class AcheronBoss extends AcheronMob {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        return !(this.turning > 0 && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) && super.hurt(source, amount);
+        return !((this.turning > 0 || this.arriving > 0) && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) && super.hurt(source, amount);
     }
 
     @Override
@@ -149,6 +187,7 @@ public abstract class AcheronBoss extends AcheronMob {
         super.die(source);
         if (this.level() instanceof ServerLevel level) {
             this.release(true);
+            this.bar.setVisible(false);
             Feat.record(level, this.position(), this.feat(), source.getEntity() instanceof ServerPlayer killer ? killer.getUUID() : null);
         }
     }
@@ -191,10 +230,6 @@ public abstract class AcheronBoss extends AcheronMob {
     protected static void fling(LivingEntity victim, double x, double up, double z) {
         victim.setDeltaMovement(x, Math.max(victim.getDeltaMovement().y, up), z);
         victim.hurtMarked = true;
-    }
-
-    protected boolean foe(LivingEntity entity) {
-        return entity != this && com.starkarmory.ability.AbilityTargets.canHarm(this, entity) && !(entity instanceof net.minecraft.world.entity.player.Player player && player.isCreative());
     }
 
     @Override

@@ -46,7 +46,7 @@ public class AcheronConsoleBlockEntity extends BlockEntity {
     public int guards() {
         return this.level == null
             ? 0
-            : this.level.getEntitiesOfClass(AcheronMob.class, new AABB(this.worldPosition).inflate(GUARDED, 22.0, GUARDED), mob -> mob.isAlive() && (mob.kind() == AcheronKind.SOLDIER || mob.kind() == AcheronKind.TURRET)).size();
+            : this.level.getEntitiesOfClass(AcheronMob.class, new AABB(this.worldPosition).inflate(GUARDED, 22.0, GUARDED), mob -> mob.isAlive() && mob.defends()).size();
     }
 
     public void use(ServerPlayer player) {
@@ -54,7 +54,8 @@ public class AcheronConsoleBlockEntity extends BlockEntity {
         int guards = this.guards();
         if (guards > 0) {
             this.tell(player, Component.translatable("message.starkarmory.console.guarded", guards));
-        } else if (this.base == BaseKind.OUTPOST) {
+        } else if (this.base == BaseKind.OUTPOST && level.getDifficulty() == Difficulty.PEACEFUL) {
+            // Nobody to beat, and nobody to keep the archives closed.
             this.tell(player, Component.translatable("message.starkarmory.console.copied"));
             level.playSound(null, this.worldPosition, ModSounds.DRONE_LINK.get(), SoundSource.BLOCKS, 1.0F, 0.9F);
             Feat.record(level, player.position(), Feat.OUTPOST, player.getUUID());
@@ -94,6 +95,10 @@ public class AcheronConsoleBlockEntity extends BlockEntity {
 
     /** The platform has two masters: the Auditor shows up only for whoever has beaten Flock. */
     private AcheronKind next(ServerPlayer player) {
+        if (this.base == BaseKind.OUTPOST) {
+            return AcheronKind.CASTELLAN;
+        }
+
         if (this.base == BaseKind.FACTORY) {
             return AcheronKind.SMELTER;
         }
@@ -108,6 +113,7 @@ public class AcheronConsoleBlockEntity extends BlockEntity {
     public void asleep(boolean beaten) {
         this.boss = null;
         if (beaten && this.level != null) {
+            this.level.playSound(null, this.worldPosition, ModSounds.DRONE_LINK.get(), SoundSource.BLOCKS, 1.0F, 0.9F);
             this.readyAt = this.level.getGameTime() + CommonConfig.BOSS_REST_MINUTES.get() * 1200L;
         }
 

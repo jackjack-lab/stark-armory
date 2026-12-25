@@ -57,6 +57,56 @@ public class AcheronFlock extends AcheronBoss {
         return this.level().getEntities(ModEntities.ACHERON_SCOUT.get(), this.getBoundingBox().inflate(40.0), scout -> scout.isAlive() && scout.follows(this));
     }
 
+    public List<AcheronMob> pylons() {
+        return this.level().getEntities(ModEntities.ACHERON_JAMMER.get(), this.getBoundingBox().inflate(40.0), pylon -> pylon.isAlive() && pylon.serves(this)).stream().map(pylon -> (AcheronMob)pylon).toList();
+    }
+
+    /** Two masts that call the drones back twice as fast and mend them. */
+    private void raise(ServerLevel level) {
+        this.pylons().forEach(AcheronMob::discard);
+        for (int side = -1; side <= 1; side += 2) {
+            Vec3 at = Vec3.atBottomCenterOf(this.post()).add(side * 10.0, 0.0, 0.0);
+            double ground = this.floor(at);
+            if (at.y - ground < 6.0) {
+                AcheronMob pylon = ModEntities.acheron(AcheronKind.JAMMER).create(level);
+                pylon.moveTo(at.x, ground, at.z);
+                pylon.serve(this);
+                level.addFreshEntity(pylon);
+                ring(level, ParticleTypes.ELECTRIC_SPARK, pylon.position(), 1.5);
+            }
+        }
+    }
+
+    private void feed(ServerLevel level, List<AcheronMob> pylons, List<AcheronScout> swarm) {
+        this.muster -= pylons.size();
+        if (this.tickCount % 20 == 0 && !pylons.isEmpty()) {
+            for (AcheronScout scout : swarm) {
+                scout.heal(2.0F);
+                line(level, ParticleTypes.ELECTRIC_SPARK, pylons.get(scout.getId() % pylons.size()).position().add(0.0, 2.4, 0.0), scout.position(), 1.2);
+            }
+        }
+    }
+
+    /** Falls out of the clouds and opens its wings just above the ground. */
+    @Override
+    protected void arrive(ServerLevel level, int left) {
+        if (left == ENTRANCE - 1) {
+            this.teleportTo(this.getX(), this.getY() + 18.0, this.getZ());
+        }
+
+        this.steer(Vec3.atBottomCenterOf(this.post()).add(0.0, 4.0, 0.0), 0.7, 0.3);
+        this.stance(left > 12 ? RAISE : OPEN);
+        level.sendParticles(ParticleTypes.CLOUD, this.getX(), this.getY() + 1.5, this.getZ(), 3, 0.3, 0.3, 0.3, 0.01);
+    }
+
+    /** Without power there is only the fall. */
+    @Override
+    protected void fall(ServerLevel level, int age) {
+        super.fall(level, age);
+        this.setDeltaMovement(0.0, Math.max(-0.8, -0.03 * age), 0.0);
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, this.getX(), this.getY(0.5), this.getZ(), 6, 0.6, 0.6, 0.6, 0.2);
+    }
+
     private int most() {
         return 1 + 2 * this.phase();
     }
@@ -65,11 +115,13 @@ public class AcheronFlock extends AcheronBoss {
     protected void entered(ServerLevel level, int phase) {
         this.diving = 0;
         this.muster = 10;
+        this.raise(level);
     }
 
     @Override
     protected void fight(ServerLevel level, LivingEntity target) {
         List<AcheronScout> swarm = this.swarm();
+        this.feed(level, this.pylons(), swarm);
         if (--this.muster <= 0) {
             this.muster = 25;
             if (swarm.size() < this.most()) {

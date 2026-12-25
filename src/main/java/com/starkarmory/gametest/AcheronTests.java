@@ -124,11 +124,13 @@ public final class AcheronTests {
             ServerPlayer player = hero(helper, center.add(0.0, 1.0, -4.0));
             ServerPlayer friend = hero(helper, center.add(0.0, 1.0, 9.0));
             ServerPlayer stranger = hero(helper, center.add(0.0, 1.0, 190.0));
-            check(console.guards() == 6, "guards " + console.guards());
+            check(console.guards() == 11, "guards " + console.guards());
             console.use(player);
             check(!Feat.has(player, Feat.OUTPOST), "copied under fire");
             clean(level, center);
             console.use(player);
+            check(!Feat.has(player, Feat.OUTPOST), "copied before the fight");
+            level.getEntitiesOfClass(com.starkarmory.acheron.AcheronBoss.class, new AABB(center, center).inflate(20.0)).forEach(boss -> boss.hurt(level.damageSources().fellOutOfWorld(), 100000.0F));
             check(Feat.has(player, Feat.OUTPOST) && Feat.has(friend, Feat.OUTPOST), "nothing copied");
             check(!Feat.has(stranger, Feat.OUTPOST), "a stranger was paid");
             clean(level, center, player, friend, stranger);

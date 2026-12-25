@@ -1,5 +1,30 @@
 # Versioni
 
+## 2.5 (25/12/2026)
+
+**Nuove truppe del Consorzio Acheron**
+- Scudiero: para l'85% dei colpi frontali, tranne l'unibeam. È scoperto alle spalle e mentre spara.
+- Tiratore: una linea laser rossa mostra la mira, poi parte un colpo forte.
+- Incursore: vola con i razzi e insegue chi vola.
+- Mortaista: colpi ad arco oltre i muri, con un cerchio di fumo dove cadranno.
+- Segugio: macchina a quattro zampe, veloce e fragile. La granata a impulsi la ferma.
+- Disturbatore: antenna che in allarme toglie energia alle tute entro 14 blocchi.
+- Caposquadra: chi gli sta vicino fa il 25% di danni in più e ne subisce il 20% in meno.
+- Tre gradi (recluta, veterano, scelto) con piastre, vita e danni diversi.
+- Le guardie hanno più vita contro chi ha già battuto dei boss (15% l'uno) e contro i gruppi (25% per ogni altro giocatore vicino).
+
+**Boss**
+- Nuovo boss dell'avamposto: il Castellano, con martello, scudo, carica e rinforzi. Le ricompense dell'avamposto arrivano quando lo batti.
+- La Fonditrice rovescia le vasche e allaga un quarto della sala alla volta.
+- Stormo: dalla seconda fase due piloni riparano e richiamano i droni.
+- Il Revisore: nella terza fase appare con due ombre, che spariscono con un colpo.
+- Ogni boss ha la sua scena di ingresso e di sconfitta.
+
+**Altro**
+- Nuove guarnigioni nelle tre basi, solo in quelle ancora da generare.
+- Nuovi valori in `acheron`: `challenge`, `jammerDrain`.
+- Guida: nuove pagine "Gli specialisti" e "Gradi e difficoltà", pagine "Le basi" e "I boss" aggiornate.
+
 ## 2.4 (25/12/2026)
 
 **Nemici del Consorzio Acheron**

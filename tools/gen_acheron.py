@@ -67,7 +67,75 @@ MODELS = {
         "left_leg": (LEG_L, [(-2, 0, -2, 4, 12, 4, BLACK, {})]),
         **{f"seal{i}": ((0, 4, 0), [(-3, -4, -16, 6, 8, 1, BLACK, {"front": "page", "back": "page"})]) for i in range(4)},
     }),
+    "shield": (VIOLET, {
+        "head": ((0, 0, 0), [(-4, -8, -4, 8, 8, 8, IRON, {"front": "slit"}), (-5, -9, -5, 10, 3, 10, BLACK, {})]),
+        "body": ((0, 0, 0), [(-5, 0, -3, 10, 12, 6, IRON, {"back": "vents"}), (-6, 0, -2, 12, 4, 5, COPPER, {})]),
+        "right_arm": (ARM_R, [(-3, -2, -2, 4, 10, 4, IRON, {}), (-4, -3, -3, 5, 5, 6, BLACK, {}), (-3, 8, -4, 4, 4, 7, BLACK, {"front": "lens"})]),
+        "left_arm": (ARM_L, [(-1, -2, -2, 4, 12, 4, IRON, {}), (-1, -3, -3, 5, 5, 6, BLACK, {}), (-10, 9, -9, 14, 2, 18, COPPER, {"bottom": "core"}), (-8, 11, -6, 10, 1, 12, BLACK, {"bottom": "seam"})]),
+        "right_leg": (LEG_R, [(-3, 0, -3, 5, 12, 5, IRON, {})]),
+        "left_leg": (LEG_L, [(-2, 0, -3, 5, 12, 5, IRON, {})]),
+    }),
+    "sniper": (VIOLET, {
+        "head": ((0, 0, 0), [(-4, -8, -4, 8, 8, 8, BLACK, {}), (-5, -9, -4, 10, 5, 9, COPPER, {}), (0, -6, -8, 3, 3, 4, IRON, {"front": "lens"})]),
+        "body": ((0, 0, 0), [(-4, 0, -2, 8, 12, 4, BLACK, {"front": "straps"}), (-4, 0, 2, 8, 14, 1, COPPER, {})]),
+        "right_arm": (ARM_R, [(-3, -2, -2, 3, 12, 4, BLACK, {}), (-4, 6, -3, 4, 17, 3, IRON, {"bottom": "lens", "right": "seam"}), (-3, 9, -5, 2, 5, 2, COPPER, {})]),
+        "left_arm": (ARM_L, [(0, -2, -2, 3, 12, 4, BLACK, {})]),
+        "right_leg": (LEG_R, [(-2, 0, -2, 4, 12, 4, BLACK, {})]),
+        "left_leg": (LEG_L, [(-2, 0, -2, 4, 12, 4, BLACK, {})]),
+    }),
+    "raider": (VIOLET, {
+        "head": ((0, 0, 0), [(-4, -8, -4, 8, 8, 8, COPPER, {"front": "chevron"}), (-1, -11, -3, 2, 3, 8, BLACK, {})]),
+        "body": ((0, 0, 0), [(-4, 0, -2, 8, 12, 4, IRON, {"front": "core"}), (-5, -1, 2, 4, 11, 5, BLACK, {"bottom": "lens", "back": "seam"}), (1, -1, 2, 4, 11, 5, BLACK, {"bottom": "lens", "back": "seam"}), (-9, 2, 3, 4, 3, 2, COPPER, {}), (5, 2, 3, 4, 3, 2, COPPER, {})]),
+        "right_arm": (ARM_R, [(-3, -2, -2, 4, 9, 4, IRON, {}), (-4, 5, -3, 5, 6, 5, COPPER, {"bottom": "lens"})]),
+        "left_arm": (ARM_L, [(-1, -2, -2, 4, 9, 4, IRON, {}), (-1, 5, -3, 5, 6, 5, COPPER, {"bottom": "lens"})]),
+        "right_leg": (LEG_R, [(-2, 0, -2, 4, 11, 4, BLACK, {"bottom": "lens"}), (-2, 6, 2, 3, 4, 2, COPPER, {})]),
+        "left_leg": (LEG_L, [(-2, 0, -2, 4, 11, 4, BLACK, {"bottom": "lens"}), (-1, 6, 2, 3, 4, 2, COPPER, {})]),
+    }),
+    "mortar": (MOLTEN, {
+        "head": ((0, 0, 0), [(-4, -8, -4, 8, 8, 8, RUST, {"front": "grill"}), (-5, -10, -5, 10, 3, 10, IRON, {})]),
+        "body": ((0, 0, 0), [(-5, 0, -3, 10, 12, 6, RUST, {"front": "straps"}), (-4, 2, 3, 8, 9, 4, BLACK, {"back": "vents"}), (3, -11, 2, 5, 16, 5, IRON, {"top": "molten", "back": "seam"})]),
+        "right_arm": (ARM_R, [(-3, -2, -2, 4, 12, 4, RUST, {}), (-4, 6, -3, 5, 4, 6, BLACK, {})]),
+        "left_arm": (ARM_L, [(-1, -2, -2, 4, 12, 4, RUST, {}), (0, 9, -3, 5, 5, 5, IRON, {"front": "molten"})]),
+        "right_leg": (LEG_R, [(-3, 0, -2, 5, 12, 5, IRON, {})]),
+        "left_leg": (LEG_L, [(-2, 0, -2, 5, 12, 5, IRON, {})]),
+    }),
+    "hound": (VIOLET, {
+        "head": ((0, 13, -8), [(-3, -4, -7, 6, 6, 7, IRON, {"front": "slit"}), (-2, 2, -7, 4, 1, 6, BLACK, {}), (-4, -6, -3, 2, 4, 3, COPPER, {}), (2, -6, -3, 2, 4, 3, COPPER, {})]),
+        "body": ((0, 13, 0), [(-4, -4, -8, 8, 7, 8, IRON, {"left": "vents", "right": "vents"}), (-3, -3, 0, 6, 5, 8, BLACK, {"top": "seam"}), (-1, -6, -5, 2, 2, 11, COPPER, {})]),
+        "tail": ((0, 11, 8), [(-1, -1, 0, 2, 2, 8, COPPER, {"back": "lens"})]),
+        "leg_fr": ((-4, 14, -6), [(-2, -1, -2, 3, 6, 4, COPPER, {}), (-1, 5, -1, 2, 5, 2, BLACK, {})]),
+        "leg_fl": ((4, 14, -6), [(-1, -1, -2, 3, 6, 4, COPPER, {}), (-1, 5, -1, 2, 5, 2, BLACK, {})]),
+        "leg_br": ((-3, 14, 6), [(-2, -1, -2, 3, 6, 4, COPPER, {}), (-1, 5, 0, 2, 5, 2, BLACK, {})]),
+        "leg_bl": ((3, 14, 6), [(-1, -1, -2, 3, 6, 4, COPPER, {}), (-1, 5, 0, 2, 5, 2, BLACK, {})]),
+    }),
+    "jammer": (PALE, {
+        "base": ((0, 24, 0), [(-7, -3, -7, 14, 3, 14, IRON, {}), (-4, -12, -4, 8, 9, 8, BLACK, {"front": "vents", "back": "vents"}), (-2, -30, -2, 4, 18, 4, COPPER, {"front": "seam", "back": "seam", "left": "seam", "right": "seam"})]),
+        "ring": ((0, -2, 0), [(-8, -1, -8, 16, 2, 2, IRON, {"front": "vents"}), (-8, -1, 6, 16, 2, 2, IRON, {"back": "vents"}), (-8, -1, -6, 2, 2, 12, IRON, {}), (6, -1, -6, 2, 2, 12, IRON, {})]),
+        "core": ((0, -8, 0), [(-3, -3, -3, 6, 6, 6, BLACK, {"front": "core", "back": "core", "left": "core", "right": "core", "top": "lens"})]),
+    }),
+    "captain": (VIOLET, {
+        "head": ((0, 0, 0), [(-4, -8, -4, 8, 8, 8, IVORY, {"front": "slit"}), (-1, -14, -3, 2, 6, 9, COPPER, {"left": "seam", "right": "seam"}), (-5, -5, -3, 1, 5, 6, IRON, {}), (4, -5, -3, 1, 5, 6, IRON, {})]),
+        "body": ((0, 0, 0), [(-4, 0, -2, 8, 12, 4, IRON, {}), (-5, 0, -3, 10, 7, 6, IVORY, {"front": "core"}), (-1, -16, 3, 2, 20, 2, BLACK, {}), (1, -15, 4, 9, 7, 1, BLACK, {"front": "chevron", "back": "chevron"})]),
+        "skirt": ((0, 9, 0), [(-5, 0, 2, 10, 12, 1, BLACK, {"back": "hem"})]),
+        "right_arm": (ARM_R, [(-3, -2, -2, 4, 8, 4, IRON, {}), (-4, -4, -3, 5, 5, 6, IVORY, {}), (-4, 5, -3, 6, 6, 6, BLACK, {"bottom": "lens", "right": "seam"})]),
+        "left_arm": (ARM_L, [(-1, -2, -2, 4, 12, 4, IRON, {}), (-1, -4, -3, 5, 5, 6, IVORY, {})]),
+        "right_leg": (LEG_R, [(-2, 0, -2, 4, 12, 4, IRON, {}), (-2, 5, -3, 4, 4, 1, IVORY, {})]),
+        "left_leg": (LEG_L, [(-2, 0, -2, 4, 12, 4, IRON, {}), (-2, 5, -3, 4, 4, 1, IVORY, {})]),
+    }),
+    "castellan": (VIOLET, {
+        "head": ((0, 0, 0), [(-4, -9, -4, 8, 9, 8, BLACK, {"front": "grill"}), (-6, -13, -2, 2, 7, 4, COPPER, {}), (4, -13, -2, 2, 7, 4, COPPER, {}), (-4, -11, -3, 8, 2, 6, IRON, {"front": "seam"})]),
+        "body": ((0, 0, 0), [(-7, -1, -4, 14, 9, 8, IRON, {"front": "core"}), (-5, 8, -3, 10, 4, 6, BLACK, {}), (-8, -3, -3, 16, 3, 7, COPPER, {}), (-4, 0, 4, 8, 8, 3, BLACK, {"back": "vents"})]),
+        "skirt": ((0, 11, 0), [(-6, 0, -4, 12, 6, 1, COPPER, {"front": "hem"}), (-6, 0, 3, 12, 11, 1, BLACK, {"back": "hem"})]),
+        "right_arm": ((-7, 1, 0), [(-5, -4, -4, 6, 7, 8, COPPER, {"right": "seam"}), (-4, 3, -2, 4, 7, 4, IRON, {}), (-3, 8, -14, 2, 2, 16, BLACK, {}), (-6, 5, -20, 8, 8, 7, IRON, {"front": "lens", "left": "seam", "right": "seam", "top": "seam"})]),
+        "left_arm": ((7, 1, 0), [(-1, -4, -4, 6, 7, 8, COPPER, {"left": "seam"}), (0, 3, -2, 4, 7, 4, IRON, {}), (-9, 10, -11, 16, 2, 22, IRON, {"bottom": "core"}), (-6, 12, -7, 10, 1, 14, COPPER, {})]),
+        "right_leg": ((-3, 12, 0), [(-3, 0, -3, 5, 12, 6, IRON, {}), (-3, 3, -4, 5, 5, 1, COPPER, {"front": "seam"})]),
+        "left_leg": ((3, 12, 0), [(-2, 0, -3, 5, 12, 6, IRON, {}), (-2, 3, -4, 5, 5, 1, COPPER, {"front": "seam"})]),
+    }),
 }
+
+# Darker and richer with the rank: the plates of a veteran, then of an elite.
+RANKED = ("soldier", "shield", "sniper", "raider", "mortar", "hound", "technician")
+RANKS = {1: {COPPER: (150, 104, 62), IRON: (62, 64, 78)}, 2: {COPPER: (176, 150, 92), IRON: (44, 40, 58), RUST: (84, 40, 52)}}
 
 
 def glow(kind, u, v, w, h):
@@ -134,6 +202,25 @@ def pack(boxes, width):
     return spots, y + shelf
 
 
+def skins(name, boxes, spots, light, width, height, rank):
+    """The texture of one rank; only the first writes the glow, the others share it."""
+    skin, shine = {}, {}
+    for i, (x, y, z, w, h, d, material, decor) in enumerate(boxes):
+        u0, v0 = spots[i]
+        plate = RANKS.get(rank, {}).get(material, material)
+        for face, (fu, fv, fw, fh) in {"top": (d, 0, w, d), "bottom": (d + w, 0, w, d), "right": (0, d, d, h), "front": (d, d, w, h), "left": (d + w, d, d, h), "back": (2 * d + w, d, w, h)}.items():
+            kind = decor.get(face)
+            for v in range(fh):
+                for u in range(fw):
+                    at, g = (u0 + fu + u, v0 + fv + v), glow(kind, u, v, fw, fh)
+                    skin[at] = (*mix(paint(plate, face, kind, u, v, fw, fh, i), light, g * 0.85), 255)
+                    if g:
+                        shine[at] = (*(c * g for c in mix(light, (255, 255, 255), 0.35 * g)), 255)
+    save(f"entity/acheron/{name}{f'_{rank}' if rank else ''}.png", width, height, lambda x, y: skin.get((x, y), (0, 0, 0, 0)))
+    if not rank:
+        save(f"entity/acheron/{name}_glow.png", width, height, lambda x, y: shine.get((x, y), (0, 0, 0, 0)))
+
+
 def model(name):
     light, parts = MODELS[name]
     boxes = [box for _, content in parts.values() for box in content]
@@ -141,19 +228,8 @@ def model(name):
     spots, used = pack(boxes, width)
     height = 64 if used <= 64 else 128
     assert used <= height, (name, used)
-    skin, shine = {}, {}
-    for i, (x, y, z, w, h, d, material, decor) in enumerate(boxes):
-        u0, v0 = spots[i]
-        for face, (fu, fv, fw, fh) in {"top": (d, 0, w, d), "bottom": (d + w, 0, w, d), "right": (0, d, d, h), "front": (d, d, w, h), "left": (d + w, d, d, h), "back": (2 * d + w, d, w, h)}.items():
-            kind = decor.get(face)
-            for v in range(fh):
-                for u in range(fw):
-                    at, g = (u0 + fu + u, v0 + fv + v), glow(kind, u, v, fw, fh)
-                    skin[at] = (*mix(paint(material, face, kind, u, v, fw, fh, i), light, g * 0.85), 255)
-                    if g:
-                        shine[at] = (*(c * g for c in mix(light, (255, 255, 255), 0.35 * g)), 255)
-    for path, pixels in ((f"entity/acheron/{name}.png", skin), (f"entity/acheron/{name}_glow.png", shine)):
-        save(path, width, height, lambda x, y: pixels.get((x, y), (0, 0, 0, 0)))
+    for rank in (0, 1, 2) if name in RANKED else (0,):
+        skins(name, boxes, spots, light, width, height, rank)
 
     out, i = [f"    public static LayerDefinition {name}() {{", "        MeshDefinition mesh = new MeshDefinition();", "        PartDefinition root = mesh.getRoot();"], 0
     for part, (pivot, content) in parts.items():

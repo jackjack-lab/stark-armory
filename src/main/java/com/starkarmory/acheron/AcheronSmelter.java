@@ -29,6 +29,10 @@ public class AcheronSmelter extends AcheronBoss {
     private static final int WINDUP = 18;
     private static final int JET_TICKS = 90;
     private static final double JET = 11.0;
+    private static final int TIPPING = 50;
+    private static final int FLOOD = 120;
+    private static final double AISLE = 1.8;
+    private static final double HALL = 16.0;
     private final List<Pool> pools = new ArrayList<>();
     private final ServerBossEvent heatBar = new ServerBossEvent(Component.translatable("boss.starkarmory.heat"), BossBarColor.RED, BossBarOverlay.NOTCHED_10);
     private float heat;
@@ -38,6 +42,10 @@ public class AcheronSmelter extends AcheronBoss {
     private int jets;
     private int nextJets = 100;
     private float jetAngle;
+    /** Counts down: the warning, then the metal. */
+    private int flood;
+    private int quarter;
+    private int nextFlood = 40;
 
     /** Metal on its way, then on the floor. */
     private static final class Pool {
@@ -75,6 +83,84 @@ public class AcheronSmelter extends AcheronBoss {
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new Approach());
         this.seekPlayers();
+    }
+
+    /** Whether a spilled vat burns there. The two aisles between the quarters stay dry. */
+    public boolean flooded(Vec3 at) {
+        return this.flood > 0 && this.flood <= FLOOD && this.spilled(at);
+    }
+
+    private boolean spilled(Vec3 at) {
+        Vec3 way = at.subtract(Vec3.atBottomCenterOf(this.post()));
+        return way.x * this.side(1) > AISLE && way.z * this.side(2) > AISLE && Math.max(Math.abs(way.x), Math.abs(way.z)) < HALL && way.y > -1.5 && way.y < 1.2;
+    }
+
+    private int side(int axis) {
+        return (this.quarter & axis) == 0 ? 1 : -1;
+    }
+
+    /** One of the four vats tips over: first smoke where it will run, then metal. */
+    private void spill(ServerLevel level) {
+        if (this.flood == 0) {
+            if (this.phase() > 1 && !this.turning() && this.getTarget() != null && --this.nextFlood <= 0) {
+                Vec3 way = this.getTarget().position().subtract(Vec3.atBottomCenterOf(this.post()));
+                this.quarter = (way.x < 0.0 ? 1 : 0) | (way.z < 0.0 ? 2 : 0);
+                this.flood = FLOOD + TIPPING;
+                this.playSound(ModSounds.ACHERON_ALARM.get(), 2.0F, 0.5F);
+            }
+
+            return;
+        }
+
+        this.flood--;
+        Vec3 center = Vec3.atBottomCenterOf(this.post());
+        boolean hot = this.flood <= FLOOD;
+        for (int i = 0; i < 16; i++) {
+            double x = center.x + this.side(1) * (AISLE + this.random.nextDouble() * (HALL - AISLE));
+            double z = center.z + this.side(2) * (AISLE + this.random.nextDouble() * (HALL - AISLE));
+            level.sendParticles(hot ? i % 4 == 0 ? ParticleTypes.LAVA : ParticleTypes.FLAME : ParticleTypes.LARGE_SMOKE, x, center.y + 0.1, z, 1, 0.3, 0.02, 0.3, 0.002);
+        }
+
+        if (this.flood >= FLOOD) {
+            Vec3 vat = center.add(this.side(1) * 11.0, 0.0, this.side(2) * 11.0);
+            line(level, ParticleTypes.DRIPPING_LAVA, vat.add(0.0, 5.0, 0.0), vat, 0.4);
+        }
+
+        if (this.flood == FLOOD) {
+            level.playSound(null, center.x + this.side(1) * 8.0, center.y, center.z + this.side(2) * 8.0, ModSounds.MOLTEN_SPLASH.get(), this.getSoundSource(), 2.0F, 0.6F);
+        }
+
+        if (hot && this.flood % 10 == 0) {
+            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(this.post()).inflate(HALL, 2.0, HALL))) {
+                if (this.foe(victim) && this.flooded(victim.position())) {
+                    this.strike(victim, this.damageSources().hotFloor(), 3.0F);
+                    victim.setSecondsOnFire(2);
+                }
+            }
+        }
+
+        if (this.flood == 0) {
+            this.nextFlood = 260 - 50 * this.phase();
+        }
+    }
+
+    /** Up out of a pool of its own metal. */
+    @Override
+    protected void arrive(ServerLevel level, int left) {
+        ring(level, ParticleTypes.FLAME, this.position(), 1.0 + 3.0 * left / ENTRANCE);
+        level.sendParticles(ParticleTypes.LAVA, this.getX(), this.getY() + 0.2, this.getZ(), 3, 0.8, 0.1, 0.8, 0.0);
+        if (left == 0) {
+            this.playSound(ModSounds.MOLTEN_SPLASH.get(), 2.0F, 0.5F);
+            ring(level, ParticleTypes.LAVA, this.position(), 4.0);
+        }
+    }
+
+    @Override
+    protected void fall(ServerLevel level, int age) {
+        super.fall(level, age);
+        this.heatBar.setVisible(false);
+        ring(level, ParticleTypes.FLAME, this.position(), 0.5 + 2.5 * age / DYING);
+        level.sendParticles(ParticleTypes.LAVA, this.getX(), this.getY() + 0.3, this.getZ(), 3, 0.7, 0.2, 0.7, 0.0);
     }
 
     public float heat() {
@@ -218,6 +304,7 @@ public class AcheronSmelter extends AcheronBoss {
         }
 
         this.warm(level);
+        this.spill(level);
     }
 
     private void warm(ServerLevel level) {

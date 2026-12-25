@@ -582,6 +582,91 @@ public final class VisualCheck {
         shoot(262, "guards_turret_up");
     }
 
+    /** The troops of 2.5 from both sides, their ranks, a marksman at work, and the scenes of the bosses. */
+    private static void troops() {
+        server(1, p -> {
+            p.getInventory().clearContent();
+            strip(p);
+            p.setGameMode(GameType.SPECTATOR);
+            ServerLevel level = p.serverLevel();
+            level.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            level.setDayTime(6000L);
+            level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+            level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
+            var kinds = com.starkarmory.acheron.AcheronKind.values();
+            for (int i = 7; i < kinds.length; i++) {
+                for (int back = 0; back < 2; back++) {
+                    var mob = com.starkarmory.registry.ModEntities.acheron(kinds[i]).create(level);
+                    mob.setNoAi(true);
+                    mob.moveTo((i - 10.5) * 2.4, -60.0, -4.0 - back * 9.0, back * 180.0F, 0.0F);
+                    mob.setYHeadRot(back * 180.0F);
+                    mob.setYBodyRot(back * 180.0F);
+                    level.addFreshEntity(mob);
+                }
+            }
+
+            for (int i = 0; i < 3; i++) {
+                var mob = com.starkarmory.registry.ModEntities.acheron(com.starkarmory.acheron.AcheronKind.SOLDIER).create(level);
+                mob.setNoAi(true);
+                mob.rank(i);
+                mob.moveTo(30.0 + i * 1.6, -60.0, -4.0, 0.0F, 0.0F);
+                level.addFreshEntity(mob);
+            }
+
+            p.connection.teleport(0.0, -59.8, 4.0, 180.0F, 2.0F);
+        });
+        view(4, CameraType.FIRST_PERSON, 5.0F);
+        shoot(24, "troops_row");
+        server(25, p -> p.connection.teleport(0.0, -59.8, -21.0, 0.0F, 2.0F));
+        shoot(44, "troops_back");
+        server(45, p -> p.connection.teleport(31.6, -60.0, 0.0, 180.0F, 2.0F));
+        shoot(64, "troops_ranks");
+        server(65, p -> {
+            p.connection.teleport(504.0, -58.0, 8.0, 150.0F, 10.0F);
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 100000, 4, false, false));
+        });
+        server(85, p -> {
+            p.setGameMode(GameType.SURVIVAL);
+            p.connection.teleport(500.5, -60.0, 8.0, 180.0F, 0.0F);
+            var mob = com.starkarmory.registry.ModEntities.acheron(com.starkarmory.acheron.AcheronKind.SNIPER).create(p.serverLevel());
+            mob.moveTo(504.5, -60.0, -8.0, 0.0F, 0.0F);
+            p.serverLevel().addFreshEntity(mob);
+        });
+        for (int i = 0; i < 2; i++) {
+            shoot(125 + 12 * i, "troops_line_" + i);
+        }
+
+        String[] bosses = {"castellan", "smelter", "flock", "auditor"};
+        for (int i = 0; i < 4; i++) {
+            int start = 160 + i * 190;
+            var kind = com.starkarmory.acheron.AcheronKind.valueOf(bosses[i].toUpperCase(java.util.Locale.ROOT));
+            int bossX = 1000 + i * 120;
+            com.starkarmory.acheron.AcheronBoss[] boss = new com.starkarmory.acheron.AcheronBoss[1];
+            server(start, p -> {
+                p.serverLevel().getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(com.starkarmory.acheron.AcheronMob.class), mob -> mob.getX() > 400.0).forEach(net.minecraft.world.entity.Entity::discard);
+                p.connection.teleport(bossX + 0.5, -60.0, 10.0, 180.0F, 0.0F);
+            });
+            server(start + 20, p -> {
+                boss[0] = (com.starkarmory.acheron.AcheronBoss)com.starkarmory.registry.ModEntities.acheron(kind).create(p.serverLevel());
+                boss[0].setPos(bossX + 0.5, -60.0 + (boss[0].isNoGravity() ? 4.0 : 0.0), 0.0);
+                boss[0].wake(new net.minecraft.core.BlockPos(bossX, -60, 0), null, 1);
+                p.serverLevel().addFreshEntity(boss[0]);
+            });
+            server(start + 82, p -> boss[0].setHealth(boss[0].getMaxHealth() * 0.3F));
+            server(start + 155, p -> boss[0].hurt(p.serverLevel().damageSources().fellOutOfWorld(), 100000.0F));
+            int[] when = {40, 80, 150, 178};
+            String[] what = {"entrance", "ready", "phase", "end"};
+            for (int shot = 0; shot < 4; shot++) {
+                at(start + when[shot] - 1, () -> MC.level.entitiesForRendering().forEach(entity -> {
+                    if (entity instanceof com.starkarmory.acheron.AcheronBoss) {
+                        MC.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, entity.position().add(0.0, 1.5, 0.0));
+                    }
+                }));
+                shoot(start + when[shot], "troops_" + bosses[i] + "_" + what[shot]);
+            }
+        }
+    }
+
     /** The Consortium: everybody in a row, the three bases, the bosses at work. */
     private static void acheron() {
         server(1, p -> {
@@ -2021,6 +2106,11 @@ public final class VisualCheck {
 
         if ("guards".equals(wanted)) {
             guards();
+            return;
+        }
+
+        if ("troops".equals(wanted)) {
+            troops();
             return;
         }
 

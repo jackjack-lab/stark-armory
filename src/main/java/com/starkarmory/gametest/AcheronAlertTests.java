@@ -127,7 +127,7 @@ public final class AcheronAlertTests {
             for (int i = 0; i < 2; i++) {
                 BlockPos at = BlockPos.containing(centers[i]);
                 AcheronConsoleBlockEntity console = (AcheronConsoleBlockEntity)level.getBlockEntity(i == 0 ? at.offset(0, 2, -15) : at.offset(0, 1, -13));
-                check(console != null && console.guards() == 7, kinds[i] + ": " + (console == null ? "no console" : console.guards() + " guards"));
+                check(console != null && console.guards() == 10 + i, kinds[i] + ": " + (console == null ? "no console" : console.guards() + " guards"));
                 clean(level, centers[i]);
             }
         }).thenSucceed();

@@ -48,9 +48,28 @@ public class AcheronModel<T extends AcheronMob> extends HierarchicalModel<T> {
             float up = turret.lift(age - mob.tickCount);
             head.y += FOLDED * (1.0F - up);
             head.xRot *= up;
+        } else if (this.kind == AcheronKind.HOUND) {
+            this.beast(walk, speed, age);
+        } else if (this.kind == AcheronKind.JAMMER) {
+            boolean on = mob.stance() == AcheronMob.OPEN;
+            this.part("ring").yRot = age * (on ? 0.25F : 0.0F);
+            this.part("ring").y += on ? 2.0F * Mth.sin(age * 0.15F) : 10.0F;
+            this.part("core").yRot = -age * (on ? 0.1F : 0.0F);
         } else {
             this.person(mob, walk, speed, age, yaw, pitch);
         }
+    }
+
+    /** A gallop: the front legs together, the back legs after them. */
+    private void beast(float walk, float speed, float age) {
+        float stride = Math.min(1.0F, speed) * 1.1F;
+        this.part("leg_fr").xRot = Mth.cos(walk * 0.7F) * stride;
+        this.part("leg_fl").xRot = Mth.cos(walk * 0.7F + 0.5F) * stride;
+        this.part("leg_br").xRot = Mth.cos(walk * 0.7F + 2.6F) * stride;
+        this.part("leg_bl").xRot = Mth.cos(walk * 0.7F + 3.1F) * stride;
+        this.part("body").xRot = Mth.sin(walk * 0.7F) * 0.08F * stride;
+        this.part("tail").xRot = 0.6F + 0.1F * Mth.sin(age * 0.2F);
+        this.part("tail").yRot = 0.3F * Mth.sin(age * 0.25F);
     }
 
     private void scout(T mob, float age, float pitch) {
@@ -66,7 +85,7 @@ public class AcheronModel<T extends AcheronMob> extends HierarchicalModel<T> {
         ModelPart left = this.part("left_arm");
         ModelPart rightLeg = this.part("right_leg");
         ModelPart leftLeg = this.part("left_leg");
-        boolean flies = this.kind == AcheronKind.FLOCK || this.kind == AcheronKind.AUDITOR;
+        boolean flies = this.kind == AcheronKind.FLOCK || this.kind == AcheronKind.AUDITOR || this.kind == AcheronKind.RAIDER;
         float breath = Mth.sin(age * 0.08F) * 0.04F;
         if (flies) {
             rightLeg.xRot = 0.32F + breath * 2.0F;
@@ -86,7 +105,7 @@ public class AcheronModel<T extends AcheronMob> extends HierarchicalModel<T> {
             case AcheronMob.AIM -> {
                 right.xRot = -QUARTER + pitch;
                 right.yRot = yaw - 0.1F;
-                if (this.kind == AcheronKind.FLOCK) {
+                if (this.kind == AcheronKind.FLOCK || this.kind == AcheronKind.RAIDER) {
                     left.xRot = right.xRot;
                     left.yRot = yaw + 0.1F;
                 } else {
@@ -101,6 +120,13 @@ public class AcheronModel<T extends AcheronMob> extends HierarchicalModel<T> {
                 right.zRot = 1.35F;
                 left.zRot = -1.35F;
             }
+        }
+
+        if ((this.kind == AcheronKind.SHIELD || this.kind == AcheronKind.CASTELLAN) && (mob.stance() == AcheronMob.REST || mob.stance() == AcheronMob.AIM)) {
+            // The forearm level, so that the plate stands in front of the body.
+            left.xRot = -QUARTER;
+            left.yRot = mob.stance() == AcheronMob.REST && !mob.alerted() ? -0.5F : 0.0F;
+            left.zRot = 0.0F;
         }
 
         if (this.attackTime > 0.0F) {
