@@ -1,0 +1,23 @@
+{
+  "parent": "starkarmory:armory/flock",
+  "display": {
+    "icon": {
+      "item": "starkarmory:ai_core"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.auditor"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.auditor.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "auditor"
+      }
+    }
+  }
+}

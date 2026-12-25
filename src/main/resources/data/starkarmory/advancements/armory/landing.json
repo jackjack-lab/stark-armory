@@ -1,0 +1,23 @@
+{
+  "parent": "starkarmory:armory/boost",
+  "display": {
+    "icon": {
+      "item": "starkarmory:mark_3_leggings"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.landing"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.landing.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "landing"
+      }
+    }
+  }
+}

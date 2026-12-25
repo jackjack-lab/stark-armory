@@ -1,0 +1,28 @@
+{
+  "parent": "starkarmory:armory/prototype_bench",
+  "display": {
+    "icon": {
+      "item": "starkarmory:helper_drone"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.drone"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.drone.desc"
+    }
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "starkarmory:helper_drone"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

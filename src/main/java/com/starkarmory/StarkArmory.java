@@ -1,5 +1,7 @@
 package com.starkarmory;
 
+import net.minecraft.advancements.CriteriaTriggers;
+import com.starkarmory.progress.MilestoneTrigger;
 import com.starkarmory.registry.ModStructures;
 import com.starkarmory.registry.ModLootModifiers;
 import com.mojang.logging.LogUtils;
@@ -63,6 +65,7 @@ public final class StarkArmory {
 
     private static void commonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(ModNetwork::register);
+        event.enqueueWork(() -> CriteriaTriggers.register(MilestoneTrigger.INSTANCE));
     }
 
     private static void addReloadListeners(AddReloadListenerEvent event) {

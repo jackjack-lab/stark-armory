@@ -262,7 +262,7 @@ public final class ArmoryRecord {
     @Nullable
     public static ArmoryRecord load(CompoundTag tag) {
         if (tag.hasUUID("Id") && tag.hasUUID("Owner")) {
-            ArmoryRecord record = new ArmoryRecord(tag.getUUID("Id"), tag.getUUID("Owner"), tag.getString("Suit"));
+            ArmoryRecord record = new ArmoryRecord(tag.getUUID("Id"), tag.getUUID("Owner"), ModSuits.current(tag.getString("Suit")));
             record.state = ArmoryState.byId(tag.getInt("State"));
             record.dimension = dimension(tag.getString("Dimension"));
             record.pos = BlockPos.of(tag.getLong("Pos"));

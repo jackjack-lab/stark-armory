@@ -1,0 +1,28 @@
+{
+  "parent": "starkarmory:armory/first_suit",
+  "display": {
+    "icon": {
+      "item": "starkarmory:stark_workbench"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.stark_workbench"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.stark_workbench.desc"
+    }
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "starkarmory:stark_workbench"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

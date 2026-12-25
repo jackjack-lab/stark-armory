@@ -42,7 +42,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class ChatTests {
     /** Remembers what it was told. */
-    private static final class Listener extends ServerPlayer {
+    static final class Listener extends ServerPlayer {
         private final List<String> heard = new ArrayList<>();
 
         private Listener(GameTestHelper helper, GameProfile profile) {
@@ -56,12 +56,16 @@ public final class ChatTests {
             this.heard.add(text.toString());
         }
 
+        long count(String words) {
+            return this.heard.stream().filter(line -> line.contains(words)).count();
+        }
+
         boolean heard(String words) {
             return this.heard.stream().anyMatch(line -> line.contains(words));
         }
     }
 
-    private static Listener listener(GameTestHelper helper, String name) {
+    static Listener listener(GameTestHelper helper, String name) {
         Listener player = new Listener(helper, new GameProfile(UUID.randomUUID(), name));
         player.setPos(helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
         helper.getLevel().addNewPlayer(player);
@@ -87,7 +91,7 @@ public final class ChatTests {
     }
 
     /** True if the message was kept from the other players. */
-    private static boolean write(Listener player, String message) {
+    static boolean write(Listener player, String message) {
         player.heard.clear();
         return MinecraftForge.EVENT_BUS.post(new ServerChatEvent(player, message, Component.literal(message)));
     }

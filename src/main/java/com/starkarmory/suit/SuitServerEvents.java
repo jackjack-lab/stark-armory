@@ -1,5 +1,7 @@
 package com.starkarmory.suit;
 
+import com.starkarmory.progress.MilestoneTrigger;
+import com.starkarmory.progress.GlassesLesson;
 import com.starkarmory.command.VesperCommand;
 import com.starkarmory.flight.BoostPhase;
 import com.starkarmory.energy.SuitPowerHandler;
@@ -52,6 +54,11 @@ public final class SuitServerEvents {
                 PalladiumHandler.tick(player, data);
                 AbilityManager.tick(player, data);
             });
+            GlassesLesson.tick(player);
+            if (player.tickCount % 20 == 0) {
+                MilestoneTrigger.INSTANCE.look(player);
+            }
+
             NanoRepair.tick(player);
             NanoReactors.tick(player);
         }

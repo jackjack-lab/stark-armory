@@ -1,17 +1,20 @@
 package com.starkarmory.client.glasses;
 
-import com.starkarmory.suit.SuitAccess;
-import com.starkarmory.suit.SuitCapabilities;
-import com.starkarmory.armory.SuitIds;
+import java.util.ArrayList;
+import java.util.TreeMap;
+import java.util.Map;
+import com.starkarmory.client.protocol.ProtocolScreens;
+import com.starkarmory.network.RecallActionPacket;
+import com.starkarmory.suit.SuitDefinition;
+import com.starkarmory.armory.SuitPlace;
+import com.starkarmory.gadget.SuitMenu;
 import com.starkarmory.client.input.SuitKeys;
-import com.starkarmory.gadget.GlassesMenu;
 import com.starkarmory.armory.ArmoryEntry;
 import com.starkarmory.armory.ArmoryState;
 import com.starkarmory.client.armory.ClientArmory;
 import com.starkarmory.client.flight.LocalFlightController;
 import com.starkarmory.client.hud.HudMessages;
 import com.starkarmory.client.protocol.RemoteView;
-import com.starkarmory.client.screen.SuitWheelScreen;
 import com.starkarmory.gadget.Glasses;
 import com.starkarmory.network.KeyAction;
 import com.starkarmory.network.KeyActionPacket;
@@ -37,29 +40,25 @@ import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What the glasses do with the hands: CTRL and the wheel choose a suit, CTRL and Enter put its orders in place of the list, the middle
- * button calls it or, held, opens the wheel with the suits by place.
+ * What the glasses do with the hands: CTRL and the wheel scroll the list, CTRL and Enter open the marked line or do it, the middle button
+ * calls the marked suit.
  */
 @EventBusSubscriber(modid = "starkarmory", value = Dist.CLIENT)
 public final class GlassesConsole {
-    private static final int HOLD_TICKS = 6;
     private static final float UNFOLD = 1.0F / 8.0F;
-    private static final float ASK = 1.0F / 6.0F;
-    @Nullable
-    private static UUID chosen;
-    private static int pressed;
+    private static final float TURN = 1.0F / 5.0F;
+    public static final int NAMES = 3;
+    private static final SuitMenu MENU = new SuitMenu(GlassesConsole::piloted);
     private static float open;
     private static float opened;
-    public static final int NAMES = 3;
-    private static final GlassesMenu MENU = new GlassesMenu();
-    /** Whose orders are shown. */
-    @Nullable
-    private static UUID asked;
-    private static float asking;
-    private static float askingBefore;
-    /** The first name in sight, on its way to where it should be. */
+    /** The list on show, to notice when another takes its place. */
+    private static List<Object> shown = List.of();
+    private static float turned;
+    private static float turnedBefore;
+    /** The first line in sight, on its way to where it should be. */
     private static float first;
     private static float firstBefore;
+    private static boolean confirming;
 
     private GlassesConsole() {
     }
@@ -73,75 +72,85 @@ public final class GlassesConsole {
         ModNetwork.sendToServer(new KeyActionPacket(KeyAction.GLASSES));
     }
 
-    /** Those that can still be called. */
-    public static List<ArmoryEntry> suits() {
-        return ClientArmory.suits().stream().filter(entry -> entry.state() != ArmoryState.DESTROYED && ModSuits.byId(entry.suitId()) != null).toList();
+    private static boolean piloted(UUID suit) {
+        ArmoryEntry entry = ClientArmory.find(suit);
+        return entry != null && ModSuits.byId(entry.suitId()).remotePilot();
     }
 
+    /** By place; then those taken off the list, then the party for whoever has suits for it. */
+    private static List<SuitMenu.Group> groups() {
+        Map<SuitPlace, List<UUID>> places = new TreeMap<>(SuitPlace.ORDER);
+        List<UUID> hidden = new ArrayList<>();
+        boolean legion = false;
+        for (ArmoryEntry entry : ClientArmory.suits()) {
+            SuitDefinition suit = ModSuits.byId(entry.suitId());
+            if (suit != null && entry.state() != ArmoryState.DESTROYED) {
+                (entry.hidden() ? hidden : places.computeIfAbsent(entry.place(), k -> new ArrayList<>())).add(entry.id());
+                legion |= suit.legion();
+            }
+        }
+
+        List<SuitMenu.Group> groups = new ArrayList<>();
+        places.forEach((place, suits) -> groups.add(SuitMenu.Group.of(place, suits)));
+        if (!hidden.isEmpty()) {
+            groups.add(SuitMenu.Group.hidden(hidden));
+        }
+
+        if (legion) {
+            groups.add(SuitMenu.Group.party());
+        }
+
+        return groups;
+    }
+
+    public static SuitMenu menu() {
+        return MENU;
+    }
+
+    /** The marked suit; none among the places. */
     @Nullable
     public static ArmoryEntry selected() {
-        chosen = SuitChoice.next(suits().stream().map(ArmoryEntry::id).toList(), chosen, 0);
-        return chosen == null ? null : ClientArmory.find(chosen);
-    }
-
-    public static void choose(UUID suit) {
-        chosen = suit;
+        UUID suit = MENU.suit();
+        return suit == null ? null : ClientArmory.find(suit);
     }
 
     public static float open(float partialTick) {
         return Mth.lerp(partialTick, opened, open);
     }
 
-    public static GlassesMenu menu() {
-        return MENU;
-    }
-
-    /** From the list, 0, to the orders, 1. */
-    public static float asking(float partialTick) {
-        return Mth.lerp(partialTick, askingBefore, asking);
+    /** How far the list on show has taken the place of the one before. */
+    public static float turned(float partialTick) {
+        return Mth.lerp(partialTick, turnedBefore, turned);
     }
 
     public static float first(float partialTick) {
         return Mth.lerp(partialTick, firstBefore, first);
     }
 
-    /** Opens the orders of the chosen suit; the second time gives the marked one. */
+    /** The server checks each of these the same way as from a tablet. */
     public static void confirm() {
-        ArmoryEntry suit = selected();
-        if (suit == null) {
-            order(Order.CALL);
+        UUID suit = MENU.suit();
+        SuitMenu.Level before = MENU.level();
+        if (MENU.size() == 0) {
+            HudMessages.add(Component.translatable("hud.starkarmory.no_registered_suits"), false);
             return;
         }
 
-        asked = suit.id();
-        Order order = MENU.confirm();
-        if (order != null) {
-            order(order);
-        }
-
-        beep(MENU.open() ? 1.3F : 1.0F);
-    }
-
-    /** The same order a tablet would give; the server checks it the same way. */
-    public static void order(Order order) {
-        ArmoryEntry suit = selected();
-        if (suit == null) {
-            HudMessages.add(Component.translatable("hud.starkarmory.no_registered_suits"), false);
-        } else {
-            ModNetwork.sendToServer(new VesperOrderPacket(order, List.of(suit.id()), null));
+        SuitMenu.Action action = MENU.confirm();
+        beep(MENU.level().ordinal() > before.ordinal() ? 1.3F : 1.0F);
+        if (action == SuitMenu.Action.PARTY) {
+            ProtocolScreens.houseParty();
+        } else if (action != null && suit != null) {
+            switch (action) {
+                case PILOT -> ModNetwork.sendToServer(new RecallActionPacket(RecallActionPacket.Action.PILOT, suit));
+                case HIDE -> ModNetwork.sendToServer(new RecallActionPacket(RecallActionPacket.Action.HIDE, suit));
+                case SHOW -> ModNetwork.sendToServer(new RecallActionPacket(RecallActionPacket.Action.SHOW, suit));
+                default -> ModNetwork.sendToServer(new VesperOrderPacket(action.order, List.of(suit), null));
+            }
         }
     }
 
-    private static void openWheel(Minecraft mc) {
-        SuitWheelScreen wheel = SuitWheelScreen.create(SuitIds.wornWhole(mc.player), SuitCapabilities.wornSuit(mc.player), SuitAccess.drivenMech(mc.player) != null);
-        if (wheel == null) {
-            HudMessages.add(Component.translatable("hud.starkarmory.no_registered_suits"), false);
-        } else {
-            mc.setScreen(wheel);
-        }
-    }
-
-    /** Before the game looks at its keys: with the glasses lit the middle button is theirs. */
+    /** Before the game looks at its keys: with a suit under the mark the middle button calls it. */
     @SubscribeEvent
     public static void onTick(ClientTickEvent event) {
         if (event.phase != Phase.START) {
@@ -152,47 +161,48 @@ public final class GlassesConsole {
         boolean active = active();
         opened = open;
         open = Mth.clamp(open + (active ? UNFOLD : -UNFOLD), 0.0F, 1.0F);
-        ArmoryEntry suit = active ? selected() : null;
-        if (suit == null || !suit.id().equals(asked)) {
+        MENU.refresh(mc.player == null ? List.of() : groups());
+        if (!active) {
             MENU.close();
         }
 
-        askingBefore = asking;
-        asking = Mth.clamp(asking + (MENU.open() ? ASK : -ASK), 0.0F, 1.0F);
+        SuitMenu.Group group = MENU.group();
+        List<Object> now = MENU.level() == SuitMenu.Level.PLACES || group == null
+            ? List.of(MENU.level())
+            : List.of(MENU.level(), group.kind(), group.place() == null ? 0 : group.place().kind(), group.place() == null ? 0 : group.place().number());
+        int wanted = SuitChoice.first(MENU.at(), MENU.size(), NAMES);
+        if (!now.equals(shown)) {
+            shown = now;
+            turned = 0.0F;
+            first = wanted;
+        }
+
+        turnedBefore = turned;
+        turned = Math.min(1.0F, turned + TURN);
         firstBefore = first;
-        if (suit != null) {
-            List<ArmoryEntry> suits = suits();
-            int wanted = SuitChoice.first(suits.indexOf(suit), suits.size(), NAMES);
-            first = Math.abs(wanted - first) < 0.02F ? wanted : Mth.lerp(0.5F, first, wanted);
-        }
+        first = Math.abs(wanted - first) < 0.02F ? wanted : Mth.lerp(0.5F, first, wanted);
 
+        boolean enter = false;
         while (SuitKeys.GLASSES_ORDERS.consumeClick()) {
-            if (active && mc.screen == null && !LocalFlightController.boosting()) {
-                LocalFlightController.cancelCountdown();
-                confirm();
-            }
+            enter = true;
         }
 
-        if (!active || mc.screen != null) {
-            pressed = 0;
-            return;
+        // Held down it repeats itself: that would run through all three lists.
+        if (enter && !confirming && active && mc.screen == null && !LocalFlightController.boosting()) {
+            LocalFlightController.cancelCountdown();
+            confirm();
         }
 
-        boolean clicked = false;
-        while (mc.options.keyPickItem.consumeClick()) {
-            clicked = true;
-        }
-
-        if (mc.options.keyPickItem.isDown() && (clicked || pressed > 0)) {
-            if (++pressed == HOLD_TICKS) {
-                openWheel(mc);
-            }
-        } else {
-            if (clicked || pressed > 0 && pressed < HOLD_TICKS) {
-                order(Order.CALL);
+        confirming = SuitKeys.GLASSES_ORDERS.isDown();
+        if (active && mc.screen == null && MENU.suit() != null) {
+            boolean clicked = false;
+            while (mc.options.keyPickItem.consumeClick()) {
+                clicked = true;
             }
 
-            pressed = 0;
+            if (clicked) {
+                ModNetwork.sendToServer(new VesperOrderPacket(Order.CALL, List.of(MENU.suit()), null));
+            }
         }
     }
 
@@ -208,14 +218,9 @@ public final class GlassesConsole {
     }
 
     public static void scroll(int steps) {
-        if (MENU.scroll(steps)) {
-            beep(1.6F);
-            return;
-        }
-
-        UUID before = chosen;
-        chosen = SuitChoice.next(suits().stream().map(ArmoryEntry::id).toList(), chosen, steps);
-        if (chosen != null && !chosen.equals(before)) {
+        int before = MENU.at();
+        MENU.scroll(steps);
+        if (MENU.at() != before) {
             beep(1.6F);
         }
     }

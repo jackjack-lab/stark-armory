@@ -1,5 +1,6 @@
 package com.starkarmory.gadget;
 
+import com.starkarmory.progress.GlassesLesson;
 import net.minecraft.world.entity.player.Player;
 import com.starkarmory.suit.DeployType;
 import com.starkarmory.suit.SuitDefinition;
@@ -63,6 +64,9 @@ public final class Glasses {
                 player.displayClientMessage(Component.translatable("message.starkarmory.gadget_flat"), true);
             } else {
                 light(player, glasses, on);
+                if (on) {
+                    GlassesLesson.first(player);
+                }
             }
         }
     }

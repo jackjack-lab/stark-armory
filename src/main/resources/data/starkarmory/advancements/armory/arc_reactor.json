@@ -1,0 +1,28 @@
+{
+  "parent": "starkarmory:armory/reactor",
+  "display": {
+    "icon": {
+      "item": "starkarmory:arc_reactor"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.arc_reactor"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.arc_reactor.desc"
+    }
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "starkarmory:arc_reactor"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

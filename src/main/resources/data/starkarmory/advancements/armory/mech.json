@@ -1,0 +1,23 @@
+{
+  "parent": "starkarmory:armory/repair_station",
+  "display": {
+    "icon": {
+      "item": "starkarmory:mech_case"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.mech"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.mech.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "mech"
+      }
+    }
+  }
+}

@@ -1,9 +1,5 @@
 package com.starkarmory.protocol;
 
-import com.starkarmory.vesper.VesperOrders;
-import java.util.UUID;
-import java.util.List;
-import java.util.ArrayList;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.ArmoryState;
@@ -26,11 +22,10 @@ public final class SentryOrders {
         ArmorySavedData data = ArmorySavedData.get(player.server);
         ServerLevel level = player.serverLevel();
         int count = 0;
-        List<UUID> back = new ArrayList<>();
 
         for (ArmoryRecord record : data.owned(player.getUUID())) {
             if (record.state() == ArmoryState.SHELL
-                && (record.lentTo() == null || order == SentryOrders.Order.RETURN)
+                && record.lentTo() == null
                 && record.holder() != null
                 && record.dimension().equals(level.dimension())
                 && level.getEntity(record.holder()) instanceof SuitShellEntity shell
@@ -45,9 +40,6 @@ public final class SentryOrders {
                             break;
                         case GUARD:
                             shell.guard(player.position().add(ring(count + 1)));
-                            break;
-                        case RETURN:
-                            back.add(record.id());
                     }
 
                     count++;
@@ -57,8 +49,6 @@ public final class SentryOrders {
 
         if (count == 0) {
             RecallFx.say(player, "message.starkarmory.no_sentries");
-        } else if (order == SentryOrders.Order.RETURN) {
-            VesperOrders.homeward(player, back);
         } else {
             RecallFx.say(player, "message.starkarmory.order_" + order.name().toLowerCase(Locale.ROOT), count);
         }
@@ -73,7 +63,6 @@ double angle = index * 2.4;
 
     public enum Order {
         FOLLOW,
-        GUARD,
-        RETURN;
+        GUARD;
     }
 }

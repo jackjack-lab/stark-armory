@@ -1,0 +1,23 @@
+{
+  "parent": "starkarmory:armory/drone",
+  "display": {
+    "icon": {
+      "item": "starkarmory:acheron_console"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.outpost"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.outpost.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "outpost"
+      }
+    }
+  }
+}

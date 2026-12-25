@@ -72,7 +72,7 @@ public final class VisualCheck {
                 script();
             }
 
-            if (!(MC.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen || MC.screen instanceof com.starkarmory.client.screen.SuitWheelScreen || MC.screen instanceof com.starkarmory.client.screen.CarouselScreen || MC.screen instanceof com.starkarmory.client.screen.PickScreen)) {
+            if (!(MC.screen instanceof net.minecraft.client.gui.screens.advancements.AdvancementsScreen || MC.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen || MC.screen instanceof com.starkarmory.client.screen.CarouselScreen || MC.screen instanceof com.starkarmory.client.screen.PickScreen)) {
                 MC.setScreen(null);
             }
 
@@ -502,15 +502,9 @@ public final class VisualCheck {
         shoot(50, "glasses_face_on");
         view(51, CameraType.FIRST_PERSON, 4.0F);
         shoot(60, "glasses_hud");
-        at(61, () -> com.starkarmory.client.glasses.GlassesConsole.scroll(5));
-        shoot(68, "glasses_scrolled");
-        at(72, () -> {
-            var wheel = com.starkarmory.client.screen.SuitWheelScreen.create(null, null, false);
-            wheel.stay();
-            MC.setScreen(wheel);
-            shot = "glasses_wheel";
-        });
-        at(75, () -> MC.setScreen(null));
+        at(61, com.starkarmory.client.glasses.GlassesConsole::confirm);
+        at(62, () -> com.starkarmory.client.glasses.GlassesConsole.scroll(5));
+        shoot(70, "glasses_scrolled");
         // Under a suit there is nothing, and the key only says why; a nanotech without its helmet lets them be.
         server(76, p -> TestSuits.wear(p, TestSuits.suit("mark_7"), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0])));
         server(100, com.starkarmory.gadget.Glasses::toggle);
@@ -528,12 +522,13 @@ public final class VisualCheck {
         at(141, () -> {
             com.starkarmory.config.ClientConfig.SUIT_LIST_LEFT.set(false);
             com.starkarmory.client.glasses.GlassesConsole.confirm();
+            com.starkarmory.client.glasses.GlassesConsole.confirm();
             com.starkarmory.client.glasses.GlassesConsole.scroll(2);
         });
         shoot(152, "glasses_actions");
         // The third line is "follow me".
         at(154, com.starkarmory.client.glasses.GlassesConsole::confirm);
-        at(170, () -> com.mojang.logging.LogUtils.getLogger().info("GLASSES menu {} suit {}", com.starkarmory.client.glasses.GlassesConsole.menu().open(), com.starkarmory.client.glasses.GlassesConsole.selected().state()));
+        at(170, () -> com.mojang.logging.LogUtils.getLogger().info("GLASSES menu {} suit {}", com.starkarmory.client.glasses.GlassesConsole.menu().level(), com.starkarmory.client.glasses.GlassesConsole.selected().state()));
         at(172, () -> com.starkarmory.client.glasses.GlassesConsole.scroll(4));
         shoot(182, "glasses_end");
         at(186, () -> {
@@ -701,8 +696,8 @@ public final class VisualCheck {
         });
     }
 
-    /** The suit wheel by places, one of them open, a suit taken off it and put back. STARK_GALLERY=wheel. */
-    private static void wheel() {
+    /** The menu of the glasses: places, suits, actions, a suit taken off the list and put back. STARK_GALLERY=menu. */
+    private static void menu() {
         String[] names = {"mark_7", "mark_17", "mark_24", "mark_42", "mark_35", "mark_22"};
         server(1, p -> {
             strip(p);
@@ -731,36 +726,44 @@ public final class VisualCheck {
                 clock--;
                 return;
             }
-
-            var screen = com.starkarmory.client.screen.SuitWheelScreen.create(null, null, false);
-            screen.stay();
-            MC.setScreen(screen);
         });
-        shoot(26, "wheel_places");
-        at(30, () -> wheelClick(0, 4, 0));
-        shoot(34, "wheel_first");
-        at(36, () -> MC.screen.mouseScrolled(0.0, 0.0, -1.0));
-        shoot(42, "wheel_second_page");
-        at(44, () -> wheelClick(0, 7, 0));
-        at(48, () -> wheelClick(3, 4, 0));
-        at(52, () -> wheelClick(1, 3, 1));
-        shoot(64, "wheel_removed");
-        at(66, () -> wheelClick(0, 2, 0));
-        shoot(72, "wheel_places_hidden");
-        at(77, () -> wheelClick(4, 5, 0));
-        shoot(81, "wheel_hidden");
-        at(85, () -> wheelClick(1, 2, 0));
-        shoot(96, "wheel_back");
-        at(98, () -> wheelClick(1, 4, 0));
-        at(100, () -> wheelClick(1, 4, 0));
+        shoot(30, "menu_places");
+        at(32, com.starkarmory.client.glasses.GlassesConsole::confirm);
+        at(33, () -> com.starkarmory.client.glasses.GlassesConsole.scroll(1));
+        shoot(42, "menu_suits");
+        at(44, com.starkarmory.client.glasses.GlassesConsole::confirm);
+        shoot(52, "menu_actions");
+        // Before the last one: off the list.
+        at(54, () -> com.starkarmory.client.glasses.GlassesConsole.scroll(-2));
+        at(55, com.starkarmory.client.glasses.GlassesConsole::confirm);
+        at(75, () -> com.starkarmory.client.glasses.GlassesConsole.menu().close());
+        at(76, () -> com.starkarmory.client.glasses.GlassesConsole.scroll(-2));
+        shoot(84, "menu_hidden");
+        at(86, com.starkarmory.client.glasses.GlassesConsole::confirm);
+        at(87, com.starkarmory.client.glasses.GlassesConsole::confirm);
+        at(88, () -> com.starkarmory.client.glasses.GlassesConsole.scroll(-2));
+        shoot(96, "menu_show");
+        at(97, com.starkarmory.client.glasses.GlassesConsole::confirm);
+        at(115, () -> com.starkarmory.client.glasses.GlassesConsole.menu().close());
+        at(116, () -> com.starkarmory.client.glasses.GlassesConsole.scroll(com.starkarmory.client.glasses.GlassesConsole.menu().size() - 1 - com.starkarmory.client.glasses.GlassesConsole.menu().at()));
+        at(117, com.starkarmory.client.glasses.GlassesConsole::confirm);
+        shoot(126, "menu_party");
+        at(127, com.starkarmory.client.glasses.GlassesConsole::confirm);
+        at(130, () -> com.starkarmory.client.glasses.GlassesConsole.scroll(1));
+        at(131, com.starkarmory.client.glasses.GlassesConsole::confirm);
+        at(132, () -> {
+            com.starkarmory.StarkArmory.LOGGER.info("MENU calls {}", com.starkarmory.client.glasses.GlassesConsole.selected().suitId());
+            com.starkarmory.client.glasses.GlassesConsole.confirm();
+            com.starkarmory.client.glasses.GlassesConsole.confirm();
+        });
         server(142, p -> p.teleportTo(p.serverLevel(), -8.0, -60.0, -16.0, 90.0F, 0.0F));
         at(150, () -> com.starkarmory.client.screen.CarouselScreen.open(new net.minecraft.core.BlockPos(-8, -60, -20)));
-        shoot(156, "wheel_unnamed");
+        shoot(156, "menu_unnamed");
         at(162, () -> {
             MC.screen.mouseClicked(MC.screen.width / 2.0 - 100.0, MC.screen.height / 2.0 - 79.0, 0);
             "Torre".chars().forEach(letter -> MC.screen.charTyped((char)letter, 0));
         });
-        shoot(166, "wheel_naming");
+        shoot(166, "menu_naming");
         at(172, () -> MC.setScreen(null));
         at(185, () -> com.starkarmory.StarkArmory.LOGGER.info("NAMES {}", com.starkarmory.client.armory.ClientArmory.suits().stream().map(entry -> entry.place().name().getString()).distinct().toList()));
         // Back, with a question: the second line of the answers is a place that is not its own.
@@ -770,20 +773,19 @@ public final class VisualCheck {
             SuitPlaceTests.inCase(p.serverLevel(), new net.minecraft.core.BlockPos(4, -60, 8), p.getUUID(), "mark_6");
             var free = com.starkarmory.armory.ArmorySavedData.get(p.server).owned(p.getUUID()).stream().filter(suit -> suit.suitId().equals("mark_6")).findFirst().orElseThrow();
             com.starkarmory.vesper.VesperOrders.give(p, com.starkarmory.vesper.VesperOrders.Order.CALL, java.util.List.of(free.id()), null);
-            com.starkarmory.vesper.VesperOrders.homeward(p, java.util.List.of(sent[0]));
+            com.starkarmory.vesper.VesperOrders.give(p, com.starkarmory.vesper.VesperOrders.Order.HOME, java.util.List.of(sent[0]), null);
         });
-        shoot(200, "wheel_home");
-        at(204, () -> MC.screen.children().stream().filter(child -> child instanceof net.minecraft.client.gui.components.Button button && button.active).skip(1).findFirst().ifPresent(child -> ((net.minecraft.client.gui.components.Button)child).onPress()));
+        shoot(200, "menu_home");
+        // As in the glasses: the wheel to the next place, then Enter.
+        at(204, () -> {
+            MC.screen.mouseScrolled(0.0, 0.0, -1.0);
+            MC.screen.keyPressed(257, 0, 0);
+        });
         server(214, p -> {
             var suit = com.starkarmory.armory.ArmorySavedData.get(p.server).get(sent[0]);
             com.starkarmory.StarkArmory.LOGGER.info("HOME {} now {} home {}", suit.suitId(), suit.state(), suit.home());
         });
-        at(140, () -> com.starkarmory.StarkArmory.LOGGER.info("WHEEL closed {} called {}", MC.screen == null, com.starkarmory.client.armory.ClientArmory.suits().stream().filter(entry -> entry.state() != com.starkarmory.armory.ArmoryState.HALL).map(entry -> entry.suitId() + " " + entry.state()).toList()));
-    }
-
-    private static void wheelClick(int index, int count, int button) {
-        float angle = com.starkarmory.client.screen.RadialMenu.angle(index, count);
-        MC.screen.mouseClicked(MC.screen.width / 2.0 + Math.cos(angle) * 60.0, MC.screen.height / 2.0 + Math.sin(angle) * 60.0, button);
+        at(141, () -> com.starkarmory.StarkArmory.LOGGER.info("MENU {} called {}", com.starkarmory.client.glasses.GlassesConsole.menu().level(), com.starkarmory.client.armory.ClientArmory.suits().stream().filter(entry -> entry.state() != com.starkarmory.armory.ArmoryState.HALL).map(entry -> entry.suitId() + " " + entry.state()).toList()));
     }
 
     /** The pages of the manual about the carousel, in both languages. STARK_GALLERY=guide. */
@@ -1502,6 +1504,30 @@ public final class VisualCheck {
         server(tick, p -> p.teleportTo(p.serverLevel(), x, -60.6, z, yaw, 0.0F));
     }
 
+    /** The advancements, half of them had, and the first line about the glasses. STARK_GALLERY=progress. */
+    private static void progress() {
+        server(5, p -> {
+            for (String id : new String[]{"root", "titanium", "crude_workbench", "palladium", "reactor", "first_suit", "stark_workbench", "flight"}) {
+                var advancement = p.server.getAdvancements().getAdvancement(com.starkarmory.StarkArmory.id("armory/" + id));
+                p.getAdvancements().getOrStartProgress(advancement).getRemainingCriteria().forEach(c -> p.getAdvancements().award(advancement, c));
+            }
+
+            com.starkarmory.gadget.Glasses.wear(p, com.starkarmory.gadget.Gadget.SCAN_GLASSES.result());
+            com.starkarmory.gadget.Glasses.toggle(p);
+        });
+        shoot(560, "progress_lesson");
+        at(565, () -> {
+            var list = MC.player.connection.getAdvancements();
+            MC.setScreen(new net.minecraft.client.gui.screens.advancements.AdvancementsScreen(list));
+            list.setSelectedTab(list.getAdvancements().get(com.starkarmory.StarkArmory.id("armory/root")), true);
+        });
+        shoot(575, "progress_tree");
+        at(576, () -> MC.screen.mouseDragged(MC.screen.width / 2.0, MC.screen.height / 2.0, 0, -230.0, 0.0));
+        shoot(582, "progress_tree_2");
+        at(583, () -> MC.screen.mouseDragged(MC.screen.width / 2.0, MC.screen.height / 2.0, 0, -230.0, 0.0));
+        shoot(590, "progress_tree_3");
+    }
+
     private static void script() {
         String wanted = System.getenv("STARK_GALLERY");
         if ("aim".equals(wanted)) {
@@ -1534,8 +1560,13 @@ public final class VisualCheck {
             return;
         }
 
-        if ("wheel".equals(wanted)) {
-            wheel();
+        if ("progress".equals(wanted)) {
+            progress();
+            return;
+        }
+
+        if ("menu".equals(wanted)) {
+            menu();
             return;
         }
 

@@ -56,7 +56,7 @@ public final class ModelTests {
             twin = drawings.put(drawing.toString(), id);
             check(twin == null, id + " has the texture of " + twin + " with other colours");
         }
-        check(seen >= 63, "only " + seen + " suits have a model and a texture");
+        check(seen >= 62, "only " + seen + " suits have a model and a texture");
         helper.succeed();
     }
 

@@ -1,0 +1,23 @@
+{
+  "parent": "starkarmory:armory/outpost",
+  "display": {
+    "icon": {
+      "item": "starkarmory:palladium_block"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.smelter"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.smelter.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "smelter"
+      }
+    }
+  }
+}

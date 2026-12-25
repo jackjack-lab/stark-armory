@@ -1,0 +1,29 @@
+{
+  "parent": "starkarmory:armory/carousel",
+  "display": {
+    "icon": {
+      "item": "starkarmory:new_element"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.new_element"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.new_element.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "starkarmory:new_element"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

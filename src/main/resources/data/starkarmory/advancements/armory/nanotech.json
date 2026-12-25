@@ -1,0 +1,23 @@
+{
+  "parent": "starkarmory:armory/implant",
+  "display": {
+    "icon": {
+      "item": "starkarmory:nano_reactor_mark_50"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.nanotech"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.nanotech.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "nano"
+      }
+    }
+  }
+}

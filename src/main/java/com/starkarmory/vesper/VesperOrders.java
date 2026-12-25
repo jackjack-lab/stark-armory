@@ -1,5 +1,6 @@
 package com.starkarmory.vesper;
 
+import com.starkarmory.progress.Milestone;
 import com.starkarmory.suit.PlatformSuits;
 import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.energy.ChestReactor;
@@ -107,7 +108,12 @@ public final class VesperOrders {
             return 0;
         }
 
-        return obey(player, order, wanted, friendId, platform);
+        int done = obey(player, order, wanted, friendId, platform);
+        if (order == Order.CALL && done > 0) {
+            Milestone.CALL.reached(player);
+        }
+
+        return done;
     }
 
     private static boolean answers(ServerPlayer player, Order order, List<UUID> wanted, @Nullable GlobalPos place) {
@@ -143,11 +149,6 @@ public final class VesperOrders {
             && record.state() != ArmoryState.DESTROYED
             && !(reactor != null && record.id().equals(reactor.nanoId()))
             && !(record.state() == ArmoryState.WORN && record.heldBy(player.getUUID()) && PlatformSuits.worn(player));
-    }
-
-    /** Back to a hall or a carousel; asks which if there is more than one. */
-    public static int homeward(ServerPlayer player, List<UUID> suits) {
-        return obey(player, Order.HOME, suits, null, null);
     }
 
     /** Asked for at a platform itself: no tablet needed. */

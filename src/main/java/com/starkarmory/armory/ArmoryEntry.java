@@ -23,7 +23,7 @@ public record ArmoryEntry(UUID id, String suitId, ArmoryState state, int energy,
         return of(server, record, SuitPlace.NOWHERE, false);
     }
 
-    /** @param hidden taken off the wheel by its owner */
+    /** @param hidden taken off the list of the glasses by its owner */
     public static ArmoryEntry of(MinecraftServer server, ArmoryRecord record, SuitPlace place, boolean hidden) {
         return new ArmoryEntry(
             record.id(), record.suitId(), record.state(), record.energy(), record.dimension().location(), record.pos(), record.home() != null,

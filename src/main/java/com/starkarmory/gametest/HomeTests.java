@@ -103,18 +103,18 @@ public final class HomeTests {
         });
     }
 
-    /** Asked without a tablet, for instance in the chat: the answer counts, once, and only for those suits. */
+    /** The glasses may be off by the time the player answers: it counts, once, and only for those suits. */
     @GameTest(template = "empty")
     public static void theAnswerNeedsNoTablet(GameTestHelper helper) {
-        ServerPlayer owner = owner(helper, false);
+        ServerPlayer owner = owner(helper, true);
         ArmoryRecord first = VesperTests.stored(helper, owner, "mark_7", new BlockPos(0, 1, 0));
         ArmoryRecord second = VesperTests.stored(helper, owner, "mark_42", new BlockPos(4, 1, 0));
         GlobalPos other = other(helper, owner);
-        check(VesperOrders.give(owner, Order.HOME, List.of(first.id()), null, other) == 0, "an answer nobody asked for");
-        check(VesperOrders.homeward(owner, List.of(first.id())) == 0 && first.state() == ArmoryState.HALL, "did not ask");
+        check(VesperOrders.give(owner, Order.HOME, List.of(first.id()), null) == 0 && first.state() == ArmoryState.HALL, "did not ask");
+        owner.getInventory().clearContent();
         check(VesperOrders.give(owner, Order.HOME, List.of(second.id()), null, other) == 0, "an answer for another suit");
-        VesperOrders.homeward(owner, List.of(first.id()));
         check(VesperOrders.give(owner, Order.HOME, List.of(first.id()), null, other) == 1 && first.state() == ArmoryState.SHELL, "the answer does not count");
+        check(VesperOrders.give(owner, Order.HOME, List.of(first.id()), null, other) == 0, "counts twice");
         VesperTests.end(helper, owner);
     }
 

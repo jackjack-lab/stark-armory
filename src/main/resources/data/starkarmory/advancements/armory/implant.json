@@ -1,0 +1,22 @@
+{
+  "parent": "starkarmory:armory/new_element",
+  "display": {
+    "icon": {
+      "item": "starkarmory:recall_implant"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.implant"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.implant.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "implant"
+      }
+    }
+  }
+}

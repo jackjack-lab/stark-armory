@@ -1,5 +1,6 @@
 package com.starkarmory.protocol;
 
+import com.starkarmory.progress.Milestone;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.ArmoryState;
@@ -61,6 +62,7 @@ public final class HouseParty {
                     RecallFx.say(player, "message.starkarmory.house_party_none_free");
                 } else {
                     RecallFx.hud(player, Component.translatable("hud.starkarmory.house_party", sent), true);
+                    Milestone.HOUSE_PARTY.reached(player);
                     level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), ModSounds.HUD_ALERT.get(), SoundSource.PLAYERS, 1.0F, 0.8F);
                 }
             }

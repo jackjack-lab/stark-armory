@@ -1,0 +1,23 @@
+{
+  "parent": "starkarmory:armory/smelter",
+  "display": {
+    "icon": {
+      "item": "starkarmory:nanites"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.flock"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.flock.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "flock"
+      }
+    }
+  }
+}

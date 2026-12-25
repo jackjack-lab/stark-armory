@@ -1,0 +1,22 @@
+{
+  "parent": "starkarmory:armory/arc_reactor",
+  "display": {
+    "icon": {
+      "item": "starkarmory:chest_reactor_1"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.chest_reactor"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.chest_reactor.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "chest_reactor"
+      }
+    }
+  }
+}

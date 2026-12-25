@@ -1,5 +1,6 @@
 package com.starkarmory.flight;
 
+import com.starkarmory.progress.Milestone;
 import com.starkarmory.ability.Shockwave;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.data.StarkPlayerData;
@@ -13,6 +14,7 @@ public final class SuperheroLanding {
     }
 
     public static void trigger(ServerPlayer player, StarkPlayerData data, double impact) {
+        Milestone.LANDING.reached(player);
         if (data.landingTicks() <= 0) {
             float strength = (float)Mth.clamp(impact, 0.5, 3.0);
             double radius = 2.5 + strength * 1.5;

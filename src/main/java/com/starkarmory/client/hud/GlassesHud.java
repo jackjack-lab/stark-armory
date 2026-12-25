@@ -1,10 +1,11 @@
 package com.starkarmory.client.hud;
 
+import java.util.ArrayList;
+import java.util.UUID;
+import com.starkarmory.gadget.SuitMenu;
 import org.jetbrains.annotations.Nullable;
 import java.util.Locale;
-import com.starkarmory.vesper.VesperOrders.Order;
 import com.starkarmory.client.input.SuitKeys;
-import com.starkarmory.gadget.GlassesMenu;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.starkarmory.armory.ArmoryEntry;
 import com.starkarmory.armory.ArmoryState;
@@ -32,7 +33,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 
-/** What the glasses write in the air: the suits one can call, the chosen one as a hologram, the reactor. */
+/** What the glasses write in the air: the menu of the suits, the chosen one as a hologram, the reactor. */
 public final class GlassesHud {
     private static final int ROW = 12;
     private static final int ORDER_ROW = 11;
@@ -77,23 +78,23 @@ public final class GlassesHud {
         graphics.pose().scale(scale, scale, 1.0F);
         self(graphics, mc.font, player, color, open, ClientConfig.SUIT_LIST_LEFT.get() ? w : 0);
 
-        List<ArmoryEntry> suits = GlassesConsole.suits();
+        boolean left = ClientConfig.SUIT_LIST_LEFT.get();
+        boolean effects = !left && player.getActiveEffects().stream().anyMatch(MobEffectInstance::showIcon);
+        SuitMenu menu = GlassesConsole.menu();
+        if (menu.size() > 0) {
+            // Not as far as what is written beside the crosshair.
+            int wide = Math.min(w * 3 / 10, 12 + widest(mc.font, menu));
+            int x = left ? 8 : w - 8 - wide;
+            float shown = open * GlassesConsole.turned(partialTick);
+            if (menu.level() == SuitMenu.Level.ACTIONS) {
+                actions(graphics, mc.font, menu, x, h / 2 - 22, wide, left, color, shown);
+            } else {
+                list(graphics, mc.font, menu, x, h / 2 - 22, wide, left, color, shown, scale, partialTick);
+            }
+        }
+
         ArmoryEntry chosen = GlassesConsole.selected();
         if (chosen != null) {
-            boolean left = ClientConfig.SUIT_LIST_LEFT.get();
-            int margin = 8;
-            // Not as far as what is written beside the crosshair.
-            int wide = Math.min(w * 3 / 10, 12 + suits.stream().mapToInt(suit -> mc.font.width(name(suit))).max().orElse(0));
-            int x = left ? margin : w - margin - wide;
-            float asking = GlassesConsole.asking(partialTick);
-            int top = h / 2 - 22;
-            if (asking < 0.5F) {
-                list(graphics, mc.font, suits, chosen, x, top, wide, left, color, open * (1.0F - asking * 2.0F), scale, partialTick);
-            } else {
-                orders(graphics, mc.font, chosen, x, top, wide, left, color, open * (asking * 2.0F - 1.0F));
-            }
-
-            boolean effects = !left && player.getActiveEffects().stream().anyMatch(MobEffectInstance::showIcon);
             chosen(graphics, mc.font, player, chosen, w, effects ? 26 : 6, left, color, open, partialTick, effects ? 0.6F : 1.0F);
         }
 
@@ -131,66 +132,112 @@ public final class GlassesHud {
         }
     }
 
-    private static String name(ArmoryEntry entry) {
-        return Component.translatable(ModSuits.byId(entry.suitId()).translationKey()).getString();
+    private static String name(@Nullable UUID suit) {
+        ArmoryEntry entry = suit == null ? null : ClientArmory.find(suit);
+        return entry == null ? "" : Component.translatable(ModSuits.byId(entry.suitId()).translationKey()).getString();
+    }
+
+    private static String name(SuitMenu.Group group) {
+        return switch (group.kind()) {
+            case PLACE -> group.place().name().getString();
+            case HIDDEN -> Component.translatable("hud.starkarmory.glasses.hidden").getString();
+            case PARTY -> Component.translatable("screen.starkarmory.core.house_party").getString();
+        };
+    }
+
+    private static String name(SuitMenu.Action action, SuitMenu.Level level) {
+        String key = action == SuitMenu.Action.BACK && level == SuitMenu.Level.SUITS ? "places" : action.name().toLowerCase(Locale.ROOT);
+        return Component.translatable("screen.starkarmory.suit_orders." + key).getString();
+    }
+
+    /** The places, or the suits of one and the way back. */
+    private static List<String> names(SuitMenu menu) {
+        if (menu.level() == SuitMenu.Level.PLACES) {
+            return menu.groups().stream()
+                .map(group -> group.kind() == SuitMenu.Kind.PARTY ? name(group) : Component.translatable("hud.starkarmory.glasses.place", name(group), group.suits().size()).getString())
+                .toList();
+        }
+
+        if (menu.group().kind() == SuitMenu.Kind.PARTY) {
+            return menu.actions().stream().map(action -> name(action, menu.level())).toList();
+        }
+
+        List<String> names = new ArrayList<>();
+        menu.group().suits().forEach(suit -> names.add(name(suit)));
+        names.add(name(SuitMenu.Action.BACK, menu.level()));
+        return names;
+    }
+
+    private static int widest(Font font, SuitMenu menu) {
+        List<String> lines = menu.level() == SuitMenu.Level.ACTIONS ? menu.actions().stream().map(action -> name(action, menu.level())).toList() : names(menu);
+        String title = menu.level() == SuitMenu.Level.ACTIONS ? name(menu.suit()) : menu.level() == SuitMenu.Level.SUITS ? name(menu.group()) : "";
+        return Math.max(font.width(title), lines.stream().mapToInt(font::width).max().orElse(0));
+    }
+
+    private static int slide(float open, boolean left) {
+        return Math.round((1.0F - open) * 14.0F) * (left ? -1 : 1);
     }
 
     /** Three names, and half of the one before and of the one after: there is more that way. */
-    private static void list(
-        GuiGraphics graphics, Font font, List<ArmoryEntry> suits, ArmoryEntry chosen, int x, int y, int wide, boolean left, int color, float open, float scale, float partialTick
-    ) {
-        int shown = Math.min(GlassesConsole.NAMES, suits.size());
-        int at = suits.indexOf(chosen);
-        float first = Mth.clamp(GlassesConsole.first(partialTick), 0.0F, suits.size() - shown);
-        int slide = Math.round((1.0F - open) * 14.0F) * (left ? -1 : 1);
+    private static void list(GuiGraphics graphics, Font font, SuitMenu menu, int x, int y, int wide, boolean left, int color, float open, float scale, float partialTick) {
+        List<String> names = names(menu);
+        int shown = Math.min(GlassesConsole.NAMES, names.size());
+        float first = Mth.clamp(GlassesConsole.first(partialTick), 0.0F, names.size() - shown);
+        int slide = slide(open, left);
         int bottom = y + shown * ROW;
+        if (menu.level() == SuitMenu.Level.SUITS) {
+            title(graphics, font, name(menu.group()), x, y - HALF - 2, wide, left, color, open);
+        }
+
         // The window knows nothing of the size of the display.
         graphics.enableScissor(
             Mth.floor((x - 16) * scale), Mth.floor((y - HALF) * scale), Mth.ceil((x + wide + 16) * scale), Mth.ceil((bottom + HALF) * scale)
         );
-        for (int i = Math.max(0, Mth.floor(first) - 1); i < suits.size() && i <= first + shown + 1.0F; i++) {
+        for (int i = Math.max(0, Mth.floor(first) - 1); i < names.size() && i <= first + shown + 1.0F; i++) {
             float row = y + (i - first) * ROW;
             // Fades towards the halves.
             float out = Mth.clamp(Math.max(y - row, row + ROW - bottom) / ROW, 0.0F, 1.0F);
-            line(graphics, font, name(suits.get(i)), x + slide, row, wide, ROW, left, i == at, color, open * (1.0F - 0.45F * out));
+            line(graphics, font, names.get(i), x + slide, row, wide, ROW, left, i == menu.at(), color, open * (1.0F - 0.45F * out));
         }
 
         graphics.disableScissor();
-        if (suits.size() > shown) {
+        if (names.size() > shown) {
             int track = shown * ROW;
-            int size = Math.max(6, track * shown / suits.size());
-            int top = y + Math.round((track - size) * first / (suits.size() - shown));
+            int size = Math.max(6, track * shown / names.size());
+            int top = y + Math.round((track - size) * first / (names.size() - shown));
             int edge = left ? x - 3 : x + wide + 2;
             graphics.fill(edge, top, edge + 1, top + size, HudWidgets.argb(color, Math.round(150.0F * open)));
         }
 
-        hint(graphics, font, "hud.starkarmory.glasses.orders", x, bottom + HALF + 5, wide, left, color, open);
+        hint(graphics, font, menu.group().kind() == SuitMenu.Kind.PARTY && menu.level() == SuitMenu.Level.SUITS ? "hud.starkarmory.glasses.confirm" : "hud.starkarmory.glasses.open", x, bottom + HALF + 5, wide, left, color, open);
     }
 
-    /** In place of the list, under the name of the suit; what it cannot do now is dim, and asked anyway it says why. */
-    private static void orders(GuiGraphics graphics, Font font, ArmoryEntry chosen, int x, int y, int wide, boolean left, int color, float open) {
-        int slide = Math.round((1.0F - open) * 14.0F) * (left ? -1 : 1);
-        line(graphics, font, name(chosen), x + slide, y - ROW, wide, ROW, left, false, 0xFFFFFF, open);
-        graphics.fill(x, y - 1, x + wide, y, HudWidgets.argb(color, Math.round(150.0F * open)));
-        for (int i = 0; i < GlassesMenu.LINES; i++) {
-            Order order = i < GlassesMenu.ORDERS.size() ? GlassesMenu.ORDERS.get(i) : null;
-            Component text = Component.translatable("screen.starkarmory.suit_orders." + (order == null ? "back" : order.name().toLowerCase(Locale.ROOT)));
+    /** Whose list this is, with a line under it. */
+    private static void title(GuiGraphics graphics, Font font, String text, int x, int bottom, int wide, boolean left, int color, float open) {
+        line(graphics, font, text, x + slide(open, left), bottom - ROW, wide, ROW, left, false, 0xFFFFFF, open);
+        graphics.fill(x, bottom - 1, x + wide, bottom, HudWidgets.argb(color, Math.round(150.0F * open)));
+    }
+
+    /** All of them, under the name of the suit; what it cannot do now is dim, and asked anyway it says why. */
+    private static void actions(GuiGraphics graphics, Font font, SuitMenu menu, int x, int y, int wide, boolean left, int color, float open) {
+        List<SuitMenu.Action> actions = menu.actions();
+        ArmoryEntry suit = GlassesConsole.selected();
+        title(graphics, font, name(menu.suit()), x, y, wide, left, color, open);
+        for (int i = 0; i < actions.size(); i++) {
+            SuitMenu.Action action = actions.get(i);
             line(
-                graphics, font, text.getString(), x + slide, y + 2 + i * ORDER_ROW, wide, ORDER_ROW, left, i == GlassesConsole.menu().at(), color, open * (possible(chosen, order) ? 1.0F : 0.45F)
+                graphics, font, name(action, menu.level()), x + slide(open, left), y + 2 + i * ORDER_ROW, wide, ORDER_ROW, left, i == menu.at(), color,
+                open * (suit != null && possible(suit, action) ? 1.0F : 0.45F)
             );
         }
 
-        hint(graphics, font, "hud.starkarmory.glasses.confirm", x, y + 7 + GlassesMenu.LINES * ORDER_ROW, wide, left, color, open);
+        hint(graphics, font, "hud.starkarmory.glasses.confirm", x, y + 7 + actions.size() * ORDER_ROW, wide, left, color, open);
     }
 
-    private static boolean possible(ArmoryEntry suit, @Nullable Order order) {
-        if (order == null) {
-            return true;
-        }
-
-        return switch (order) {
+    private static boolean possible(ArmoryEntry suit, SuitMenu.Action action) {
+        return switch (action) {
             case FOLLOW, DEFEND -> ModSuits.byId(suit.suitId()).sentry();
-            case STAY -> suit.state() == ArmoryState.SHELL;
+            case STAY, PILOT -> suit.state() == ArmoryState.SHELL;
             default -> true;
         };
     }

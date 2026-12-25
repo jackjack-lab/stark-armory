@@ -1,0 +1,22 @@
+{
+  "parent": "starkarmory:armory/call",
+  "display": {
+    "icon": {
+      "item": "starkarmory:mark_7_helmet"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.lent"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.lent.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "lent"
+      }
+    }
+  }
+}

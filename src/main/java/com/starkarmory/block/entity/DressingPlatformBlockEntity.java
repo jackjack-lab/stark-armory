@@ -1,5 +1,6 @@
 package com.starkarmory.block.entity;
 
+import com.starkarmory.progress.Milestone;
 import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.Direction.Axis;
@@ -376,6 +377,10 @@ public class DressingPlatformBlockEntity extends StarkBlockEntity implements Dro
             if (this.on != 0 && helmet.getItem() instanceof SuitArmorItem && SuitArmorItem.isFaceplateOpen(helmet)) {
                 SuitArmorItem.setFaceplateOpen(helmet, false);
                 this.sound(ModSounds.FACEPLATE_CLOSE.get(), 0.9F, 1.0F);
+            }
+
+            if (this.on != 0 && player instanceof ServerPlayer dressed) {
+                Milestone.PLATFORM.reached(dressed);
             }
 
             this.finished(player);

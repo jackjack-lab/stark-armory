@@ -1,11 +1,9 @@
 package com.starkarmory.network;
 
-import com.starkarmory.vesper.VesperOrders;
 import com.starkarmory.recall.RecallFx;
 import com.starkarmory.armory.SuitPlace;
 import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.protocol.RemotePilot;
-import com.starkarmory.protocol.SentryOrders;
 import com.starkarmory.recall.RecallService;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -37,9 +35,6 @@ public record RecallActionPacket(RecallActionPacket.Action action, @Nullable UUI
                         RecallFx.say(player, "message.starkarmory.call_from_glasses");
                     }
                     break;
-                case SEND_BACK:
-                    VesperOrders.sendBack(player, null);
-                    break;
                 case LEAVE:
                     RecallService.leaveStanding(player);
                     break;
@@ -50,15 +45,6 @@ public record RecallActionPacket(RecallActionPacket.Action action, @Nullable UUI
                     break;
                 case STOP_PILOT:
                     RemotePilot.stop(player, true);
-                    break;
-                case ORDER_FOLLOW:
-                    SentryOrders.give(player, SentryOrders.Order.FOLLOW);
-                    break;
-                case ORDER_GUARD:
-                    SentryOrders.give(player, SentryOrders.Order.GUARD);
-                    break;
-                case ORDER_RETURN:
-                    SentryOrders.give(player, SentryOrders.Order.RETURN);
                     break;
                 case REMOVE_REACTOR:
                     NanoReactors.removeToInventory(player);
@@ -75,16 +61,12 @@ public record RecallActionPacket(RecallActionPacket.Action action, @Nullable UUI
     public enum Action {
         /** The nanites of the reactor in the chest, out or in. */
         NANO,
-        SEND_BACK,
         LEAVE,
         PILOT,
         STOP_PILOT,
-        ORDER_FOLLOW,
-        ORDER_GUARD,
-        ORDER_RETURN,
         /** The nanotech reactor out of the chest and into the inventory. */
         REMOVE_REACTOR,
-        /** Off the wheel, and back on it. */
+        /** Off the list of the glasses, and back on it. */
         HIDE,
         SHOW;
 

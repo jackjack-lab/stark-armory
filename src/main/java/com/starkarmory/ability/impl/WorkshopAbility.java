@@ -52,7 +52,6 @@ public final class WorkshopAbility extends Ability {
             case OVERDRIVE -> this.overdrive(ctx);
             case JACKHAMMER -> this.jackhammer(ctx);
             case WELD_DRONES -> this.weld(ctx);
-            case FIELD_REPAIR -> this.fieldRepair(ctx);
         };
     }
 
@@ -139,82 +138,9 @@ public final class WorkshopAbility extends Ability {
         }
     }
 
-    private boolean fieldRepair(AbilityContext ctx) {
-        ServerPlayer player = ctx.player();
-
-        int used;
-        for (used = 0; used < 4; used++) {
-            ItemStack piece = mostDamaged(player);
-            if (piece == null) {
-                break;
-            }
-
-            if (!player.getAbilities().instabuild) {
-                int slot = ingotSlot(player.getInventory());
-                if (slot < 0) {
-                    break;
-                }
-
-                player.getInventory().getItem(slot).shrink(1);
-            }
-
-            if (SuitIntegrity.isDamaged(piece)) {
-                SuitIntegrity.setDamaged(piece, false);
-            }
-
-            int max = SuitIntegrity.max(piece);
-            SuitIntegrity.set(piece, SuitIntegrity.stored(piece) + Math.max(1, max / 4));
-        }
-
-        if (used == 0) {
-            boolean needed = mostDamaged(player) != null;
-            hudMessage(player, Component.translatable(needed ? "hud.starkarmory.repair_no_ingots" : "hud.starkarmory.repair_not_needed"), needed);
-            return false;
-        } else {
-            player.serverLevel().sendParticles(ParticleTypes.WAX_ON, player.getX(), player.getY(0.6), player.getZ(), 20, 0.4, 0.6, 0.4, 0.05);
-            playSound(player, SoundEvents.ANVIL_USE, 0.7F, 1.3F);
-            hudMessage(player, Component.translatable("hud.starkarmory.field_repair", used), false);
-            return true;
-        }
-    }
-
-    @Nullable
-    private static ItemStack mostDamaged(ServerPlayer player) {
-        ItemStack worst = null;
-        float worstRatio = 1.0F;
-
-        for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-            ItemStack stack = player.getItemBySlot(slot);
-            if (stack.getItem() instanceof SuitArmorItem) {
-                float ratio = SuitIntegrity.ratio(stack);
-                if (ratio < worstRatio) {
-                    worstRatio = ratio;
-                    worst = stack;
-                }
-            }
-        }
-
-        return worst;
-    }
-
-    private static int ingotSlot(Inventory inventory) {
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack stack = inventory.getItem(i);
-            if (stack.is(Items.IRON_INGOT)
-                || stack.is(Items.COPPER_INGOT)
-                || stack.is(net.minecraftforge.common.Tags.Items.INGOTS_IRON)
-                || stack.is(net.minecraftforge.common.Tags.Items.INGOTS_COPPER)) {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
     public enum Kind {
         OVERDRIVE,
         JACKHAMMER,
-        WELD_DRONES,
-        FIELD_REPAIR;
+        WELD_DRONES;
     }
 }

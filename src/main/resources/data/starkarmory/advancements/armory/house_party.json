@@ -1,0 +1,23 @@
+{
+  "parent": "starkarmory:armory/core",
+  "display": {
+    "icon": {
+      "item": "starkarmory:mark_42_helmet"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.house_party"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.house_party.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "house_party"
+      }
+    }
+  }
+}

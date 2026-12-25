@@ -31,6 +31,7 @@
           "title": "The Path in Short",
           "icon": "starkarmory:titanium_ingot",
           "content": [
+            "The {entry:start/progress|advancements} of the game follow this same road, one step after the other.",
             "# 1. Materials",
             "- Mine **titanium** and smelt it: it is the base of almost everything. See {entry:materials/titanium|Titanium}.",
             "- Deeper down, in deepslate, look for **palladium**: the first reactor needs it. See {entry:materials/palladium|Palladium}.",
@@ -47,6 +48,54 @@
             "- The {suit:mark_42} project fabricates the **subdermal implants**: register your suits and, called from the {entry:protocols/glasses|glasses}, they land on your body anywhere. See {entry:deploy/implant|Subdermal Implants}.",
             "# 6. The Legion and the protocols",
             "- Research the Legion suits, put them in cases and link a {item:starkarmory:jarvis_core}: you can deploy them all at once. See {entry:protocols/house_party|House Party}."
+          ]
+        },
+        {
+          "id": "progress",
+          "title": "Advancements",
+          "icon": "starkarmory:arc_reactor_core",
+          "content": [
+            "The mod has its own **advancements**: you see them in the advancements screen of the game ({key:key.advancements}), under the tab **Stark Armory**. They stand in a row, from the first metal to every suit: if you do not know what to do, look at the next one.",
+            "# The main road",
+            "- **Metal for Heroes**: Smelt titanium.",
+            "- **With What You Have**: Build the crude workbench.",
+            "- **Rare and a Bit Toxic**: Find palladium in the deepslate and smelt it.",
+            "- **A Heart of Light**: Build the arc reactor core.",
+            "- **The First Suit**: Wear a whole suit: helmet, chestplate, leggings and boots.",
+            "- **A Real Workshop**: Build the Stark workbench.",
+            "- **Off the Ground**: Fly with a suit.",
+            "- **Small Inventions**: Build the prototype bench.",
+            "- **Put Your Glasses On**: Wear the glasses and turn them on: the assistant explains how they work.",
+            "- **The First Hall**: Put a registered suit in a case.",
+            "- **To Me!**: Call a suit from afar.",
+            "- **Arms at Work**: Let the platform dress you.",
+            "- **Round and Round**: Build a carousel for your suits.",
+            "- **Off the Table**: Create the new element.",
+            "- **Under the Skin**: Install the subdermal implants.",
+            "- **All in One Reactor**: Carry a nanotech reactor in your chest.",
+            "- **Somebody Listens**: Link the core of the assistant to a case.",
+            "- **Everybody Flies**: Start House Party from the glasses, the chat or the core.",
+            "- **Not One Missing**: Research every suit.",
+            "---",
+            "# The side roads",
+            "They leave from the main road, for whenever you like.",
+            "- **Power at Home**: Build the arc reactor block.",
+            "- **It Beats by Itself**: Install a reactor in your chest.",
+            "- **Clean Air**: Move on to the new element reactor.",
+            "- **Good as New**: Build the repair station.",
+            "- **Hand Luggage**: Build the suit in a suitcase.",
+            "- **Extra Large**: Climb into a mech.",
+            "- **Full Throttle**: Use the boost in flight.",
+            "- **Making an Entrance**: Land hard from high up.",
+            "- **A Helping Hand**: Build the helper drone.",
+            "- **Uninvited Guests**: Take an outpost of the Acheron Consortium.",
+            "- **Put Out the Furnace**: Defeat the Smelter.",
+            "- **Against the Flock**: Defeat the Flock.",
+            "- **Accounts Closed**: Defeat the Auditor.",
+            "- **From Home**: Pilot a suit remotely.",
+            "- **Between Friends**: Lend a suit to another player.",
+            "- **Fireworks**: Start the Clean Slate protocol.",
+            "In worlds you already play, what you have already done is recognised by itself."
           ]
         },
         {
@@ -68,7 +117,7 @@
             "---",
             "# Recall",
             "- {key:key.starkarmory.recall} tapped: brings the nanotech suit out of the reactor in your chest, or folds it back in.",
-            "- {key:key.pickItem} with the glasses on: tapped calls the chosen suit, held opens the suit wheel, with orders, remote piloting and protocols.",
+            "- {key:key.pickItem} with the glasses on: calls the suit chosen in the menu. The menu works with **CTRL + mouse wheel** and {key:key.starkarmory.glasses_orders}: see {entry:protocols/glasses|The glasses}.",
             "- {key:key.sneak} + {key:key.starkarmory.recall}: takes the nanotech reactor out. Held for 3 seconds: the Clean Slate protocol.",
             "- {key:key.starkarmory.leave_suit}: step out and leave the suit standing. It also gets you out of a mech, folds the briefcase and ends remote piloting.",
             "# Flight",
@@ -263,12 +312,11 @@
             "Each generation of suits asks for different materials:",
             "- **Mk1**: iron and redstone; iron pieces.",
             "- **Mk2**, the prototype: titanium, redstone and iron; titanium pieces.",
-            "- **Ironheart**: titanium, copper blocks and a HUD chip; titanium pieces.",
             "- **All the others**: gold-titanium alloy, HUD chips and redstone blocks, plus diamonds for the most famous; alloy plate pieces.",
             "- On top of that **mechs** need iron blocks, the **Legion** and modular suits an AI core, **nanotech** suits nanites, and the last of the line netherite and a nether star.",
             "---",
             "The pieces always use the same components: a HUD chip in the helmet, the reactor and repulsor nodes in the chestplate, servo motors in the leggings, thrusters in the boots of flying suits.",
-            "The chestplate's reactor is the {item:starkarmory:arc_reactor_core} for the Mk1 to Mk5 and the Ironheart, and the {item:starkarmory:new_element} for every other suit.",
+            "The chestplate's reactor is the {item:starkarmory:arc_reactor_core} for the Mk1 to Mk5, and the {item:starkarmory:new_element} for every other suit.",
             "The research cards in the **Suits** chapter show the exact costs and times."
           ]
         },
@@ -286,7 +334,6 @@
             "- {suit:mark_3} → new element",
             "---",
             "# Side branches",
-            "- {suit:mark_1} → {suit:ironheart}",
             "- {suit:war_machine_mk1} → {suit:iron_patriot} → {suit:war_machine_mk2}",
             "- {suit:mark_7} → {suit:mark_8}, and from the Mk8 the whole **Legion** up to the Mk41; the {suit:mark_38} needs the {suit:mark_24} instead.",
             "- {suit:mark_42} → {suit:mark_44}, {suit:extremis}, {suit:space_armor}",
@@ -729,22 +776,21 @@
           "title": "Calling a Suit",
           "icon": "starkarmory:mark_42_helmet",
           "content": [
-            "Registered suits are called from the {entry:protocols/glasses|glasses}, when they are on:",
-            "- tap {key:key.pickItem}: the suit chosen in the list comes to you;",
-            "- hold {key:key.pickItem}: the **suit wheel** opens, sorted by place; see below;",
-            "- it works the same way from the tablet, the holographic table and the chat.",
+            "Registered suits are called from the {entry:protocols/glasses|glasses}, when they are on. **CTRL + mouse wheel** scrolls, {key:key.starkarmory.glasses_orders} opens:",
+            "- first the **place** where the suit is;",
+            "- then the **suit**;",
+            "- then **what it should do**: the first line is **Call**.",
+            "With a suit already chosen a click with {key:key.pickItem} is enough. They can also be called from the tablet, the holographic table and the chat.",
             "Suits that fly in pieces assemble on you even without implants. Without implants the others land beside you.",
             "---",
             "A suit only answers if it is in a case, standing somewhere or folded into the nanotech reactor. In your inventory or in a chest it is **loose** and cannot fly to you. Pieces left on the ground gather after five seconds and go back by themselves: to the case, to the deposit, or onto you if you wear the rest.",
             "If it is very far away, it appears in the air a few dozen blocks from you and flies over.",
             "---",
-            "# From the suit wheel",
-            "- Every carousel has its own entry: the name you gave it, or **Carousel 1**. Cases close to each other make one **Hall of Armor**. Then there are platforms, deposit and **Elsewhere**.",
-            "- Click a place, or release the key over it: its suits come out. Click one to call it. With one place only, you see them at once.",
-            "- Right-click a suit to take it off the wheel. The suit stays where it is. To put it back, open **Off the wheel** and click it.",
-            "- **Send back**: the suit you wear comes off and flies back. With a suit on the glasses are off: ask in the chat, *{assistant}, go home*, or from the tablet. If you have more than one carousel or Hall you choose which.",
-            "- **Leave standing**: you step out and leave it there.",
-            "- Orders, remote piloting and House Party: see {entry:protocols/orders|Orders to the Suits}.",
+            "# The places",
+            "Every carousel has its own line: the name you gave it, or **Carousel 1**. Cases close to each other make one **Hall of Armor**. Then there are platforms, deposit and **Elsewhere**.",
+            "**Take off the list** hides a suit, which stays where it is. You find it again under **Off the list**, where you can put it back.",
+            "# Sending it back",
+            "With a suit on the glasses are off: write *{assistant}, go home* in the chat, or use the tablet. The suit comes off and flies back. If you have more than one carousel or Hall you choose which.",
             "# Stepping out",
             "{key:key.starkarmory.leave_suit} gets you out and leaves the suit standing; right-click it to step back in. If the suit has sentry mode, it guards the area: see {entry:protocols/sentry|Sentry Mode}."
           ]
@@ -821,7 +867,7 @@
           "icon": "starkarmory:hall_of_armor",
           "content": [
             "Every registered suit has a state: in its case, worn, in flight, standing alone, stowed (nanotech), loose or destroyed.",
-            "- You see it on the suit wheel and in the **My suits** tab of the {assistant} terminal.",
+            "- You see it in the glasses and in the **My suits** tab of the {assistant} terminal.",
             "- **Loose** means it is in an inventory or a chest. The deposit in the {item:starkarmory:armory_tablet} shows where the pieces put in a chest or taken by others are, and **Recall** brings them back.",
             "- **Destroyed** means it was reduced to scrap: repair the pieces at the station and wear it again."
           ]
@@ -873,13 +919,18 @@
           "icon": "starkarmory:scan_glasses",
           "content": [
             "The {item:starkarmory:scan_glasses} are built at the {item:starkarmory:prototype_bench} and worn in the **glasses** slot (right click with them in hand). When you wear a suit they go out and do not light again until you take it off. With nanotech, taking off the helmet is enough.",
+            "The first time you turn them on **{assistant}** explains in the chat how they work. To hear it again write *{assistant}, explain the glasses*.",
             "{key:key.starkarmory.glasses} switches them on and off. With a nanotech suit whose wheel is on the same key: **tap** for the glasses, **hold** for the wheel.",
             "---",
             "Lit, they show the reactor, your suits and the chosen one as a hologram in colour, with state, distance, position, charge and how whole its pieces are. They also describe what you look at.",
-            "- **CTRL + wheel**: scroll the list. Half a name above or below means it goes on. In flight it cancels the countdown of the boost; during a boost the list stands still.",
-            "- {key:key.starkarmory.glasses_orders}: the actions for the chosen suit take the place of the list. Scroll with **CTRL + wheel** and confirm with the same key. **Stay there** stops it where it is, without fighting.",
-            "- {key:key.pickItem} tapped: calls the chosen suit.",
-            "- {key:key.pickItem} held: the suit wheel sorted by place, with remote piloting and House Party.",
+            "# The menu",
+            "- **CTRL + mouse wheel**: scroll. Half a name above or below means it goes on. In flight it cancels the countdown of the boost; during a boost the list stands still.",
+            "- {key:key.starkarmory.glasses_orders}: opens the marked line, or confirms it.",
+            "One list opens inside the other: the **places** where the suits are, the **suits** of that place, the **actions** for the one chosen. The last line goes back.",
+            "- **Stay there** stops it where it is, without fighting.",
+            "- **Pilot remotely** appears for the suits that allow it.",
+            "- **House Party** is the last of the places, if you have Legion suits: open it and choose **Start House Party**.",
+            "- {key:key.pickItem}: with a suit chosen, calls it at once.",
             "- **Back to carousel or Hall**: if you have more than one, a list appears with name, distance and free places. From then on the suit belongs to the place you chose.",
             "---",
             "When they are off the middle button is the usual one. The list can move to the left from the options of the mod."
@@ -934,10 +985,11 @@
           "title": "Orders to the Suits",
           "icon": "minecraft:lead",
           "content": [
-            "With the glasses on hold {key:key.pickItem}: if you have sentry-capable suits out on their own, the wheel also shows the orders.",
-            "- **Follow me**: they follow you in flight and fight at your side.",
-            "- **Guard this area**: they stand guard around you.",
-            "- **All back**: they fly back. If you have more than one carousel or Hall you choose which, or **Each to its own place**."
+            "From the {entry:protocols/glasses|glasses} choose the place, the suit and then the order. From the tablet or in the chat (*{assistant}, follow me*) you can give them to all at once.",
+            "- **Follow me**: it follows you in flight and fights at your side.",
+            "- **Stay and defend**: it stands guard around you.",
+            "- **Stay there**: it stops where it is and does not fight.",
+            "- **Back to carousel or Hall**: it flies back. If you have more than one carousel or Hall you choose which."
           ]
         },
         {
@@ -960,7 +1012,7 @@
           "icon": "minecraft:ender_eye",
           "content": [
             "The {suit:mark_42} and the {suit:mark_47} can be piloted from afar: you look through their eyes and steer them while your body stays where it is.",
-            "- Leave it standing somewhere, then, with the glasses on, hold {key:key.pickItem} and pick **Pilot remotely**.",
+            "- Leave it standing somewhere, then, with the glasses on, choose it in the menu (usually under **Elsewhere**) and pick **Pilot remotely**.",
             "- Move with the movement keys, {key:key.jump} and {key:key.sneak} to climb and descend, attack to fire.",
             "- {key:key.starkarmory.leave_suit} brings you back to your body; the suit stays on guard.",
             "---",
@@ -989,7 +1041,8 @@
             "- the suits must be in their cases or already out on their own.",
             "---",
             "# How to start it",
-            "- with the glasses on hold {key:key.pickItem}, leave the cursor in the middle of the wheel and wait for the bar to fill, about 3 seconds;",
+            "- with the glasses on choose **House Party**, the last line of the first menu, and then **Start House Party**;",
+            "- with a suit on write *{assistant}, house party* in the chat;",
             "- or press **House Party** in the {assistant} terminal.",
             "At most 16 take off at once."
           ]
@@ -1230,7 +1283,6 @@
     "space_armor": "Built for space: full thrust in the End, endless oxygen, and if you fall into the void it brings you back to the ground. It can also switch off gravity for the enemies around it.",
     "stealth_armor": "Black and silent: its stealth field makes it almost invisible, day and night, even in a fight.",
     "thorbuster": "Built to stand up to thunder: lightning does nothing to it, and it calls lightning down wherever it looks.",
-    "superior_iron_man": "White, modular and nearly indestructible: its plating repairs itself and its aura heals anyone standing near.",
-    "ironheart": "Built in a garage from titanium and copper. When it gets damaged you patch it on the spot, with the iron or copper ingots in your pocket."
+    "superior_iron_man": "White, modular and nearly indestructible: its plating repairs itself and its aura heals anyone standing near."
   }
 }

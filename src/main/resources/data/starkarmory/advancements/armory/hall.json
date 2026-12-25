@@ -1,0 +1,23 @@
+{
+  "parent": "starkarmory:armory/glasses",
+  "display": {
+    "icon": {
+      "item": "starkarmory:hall_of_armor"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.hall"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.hall.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "hall"
+      }
+    }
+  }
+}

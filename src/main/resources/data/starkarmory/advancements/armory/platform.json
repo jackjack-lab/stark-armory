@@ -1,0 +1,22 @@
+{
+  "parent": "starkarmory:armory/call",
+  "display": {
+    "icon": {
+      "item": "starkarmory:dressing_platform"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.platform"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.platform.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "platform"
+      }
+    }
+  }
+}

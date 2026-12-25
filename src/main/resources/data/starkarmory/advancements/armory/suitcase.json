@@ -1,0 +1,28 @@
+{
+  "parent": "starkarmory:armory/stark_workbench",
+  "display": {
+    "icon": {
+      "item": "starkarmory:suitcase"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.suitcase"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.suitcase.desc"
+    }
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "starkarmory:suitcase"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

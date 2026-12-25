@@ -1,0 +1,23 @@
+{
+  "parent": "starkarmory:armory/hall",
+  "display": {
+    "icon": {
+      "item": "starkarmory:armory_tablet"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.call"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.call.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "call"
+      }
+    }
+  }
+}

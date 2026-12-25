@@ -1,0 +1,28 @@
+{
+  "parent": "starkarmory:armory/crude_workbench",
+  "display": {
+    "icon": {
+      "item": "starkarmory:palladium_ingot"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.palladium"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.palladium.desc"
+    }
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "starkarmory:palladium_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

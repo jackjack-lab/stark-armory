@@ -1,0 +1,23 @@
+{
+  "parent": "starkarmory:armory/prototype_bench",
+  "display": {
+    "icon": {
+      "item": "starkarmory:scan_glasses"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.glasses"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.glasses.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "glasses"
+      }
+    }
+  }
+}

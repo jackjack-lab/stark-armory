@@ -1,0 +1,22 @@
+{
+  "parent": "starkarmory:armory/nanotech",
+  "display": {
+    "icon": {
+      "item": "starkarmory:jarvis_core"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.core"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.core.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "core"
+      }
+    }
+  }
+}

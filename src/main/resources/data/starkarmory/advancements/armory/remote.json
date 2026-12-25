@@ -1,0 +1,22 @@
+{
+  "parent": "starkarmory:armory/call",
+  "display": {
+    "icon": {
+      "item": "starkarmory:hud_chip"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.remote"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.remote.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "remote"
+      }
+    }
+  }
+}

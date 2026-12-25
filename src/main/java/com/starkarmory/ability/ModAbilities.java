@@ -213,9 +213,6 @@ public final class ModAbilities {
         "repulsor_nova", () -> new AreaPulseAbility(AreaPulseAbility.Kind.REPULSOR_NOVA, 9000, 240)
     );
     public static final RegistryObject<Ability> ZERO_G = ABILITIES.register("zero_g", () -> new AreaPulseAbility(AreaPulseAbility.Kind.ZERO_G, 4000, 400));
-    public static final RegistryObject<Ability> FIELD_REPAIR = ABILITIES.register(
-        "field_repair", () -> new WorkshopAbility(WorkshopAbility.Kind.FIELD_REPAIR, 1000, 200)
-    );
 
     public static final RegistryObject<Ability> CLAW_DASH = ABILITIES.register(
         "claw_dash", () -> new DashStrikeAbility(DashStrikeAbility.Kind.CLAWS, 2500, 160)

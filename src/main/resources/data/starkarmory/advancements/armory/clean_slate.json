@@ -1,0 +1,23 @@
+{
+  "parent": "starkarmory:armory/house_party",
+  "display": {
+    "icon": {
+      "item": "starkarmory:pulse_grenade"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.clean_slate"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.clean_slate.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "clean_slate"
+      }
+    }
+  }
+}

@@ -1,5 +1,6 @@
 package com.starkarmory.research;
 
+import com.starkarmory.suit.ModSuits;
 import com.starkarmory.StarkArmory;
 import java.util.Collections;
 import java.util.HashMap;
@@ -71,7 +72,7 @@ public final class ResearchData extends SavedData {
             for (Tag entry : players.getList(key, 8)) {
                 ResourceLocation id = ResourceLocation.tryParse(entry.getAsString());
                 if (id != null) {
-                    projects.add(id);
+                    projects.add(id.getNamespace().equals(StarkArmory.MOD_ID) ? StarkArmory.id(ModSuits.current(id.getPath())) : id);
                 }
             }
 

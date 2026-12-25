@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "starkarmory:item/ironheart_chestplate"
-  }
-}

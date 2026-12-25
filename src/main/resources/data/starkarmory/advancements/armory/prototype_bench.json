@@ -1,0 +1,28 @@
+{
+  "parent": "starkarmory:armory/flight",
+  "display": {
+    "icon": {
+      "item": "starkarmory:prototype_bench"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.prototype_bench"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.prototype_bench.desc"
+    }
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "starkarmory:prototype_bench"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

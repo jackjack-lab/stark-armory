@@ -34,7 +34,7 @@ Le tute non ancora rifatte usano una copia del vecchio modello col proprio id.
 - [x] Gruppo 9: Mk45 - Mk50
 - [x] Gruppo 10: Mk85, War Machine Mk I e II, Iron Patriot, Iron Monger
 - [x] Gruppo 11: Extremis, Bleeding Edge, Model Prime, Space Armor, Stealth Armor
-- [x] Gruppo 12: Thorbuster, Superior Iron Man, Ironheart
+- [x] Gruppo 12: Thorbuster, Superior Iron Man
 
 ### Seconda versione: fedele agli originali (22/12/2026)
 La prima versione usava motivi inventati ed e' nel tag git `modelli-prima-versione`. I soprannomi sono rimasti quelli della specifica.

@@ -43,9 +43,10 @@ public final class StarkPlayerData {
     /** Empty as long as the player has not chosen a name. */
     private String assistant = "";
     private int feats;
+    private boolean glassesTaught;
     @Nullable
     private UUID lastSuit;
-    /** Suits the player took off the wheel. */
+    /** Suits the player took off the list of the glasses. */
     private final Set<UUID> hiddenSuits = new LinkedHashSet<>();
     private final AbilityState abilities = new AbilityState();
     private final MotionTracker motion = new MotionTracker();
@@ -161,6 +162,15 @@ public final class StarkPlayerData {
 
     public void setLastSuit(@Nullable UUID v) {
         this.lastSuit = v;
+    }
+
+    /** The assistant has explained the glasses to this player. */
+    public boolean glassesTaught() {
+        return this.glassesTaught;
+    }
+
+    public void setGlassesTaught(boolean v) {
+        this.glassesTaught = v;
     }
 
     public Set<UUID> hiddenSuits() {
@@ -281,6 +291,7 @@ public final class StarkPlayerData {
         this.hiddenSuits.addAll(other.hiddenSuits);
         this.assistant = other.assistant;
         this.feats = other.feats;
+        this.glassesTaught = other.glassesTaught;
         this.flightGranted = !death && other.flightGranted;
         this.flightSpeedOverridden = !death && other.flightSpeedOverridden;
     }
@@ -297,6 +308,7 @@ public final class StarkPlayerData {
         tag.putBoolean("Implant", this.implant);
         tag.putString("AssistantName", this.assistant);
         tag.putInt("Feats", this.feats);
+        tag.putBoolean("GlassesTaught", this.glassesTaught);
         ListTag hidden = new ListTag();
         this.hiddenSuits.forEach(id -> hidden.add(NbtUtils.createUUID(id)));
         tag.put("HiddenSuits", hidden);
@@ -332,6 +344,7 @@ public final class StarkPlayerData {
         }
 
         this.feats = Feat.load(tag);
+        this.glassesTaught = tag.getBoolean("GlassesTaught");
         this.hiddenSuits.clear();
         tag.getList("HiddenSuits", 11).forEach(id -> this.hiddenSuits.add(NbtUtils.loadUUID(id)));
         this.lastSuit = tag.hasUUID("LastSuit") ? tag.getUUID("LastSuit") : null;

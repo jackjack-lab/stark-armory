@@ -1,0 +1,29 @@
+{
+  "parent": "starkarmory:armory/palladium",
+  "display": {
+    "icon": {
+      "item": "starkarmory:arc_reactor_core"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.reactor"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.reactor.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "starkarmory:arc_reactor_core"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

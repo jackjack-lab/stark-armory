@@ -1,0 +1,28 @@
+{
+  "parent": "starkarmory:armory/titanium",
+  "display": {
+    "icon": {
+      "item": "starkarmory:crude_workbench"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.crude_workbench"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.crude_workbench.desc"
+    }
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "starkarmory:crude_workbench"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

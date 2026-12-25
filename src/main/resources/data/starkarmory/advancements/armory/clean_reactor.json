@@ -1,0 +1,23 @@
+{
+  "parent": "starkarmory:armory/chest_reactor",
+  "display": {
+    "icon": {
+      "item": "starkarmory:new_element_reactor"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.clean_reactor"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.clean_reactor.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "clean_reactor"
+      }
+    }
+  }
+}

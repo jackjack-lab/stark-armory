@@ -1,0 +1,23 @@
+{
+  "parent": "starkarmory:armory/reactor",
+  "display": {
+    "icon": {
+      "item": "starkarmory:mark_1_chestplate"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.first_suit"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.first_suit.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "suit"
+      }
+    }
+  }
+}

@@ -19,7 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Where a suit is, as the wheel sorts them: every carousel on its own, cases that stand close together as one hall.
+ * Where a suit is, as the glasses sort them: every carousel on its own, cases that stand close together as one hall.
  *
  * @param number counts the places of the same kind from the oldest; 0 where there is only one
  * @param given the name a player gave to it, or empty
@@ -119,7 +119,7 @@ public record SuitPlace(Kind kind, int number, String given) {
         return a.dimension().equals(b.dimension()) && Math.max(Math.abs(way.getX()), Math.max(Math.abs(way.getY()), Math.abs(way.getZ()))) <= CLOSE;
     }
 
-    /** Takes a suit off the wheel of its owner, or puts it back; nothing happens to the suit. */
+    /** Takes a suit off the list of its owner, or puts it back; nothing happens to the suit. */
     public static boolean hide(ServerPlayer player, UUID suit, boolean hidden) {
         ArmorySavedData data = ArmorySavedData.get(player.server);
         ArmoryRecord record = data.get(suit);

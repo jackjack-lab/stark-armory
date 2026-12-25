@@ -30,7 +30,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
-/** How the wheel sorts the suits, and which ones the player took off it. */
+/** How the glasses sort the suits, and which ones the player took off it. */
 @GameTestHolder("starkarmory")
 @PrefixGameTestTemplate(false)
 public final class SuitPlaceTests {
@@ -153,13 +153,13 @@ public final class SuitPlaceTests {
     }
 
     @GameTest(template = "empty")
-    public static void suitsTakenOffTheWheelStayOff(GameTestHelper helper) {
+    public static void suitsTakenOffTheListStayOff(GameTestHelper helper) {
         ServerPlayer player = TestSuits.rider(helper);
         ServerLevel level = helper.getLevel();
         UUID mine = register(level, player.getUUID(), TestSuits.items(TestSuits.suit("mark_7")), "mark_7").id();
         UUID other = register(level, UUID.randomUUID(), TestSuits.items(TestSuits.suit("mark_7")), "mark_7").id();
         StarkPlayerData data = StarkPlayerData.get(player).orElseThrow();
-        check(SuitPlace.hide(player, mine, true) && data.hiddenSuits().contains(mine), "still on the wheel");
+        check(SuitPlace.hide(player, mine, true) && data.hiddenSuits().contains(mine), "still on the list");
         check(!SuitPlace.hide(player, other, true) && !data.hiddenSuits().contains(other), "a suit of somebody else");
         StarkPlayerData loaded = new StarkPlayerData();
         loaded.load(data.save());

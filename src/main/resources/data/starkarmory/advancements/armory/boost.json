@@ -1,0 +1,22 @@
+{
+  "parent": "starkarmory:armory/flight",
+  "display": {
+    "icon": {
+      "item": "starkarmory:thruster"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.boost"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.boost.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "boost"
+      }
+    }
+  }
+}

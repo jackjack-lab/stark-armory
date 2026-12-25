@@ -1,0 +1,28 @@
+{
+  "parent": "starkarmory:armory/stark_workbench",
+  "display": {
+    "icon": {
+      "item": "starkarmory:repair_station"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.repair_station"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.repair_station.desc"
+    }
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "starkarmory:repair_station"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "item": "starkarmory:stark_manual"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.root"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.root.desc"
+    },
+    "background": "starkarmory:textures/block/arc_reactor_panel.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "starkarmory:stark_manual"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

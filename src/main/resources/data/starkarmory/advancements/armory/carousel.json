@@ -1,0 +1,23 @@
+{
+  "parent": "starkarmory:armory/platform",
+  "display": {
+    "icon": {
+      "item": "starkarmory:carousel_module"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.carousel"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.carousel.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "carousel"
+      }
+    }
+  }
+}

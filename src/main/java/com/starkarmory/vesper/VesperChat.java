@@ -1,5 +1,6 @@
 package com.starkarmory.vesper;
 
+import com.starkarmory.progress.GlassesLesson;
 import net.minecraft.core.GlobalPos;
 import com.starkarmory.armory.SuitPlace;
 import com.starkarmory.armory.HomePlaces;
@@ -62,6 +63,8 @@ public final class VesperChat {
     private static final Pattern NO = words("no", "annulla\\w*", "cancel", "rifiut\\w*", "decline", "refuse");
     private static final Pattern ACCEPT = words("accett\\w*", "accept", "si", "yes", "indossa\\w*", "wear");
     private static final Pattern HELP = words("aiuto", "help", "comandi", "commands", "cosa sai fare");
+    private static final Pattern GLASSES = words("occhiali", "glasses");
+    private static final Pattern EXPLAIN = words("spieg\\w*", "insegn\\w*", "come", "explain\\w*", "teach\\w*", "how");
     private static final Pattern DEPOSIT = words("deposit\\w*", "storage");
     private static final Pattern TAKE = words("prend\\w*", "dammi", "ridammi", "take", "give", "get");
     private static final Pattern CASE = words("tec\\w+", "case", "casa", "home");
@@ -219,7 +222,9 @@ public final class VesperChat {
             }
         }
 
-        if (has(HOUSE_PARTY, text)) {
+        if (has(GLASSES, text) && has(EXPLAIN, text)) {
+            GlassesLesson.start(player);
+        } else if (has(HOUSE_PARTY, text)) {
             HouseParty.start(player);
         } else if (has(CLEAN_SLATE, text)) {
             confirm(player, Component.translatable("vesper.starkarmory.chat.clean_slate"), () -> CleanSlate.start(player));

@@ -1,0 +1,23 @@
+{
+  "parent": "starkarmory:armory/house_party",
+  "display": {
+    "icon": {
+      "item": "starkarmory:mark_50_chestplate"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.every_suit"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.every_suit.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "every_suit"
+      }
+    }
+  }
+}

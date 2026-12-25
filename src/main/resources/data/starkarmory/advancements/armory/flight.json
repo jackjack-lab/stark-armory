@@ -1,0 +1,23 @@
+{
+  "parent": "starkarmory:armory/stark_workbench",
+  "display": {
+    "icon": {
+      "item": "starkarmory:mark_2_boots"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.flight"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.flight.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "flight"
+      }
+    }
+  }
+}

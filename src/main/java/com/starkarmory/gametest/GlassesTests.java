@@ -1,5 +1,6 @@
 package com.starkarmory.gametest;
 
+import com.starkarmory.armory.SuitPlace;
 import com.starkarmory.block.entity.SuitRack;
 import top.theillusivec4.curios.api.SlotContext;
 import com.starkarmory.recall.SuitPiece;
@@ -8,7 +9,7 @@ import com.starkarmory.item.ScanGlassesItem;
 import com.starkarmory.protocol.Deploy;
 import com.starkarmory.entity.SuitShellEntity;
 import com.starkarmory.entity.ShellMode;
-import com.starkarmory.gadget.GlassesMenu;
+import com.starkarmory.gadget.SuitMenu;
 import com.starkarmory.suit.SuitIntegrity;
 import static com.starkarmory.gametest.TestSuits.check;
 
@@ -113,16 +114,6 @@ public final class GlassesTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
-    public static void theChoiceGoesRound(GameTestHelper helper) {
-        List<UUID> suits = List.of(new UUID(0, 1), new UUID(0, 2), new UUID(0, 3));
-        check(SuitChoice.next(suits, null, 0).equals(suits.get(0)) && SuitChoice.next(suits, new UUID(9, 9), 0).equals(suits.get(0)), "no first choice");
-        check(SuitChoice.next(suits, suits.get(1), 0).equals(suits.get(1)), "the choice does not stay");
-        check(SuitChoice.next(suits, suits.get(2), 1).equals(suits.get(0)) && SuitChoice.next(suits, suits.get(0), -1).equals(suits.get(2)), "does not go round");
-        check(SuitChoice.next(List.of(), suits.get(0), 1) == null, "chose nothing");
-        helper.succeed();
-    }
-
     /** Three whole names: at the ends of the list there is nothing more on one side. */
     @GameTest(template = "empty")
     public static void theListShowsThatItGoesOn(GameTestHelper helper) {
@@ -135,19 +126,97 @@ public final class GlassesTests {
         helper.succeed();
     }
 
+    private static final UUID ONE = new UUID(0, 1);
+    private static final UUID TWO = new UUID(0, 2);
+    private static final UUID THREE = new UUID(0, 3);
+    private static final SuitPlace GARAGE = new SuitPlace(SuitPlace.Kind.CAROUSEL, 1, "Garage");
+    private static final SuitPlace HALL = new SuitPlace(SuitPlace.Kind.HALL, 1);
+
+    private static SuitMenu menu(SuitMenu.Group... groups) {
+        SuitMenu menu = new SuitMenu(TWO::equals);
+        menu.refresh(List.of(groups));
+        return menu;
+    }
+
+    /** Where, which one, what: each list opens the next, and ends with the way back. */
     @GameTest(template = "empty")
-    public static void theOrdersTakeThePlaceOfTheList(GameTestHelper helper) {
-        GlassesMenu menu = new GlassesMenu();
-        check(!menu.open() && !menu.scroll(1), "open on its own");
-        check(menu.confirm() == null && menu.open() && menu.at() == 0, "does not open on the first order");
-        check(menu.scroll(1) && GlassesMenu.ORDERS.get(menu.at()) == Order.STAY, "does not scroll");
-        check(menu.confirm() == Order.STAY && !menu.open(), "wrong order, or still open");
+    public static void placesThenSuitsThenActions(GameTestHelper helper) {
+        SuitMenu menu = menu(SuitMenu.Group.of(GARAGE, List.of(ONE, TWO)), SuitMenu.Group.of(HALL, List.of(THREE)));
+        check(menu.level() == SuitMenu.Level.PLACES && menu.size() == 2 && menu.suit() == null, "does not start from the places");
+        menu.scroll(1);
+        check(HALL.equals(menu.group().place()), "does not scroll the places");
+        menu.scroll(1);
+        check(GARAGE.equals(menu.group().place()), "does not go round");
+        check(menu.confirm() == null && menu.level() == SuitMenu.Level.SUITS && menu.size() == 3 && ONE.equals(menu.suit()), "no suits of the place");
+        menu.scroll(-1);
+        check(menu.suit() == null, "the last line is not the way back");
+        check(menu.confirm() == null && menu.level() == SuitMenu.Level.PLACES && GARAGE.equals(menu.group().place()), "does not go back to the places");
         menu.confirm();
-        check(menu.at() == 0 && menu.scroll(-1) && menu.at() == GlassesMenu.LINES - 1, "remembers the last one, or does not go round");
-        check(menu.confirm() == null && !menu.open(), "the way back gave an order");
+        menu.scroll(1);
+        check(menu.confirm() == null && menu.level() == SuitMenu.Level.ACTIONS && TWO.equals(menu.suit()) && menu.at() == 0, "no actions for the suit");
+        menu.scroll(-1);
+        check(menu.confirm() == null && menu.level() == SuitMenu.Level.SUITS && TWO.equals(menu.suit()), "does not go back to the suits");
+        menu.confirm();
+        check(menu.confirm() == SuitMenu.Action.CALL && menu.level() == SuitMenu.Level.SUITS, "the first action is not the call, or it stays open");
         menu.confirm();
         menu.close();
-        check(!menu.open(), "does not close");
+        check(menu.level() == SuitMenu.Level.PLACES, "does not close");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void everySuitHasTheActionsItCanDo(GameTestHelper helper) {
+        SuitMenu menu = menu(SuitMenu.Group.of(GARAGE, List.of(ONE, TWO)), SuitMenu.Group.hidden(List.of(THREE)));
+        menu.confirm();
+        menu.confirm();
+        check(!menu.actions().contains(SuitMenu.Action.PILOT) && menu.actions().contains(SuitMenu.Action.HIDE) && !menu.actions().contains(SuitMenu.Action.SHOW), "first: " + menu.actions());
+        menu.scroll(-1);
+        menu.confirm();
+        menu.scroll(1);
+        menu.confirm();
+        check(menu.actions().contains(SuitMenu.Action.PILOT), "second: " + menu.actions());
+        menu.close();
+        menu.scroll(1);
+        menu.confirm();
+        menu.confirm();
+        check(menu.actions().contains(SuitMenu.Action.SHOW) && !menu.actions().contains(SuitMenu.Action.HIDE), "taken off: " + menu.actions());
+        check(menu.actions().indexOf(SuitMenu.Action.BACK) == menu.actions().size() - 1, "the way back is not the last");
+        helper.succeed();
+    }
+
+    /** The last of the places is none: it asks once more, and then starts. */
+    @GameTest(template = "empty")
+    public static void theHousePartyIsInTheMenu(GameTestHelper helper) {
+        SuitMenu menu = menu(SuitMenu.Group.of(GARAGE, List.of(ONE)), SuitMenu.Group.party());
+        menu.scroll(-1);
+        check(menu.confirm() == null && menu.level() == SuitMenu.Level.SUITS && menu.size() == 2 && menu.suit() == null, "started at once, or does not open");
+        menu.refresh(List.of(SuitMenu.Group.of(HALL, List.of(TWO)), SuitMenu.Group.of(GARAGE, List.of(ONE)), SuitMenu.Group.party()));
+        menu.scroll(1);
+        check(menu.confirm() == null && menu.level() == SuitMenu.Level.PLACES, "the way back started it");
+        menu.confirm();
+        check(menu.at() == 0 && menu.confirm() == SuitMenu.Action.PARTY && menu.level() == SuitMenu.Level.PLACES, "does not start");
+        helper.succeed();
+    }
+
+    /** Suits come and go while one looks at them. */
+    @GameTest(template = "empty")
+    public static void theMenuFollowsTheSuits(GameTestHelper helper) {
+        SuitMenu menu = menu(SuitMenu.Group.of(GARAGE, List.of(ONE, TWO)), SuitMenu.Group.of(HALL, List.of(THREE)));
+        menu.scroll(1);
+        menu.refresh(List.of(SuitMenu.Group.of(HALL, List.of(THREE))));
+        check(menu.at() == 0 && HALL.equals(menu.group().place()), "the mark moved to another place");
+        SuitPlace named = new SuitPlace(SuitPlace.Kind.HALL, 1, "Museo");
+        menu.confirm();
+        menu.refresh(List.of(SuitMenu.Group.of(GARAGE, List.of(ONE)), SuitMenu.Group.of(named, List.of(TWO, THREE))));
+        check(menu.level() == SuitMenu.Level.SUITS && THREE.equals(menu.suit()) && named.equals(menu.group().place()), "lost the suit");
+        menu.confirm();
+        menu.refresh(List.of(SuitMenu.Group.of(GARAGE, List.of(ONE, THREE)), SuitMenu.Group.of(named, List.of(TWO))));
+        check(menu.level() == SuitMenu.Level.SUITS && TWO.equals(menu.suit()), "actions for a suit that left: " + menu.level());
+        menu.refresh(List.of(SuitMenu.Group.of(GARAGE, List.of(ONE, TWO, THREE))));
+        check(menu.level() == SuitMenu.Level.PLACES && GARAGE.equals(menu.group().place()), "in a place without suits");
+        menu.refresh(List.of());
+        check(menu.group() == null && menu.confirm() == null && menu.level() == SuitMenu.Level.PLACES, "opened nothing");
+        menu.scroll(1);
         helper.succeed();
     }
 

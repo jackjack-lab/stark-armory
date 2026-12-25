@@ -83,14 +83,6 @@ public final class SuitResearch {
             return list;
         }
 
-        if (alternative(suit)) {
-            list.add(MaterialCost.of(ModTags.Items.INGOTS_TITANIUM, 12));
-            list.add(MaterialCost.of(net.minecraft.world.item.Items.COPPER_BLOCK, 4));
-            list.add(MaterialCost.of(Items.DUSTS_REDSTONE, 16));
-            list.add(MaterialCost.of(ModItems.HUD_CHIP.get(), 1));
-            return list;
-        }
-
         boolean iconic = suit.tier() != SuitTier.B;
         list.add(MaterialCost.of(ModItems.GOLD_TITANIUM_ALLOY.get(), iconic ? 12 : 8));
         list.add(MaterialCost.of(ModItems.HUD_CHIP.get(), iconic ? 2 : 1));
@@ -178,19 +170,15 @@ public final class SuitResearch {
         } else if (suit.family() == ModelFamily.CAVE) {
             return MaterialCost.of(Items.INGOTS_IRON, count + 2);
         } else {
-            return suit.family() != ModelFamily.PROTOTYPE && !alternative(suit)
+            return suit.family() != ModelFamily.PROTOTYPE
                 ? MaterialCost.of(ModItems.ALLOY_PLATE.get(), count)
                 : MaterialCost.of(ModTags.Items.INGOTS_TITANIUM, count);
         }
     }
 
     private static MaterialCost reactor(SuitDefinition suit) {
-        return suit.family() != ModelFamily.CAVE && !suit.palladiumReactor() && !alternative(suit)
+        return suit.family() != ModelFamily.CAVE && !suit.palladiumReactor()
             ? MaterialCost.of(ModItems.NEW_ELEMENT.get(), 1)
             : MaterialCost.of(ModItems.ARC_REACTOR_CORE.get(), 1);
-    }
-
-    private static boolean alternative(SuitDefinition suit) {
-        return suit.id().equals("ironheart");
     }
 }

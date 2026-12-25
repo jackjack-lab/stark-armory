@@ -1,0 +1,28 @@
+{
+  "parent": "starkarmory:armory/root",
+  "display": {
+    "icon": {
+      "item": "starkarmory:titanium_ingot"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.titanium"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.titanium.desc"
+    }
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "starkarmory:titanium_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

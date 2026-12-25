@@ -1,5 +1,6 @@
 package com.starkarmory.protocol;
 
+import com.starkarmory.progress.Milestone;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.ArmoryState;
@@ -41,6 +42,7 @@ public final class CleanSlate {
             RecallFx.say(player, "message.starkarmory.clean_slate_none");
         } else {
             RecallFx.say(player, "message.starkarmory.clean_slate", count);
+            Milestone.CLEAN_SLATE.reached(player);
         }
     }
 }

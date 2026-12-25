@@ -106,7 +106,7 @@ public final class AbilityTests {
         helper.setBlock(feet, Blocks.WATER);
         helper.setBlock(feet.above(), Blocks.WATER);
         java.util.Set<String> open = java.util.Set.of(
-            "mark_1", "mark_2", "mark_3", "mark_4", "mark_5", "war_machine_mk1", "iron_monger", "ironheart"
+            "mark_1", "mark_2", "mark_3", "mark_4", "mark_5", "war_machine_mk1", "iron_monger"
         );
         breathe(player, false, "no suit");
         for (SuitDefinition suit : com.starkarmory.suit.ModSuits.all()) {

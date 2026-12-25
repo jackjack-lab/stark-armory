@@ -1,18 +1,35 @@
 # Versioni
 
-## 1.7 (24/12/2026)
+## 1.7 (25/12/2026)
 
 **Tornare a posto**
-- Quando rimandi indietro un'armatura e hai più giostre o Hall, scegli in quale: compare l'elenco con nome, distanza e posti liberi. Vale per occhiali, ruota, tablet, tavolo olografico e chat.
+- Quando rimandi indietro un'armatura e hai più giostre o Hall, scegli in quale: compare l'elenco con nome, distanza e posti liberi. Si sceglie con la rotella e Invio o con un clic. Vale per occhiali, tablet, tavolo olografico e chat.
 - Con più armature insieme c'è anche "Ognuna al suo posto".
 - Un'armatura già in una teca si può spostare in un'altra giostra o Hall allo stesso modo.
 - In chat si può dire dove: "la mark 42 torna alla giostra 2", oppure il nome della giostra.
 
+**Menu degli occhiali**
+- Il menu ora ha tre elenchi, uno dentro l'altro: i luoghi dove sono le armature, le armature di quel luogo, le azioni per quella scelta. CTRL + rotella scorre, CTRL + Invio apre o conferma, l'ultima voce torna indietro.
+- La ruota delle armature non c'è più: il menu degli occhiali prende il suo posto.
+- House Party: ultima voce del primo elenco, per chi ha armature della Legione.
+- "Pilota a distanza" e "Togli dall'elenco" sono tra le azioni dell'armatura. Le armature tolte si ritrovano in "Tolte dall'elenco".
+- Con un'armatura scelta, un clic con il tasto centrale del mouse la chiama subito.
+- L'ologramma dice in quale giostra o Hall si trova l'armatura.
+- Con un'armatura addosso gli occhiali si spengono e non si riaccendono finché non la togli. Con una nanotech basta togliere il casco.
+
+**Progressi**
+- La mod ha i suoi progressi, collegati in fila: materiali, reattore, prima armatura, volo, occhiali, prima Hall, chiamata, piattaforma, carosello, nuovo elemento, nanotech, House Party, fino a tutte le armature. Dai passi principali partono rami per reattore nel petto, mech, boost, Consorzio Acheron, pilotaggio a distanza e altro.
+- Nei mondi già iniziati quello che hai già fatto viene riconosciuto da solo.
+
+**Assistente e manuale**
+- La prima volta che accendi gli occhiali l'assistente ti spiega in chat come si usano. Per risentirlo: "jarvis, spiegami gli occhiali".
+- Manuale: nuova pagina "I progressi", pagine degli occhiali, della chiamata e degli ordini riscritte.
+
+**Armature**
+- Tolta Ironheart, con la sua abilità "Riparazione di fortuna". Nei mondi dove c'era diventa una Mark 2.
+
 **Chiamare le armature**
 - Il tasto B non chiama più le armature: si fa dagli occhiali. B resta per far uscire e rientrare la nanotech, e con Shift per togliere il reattore e per il Clean Slate.
-- Tasto centrale tenuto con gli occhiali accesi: si apre la ruota delle armature divisa per luogo, con pilotaggio remoto e House Party.
-- L'ologramma degli occhiali dice in quale giostra o Hall si trova l'armatura.
-- Con un'armatura addosso gli occhiali si spengono e non si riaccendono finché non la togli. Con una nanotech basta togliere il casco.
 - Corretto: senza impianti sottocutanei le armature che volano a pezzi, come la Mark 42, arrivavano intere quando le chiamavi da occhiali, tablet o chat. Ora arrivano a pezzi e ti si montano addosso.
 
 ## 1.6 (24/12/2026)

@@ -31,6 +31,7 @@
           "title": "Il percorso in breve",
           "icon": "starkarmory:titanium_ingot",
           "content": [
+            "I {entry:start/progress|progressi} del gioco seguono questa stessa strada, un passo dopo l'altro.",
             "# 1. Materiali",
             "- Scava il **titanio** e fondilo: è la base di quasi tutto. Vedi {entry:materials/titanium|Titanio}.",
             "- Più in basso, nell'ardesia profonda, cerca il **palladio**: serve per il primo reattore. Vedi {entry:materials/palladium|Palladio}.",
@@ -47,6 +48,54 @@
             "- Con il progetto della {suit:mark_42} fabbrichi gli **impianti sottocutanei**: registri le armature e, chiamate dagli {entry:protocols/glasses|occhiali}, ti arrivano addosso ovunque. Vedi {entry:deploy/implant|Impianti sottocutanei}.",
             "# 6. La Legione e i protocolli",
             "- Ricerca le armature della Legione, mettile in teca e collega un {item:starkarmory:jarvis_core}: potrai schierarle tutte insieme. Vedi {entry:protocols/house_party|House Party}."
+          ]
+        },
+        {
+          "id": "progress",
+          "title": "I progressi",
+          "icon": "starkarmory:arc_reactor_core",
+          "content": [
+            "La mod ha i suoi **progressi**: li vedi nella schermata dei progressi del gioco ({key:key.advancements}), nella scheda **Stark Armory**. Sono in fila, dal primo metallo a tutte le armature: se non sai cosa fare, guarda il prossimo.",
+            "# La strada principale",
+            "- **Metallo da eroi**: Fondi il titanio.",
+            "- **Con quello che c'è**: Costruisci il Banco di fortuna.",
+            "- **Raro e un po' tossico**: Trova il palladio nell'ardesia profonda e fondilo.",
+            "- **Un cuore di luce**: Costruisci il nucleo del reattore Arc.",
+            "- **La prima armatura**: Indossa un'armatura completa: casco, corazza, gambali e stivali.",
+            "- **Un vero laboratorio**: Costruisci il Banco Stark.",
+            "- **Piedi per aria**: Vola con un'armatura.",
+            "- **Piccole invenzioni**: Costruisci il banco dei prototipi.",
+            "- **Mettiti gli occhiali**: Indossa e accendi gli occhiali: l'assistente ti spiega come si usano.",
+            "- **La prima Hall**: Metti un'armatura registrata in una teca.",
+            "- **A me!**: Chiama un'armatura da lontano.",
+            "- **Bracci al lavoro**: Fatti vestire dalla piattaforma.",
+            "- **Gira la giostra**: Costruisci un carosello per le armature.",
+            "- **Fuori dalla tavola**: Crea il nuovo elemento.",
+            "- **Sotto pelle**: Installa gli impianti sottocutanei.",
+            "- **Tutto in un reattore**: Porta nel petto un reattore nanotech.",
+            "- **Qualcuno in ascolto**: Collega il nucleo dell'assistente a una teca.",
+            "- **Tutti in volo**: Avvia House Party dagli occhiali, dalla chat o dal nucleo.",
+            "- **Nessuna esclusa**: Ricerca tutte le armature.",
+            "---",
+            "# Le deviazioni",
+            "Partono dalla strada principale e si fanno quando vuoi.",
+            "- **Corrente in casa**: Costruisci il blocco del reattore Arc.",
+            "- **Batte da solo**: Installa un reattore nel petto.",
+            "- **Aria pulita**: Passa al reattore del nuovo elemento.",
+            "- **Come nuova**: Costruisci la stazione di riparazione.",
+            "- **Bagaglio a mano**: Costruisci l'armatura in valigetta.",
+            "- **Taglia extra**: Sali su un mech.",
+            "- **A tavoletta**: Usa il boost in volo.",
+            "- **Entrata in scena**: Atterra pesantemente da grande altezza.",
+            "- **Una mano in più**: Costruisci il drone aiutante.",
+            "- **Ospiti non invitati**: Conquista un avamposto del Consorzio Acheron.",
+            "- **Spegnere il forno**: Sconfiggi il Fonditore.",
+            "- **Contro lo stormo**: Sconfiggi lo Stormo.",
+            "- **Conti chiusi**: Sconfiggi il Revisore.",
+            "- **Restando a casa**: Pilota un'armatura a distanza.",
+            "- **Tra amici**: Presta un'armatura a un altro giocatore.",
+            "- **Fuochi d'artificio**: Avvia il protocollo Clean Slate.",
+            "Nei mondi già iniziati quello che hai già fatto ti viene riconosciuto da solo."
           ]
         },
         {
@@ -68,7 +117,7 @@
             "---",
             "# Richiamo",
             "- {key:key.starkarmory.recall} toccato: fa uscire l'armatura nanotech dal reattore che hai nel petto, o la fa rientrare.",
-            "- {key:key.pickItem} con gli occhiali accesi: toccato chiama l'armatura scelta, tenuto apre la ruota delle armature, con ordini, pilotaggio remoto e protocolli.",
+            "- {key:key.pickItem} con gli occhiali accesi: chiama l'armatura scelta nel menu. Il menu si usa con **CTRL + rotella** e {key:key.starkarmory.glasses_orders}: vedi {entry:protocols/glasses|Gli occhiali}.",
             "- {key:key.sneak} + {key:key.starkarmory.recall}: toglie il reattore nanotech. Tenuti per 3 secondi: protocollo Clean Slate.",
             "- {key:key.starkarmory.leave_suit}: esci e lascia l'armatura in piedi. Serve anche per scendere dal mech, richiudere la valigetta e finire il pilotaggio remoto.",
             "# Volo",
@@ -263,12 +312,11 @@
             "Ogni generazione di armature chiede materiali diversi:",
             "- **Mk1**: ferro e redstone; pezzi in ferro.",
             "- **Mk2**, il prototipo: titanio, redstone e ferro; pezzi in titanio.",
-            "- **Ironheart**: titanio, blocchi di rame e un chip HUD; pezzi in titanio.",
             "- **Tutte le altre**: lega oro-titanio, chip HUD e blocchi di redstone, più diamanti per le più famose; pezzi in piastre in lega.",
             "- In più i **mech** chiedono blocchi di ferro, la **Legione** e le componibili un nucleo IA, le **nanotech** i naniti, le ultime della serie netherite e una stella del Nether.",
             "---",
             "I pezzi usano sempre gli stessi componenti: chip HUD nel casco, reattore e nodi repulsore nella corazza, servomotori nei gambali, propulsori negli stivali di chi vola.",
-            "Il reattore della corazza è il {item:starkarmory:arc_reactor_core} dalla Mk1 alla Mk5 e nella Ironheart, il {item:starkarmory:new_element} per tutte le altre.",
+            "Il reattore della corazza è il {item:starkarmory:arc_reactor_core} dalla Mk1 alla Mk5, il {item:starkarmory:new_element} per tutte le altre.",
             "Le schede di ricerca nel capitolo **Armature** mostrano costi e tempi esatti."
           ]
         },
@@ -286,7 +334,6 @@
             "- {suit:mark_3} → nuovo elemento",
             "---",
             "# Rami laterali",
-            "- {suit:mark_1} → {suit:ironheart}",
             "- {suit:war_machine_mk1} → {suit:iron_patriot} → {suit:war_machine_mk2}",
             "- {suit:mark_7} → {suit:mark_8}, e dalla Mk8 tutta la **Legione** fino alla Mk41; la {suit:mark_38} chiede invece la {suit:mark_24}.",
             "- {suit:mark_42} → {suit:mark_44}, {suit:extremis}, {suit:space_armor}",
@@ -729,22 +776,21 @@
           "title": "Chiamare un'armatura",
           "icon": "starkarmory:mark_42_helmet",
           "content": [
-            "Le armature registrate si chiamano dagli {entry:protocols/glasses|occhiali} accesi:",
-            "- tocca {key:key.pickItem}: arriva l'armatura scelta nell'elenco;",
-            "- tieni premuto {key:key.pickItem}: si apre la **ruota delle armature**, divisa per luogo; vedi sotto;",
-            "- dal tablet, dal tavolo olografico e dalla chat funziona allo stesso modo.",
+            "Le armature registrate si chiamano dagli {entry:protocols/glasses|occhiali} accesi. **CTRL + rotella** scorre, {key:key.starkarmory.glasses_orders} apre:",
+            "- prima il **luogo** dove si trova l'armatura;",
+            "- poi l'**armatura**;",
+            "- poi **cosa farle fare**: la prima voce è **Chiama**.",
+            "Con un'armatura già scelta basta anche un clic con {key:key.pickItem}. Si chiamano anche dal tablet, dal tavolo olografico e dalla chat.",
             "Le armature che volano a pezzi ti si montano addosso anche senza impianti. Le altre, senza impianti, atterrano accanto a te.",
             "---",
             "Un'armatura risponde solo se è in una teca, in piedi da qualche parte o riposta nel reattore nanotech. Se è nel tuo inventario o in una cassa è **sparsa** e non può volare da te. I pezzi lasciati a terra dopo cinque secondi si radunano e tornano da soli: nella teca, nel deposito, o addosso a te se indossi il resto.",
             "Se è molto lontana, compare in volo a qualche decina di blocchi da te e ti raggiunge.",
             "---",
-            "# Dalla ruota delle armature",
-            "- Ogni giostra ha la sua voce: il nome che le hai dato, o **Giostra 1**. Le teche vicine tra loro formano una **Hall of Armor**. Poi ci sono piattaforme, deposito e **Altrove**.",
-            "- Clic su un luogo, o rilascia il tasto lì sopra: escono le sue armature. Clic su una per chiamarla. Se hai un luogo solo, le vedi subito.",
-            "- Tasto destro su un'armatura: la togli dalla ruota. L'armatura resta dov'è. Per rimetterla, apri **Tolte dalla ruota** e cliccala.",
-            "- **Rimanda a posto**: l'armatura che indossi si stacca e torna in volo. Con l'armatura addosso gli occhiali sono spenti: chiedilo in chat, *{assistant}, a casa*, o dal tablet. Se hai più giostre o Hall scegli in quale.",
-            "- **Lascia in piedi**: esci e la lasci lì.",
-            "- Ordini, pilotaggio remoto e House Party: vedi {entry:protocols/orders|Ordini alle armature}.",
+            "# I luoghi",
+            "Ogni giostra ha la sua voce: il nome che le hai dato, o **Giostra 1**. Le teche vicine tra loro formano una **Hall of Armor**. Poi ci sono piattaforme, deposito e **Altrove**.",
+            "**Togli dall'elenco** nasconde un'armatura, che resta dov'è. La ritrovi nella voce **Tolte dall'elenco**, dove puoi rimetterla.",
+            "# Rimandarla a posto",
+            "Con l'armatura addosso gli occhiali sono spenti: scrivi in chat *{assistant}, a casa*, o usa il tablet. L'armatura si stacca e torna in volo. Se hai più giostre o Hall scegli in quale.",
             "# Uscire dall'armatura",
             "{key:key.starkarmory.leave_suit} ti fa uscire e lascia l'armatura in piedi; clic destro per rientrarci. Se l'armatura ha la modalità sentinella, fa la guardia alla zona: vedi {entry:protocols/sentry|Modalità sentinella}."
           ]
@@ -821,7 +867,7 @@
           "icon": "starkarmory:hall_of_armor",
           "content": [
             "Ogni armatura registrata ha uno stato: nella teca, indossata, in volo, in piedi da sola, riposta (nanotech), sparsa o distrutta.",
-            "- Lo vedi nella ruota delle armature e nella scheda **Le mie armature** del terminale {assistant}.",
+            "- Lo vedi negli occhiali e nella scheda **Le mie armature** del terminale {assistant}.",
             "- **Sparsa** vuol dire che è in un inventario o in una cassa. Nel deposito del {item:starkarmory:armory_tablet} vedi dove sono i pezzi messi in una cassa o presi da altri, e li richiami con **Richiama**.",
             "- **Distrutta** vuol dire ridotta a rottami: ripara i pezzi alla stazione e indossala di nuovo."
           ]
@@ -873,13 +919,18 @@
           "icon": "starkarmory:scan_glasses",
           "content": [
             "I {item:starkarmory:scan_glasses} si costruiscono al {item:starkarmory:prototype_bench} e si indossano nello slot **occhiali** (tasto destro con gli occhiali in mano). Quando indossi un'armatura si spengono e non si riaccendono finché non la togli. Con una nanotech basta togliere il casco.",
+            "La prima volta che li accendi **{assistant}** ti spiega in chat come si usano. Per risentirlo scrivi *{assistant}, spiegami gli occhiali*.",
             "{key:key.starkarmory.glasses} li accende e li spegne. Se indossi una nanotech con la ruota sullo stesso tasto: **tocca** per gli occhiali, **tieni premuto** per la ruota.",
             "---",
             "Accesi mostrano il reattore, le tue armature e quella scelta come ologramma a colori, con stato, distanza, posizione, carica e integrità dei pezzi. Descrivono anche quello che guardi.",
-            "- **CTRL + rotella**: scorri l'elenco. Un nome a metà sopra o sotto vuol dire che continua. In volo annulla il conto alla rovescia del boost; a boost attivo l'elenco sta fermo.",
-            "- {key:key.starkarmory.glasses_orders}: al posto dell'elenco compaiono le azioni per l'armatura scelta. Scorri con **CTRL + rotella** e conferma con lo stesso tasto. **Resta sul posto** la ferma dov'è, senza combattere.",
-            "- {key:key.pickItem} toccato: chiama l'armatura scelta.",
-            "- {key:key.pickItem} tenuto: la ruota delle armature divisa per luogo, con pilotaggio remoto e House Party.",
+            "# Il menu",
+            "- **CTRL + rotella**: scorri. Un nome a metà sopra o sotto vuol dire che continua. In volo annulla il conto alla rovescia del boost; a boost attivo l'elenco sta fermo.",
+            "- {key:key.starkarmory.glasses_orders}: apre la voce scelta, o la conferma.",
+            "Si apre un elenco dentro l'altro: i **luoghi** dove sono le armature, le **armature** di quel luogo, le **azioni** per quella scelta. L'ultima voce torna indietro.",
+            "- **Resta sul posto** la ferma dov'è, senza combattere.",
+            "- **Pilota a distanza** compare per le armature che lo permettono.",
+            "- **House Party** è l'ultima voce dei luoghi, se hai armature della Legione: aprila e scegli **Avvia House Party**.",
+            "- {key:key.pickItem}: con un'armatura scelta, la chiama subito.",
             "- **Torna a giostra o Hall**: se ne hai più di una compare l'elenco con nome, distanza e posti liberi. Da quel momento l'armatura appartiene al posto che hai scelto.",
             "---",
             "Da spenti il tasto centrale torna quello di sempre. L'elenco si sposta a sinistra dalle opzioni della mod."
@@ -934,10 +985,11 @@
           "title": "Ordini alle armature",
           "icon": "minecraft:lead",
           "content": [
-            "Con gli occhiali accesi tieni premuto {key:key.pickItem}: se hai armature con la modalità sentinella in giro da sole, la ruota mostra anche gli ordini.",
-            "- **Seguimi**: ti seguono in volo e combattono al tuo fianco.",
-            "- **Difendi quest'area**: restano di guardia intorno a te.",
-            "- **Tornate a posto**: rientrano in volo. Se hai più giostre o Hall scegli in quale, oppure **Ognuna al suo posto**."
+            "Dagli {entry:protocols/glasses|occhiali} scegli il luogo, l'armatura e poi l'ordine. Dal tablet o in chat (*{assistant}, seguitemi*) li dai anche a tutte insieme.",
+            "- **Seguimi**: ti segue in volo e combatte al tuo fianco.",
+            "- **Resta e difendi**: resta di guardia intorno a te.",
+            "- **Resta sul posto**: si ferma dov'è e non combatte.",
+            "- **Torna a giostra o Hall**: rientra in volo. Se hai più giostre o Hall scegli in quale."
           ]
         },
         {
@@ -960,7 +1012,7 @@
           "icon": "minecraft:ender_eye",
           "content": [
             "La {suit:mark_42} e la {suit:mark_47} si possono pilotare a distanza: guardi dai loro occhi e le guidi, mentre il tuo corpo resta dov'è.",
-            "- Lasciala in piedi da qualche parte, poi, con gli occhiali accesi, tieni premuto {key:key.pickItem} e scegli **Pilota a distanza**.",
+            "- Lasciala in piedi da qualche parte, poi, con gli occhiali accesi, sceglila nel menu (di solito è in **Altrove**) e apri **Pilota a distanza**.",
             "- Ti muovi con i tasti di movimento, {key:key.jump} e {key:key.sneak} per salire e scendere, attacco per sparare.",
             "- {key:key.starkarmory.leave_suit} ti riporta nel tuo corpo; l'armatura resta di guardia.",
             "---",
@@ -989,7 +1041,8 @@
             "- che siano nelle teche o già in giro da sole.",
             "---",
             "# Come si avvia",
-            "- con gli occhiali accesi tieni premuto {key:key.pickItem}, lascia il cursore al centro della ruota e aspetta che la barra si riempia, circa 3 secondi;",
+            "- con gli occhiali accesi scegli **House Party**, l'ultima voce del primo menu, e poi **Avvia House Party**;",
+            "- con un'armatura addosso scrivi in chat *{assistant}, house party*;",
             "- oppure premi **House Party** nel terminale {assistant}.",
             "Ne partono al massimo 16 alla volta."
           ]
@@ -1230,7 +1283,6 @@
     "space_armor": "Costruita per lo spazio: piena spinta nell'End, ossigeno infinito, e se cadi nel vuoto ti riporta a terra. Sa anche togliere la gravità ai nemici intorno.",
     "stealth_armor": "Nera e silenziosa: il campo stealth la rende quasi invisibile, giorno e notte, anche mentre combatte.",
     "thorbuster": "Pensata per affrontare il tuono: i fulmini non le fanno nulla, e lei stessa li richiama dove guarda.",
-    "superior_iron_man": "Bianca, componibile e quasi indistruttibile: la sua corazza si ripara da sola e la sua aura rigenera chiunque le stia vicino.",
-    "ironheart": "Costruita in un garage con titanio e rame. Quando si danneggia la ripari sul posto, con i lingotti di ferro o di rame che hai in tasca."
+    "superior_iron_man": "Bianca, componibile e quasi indistruttibile: la sua corazza si ripara da sola e la sua aura rigenera chiunque le stia vicino."
   }
 }

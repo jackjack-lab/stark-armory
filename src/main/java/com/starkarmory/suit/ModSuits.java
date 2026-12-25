@@ -12,8 +12,10 @@ public final class ModSuits {
     private static final Map<String, SuitDefinition> SUITS = new LinkedHashMap<>();
     /** In the films the Mark 6 is the first suit used underwater: these come before it or from simpler workshops. */
     private static final Set<String> NOT_WATERTIGHT = Set.of(
-        "mark_1", "mark_2", "mark_3", "mark_4", "mark_5", "war_machine_mk1", "iron_monger", "ironheart"
+        "mark_1", "mark_2", "mark_3", "mark_4", "mark_5", "war_machine_mk1", "iron_monger"
     );
+    /** Suits that are gone, and the one that took their place in older worlds. */
+    private static final Map<String, String> RETIRED = Map.of("ironheart", "mark_2");
     public static final SuitDefinition MARK_3 = register(
         SuitDefinition.builder("mark_3")
             .tier(SuitTier.A)
@@ -953,18 +955,6 @@ public final class ModSuits {
             .requires("extremis")
             .stats(s -> s.armor(4, 9, 7, 4).toughness(3.0F).flightSpeed(1.8F).acceleration(0.12F).energy(380000).integrity(1300))
     );
-    public static final SuitDefinition IRONHEART = register(
-        SuitDefinition.builder("ironheart")
-            .tier(SuitTier.C)
-            .family(ModelFamily.CLASSIC)
-            .palette(12855861, 2762541, 1512986, 16771826)
-            .deploy(DeployType.GANTRY)
-            .abilities("repulsor", "unibeam", "forearm_rockets", "flares", "field_repair")
-            .signature("field_repair")
-            .requires("mark_1")
-            .stats(s -> s.armor(3, 7, 6, 3).toughness(1.5F).flightSpeed(1.3F).acceleration(0.08F).energy(160000).integrity(800))
-    );
-
     private ModSuits() {
     }
 
@@ -993,7 +983,12 @@ public final class ModSuits {
     }
 
     public static SuitDefinition byId(String id) {
-        return SUITS.get(id);
+        return SUITS.get(current(id));
+    }
+
+    /** The id of today for one read from an older world. */
+    public static String current(String id) {
+        return RETIRED.getOrDefault(id, id);
     }
 
     public static Map<String, SuitDefinition> map() {
