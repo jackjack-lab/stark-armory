@@ -204,6 +204,9 @@ public final class SlamTests {
         }
 
         float[] boost = levels(mix);
+        // The fire is what flies: too much air over it and the whole suit sounds like wind.
+        check(boost[2] < boost[0] * 0.25F, "wind at " + boost[2] + " over a thrust of " + boost[0]);
+        check(boost[1] < boost[0] * 0.25F, "turbine at " + boost[1] + " over a thrust of " + boost[0]);
         for (int tick = 0; tick < 30; tick++) {
             mix.tick(FlightState.BRAKE, speed = Math.max(0.05, speed - 0.1), 0.0F);
         }

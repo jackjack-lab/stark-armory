@@ -1,5 +1,5 @@
 """Checks the flight sounds: mono, no step where the loop closes, same loudness from start to end, and the timbre of a burning jet:
-a deep roar without notes in it, that flares and crackles. A steady hiss with a whistle on top is a vacuum cleaner."""
+a heavy bass with a dense, bright flame above it, that does not come in gusts."""
 import array, cmath, math, pathlib, subprocess, sys
 
 
@@ -19,36 +19,50 @@ def spectrum(a, size=1 << 16):
     return [abs(v) ** 2 + 1e-9 for v in x[:size // 2]]
 
 
+CENTERS = [40 * 1.587 ** i for i in range(13)]
+# Loudness of each band against the mean of the first three, in dB: a heavy bass and above it a flame that stays bright up to 10 kHz.
+# With the middle over the bass it is a vacuum cleaner, with the high part gone it is wind.
+FIRE = (0, 0, 0, -5, -7, -7, -9, -10, -10, -10, -9, -9, -11)
+# From inside the helmet the high part is softer, not missing
+HELMET = (0, 0, 0, -5, -7, -8, -11, -13, -15, -18, -20, -22, -25)
+
+
+def profile(a, size=16384, looks=6):
+    """The bands in dB, and how much the part above 500 Hz swells between 2 and 14 times a second, in percent."""
+    total, slow = [0.0] * (size // 2), 0.0
+    for q in range(looks):
+        start = q * (len(a) - size) // looks
+        x = a[start:start + size]
+        for i, v in enumerate(spectrum(x, size)):
+            total[i] += v
+        y, k, loud = 0.0, 1 - math.exp(-math.tau * 500 / 44100), [0.0] * (size // 32)
+        for i, v in enumerate(x):
+            y += k * (v - y)
+            loud[i // 32] += abs(v - y)
+        mean, n = sum(loud) / len(loud), len(loud)
+        swell = spectrum([v - mean for v in loud], n)
+        slow += sum(swell[b] for b in range(1, n // 2) if 2 <= b * 44100 / size < 14) / (n * n) * 16 / 3 / mean ** 2
+    bands = [10 * math.log10(sum(total[max(1, int(c / 1.26 * size / 44100)):int(c * 1.26 * size / 44100) + 1]) + 1e-9) for c in CENTERS]
+    bass = sum(bands[:3]) / 3
+    return [v - bass for v in bands], 100 * math.sqrt(slow / looks)
+
+
 def timbre(name, a):
-    """None when it sounds as it should, otherwise what is wrong."""
-    power = spectrum(a)
-    at = lambda f: int(f * 65536 / 44100)
-    if name == "thruster_loop":
-        # 0.56 is pure noise, near 0 is an organ
-        flat = []
-        low = 100.0
-        while low < 4000:
-            band = power[at(low):at(low * 1.26)]
-            flat.append(math.exp(sum(map(math.log, band)) / len(band)) / (sum(band) / len(band)))
-            low *= 1.26
-        bright = sum(power[at(500):]) / sum(power)
-        # Flares: how much the loudness moves from one twentieth of a second to the next
-        w = 2205
-        loud = [math.sqrt(sum(v * v for v in a[i:i + w]) / w) for i in range(0, len(a) - w, w)]
-        mean = sum(loud) / len(loud)
-        flare = math.sqrt(sum((v - mean) ** 2 for v in loud) / len(loud)) / mean
-        # Crackle: sharp spikes among the high sounds. 3 is an even hiss
-        high = [a[i + 1] - a[i] for i in range(len(a) - 1)]
-        two = sum(v * v for v in high) / len(high)
-        spikes = sum(v ** 4 for v in high) / len(high) / two ** 2
-        print(f"  roar: noise {min(flat):.2f} (at least 0.3), above 500 Hz {bright:.0%} (6-28%), flares {flare:.2f} (0.2-0.5), crackle {spikes:.1f} (6-40)")
-        return min(flat) >= 0.3 and 0.06 <= bright <= 0.28 and 0.2 <= flare <= 0.5 and 6 <= spikes <= 40
+    """Whether it sounds as it should."""
+    if name.startswith("thruster_loop"):
+        bands, slow = profile(a)
+        wanted = HELMET if name.endswith("_inside") else FIRE
+        worst = max(range(13), key=lambda i: abs(bands[i] - wanted[i]))
+        print(f"  {name}: {' '.join(f'{v:.0f}' for v in bands)} dB, furthest from the target at {CENTERS[worst]:.0f} Hz by {bands[worst] - wanted[worst]:+.1f} (at most 3.5), gusts {slow:.0f}% (at most 15)")
+        return abs(bands[worst] - wanted[worst]) <= 3.5 and slow <= 15
     if name == "flight_turbine":
         # The part of the sound that sits in one single note
+        power = spectrum(a)
+        at = lambda f: int(f * 65536 / 44100)
         top = max(range(at(60), len(power)), key=power.__getitem__)
-        note = sum(power[top - 6:top + 7]) / sum(power)
-        print(f"  turbine: single note {note:.0%} (at most 25%)")
-        return note <= 0.25
+        note, slow = sum(power[top - 6:top + 7]) / sum(power), profile(a)[1]
+        print(f"  turbine: single note {note:.0%} (at most 25%), gusts {slow:.0f}% (at most 15)")
+        return note <= 0.25 and slow <= 15
     return True
 
 

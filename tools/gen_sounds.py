@@ -281,11 +281,6 @@ def mix(*layers):
     return [sum(vs) for vs in zip(*([g * v for v in buf] for g, buf in layers))]
 
 
-def flames(rng, low, high, depth):
-    """Licks of a flame: a gain that swells and drops without a rhythm."""
-    return [math.exp(depth * v - depth * depth / 2) for v in band(ring(rng), low, high, 2)]
-
-
 def crackle(rng, rate):
     """Sparks and unburnt drops: tiny bursts, most of them faint, a few sharp. They run over the end into the start."""
     n = int(LOOP * RATE)
@@ -305,24 +300,21 @@ def drive(buf, limit):
 
 
 def thrust(rng):
-    """Fire under pressure: a deep rumble, a body that flares, tongues of flame and crackle over it."""
-    flare = flames(rng, 2.5, 13, 0.5)
-    lick = flames(rng, 3, 18, 0.65)
-    rumble = band(ring(rng), 32, 105, 2)
-    body = band(ring(rng), 80, 330, 2)
-    tongue = band(ring(rng), 330, 1150, 2)
-    tear = band(ring(rng), 1000, 2600, 2)
+    """A burner at full pressure: a heavy bass that shakes, and a dense flame above it, bright up to 10 kHz and torn by the bass.
+    The flame must not swell slowly: that is what makes it wind. The loudness of each part is held to a target in check_loops.py."""
+    bass = band(ring(rng), 34, 92, 3)
+    flame = mix(*((gain, band(ring(rng), low, high)) for low, high, gain in (
+        (230, 500, 0.72), (500, 1000, 0.36), (1000, 2000, 0.32), (2000, 4000, 0.32), (4000, 8000, 0.36), (8000, 13000, 0.22))))
     return level(drive([
-        0.95 * r * math.sqrt(f) + 1.2 * b * f + 0.3 * t * k + 0.1 * e * min(k, 1.8) + 0.45 * c
-        for r, b, f, t, k, e, c in zip(rumble, body, flare, tongue, lick, tear, crackle(rng, 42))
-    ], 4.2), 1.0)
+        1.75 * b + f * (1 + 0.3 * math.tanh(b)) + 0.12 * c
+        for b, f, c in zip(bass, flame, crackle(rng, 60))
+    ], 5.0), 1.0)
 
 
 def turbine(rng):
-    """The blast through the nozzle: a hoarse breath around the pitch of the blades, no whistle, uneven like the flame."""
-    lick = flames(rng, 3, 15, 0.4)
-    low, high = band(ring(rng), 420, 760, 3), band(ring(rng), 1050, 1700, 3)
-    return level(drive([(v + 0.4 * w) * k for v, w, k in zip(low, high, lick)], 2.6), 1.0)
+    """The blast through the nozzle: a steady hoarse breath around the pitch of the blades, no whistle."""
+    low, high = band(ring(rng), 420, 760, 2), band(ring(rng), 1050, 2600, 2)
+    return level(drive(mix((1.0, low), (0.6, high)), 3.0), 1.0)
 
 
 def wind(rng):
@@ -344,9 +336,20 @@ def muffled(buf, window, cut=420):
     return level(buf, window)
 
 
+def helmet(buf):
+    """The same fire from inside the helmet: softer above, but still fire."""
+    k, y, out = 1 - math.exp(-math.tau * 1150 / RATE), 0.0, []
+    for v in buf:
+        y += k * (v - y)
+    for v in buf:
+        y += k * (v - y)
+        out.append(y + 0.12 * v)
+    return level(out, 1.0)
+
+
 def roar(buf, rng, a, b, gain, center0, center1, attack=0.25):
     """A flame that comes up and dies away: a wide rush of air with a deeper one below it."""
-    for ratio, share in ((1.0, 1.0), (0.32, 1.3), (3.1, 0.18)):
+    for ratio, share in ((1.0, 1.0), (0.32, 1.3), (3.1, 0.34)):
         low = wide = 0.0
         start, n = int(a * RATE), int((b - a) * RATE)
         for i in range(min(n, len(buf) - start)):
@@ -367,7 +370,7 @@ def sparks(buf, rng, a, b, rate, gain):
             buf[at + i] += loud * last * min(1.0, i / 12) * math.exp(-i / fade)
 
 
-def flutter(buf, rng, depth=0.5):
+def flutter(buf, rng, depth=0.25):
     """Lets the whole sound flare like a flame."""
     slow = fast = 0.0
     for i in range(len(buf)):
@@ -395,7 +398,7 @@ def flight_shutdown(buf, rng):
     """The flame chokes, sputters and leaves a few sparks."""
     roar(buf, rng, 0.0, 0.7, 1.5, 420, 95, attack=0.03)
     pulse(buf, 0.0, 75, 32, 0.6, 0.6)
-    flutter(buf, rng, 0.8)
+    flutter(buf, rng, 0.5)
     sparks(buf, rng, 0.05, 0.95, 38, 0.45)
     press(buf)
 
@@ -550,7 +553,7 @@ def build(job):
     if length == LOOP:
         buf = make(random.Random(make.__name__))
         if name.endswith("_inside"):
-            buf = muffled(buf, 0.12 if make is wind else 1.0)
+            buf = muffled(buf, 0.12) if make is wind else helmet(buf)
         # The file is cut where the wave rests near zero: there the encoder has nothing to get wrong.
         near = [abs(v) + 40 * abs(v - buf[i - 1]) for i, v in enumerate(buf)]
         calm = min(range(0, len(buf), 5), key=lambda i: sum(near[(i + d) % len(buf)] for d in range(-60, 61, 6)))

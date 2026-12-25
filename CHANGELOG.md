@@ -13,7 +13,7 @@
 - In volo, mentre si mira, le mani non spingono: la velocità scende al 70%, turbo compreso (`repulsor.flightSpeed`).
 
 **Suoni**
-- Propulsori rifatti da zero: il rombo di un jet fatto di fuoco, grave e irregolare, con vampate e scoppiettii. Nuovi anche accensione, spegnimento e partenza del turbo.
+- Propulsori rifatti da zero: un basso pesante che vibra con sopra una fiamma densa e brillante, piena anche da dentro il casco. Il vento in volo è molto più basso. Nuovi anche accensione, spegnimento e partenza del turbo.
 
 **Bug corretti**
 - Sparando in volo le fiamme delle mani restavano accese dove le mani non erano più. Vale anche per le altre armi che muovono un braccio e per lo scudo.
