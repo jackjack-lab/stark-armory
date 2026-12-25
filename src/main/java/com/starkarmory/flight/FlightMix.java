@@ -4,7 +4,8 @@ import net.minecraft.util.Mth;
 
 /**
  * Loudness and pitch of the three layers of a flying suit: deep thrust, turbine, wind.
- * They follow smoothed speed and thrust, never the raw movement of a tick: that jitter was the noise heard in the turns.
+ * They follow what the suit does - gaining speed, gliding, braking - but never the raw movement of a tick: that jitter was the
+ * noise heard in the turns. A falling body makes no sound of its own.
  */
 public final class FlightMix {
     public static final int THRUST = 0;
@@ -14,12 +15,16 @@ public final class FlightMix {
     /** The most a turn may bend the pitch. */
     public static final float TURN_PITCH = 0.02F;
     private static final double FULL_SPEED = 2.2;
-    private static final double CRUISE_SPEED = 0.6;
+    /** The speed is the mean of so many ticks. */
+    private static final int WINDOW = 6;
+    /** Gaining this much per tick is full thrust, losing as much is none. */
+    private static final float FULL_GAIN = 0.05F;
+    private final float[] recent = new float[WINDOW];
+    private int ticks;
+    private float gain;
     private float thrust;
     private float speed;
     private float strain;
-    /** Nothing but air around a falling body: the wind is heard without the thrust. */
-    private float air;
     private float engines = 1.0F;
     private float turbine = 1.0F;
 
@@ -29,19 +34,32 @@ public final class FlightMix {
         this.turbine += ((turbine ? 1.0F : 0.0F) - this.turbine) * 0.2F;
     }
 
-    /** speed: blocks per tick; turn: degrees the body turned in this tick. */
+    /** Somebody else's suit: how far its throttle is open shows in the speed it gains or loses. */
     public void tick(FlightState state, double speed, float turn) {
-        float share = (float)Mth.clamp(this.speed / CRUISE_SPEED, 0.0, 1.0);
+        this.tick(state, speed, turn, Mth.clamp(0.5F + this.gain / (2.0F * FULL_GAIN), 0.0F, 1.0F));
+    }
+
+    /** speed: blocks per tick; turn: degrees the body turned in this tick; throttle: from 0 to 1. */
+    public void tick(FlightState state, double speed, float turn, float throttle) {
+        this.recent[this.ticks++ % WINDOW] = (float)Math.min(speed, 4.0);
+        float mean = 0.0F;
+        for (float one : this.recent) {
+            mean += one / WINDOW;
+        }
+
+        float step = (mean - this.speed) * 0.35F;
+        this.speed += step;
+        this.gain += (step - this.gain) * 0.45F;
+        float rush = this.rush();
         // Hovering and cruising are one curve, so crossing from one to the other is not heard.
         float target = switch (state) {
-            case HOVER, FLY, SLAM -> 0.45F + 0.25F * share;
-            case BOOST, BRAKE -> 1.0F;
+            case HOVER, FLY, SLAM -> 0.32F + 0.2F * rush + 0.36F * throttle;
+            case BOOST -> 1.0F;
+            case BRAKE -> 0.3F + 0.7F * rush;
             case ICED -> 0.3F;
             case NONE, LANDING, TOUCHDOWN, FALL -> 0.0F;
         };
-        this.thrust += (target - this.thrust) * (target == 0.0F ? 0.2F : 0.1F);
-        this.speed += (float)(Math.min(speed, 4.0) - this.speed) * 0.12F;
-        this.air += ((state == FlightState.FALL ? 1.0F : 0.0F) - this.air) * 0.1F;
+        this.thrust += (target - this.thrust) * (target < this.thrust ? 0.35F : 0.25F);
         this.strain += (Mth.clamp(Math.abs(turn) / 12.0F, 0.0F, 1.0F) - this.strain) * 0.1F;
     }
 
@@ -52,23 +70,23 @@ public final class FlightMix {
     public float volume(int layer) {
         float rush = this.rush();
         return switch (layer) {
-            case THRUST -> this.engines * this.thrust * (0.6F + 0.2F * rush);
+            case THRUST -> this.engines * this.thrust * (0.55F + 0.25F * rush);
             case TURBINE -> this.turbine * this.thrust * (0.16F + 0.2F * rush);
-            default -> Math.max(this.air, Math.min(1.0F, this.thrust * 3.0F)) * 0.55F * rush * Mth.sqrt(rush);
+            default -> Math.min(1.0F, this.thrust * 3.0F) * 0.55F * rush * Mth.sqrt(rush);
         };
     }
 
     public float pitch(int layer) {
         float rush = this.rush();
         float base = switch (layer) {
-            case THRUST -> 0.86F + 0.16F * this.thrust + 0.1F * rush;
-            case TURBINE -> 0.74F + 0.2F * this.thrust + 0.4F * rush;
+            case THRUST -> 0.74F + 0.26F * this.thrust + 0.18F * rush;
+            case TURBINE -> 0.66F + 0.28F * this.thrust + 0.42F * rush;
             default -> 0.8F + 0.4F * rush;
         };
         return base * (1.0F + TURN_PITCH * this.strain);
     }
 
     public boolean silent() {
-        return this.thrust < 0.01F && this.air < 0.01F;
+        return this.thrust < 0.01F;
     }
 }

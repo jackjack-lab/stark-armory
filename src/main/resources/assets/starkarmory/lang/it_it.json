@@ -609,7 +609,7 @@
   "deploy.starkarmory.drone.desc": "Chiamata, vola da te intera, atterra davanti a te e si apre: clic destro per entrare.",
   "deploy.starkarmory.nano.desc": "Vive nel reattore Arc nanotech: portalo nello slot della corazza e chiamala, i naniti escono dal reattore e formano l'armatura. Chiamandola di nuovo rientra.",
   "deploy.starkarmory.extremis.desc": "Cresce dal tuo corpo quando la chiami, al costo di 6 punti fame; a stomaco vuoto non si forma. Chiamandola di nuovo rientra.",
-  "deploy.starkarmory.drop_pod.desc": "Scende dal cielo in una capsula che si schianta accanto a te e si apre. Al chiuso, senza cielo libero sopra di te, arriva in volo.",
+  "deploy.starkarmory.drop_pod.desc": "Scende dal cielo in una capsula che si schianta accanto a te, si apre e manda fuori la tuta un pezzo alla volta. Al chiuso, senza cielo libero sopra di te, arriva in volo.",
   "deploy.starkarmory.mech.desc": "Un mech che si guida come una cavalcatura invece di indossarlo.",
   "suit.starkarmory.mark_48": "Rinoceronte",
   "item.starkarmory.stark_manual": "Manuale Stark",

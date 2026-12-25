@@ -300,6 +300,79 @@ public final class HomeTests {
         helper.succeed();
     }
 
+    /** No faster than somebody on foot, and without scurrying. */
+    @GameTest(template = "empty")
+    public static void aMechWalksHeavily(GameTestHelper helper) {
+        var suit = TestSuits.suit("mark_44");
+        var mech = com.starkarmory.entity.MechEntity.create(helper.getLevel(), suit, TestSuits.items(suit), Vec3.ZERO, 0.0F, null, null);
+        // What vanilla makes of it on plain ground: 0.1 is a player walking at 4.3 blocks per second.
+        double pace = mech.getRiddenSpeed(null) * 43.17;
+        check(pace > 2.0 && pace <= 4.32, "walks at " + pace);
+        double steps = pace / com.starkarmory.entity.MechGait.CYCLE * 2.0;
+        check(steps < 3.0, steps + " steps per second");
+        helper.succeed();
+    }
+
+    /** Whatever is solid in a case is drawn before its glass: behind the pane that slides up it was cut out of the picture. */
+    @GameTest(template = "empty")
+    public static void theCasesAreSolidBehindTheirGlass(GameTestHelper helper) {
+        for (String state : new String[]{"hall_of_armor", "mech_case"}) {
+            var models = java.util.regex.Pattern.compile("starkarmory:(block/[a-z_0-9]+)").matcher(resource("blockstates/" + state)).results().map(m -> m.group(1)).distinct().toList();
+            check(!models.isEmpty(), "no models for " + state);
+            for (String model : models) {
+                check(!resource("models/" + model).contains("translucent"), model + " is in the see-through layer");
+            }
+        }
+
+        helper.succeed();
+    }
+
+    private static String resource(String path) {
+        try (var in = HomeTests.class.getResourceAsStream("/assets/starkarmory/" + path + ".json")) {
+            return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    /** One piece after the other out of the pod, each to its own place, and only then the machine is there. */
+    @GameTest(template = "empty", timeoutTicks = 500, batch = "podpieces")
+    public static void aPodSendsOutOnePieceAtATime(GameTestHelper helper) {
+        ServerPlayer owner = owner(helper, false);
+        var level = helper.getLevel();
+        var suit = TestSuits.suit("mark_44");
+        Vec3 landing = helper.absoluteVec(new Vec3(2.5, 1.0, 12.5));
+        com.starkarmory.recall.DropPodDelivery.launch(level, null, owner, owner.getUUID(), suit, TestSuits.items(suit), landing);
+        java.util.Map<com.starkarmory.recall.SuitPiece, Integer> out = new java.util.EnumMap<>(com.starkarmory.recall.SuitPiece.class);
+        java.util.Map<com.starkarmory.recall.SuitPiece, Vec3> last = new java.util.EnumMap<>(com.starkarmory.recall.SuitPiece.class);
+        var box = new net.minecraft.world.phys.AABB(landing, landing).inflate(8.0);
+        int[] tick = {0};
+        float[] yaw = {0.0F};
+        helper.onEachTick(() -> {
+            tick[0]++;
+            var mechs = level.getEntitiesOfClass(com.starkarmory.entity.MechEntity.class, box);
+            for (var piece : level.getEntitiesOfClass(com.starkarmory.entity.SuitPieceEntity.class, box)) {
+                check(mechs.isEmpty() || out.size() == 8, "the machine is there before its pieces");
+                out.putIfAbsent(piece.piece(), tick[0]);
+                last.put(piece.piece(), piece.center());
+                yaw[0] = piece.getYRot();
+            }
+
+            if (!mechs.isEmpty()) {
+                var mech = mechs.get(0);
+                check(out.size() == 8, "pieces seen: " + out);
+                check(new java.util.HashSet<>(out.values()).size() == 8, "several at once: " + out);
+                last.forEach((piece, at) -> check(
+                    at.distanceTo(piece.anchor(mech.position(), yaw[0], com.starkarmory.entity.MechEntity.SCALE)) < 0.1, piece + " is not in its place: " + at.subtract(mech.position())
+                ));
+                mech.discard();
+                level.getEntitiesOfClass(com.starkarmory.entity.DropPodEntity.class, box).forEach(net.minecraft.world.entity.Entity::discard);
+                VesperTests.end(helper, owner);
+                helper.succeed();
+            }
+        });
+    }
+
     /** The suit taken off goes into its case piece by piece: none waits at the glass, all are there before the suit is whole. */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void piecesGoIntoTheCaseOneByOne(GameTestHelper helper) {

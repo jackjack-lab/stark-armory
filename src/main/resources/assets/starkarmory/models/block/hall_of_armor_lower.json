@@ -1,6 +1,6 @@
 {
   "parent": "block/block",
-  "render_type": "minecraft:translucent",
+  "render_type": "minecraft:cutout",
   "textures": {
     "particle": "starkarmory:block/hall_frame",
     "frame": "starkarmory:block/hall_frame",

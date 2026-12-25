@@ -410,6 +410,73 @@ public final class Showreel {
         }
     }
 
+    /** The glass of both kinds of case on its way up, seen from inside and in front; then a machine out of its pod. */
+    static void doors() {
+        BlockPos[] at = new BlockPos[1];
+        VisualCheck.server(20, p -> {
+            VisualCheck.strip(p);
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(6000L);
+            p.teleportTo(level, p.getX(), p.getY(), p.getZ(), -90.0F, 4.0F);
+            at[0] = p.blockPosition();
+            for (int i = 0; i < 2; i++) {
+                BlockPos hall = at[0].offset(3, 0, -1 + i);
+                SuitPlaceTests.inCase(level, hall, p.getUUID(), new String[]{"mark_7", "mark_42"}[i]);
+                var lower = level.getBlockState(hall).setValue(com.starkarmory.block.HallOfArmorBlock.FACING, net.minecraft.core.Direction.WEST);
+                level.setBlock(hall, lower, 18);
+                level.setBlock(hall.above(), lower.setValue(com.starkarmory.block.HallOfArmorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), 18);
+            }
+
+            BlockPos big = at[0].offset(6, 0, 4);
+            com.starkarmory.registry.ModBlocks.MECH_CASE.get().build(level, big, net.minecraft.core.Direction.WEST);
+            var items = TestSuits.items(TestSuits.suit("mark_44"));
+            for (var slot : com.starkarmory.block.entity.SuitRack.SLOTS) {
+                ((com.starkarmory.block.entity.HallOfArmorBlockEntity)level.getBlockEntity(big)).rack().set(slot, items.get(com.starkarmory.block.entity.SuitRack.index(slot)));
+            }
+        });
+        VisualCheck.view(22, CameraType.FIRST_PERSON, 0.0F);
+        VisualCheck.server(80, p -> {
+            for (BlockPos pos : new BlockPos[]{at[0].offset(3, 0, -1), at[0].offset(3, 0, 0), at[0].offset(6, 0, 4)}) {
+                ((com.starkarmory.block.entity.HallOfArmorBlockEntity)p.serverLevel().getBlockEntity(pos)).openGlass(40);
+            }
+        });
+        for (int t : new int[]{76, 86, 90, 94, 98, 112}) {
+            VisualCheck.shoot(t, "doors_" + t);
+        }
+
+        VisualCheck.server(130, p -> {
+            p.teleportTo(p.serverLevel(), p.getX() - 30.0, p.getY(), p.getZ(), -90.0F, 0.0F);
+            var suit = TestSuits.suit("mark_44");
+            com.starkarmory.recall.DropPodDelivery.launch(p.serverLevel(), null, p, p.getUUID(), suit, TestSuits.items(suit), p.position().add(9.0, 0.0, 1.5));
+        });
+        for (int t = 248; t <= 272; t += 2) {
+            VisualCheck.shoot(t, "pod_" + t);
+        }
+    }
+
+    /** Walks into an open suit and does not stop: tick by tick from the side, then once more from the inside. */
+    static void walkIn() {
+        for (int start : new int[]{40, 160}) {
+            VisualCheck.server(start - 15, p -> {
+                VisualCheck.strip(p);
+                p.setGameMode(GameType.CREATIVE);
+                p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), -90.0F, 0.0F);
+                var suit = TestSuits.suit("mark_7");
+                p.serverLevel().addFreshEntity(com.starkarmory.entity.SuitShellEntity.create(p.serverLevel(), suit, TestSuits.items(suit), p.position().add(4.0, 0.0, 0.0), -90.0F, null, p.getUUID()));
+            });
+            VisualCheck.view(start - 14, start == 40 ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON, 0.0F);
+            VisualCheck.server(start, p -> p.serverLevel().getEntitiesOfClass(com.starkarmory.entity.SuitShellEntity.class, p.getBoundingBox().inflate(12.0)).forEach(shell -> shell.openFor(p)));
+            VisualCheck.hold(start + 26, MC.options.keyUp, true);
+            for (int t = start + 46; t <= start + 58; t++) {
+                VisualCheck.shoot(t, "walkin_" + t);
+            }
+
+            VisualCheck.hold(start + 62, MC.options.keyUp, false);
+        }
+
+        cam(26, 104, ME, v(1.0, 1.6, 4.2), v(1.0, 1.6, 4.2), ME, v(-0.3, 1.0, 0), v(-0.3, 1.0, 0), 50, 50);
+    }
+
     private static final java.util.UUID[] CALLED = new java.util.UUID[1];
 
     private static void register(net.minecraft.server.level.ServerPlayer p, int i) {

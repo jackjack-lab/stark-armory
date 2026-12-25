@@ -131,3 +131,7 @@ Piano, nell'ordine 1, 2, 3, 5, 4: 1 = due regimi di volo con modello da aereo. 2
 - [x] Caduta a pancia in giu' con la velocita' conservata; tuta a pezzi che raggiunge chi cade.
 - [x] `gametest/Showreel` e `VisualCheck`: scene filmate a 30 fotogrammi con la telecamera libera (solo sviluppo, fuori dal jar).
 - [x] Camminata dei mech (`entity/MechGait`, `client/render/MechWalk`): ciclo legato ai blocchi percorsi. La vecchia animazione "walk" non partiva mai con un pilota a bordo.
+
+## 2.2
+- Fatto: vetro delle teche, capsula che manda fuori un pezzo alla volta, passo dei mech, suono che segue il volo, ingresso nella tuta camminando.
+- Da fare: rifare il timbro dei propulsori (`tools/gen_sounds.py`, `thrust` e `turbine`), che non convince.

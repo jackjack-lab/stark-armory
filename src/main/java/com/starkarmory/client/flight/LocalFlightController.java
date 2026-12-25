@@ -145,6 +145,11 @@ public final class LocalFlightController {
         player.setDeltaMovement(FlightModel.fall(moved, motion, steer.lengthSqr() > 1.0 ? steer.normalize() : steer));
     }
 
+    /** How far the pilot has it open, from 0 to 1. */
+    public static float throttle(LocalPlayer player) {
+        return (float)Math.max(thrust, player.input.jumping ? 0.8 : 0.0);
+    }
+
     /** Fast enough to fly like a plane. */
     public static boolean cruising() {
         return REGIME.flying();

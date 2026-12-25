@@ -1,5 +1,5 @@
 {
-  "parent": "starkarmory:block/mech_case",
+  "parent": "starkarmory:block/mech_case_item",
   "display": {
     "gui": {
       "rotation": [

@@ -149,6 +149,7 @@ public final class CommonConfig {
     public static final DoubleValue SLAM_MAX_KNOCKBACK;
     public static final BooleanValue SLAM_BREAKS_BLOCKS;
     public static final BooleanValue MECHS_BREAK_TERRAIN;
+    public static final DoubleValue MECH_WALK_SPEED;
     public static final DoubleValue MECH_TERRAIN_SIZE;
     public static final DoubleValue MECH_TERRAIN_HARDNESS;
     public static final DoubleValue SLAM_LEGION_SHARE;
@@ -296,6 +297,7 @@ public final class CommonConfig {
         SLAM_LEGION_SHARE = b.comment("Share of the slam damage dealt by each Legion suit imitating it").defineInRange("legionShare", 0.35, 0.0, 1.0);
         b.pop();
         b.push("mechs");
+        MECH_WALK_SPEED = b.comment("Blocks per second of a mech on its feet with a player at the controls: somebody on foot makes 4.3").defineInRange("walkSpeed", 3.2, 0.5, 12.0);
         MECHS_BREAK_TERRAIN = b.comment("Whether the special attacks of a mech break the ground and the walls, with a player at the controls").define("breakTerrain", true);
         MECH_TERRAIN_SIZE = b.comment("Multiplier on the size of the holes").defineInRange("terrainSize", 1.0, 0.1, 4.0);
         MECH_TERRAIN_HARDNESS = b.comment("Hardest block they break: stone is 1.5, deepslate and most ores 3, iron blocks 5, obsidian 50. Chests and machines are always safe")

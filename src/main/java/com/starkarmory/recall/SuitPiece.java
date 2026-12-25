@@ -124,9 +124,14 @@ public enum SuitPiece {
     }
 
     public Vec3 anchor(Vec3 feet, float yaw) {
+        return this.anchor(feet, yaw, 1.0F);
+    }
+
+    /** On a machine drawn that many times as large as a suit. */
+    public Vec3 anchor(Vec3 feet, float yaw, float scale) {
         float rad = yaw * (float) (Math.PI / 180.0);
-        double left = this.modelX / 16.0;
-        return new Vec3(feet.x + Mth.cos(rad) * left, feet.y + this.modelY / 16.0, feet.z + Mth.sin(rad) * left);
+        double left = this.modelX / 16.0 * scale;
+        return new Vec3(feet.x + Mth.cos(rad) * left, feet.y + this.modelY / 16.0 * scale, feet.z + Mth.sin(rad) * left);
     }
 
     /** On the body as it lies in the air: a wearer in flight or in a fall is not standing. */

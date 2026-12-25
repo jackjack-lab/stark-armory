@@ -1848,6 +1848,16 @@ public final class VisualCheck {
             return;
         }
 
+        if ("doors".equals(wanted)) {
+            Showreel.doors();
+            return;
+        }
+
+        if ("walkin".equals(wanted)) {
+            Showreel.walkIn();
+            return;
+        }
+
         if ("nanolook".equals(wanted)) {
             nanolook();
             return;

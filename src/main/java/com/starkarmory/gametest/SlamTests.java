@@ -177,6 +177,60 @@ public final class SlamTests {
         helper.succeed();
     }
 
+    /** The engines do what the suit does: they swell when it gains speed, ease off when it glides, and sink with it in a brake. */
+    @GameTest(template = "empty")
+    public static void enginesFollowTheFlight(GameTestHelper helper) {
+        FlightMix mix = new FlightMix();
+        double speed = 0.7;
+        for (int tick = 0; tick < 80; tick++) {
+            mix.tick(FlightState.FLY, speed, 0.0F);
+        }
+
+        float[] cruise = levels(mix);
+        for (int tick = 0; tick < 15; tick++) {
+            mix.tick(FlightState.FLY, speed += 0.05, 0.0F);
+        }
+
+        float[] gaining = levels(mix);
+        check(gaining[0] > cruise[0] * 1.2F && gaining[3] > cruise[3] * 1.06F, "speeding up is not heard: " + cruise[0] + " to " + gaining[0] + ", pitch " + cruise[3] + " to " + gaining[3]);
+        for (int tick = 0; tick < 12; tick++) {
+            mix.tick(FlightState.FLY, speed -= 0.03, 0.0F);
+        }
+
+        float[] gliding = levels(mix);
+        check(gliding[0] < gaining[0] * 0.8F && gliding[3] < gaining[3], "easing off is not heard: " + gaining[0] + " to " + gliding[0]);
+        for (int tick = 0; tick < 60; tick++) {
+            mix.tick(FlightState.BOOST, speed = Math.min(2.2, speed + 0.1), 0.0F);
+        }
+
+        float[] boost = levels(mix);
+        for (int tick = 0; tick < 30; tick++) {
+            mix.tick(FlightState.BRAKE, speed = Math.max(0.05, speed - 0.1), 0.0F);
+        }
+
+        float[] stopped = levels(mix);
+        check(stopped[0] < boost[0] * 0.6F && stopped[3] < boost[3] * 0.9F, "the brake does not wind down: " + boost[0] + " to " + stopped[0]);
+        helper.succeed();
+    }
+
+    /** Thrusters off: nothing of the engines is left in a free fall, however fast it gets. */
+    @GameTest(template = "empty")
+    public static void aFreeFallIsSilent(GameTestHelper helper) {
+        FlightMix mix = new FlightMix();
+        for (int tick = 0; tick < 60; tick++) {
+            mix.tick(FlightState.BOOST, 2.0, 0.0F);
+        }
+
+        for (int tick = 0; tick < 60; tick++) {
+            mix.tick(FlightState.FALL, 2.0 + tick * 0.03, 0.0F);
+            for (int layer = 0; layer < FlightMix.LAYERS && tick >= 15; layer++) {
+                check(mix.volume(layer) < 0.01F, "layer " + layer + " at " + mix.volume(layer) + " after " + tick);
+            }
+        }
+
+        helper.succeed();
+    }
+
     private static float[] levels(FlightMix mix) {
         return new float[]{mix.volume(0), mix.volume(1), mix.volume(2), mix.pitch(0), mix.pitch(1), mix.pitch(2)};
     }

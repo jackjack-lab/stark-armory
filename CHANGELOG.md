@@ -1,5 +1,19 @@
 # Versioni
 
+## 2.2 (25/12/2026)
+
+**Novità**
+- La capsula di lancio manda fuori la tuta un pezzo alla volta: i pezzi si montano davanti allo sportello, i golem compresi.
+- Con un giocatore ai comandi i golem camminano a 3,2 blocchi al secondo invece di 9, con passi più lunghi e pesanti. La velocità si cambia in `mechs.walkSpeed`.
+- Il suono dei propulsori segue il volo: sale quando si accelera, cala quando si lascia andare, scende insieme alla velocità in frenata.
+
+**Bug corretti**
+- Attraverso il vetro delle teche, normali e grandi, spariva la parete di fondo e si vedeva quello che c'è dietro.
+- In caduta libera si sentiva ancora un rumore simile ai repulsori accesi: ora non si sente niente.
+- Entrando in una tuta aperta senza smettere di camminare la si attraversava prima che si chiudesse: ora la tuta si chiude addosso al pilota e si muove con lui.
+- Per un attimo, appena chiusa, la tuta spariva prima di comparire addosso.
+- In prima persona non si vede più l'interno del casco mentre la tuta si chiude.
+
 ## 2.1 (25/12/2026)
 
 **Teche della Hall of Armor**

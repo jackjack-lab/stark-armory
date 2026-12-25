@@ -609,7 +609,7 @@
   "deploy.starkarmory.drone.desc": "When called, it flies to you whole, lands in front of you and opens up: right-click to step in.",
   "deploy.starkarmory.nano.desc": "Lives in the nanotech Arc Reactor: wear it in the chestplate slot and call the suit, and the nanites flow out into armor. Call again to fold it away.",
   "deploy.starkarmory.extremis.desc": "Grows out of your body when you call it, at the cost of 6 food points; it will not form on an empty stomach. Call again to take it back in.",
-  "deploy.starkarmory.drop_pod.desc": "Comes down from the sky in a pod that crashes beside you and opens. Indoors, with no open sky above you, it flies in instead.",
+  "deploy.starkarmory.drop_pod.desc": "Comes down from the sky in a pod that crashes beside you, opens and sends the suit out one piece at a time. Indoors, with no open sky above you, it flies in instead.",
   "deploy.starkarmory.mech.desc": "A mech you ride like a mount rather than wear.",
   "suit.starkarmory.mark_48": "Rhinoceros",
   "item.starkarmory.stark_manual": "Stark Manual",

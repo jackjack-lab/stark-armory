@@ -1,5 +1,6 @@
 package com.starkarmory.entity;
 
+import com.starkarmory.config.CommonConfig;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.world.entity.MoverType;
@@ -69,6 +70,8 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
     private static final int LAUNCHED = 4;
     private static final double FLIGHT_SPEED = 0.6;
     public static final float SCALE = 1.5F;
+    /** Blocks per second on plain ground for each unit of the speed attribute. */
+    private static final double BLOCKS_PER_SPEED = 43.17;
     private double gait;
     private double gaitBefore;
     private float stride;
@@ -330,8 +333,10 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
     }
 
     @Override
-    protected float getRiddenSpeed(Player player) {
-        return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED);
+    public float getRiddenSpeed(Player player) {
+        // Effects still count, as a share of what the machine has without them.
+        double effects = this.getAttributeValue(Attributes.MOVEMENT_SPEED) / this.getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
+        return (float)(CommonConfig.MECH_WALK_SPEED.get() / BLOCKS_PER_SPEED * effects);
     }
 
     @Override

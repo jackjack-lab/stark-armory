@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.starkarmory.StarkArmory;
+import com.starkarmory.block.HallOfArmorBlock;
 import com.starkarmory.block.SuitCase;
 import com.starkarmory.block.entity.HallOfArmorBlockEntity;
 import net.minecraft.client.Minecraft;
@@ -14,8 +15,9 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.level.block.state.BlockState;
 
-/** The glass in front of a case: it runs up into the top of the frame. */
+/** The glass of a case: the pane in front runs up into the top of the frame. */
 final class CaseGlass {
     private static final ResourceLocation GLASS = StarkArmory.id("block/hall_glass");
     private static final ResourceLocation FRAME = StarkArmory.id("block/hall_frame");
@@ -44,22 +46,42 @@ final class CaseGlass {
         }
 
         if (open < 1.0F) {
-            TextureAtlasSprite glass = sprite(GLASS);
-            VertexConsumer buffer = buffers.getBuffer(Sheets.translucentCullBlockSheet());
-            // One texture per block, counted from the lower edge: the picture travels with the glass.
-            for (float low = edge, row = bottom; low < top; low += (float)Math.floor(row) + 1.0F - row, row = (float)Math.floor(row) + 1.0F) {
-                float high = Math.min(top, low + (float)Math.floor(row) + 1.0F - row);
-                float from = row - (float)Math.floor(row);
-                for (float left = -side; left < side - 0.001F; ) {
-                    float cell = (float)Math.floor(left + 0.5F + 0.001F);
-                    float right = Math.min(side, cell + 0.5F);
-                    pane(pose, buffer, glass, left, right, low, high, front, left + 0.5F - cell, right + 0.5F - cell, from, from + high - low, light);
-                    left = right;
-                }
+            sheet(pose, buffers, -side, side, edge, bottom, top, front, light);
+        }
+
+        // The sides stay shut. All the glass goes through here: in the layer of the blocks one pane hid the other.
+        BlockState state = hall.getBlockState();
+        for (int way : new int[]{-1, 1}) {
+            if (!big && state.getValue(way < 0 ? HallOfArmorBlock.LEFT : HallOfArmorBlock.RIGHT)) {
+                continue;
             }
+
+            pose.pushPose();
+            pose.mulPose(Axis.YP.rotationDegrees(90.0F * way));
+            // The back wall is thinner than the frame in front.
+            float back = big ? 21.0F * PIXEL : side;
+            float ahead = big ? 22.0F * PIXEL : side;
+            sheet(pose, buffers, way > 0 ? -ahead : -back, way > 0 ? back : ahead, bottom, bottom, top, big ? front : 7.9F * PIXEL, light);
+            pose.popPose();
         }
 
         pose.popPose();
+    }
+
+    private static void sheet(PoseStack pose, MultiBufferSource buffers, float from0, float to0, float edge, float bottom, float top, float z, int light) {
+        TextureAtlasSprite glass = sprite(GLASS);
+        VertexConsumer buffer = buffers.getBuffer(Sheets.translucentCullBlockSheet());
+        // One texture per block, counted from the lower edge: the picture travels with the glass.
+        for (float low = edge, row = bottom; low < top; low += (float)Math.floor(row) + 1.0F - row, row = (float)Math.floor(row) + 1.0F) {
+            float high = Math.min(top, low + (float)Math.floor(row) + 1.0F - row);
+            float from = row - (float)Math.floor(row);
+            for (float left = from0; left < to0 - 0.001F; ) {
+                float cell = (float)Math.floor(left + 0.5F + 0.001F);
+                float right = Math.min(to0, cell + 0.5F);
+                pane(pose, buffer, glass, left, right, low, high, z, left + 0.5F - cell, right + 0.5F - cell, from, from + high - low, light);
+                left = right;
+            }
+        }
     }
 
     private static TextureAtlasSprite sprite(ResourceLocation id) {

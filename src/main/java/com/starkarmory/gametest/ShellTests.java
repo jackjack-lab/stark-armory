@@ -90,6 +90,43 @@ public final class ShellTests {
         });
     }
 
+    /** Whoever keeps walking stays inside: the clients know who it is, and the suit is on before the open one is gone. */
+    @GameTest(template = "empty", timeoutTicks = 1500)
+    public static void theSuitShutsAroundAWalkingPilot(GameTestHelper helper) {
+        Vec3 origin = platform(helper, 2, 8, false);
+        ServerPlayer player = TestSuits.player(helper);
+        player.setPos(origin);
+        SuitShellEntity shell = shell(helper.getLevel(), "mark_7", origin.add(0.0, 0.0, 2.5), player);
+        boolean[] seen = new boolean[1];
+        run(helper, origin, t -> {
+            if (t == 1) {
+                shell.openFor(player);
+            } else if (t >= 30 && !shell.isRemoved()) {
+                player.setPos(player.position().add(0.0, 0.0, 0.215));
+                if (shell.mode() == ShellMode.CLOSING) {
+                    seen[0] = true;
+                    check(shell.pilot() == player, "the clients do not know who is inside: " + shell.pilot());
+                } else {
+                    check(shell.pilot() == null, "somebody inside before closing");
+                }
+            } else if (shell.isRemoved()) {
+                check(seen[0], "never closed");
+                check(SuitCapabilities.fullSuit(player) == TestSuits.suit("mark_7"), "the suit is not on");
+                player.discard();
+                helper.succeed();
+            }
+        });
+
+        // Drawn: from where it stood to around the pilot, never behind, and there to stay.
+        Vec3 stood = new Vec3(0.0, 0.0, 0.75);
+        for (float age = 0.0F; age <= 9.0F; age += 0.25F) {
+            Vec3 pilot = new Vec3(0.0, 0.0, 0.215 * age);
+            Vec3 drawn = pilot.add(SuitShellEntity.shutting(stood, age));
+            check(drawn.z >= pilot.z - 0.001 && drawn.z <= pilot.z + 0.751, "pilot at " + pilot.z + ", suit at " + drawn.z);
+            check(age < 2.0F || drawn.distanceTo(pilot) < 0.001, "still " + drawn.distanceTo(pilot) + " off after " + age);
+        }
+    }
+
     /** Walking into another suit while wearing one swaps them. */
     @GameTest(template = "empty", timeoutTicks = 1500)
     public static void walkingIntoAnotherSuitSwaps(GameTestHelper helper) {

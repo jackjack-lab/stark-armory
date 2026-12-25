@@ -7,6 +7,12 @@ import com.starkarmory.entity.DropPodEntity;
 import com.starkarmory.entity.SuitShellEntity;
 import com.starkarmory.registry.ModSounds;
 import com.starkarmory.suit.SuitDefinition;
+import com.starkarmory.entity.MechEntity;
+import com.starkarmory.entity.SuitPieceEntity;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -36,6 +42,16 @@ public final class DropPodDelivery extends Delivery {
     private final DropPodEntity pod;
     private Vec3 lastSeen;
     private int stageTicks;
+    /** From the ground up, the head last. */
+    private static final SuitPiece[] ORDER = {
+        SuitPiece.LEFT_BOOT, SuitPiece.RIGHT_BOOT, SuitPiece.LEFT_LEG, SuitPiece.RIGHT_LEG, SuitPiece.CHEST, SuitPiece.LEFT_ARM, SuitPiece.RIGHT_ARM, SuitPiece.HELMET
+    };
+    private static final int BETWEEN_PIECES = 6;
+    private static final int LAST_PIECE_TICKS = 40;
+    private static final int LOCKED_TICKS = 5;
+    private final List<SuitPieceEntity> pieces = new ArrayList<>();
+    private final Set<SuitPieceEntity> placed = new HashSet<>();
+    private int lastPlaced;
 
     private DropPodDelivery(
         ServerLevel level,
@@ -98,12 +114,50 @@ public final class DropPodDelivery extends Delivery {
                     break;
                 default:
                     if (++this.stageTicks >= 20) {
-                        this.release(wearer, this.landing);
+                        this.unpack(this.stageTicks - 20, wearer);
                     }
             }
         } else {
             this.finishNow();
         }
+    }
+
+    /** One piece after the other flies out and takes its place in the suit, in front of the door. */
+    private void unpack(int ticks, LivingEntity wearer) {
+        float yaw = this.pod.getYRot();
+        Vec3 feet = this.inFront(this.landing);
+        if (ticks % BETWEEN_PIECES == 0 && this.pieces.size() < ORDER.length) {
+            SuitPiece piece = ORDER[this.pieces.size()];
+            Vec3 door = this.landing.add(0.0, 1.3, 0.0);
+            Vec3 push = Vec3.directionFromRotation(-25.0F, yaw).scale(0.3);
+            SuitPieceEntity entity = SuitPieceEntity.create(this.level, this.suit, piece, door, push, yaw)
+                .people(this.ownerId, this.wearerId)
+                .harmless()
+                .tune(0.32, 0.07, 0.0F)
+                .ghost(LAST_PIECE_TICKS);
+            entity.plan(piece.anchor(feet, yaw, this.suit.mech() ? MechEntity.SCALE : 1.0F), yaw, true);
+            this.level.addFreshEntity(entity);
+            this.pieces.add(entity);
+            this.level.playSound(null, door.x, door.y, door.z, ModSounds.NANO_FORM.get(), SoundSource.NEUTRAL, 0.5F, 1.3F);
+        }
+
+        for (SuitPieceEntity piece : this.pieces) {
+            if (piece.arrived() && this.placed.add(piece)) {
+                Vec3 at = piece.center();
+                this.lastPlaced = ticks;
+                this.level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 8, 0.2, 0.2, 0.2, 0.08);
+                this.level.playSound(null, at.x, at.y, at.z, ModSounds.METAL_CLANK.get(), SoundSource.NEUTRAL, 0.8F, 0.8F + 0.05F * this.placed.size());
+            }
+        }
+
+        boolean whole = this.placed.size() == ORDER.length && ticks >= this.lastPlaced + LOCKED_TICKS;
+        if (whole || ticks > ORDER.length * BETWEEN_PIECES + LAST_PIECE_TICKS) {
+            this.release(wearer, this.landing);
+        }
+    }
+
+    private Vec3 inFront(Vec3 where) {
+        return where.add(Vec3.directionFromRotation(0.0F, this.pod.getYRot()).scale(2.2));
     }
 
     private void impact() {
@@ -119,7 +173,9 @@ public final class DropPodDelivery extends Delivery {
     }
 
     private void release(@Nullable LivingEntity wearer, Vec3 where) {
-        Vec3 out = where.add(Vec3.directionFromRotation(0.0F, this.pod.getYRot()).scale(2.2));
+        Vec3 out = this.inFront(where);
+        // They stay in the picture until the suit is there to be seen.
+        this.pieces.forEach(piece -> piece.fadeIn(2));
         SuitShellEntity shell = SuitShellEntity.forSuit(this.level, this.suit, this.items, out, this.pod.getYRot(), this.recordId, this.ownerId);
         ArmorySavedData data = ArmorySavedData.get(this.level.getServer());
         ArmoryRecord record = data.get(this.recordId);

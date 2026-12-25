@@ -1,5 +1,8 @@
 package com.starkarmory.entity;
 
+import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
+import java.util.Arrays;
+import com.mojang.datafixers.util.Pair;
 import com.starkarmory.block.entity.HallOfArmorBlockEntity;
 import com.starkarmory.recall.DropPodDelivery;
 import com.starkarmory.recall.CaseDoor;
@@ -97,6 +100,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     private static final EntityDataAccessor<Byte> ENERGY = SynchedEntityData.defineId(SuitShellEntity.class, EntityDataSerializers.BYTE);
     /** Hundredths of the way out of its case, -1 anywhere else. */
     private static final EntityDataAccessor<Byte> DOOR = SynchedEntityData.defineId(SuitShellEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Integer> PILOT = SynchedEntityData.defineId(SuitShellEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Byte> MOTION = SynchedEntityData.defineId(SuitShellEntity.class, EntityDataSerializers.BYTE);
     private static final RawAnimation OPEN = RawAnimation.begin().thenPlayAndHold("suit_open");
     private static final RawAnimation CLOSE = RawAnimation.begin().thenPlayAndHold("suit_close");
@@ -105,6 +109,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     private static final int TURNING_TICKS = 6;
     private static final int OPENING_TICKS = 18;
     private static final int CLOSING_TICKS = 9;
+    private static final float JOINING_TICKS = 2.0F;
     private static final int COUNTDOWN = 60;
     private static final int FLIGHT_TIMEOUT = 900;
     private static final int STUCK_TICKS = 60;
@@ -139,6 +144,9 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     private float opened;
     private float openedBefore;
     private int openTicks;
+    @Nullable
+    private Vec3 shutFrom;
+    private int shutAge;
     private float door = -1.0F;
     private float doorBefore = -1.0F;
     /** The case the suit is still on its way out of. */
@@ -208,6 +216,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         this.entityData.define(MODE, (byte)ShellMode.STANDING.ordinal());
         this.entityData.define(ENERGY, (byte)100);
         this.entityData.define(DOOR, (byte)-1);
+        this.entityData.define(PILOT, -1);
         this.entityData.define(MOTION, (byte)SuitMotionState.IDLE.ordinal());
     }
 
@@ -233,6 +242,46 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     /** Client: how far the back has opened, from 0 to 1. */
     public float opened(float partialTick) {
         return Mth.lerp(partialTick, this.openedBefore, this.opened);
+    }
+
+    /** Who the plates are shutting around. */
+    @Nullable
+    public LivingEntity pilot() {
+        return this.mode() == ShellMode.CLOSING && this.level().getEntity(this.entityData.get(PILOT)) instanceof LivingEntity living ? living : null;
+    }
+
+    /** How far from its pilot the suit is drawn, that many ticks after they stepped in. */
+    public static Vec3 shutting(Vec3 stood, float age) {
+        float t = Mth.clamp(age / JOINING_TICKS, 0.0F, 1.0F);
+        return stood.scale(1.0F - t * t * (3.0F - 2.0F * t));
+    }
+
+    /** Client: from where the suit is to where it belongs while it shuts. Its own position comes over the network and lags behind the pilot. */
+    public Vec3 aroundPilot(float partialTick) {
+        LivingEntity pilot = this.pilot();
+        return pilot == null || this.shutFrom == null
+            ? Vec3.ZERO
+            : pilot.getPosition(partialTick).add(shutting(this.shutFrom, this.shutAge + partialTick)).subtract(this.getPosition(partialTick));
+    }
+
+    private void joinPilot() {
+        LivingEntity pilot = this.pilot();
+        if (pilot == null) {
+            this.shutFrom = null;
+            return;
+        }
+
+        if (this.shutFrom == null) {
+            this.shutFrom = this.position().subtract(pilot.position());
+            this.shutAge = 0;
+        } else {
+            this.shutAge++;
+        }
+
+        this.yBodyRotO = pilot.yBodyRotO;
+        this.yBodyRot = pilot.yBodyRot;
+        this.yHeadRotO = pilot.yHeadRotO;
+        this.yHeadRot = pilot.yHeadRot;
     }
 
     public int formationSlot() {
@@ -553,6 +602,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     public void tick() {
         super.tick();
         if (this.level().isClientSide) {
+            this.joinPilot();
             this.openedBefore = this.opened;
             this.doorBefore = this.tickCount <= 1 ? this.entityData.get(DOOR) : this.door;
             this.door = this.entityData.get(DOOR);
@@ -937,6 +987,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         } else {
             this.targetId = target.getUUID();
             this.setMode(ShellMode.CLOSING);
+            this.entityData.set(PILOT, target.getId());
             this.shutAround();
             this.level().playSound(null, this.getX(), this.getEyeY(), this.getZ(), ModSounds.NANO_DRESS.get(), SoundSource.NEUTRAL, 0.8F, 1.3F);
         }
@@ -1087,6 +1138,13 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
 
             this.takeItems();
             if (this.level() instanceof ServerLevel server) {
+                // The worn suit has to be there before this one goes: otherwise the pilot stands there without any for a moment.
+                if (wearer instanceof ServerPlayer player) {
+                    player.inventoryMenu.broadcastChanges();
+                }
+
+                server.getChunkSource().broadcast(wearer, new ClientboundSetEquipmentPacket(
+                    wearer.getId(), Arrays.stream(SuitRack.SLOTS).map(slot -> Pair.of(slot, wearer.getItemBySlot(slot).copy())).toList()));
                 for (SuitPiece piece : new SuitPiece[]{SuitPiece.CHEST, SuitPiece.HELMET}) {
                     RecallFx.lock(server, wearer, piece);
                 }

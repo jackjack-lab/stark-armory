@@ -10,7 +10,7 @@ public final class MechGait {
     /** Hip to sole of a machine drawn at one and a half times the size of a suit. */
     public static final double LEG = 12.0 / 16.0 * MechEntity.SCALE;
     /** How far in front of the hip a foot comes down. */
-    public static final double REACH = 0.5;
+    public static final double REACH = 0.62;
     /** Blocks covered by a step of each leg. */
     public static final double CYCLE = 4.0 * REACH;
     private static final double LIFT = 0.62;

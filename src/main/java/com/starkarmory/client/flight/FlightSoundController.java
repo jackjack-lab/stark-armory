@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
@@ -49,7 +50,7 @@ public final class FlightSoundController {
                 voice = null;
             }
 
-            if (voice == null && (entry.state().thrusting() || entry.state() == FlightState.FALL) && heard.contains(entity.getId())) {
+            if (voice == null && entry.state().thrusting() && heard.contains(entity.getId())) {
                 VOICES.put(entity.getId(), new Voice(entity, entity == viewer));
             }
         });
@@ -123,7 +124,14 @@ public final class FlightSoundController {
             double dz = this.entity.getZ() - this.entity.zo;
             Thrusters mounted = Thrusters.of(this.entity);
             this.mix.engines(mounted.count() == 0 ? 1.0F : mounted.loudness(), mounted.count() == 0 || mounted.back());
-            this.mix.tick(state, Math.sqrt(dx * dx + dy * dy + dz * dz), Mth.wrapDegrees(this.entity.yBodyRot - this.entity.yBodyRotO));
+            double speed = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            float turn = Mth.wrapDegrees(this.entity.yBodyRot - this.entity.yBodyRotO);
+            if (this.own && this.entity instanceof LocalPlayer pilot) {
+                this.mix.tick(state, speed, turn, LocalFlightController.throttle(pilot));
+            } else {
+                this.mix.tick(state, speed, turn);
+            }
+
             this.events(level, state);
             this.gate = Mth.approach(this.gate, heard && !this.entity.isRemoved() ? 1.0F : 0.0F, 1.0F / VIEW_FADE_TICKS);
             this.inside = Mth.approach(this.inside, this.own && mc.options.getCameraType().isFirstPerson() ? 1.0F : 0.0F, 1.0F / VIEW_FADE_TICKS);
@@ -146,7 +154,7 @@ public final class FlightSoundController {
             }
 
             this.age++;
-            return this.gate > 0.0F && !(this.mix.silent() && !state.thrusting() && state != FlightState.FALL && this.offTicks > 10);
+            return this.gate > 0.0F && !(this.mix.silent() && !state.thrusting() && this.offTicks > 10);
         }
 
         /** Ignition, launch and shutdown, once each: a state that flickers for a moment is not an event. */

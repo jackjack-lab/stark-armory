@@ -12,6 +12,9 @@ import com.starkarmory.entity.ShellMode;
 import software.bernie.geckolib.util.RenderUtils;
 import software.bernie.geckolib.cache.object.GeoBone;
 import net.minecraft.util.Mth;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -67,6 +70,11 @@ public class SuitShellRenderer<T extends SuitShellEntity> extends GeoEntityRende
         }
     }
 
+    @Override
+    public Vec3 getRenderOffset(T shell, float partialTick) {
+        return super.getRenderOffset(shell, partialTick).add(shell.aroundPilot(partialTick));
+    }
+
     /** Runs the very same pose code a pilot goes through, on a body nobody sees. */
     private void poseSkeleton(T shell, float partialTick) {
         ShellMode mode = shell.mode();
@@ -75,8 +83,9 @@ public class SuitShellRenderer<T extends SuitShellEntity> extends GeoEntityRende
             float bodyYaw = Mth.rotLerp(partialTick, shell.yBodyRotO, shell.yBodyRot);
             float headYaw = Mth.rotLerp(partialTick, shell.yHeadRotO, shell.yHeadRot);
             float pitch = Mth.lerp(partialTick, shell.xRotO, shell.getXRot());
-            float swing = shell.walkAnimation.position(partialTick);
-            float amount = Math.min(1.0F, shell.walkAnimation.speed(partialTick));
+            LivingEntity walker = shell.pilot() == null ? shell : shell.pilot();
+            float swing = walker.walkAnimation.position(partialTick);
+            float amount = Math.min(1.0F, walker.walkAnimation.speed(partialTick));
             this.skeleton.young = false;
             this.skeleton.attackTime = shell.getAttackAnim(partialTick);
             this.skeleton.prepareMobModel(shell, swing, amount, partialTick);
@@ -101,6 +110,12 @@ public class SuitShellRenderer<T extends SuitShellEntity> extends GeoEntityRende
         float blue,
         float alpha
     ) {
+        if (bone.getName().equals("armorHead") && shell.pilot() != null && shell.pilot() == Minecraft.getInstance().getCameraEntity()
+            && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+            // Nobody looks at the inside of their own helmet.
+            return;
+        }
+
         if (this.posed && bone.getParent() == null) {
             switch (bone.getName()) {
                 case "armorHead" -> match(this.skeleton.head, bone, 0.0F, 0.0F);
