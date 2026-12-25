@@ -9,11 +9,11 @@ import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 
-public final class GlowParticle extends TextureSheetParticle {
+public class GlowParticle extends TextureSheetParticle {
     private final SpriteSet sprites;
     private final float startSize;
 
-    private GlowParticle(
+    protected GlowParticle(
         ClientLevel level, double x, double y, double z, double vx, double vy, double vz, SpriteSet sprites, int lifetime, float size, float friction
     ) {
         super(level, x, y, z, vx, vy, vz);

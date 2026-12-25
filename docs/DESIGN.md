@@ -49,7 +49,10 @@
 - Boost: `BoostPhase` OFF, CHARGING, ON, decisa dal server. Velocità in `boost_speed` di ogni tuta, tetto in config.
 - Stabilizzatori: `suit/Stabilizers`, 13 tute con il bonus nel boost. Alette visibili solo su quelle di nanotecnologia, disegnate da `StabilizerLayer`.
 - `Thrusters.of` dice quali ugelli ci sono (mani, piedi, schiena), letto da `SuitCapabilities`: fiamme, particelle e suoni chiedono solo a lui. `Stance` decide la posa: BALANCE (solo stivali), STEADY (stivali e gambali), FULL (torace e braccia). Le armature da sole hanno sempre tutto.
-- Fiamme (`thruster_flame`): viaggiano con la tuta e nascono un tick avanti, perché il motore mostra le particelle nuove un tick dopo.
+- Fiamme: `Jet.of` elenca gli ugelli sul corpo (stivali, schiena, mani, con braccia e gambe in avanti nella frenata), `BodyFrame` li porta nel mondo. `ThrusterFlame` resta legata al suo ugello e ricalcola il posto a ogni fotogramma da `FlightVisuals.frame`: niente velocita' propria, quindi niente fuoco davanti quando la tuta cambia velocita'.
+- Prima persona (`BodyFrame.inside`): la camera resta all'altezza degli occhi di chi sta in piedi, ma il corpo in volo e' disteso. La testa del corpo va portata alla camera, e l'inclinazione segue lo sguardo di questo istante (`BodyLean.aimed`), non quello di qualche tick fa. Nessuna fiamma viene nascosta: davanti non ce ne sono.
+- In VOLO il corpo non si raddrizza mai sotto meta' inclinazione (`LEAST_TILT`), nemmeno andando all'indietro in una virata: la spinta e' comunque in avanti.
+- Scia (`ThrusterWake`): resta ferma nell'aria. L'unica cosa che non si disegna e' la propria scia di prima di una virata, davanti ai propri occhi, mentre si spinge in avanti; in HOVER, all'indietro e in frenata si vede tutto.
 
 ## Vestizione (`dressing/`, `suit/PlatformSuits`)
 - `PlatformSuits.needs`: le sei tute che si montano solo a macchina. Lo slot le rifiuta (`canEquip`), clic destro e distributori pure; per toglierle a mano il gioco le vede come vincolate (`getEnchantmentLevel`), senza incantesimo vero.

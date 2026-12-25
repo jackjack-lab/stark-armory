@@ -1,5 +1,9 @@
 package com.starkarmory.gametest;
 
+import net.minecraft.util.Mth;
+import com.starkarmory.suit.SuitPoints;
+import com.starkarmory.flight.Jet;
+import com.starkarmory.flight.BodyFrame;
 import net.minecraft.world.entity.EquipmentSlot;
 import com.starkarmory.flight.FlightModifiers;
 import com.starkarmory.ability.ModAbilities;
@@ -760,6 +764,70 @@ public final class FlightTests {
             }
         }
 
+        helper.succeed();
+    }
+
+    /** The closest any fire comes to the sight, in degrees: under 90 it is ahead of the eyes. */
+    private static double nearestFire(BodyFrame body, Vec3 eye, Vec3 look, SuitPoints points, boolean single, float stretch, float brake) {
+        double nearest = 180.0;
+        for (Jet jet : Jet.of(points, Thrusters.ALL, single, stretch, brake)) {
+            for (double far = 0.0; far <= 2.0; far += 0.25) {
+                Vec3 at = body.point(jet.at()).add(body.direction(jet.out()).scale(far)).subtract(eye);
+                nearest = Math.min(nearest, Math.toDegrees(Math.acos(Mth.clamp(at.normalize().dot(look), -1.0, 1.0))));
+            }
+        }
+
+        return nearest;
+    }
+
+    /** What the eyes of the pilot meet, for every nanotech suit and every way of flying, however they look up, down or lean. */
+    @GameTest(template = "empty")
+    public static void fireStaysBehindThePilot(GameTestHelper helper) {
+        Vec3 eye = new Vec3(0.0, 1.62, 0.0);
+        double worst = 180.0;
+        double outside = 180.0;
+        java.util.List<SuitDefinition> suits = new java.util.ArrayList<>(nanotech());
+        suits.add(TestSuits.suit("mark_7"));
+        for (SuitDefinition suit : suits) {
+            SuitPoints points = SuitPoints.of(suit);
+            for (boolean single : hasMega(suit) ? new boolean[]{false, true} : new boolean[]{false}) {
+                for (FlightState state : new FlightState[]{FlightState.FLY, FlightState.BOOST}) {
+                    for (int pitch = -90; pitch <= 90; pitch += 10) {
+                        Vec3 look = Vec3.directionFromRotation(pitch, 30.0F);
+                        // Backwards and sideways are the first ticks of a turn; the bank is the one of the tightest.
+                        for (double speed : new double[]{-2.5, -0.4, 0.0, 0.4, 1.0, 4.0}) {
+                            for (float roll : new float[]{0.0F, 30.0F, -30.0F}) {
+                                BodyLean lean = new BodyLean(BodyLean.targetTilt(state, Stance.FULL, pitch, speed, 7), roll);
+                                worst = Math.min(worst, nearestFire(BodyFrame.inside(eye, 1.62, lean, 30.0F), eye, look, points, single, 1.0F, 0.0F));
+                                outside = Math.min(outside, nearestFire(BodyFrame.of(Vec3.ZERO, lean, 30.0F), eye, look, points, single, 1.0F, 0.0F));
+                            }
+
+                            Attitude upsideDown = new Attitude(30.0F, pitch, 170.0F);
+                            BodyLean free = new BodyLean(BodyLean.freeTilt(state, Stance.FULL, pitch, speed), 0.0F, upsideDown);
+                            worst = Math.min(worst, nearestFire(BodyFrame.inside(eye, 1.62, free, 30.0F), eye, look, points, single, 1.0F, 0.0F));
+                        }
+
+                        // The sight flicked here from anywhere, the pose still on its way.
+                        for (int from = -90; from <= 90; from += 30) {
+                            BodyLean late = new BodyLean(BodyLean.targetTilt(state, Stance.FULL, from, 1.0, 7), 0.0F).aimed(from, 30.0F, pitch, false);
+                            worst = Math.min(worst, nearestFire(BodyFrame.inside(eye, 1.62, late, 30.0F), eye, look, points, single, 1.0F, 0.0F));
+                        }
+                    }
+                }
+            }
+
+            BodyLean hover = new BodyLean(BodyLean.targetTilt(FlightState.HOVER, Stance.FULL, 0.0F, 0.0, 7), 0.0F);
+            double level = nearestFire(BodyFrame.inside(eye, 1.62, hover, 30.0F), eye, Vec3.directionFromRotation(0.0F, 30.0F), points, false, 0.0F, 0.0F);
+            double down = nearestFire(BodyFrame.inside(eye, 1.62, hover, 30.0F), eye, Vec3.directionFromRotation(80.0F, 30.0F), points, false, 0.0F, 0.0F);
+            check(level > 80.0 && down < 40.0, suit.id() + " hovering: fire at " + level + " degrees looking ahead and " + down + " looking down");
+            BodyLean brake = new BodyLean(BodyLean.targetTilt(FlightState.BRAKE, Stance.FULL, 0.0F, 2.0, 7), 0.0F);
+            double braking = nearestFire(BodyFrame.inside(eye, 1.62, brake, 30.0F), eye, Vec3.directionFromRotation(0.0F, 30.0F), points, false, 0.0F, 1.0F);
+            check(braking < 40.0, suit.id() + " braking: no fire ahead, the nearest at " + braking);
+        }
+
+        com.starkarmory.StarkArmory.LOGGER.info("FIRE nearest {} degrees from the sight, {} with the pose others see", Math.round(worst), Math.round(outside));
+        check(outside < 60.0, "this test would not have seen the old mistake: " + outside);
+        check(worst > 80.0, "fire at " + worst + " degrees from the sight");
         helper.succeed();
     }
 

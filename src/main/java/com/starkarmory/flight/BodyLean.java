@@ -23,6 +23,8 @@ public record BodyLean(float tilt, float roll, @Nullable Attitude attitude) {
     private static final float TURN_SMOOTHING = 0.3F;
     private static final float BANK_SMOOTHING = 0.22F;
     private static final double FULL_TILT_SPEED = 0.9;
+    /** The least a flying body lies down, however slow it is or wherever it is turning. */
+    private static final double LEAST_TILT = 0.5;
     private static BiFunction<LivingEntity, Float, BodyLean> drawn = (entity, partialTick) -> NONE;
 
     /** The client hands over what it draws. */
@@ -64,27 +66,46 @@ public record BodyLean(float tilt, float roll, @Nullable Attitude attitude) {
         return this.world(bodyYaw).rotateY(bodyYaw * Mth.DEG_TO_RAD);
     }
 
+    /**
+     * The same body for the eyes of its own pilot: stretched along the sight of this very moment, not of the ticks the pose takes to follow it.
+     * followed: the pitch the pose has got to by now.
+     */
+    public BodyLean aimed(float followed, float yaw, float pitch, boolean free) {
+        float now = this.tilt;
+        if (free) {
+            now += pitch - followed;
+        } else if (now > 0.0F) {
+            now *= stretched(pitch) / stretched(followed);
+        }
+
+        return new BodyLean(now, this.roll, this.attitude == null ? null : new Attitude(yaw, this.attitude.pitch(), this.attitude.bank()));
+    }
+
+    /** Degrees from standing to lying along the sight. */
+    private static float stretched(float pitch) {
+        return Mth.clamp(90.0F + pitch, 15.0F, 165.0F);
+    }
+
+    /** How much of the way to lying a flying body goes. It never stands up in the middle of a turn: the thrust still goes ahead. */
+    private static double lying(FlightState state, double share) {
+        return state == FlightState.BOOST ? Math.max(share, 0.85) : (state == FlightState.FLY ? Math.max(share, LEAST_TILT) : share);
+    }
+
     /** Free flight: the body stretches along the line of sight whatever way is up. */
     public static float freeTilt(FlightState state, Stance stance, float pitch, double forwardSpeed) {
         if (state == FlightState.BRAKE) {
             return brakeTilt(pitch);
         }
 
-        double share = Mth.clamp(forwardSpeed / FULL_TILT_SPEED, -0.3, 1.0);
-        return pitch + (float)((state == FlightState.BOOST ? Math.max(share, 0.85) : share) * (share < 0.0 ? 50.0 : 85.0) * stance.lean());
+        double share = lying(state, Mth.clamp(forwardSpeed / FULL_TILT_SPEED, -0.3, 1.0));
+        return pitch + (float)(share * (share < 0.0 ? 50.0 : 85.0) * stance.lean());
     }
 
     /** forwardSpeed: blocks per tick along the line of sight. */
     public static float targetTilt(FlightState state, Stance stance, float pitch, double forwardSpeed, int age) {
         double share = Mth.clamp(forwardSpeed / FULL_TILT_SPEED, -0.3, 1.0);
         return switch (state) {
-            case FLY, BOOST -> {
-                if (state == FlightState.BOOST) {
-                    share = Math.max(share, 0.85);
-                }
-
-                yield stance.lean() * (share < 0.0 ? (float)(share * 50.0) : (float)(share * Mth.clamp(90.0F + pitch, 15.0F, 165.0F))) + sway(stance, age);
-            }
+            case FLY, BOOST -> stance.lean() * (float)(lying(state, share) * stretched(pitch)) + sway(stance, age);
             case HOVER -> (float)(share * 14.0) * stance.lean() + sway(stance, age);
             case BRAKE -> brakeTilt(pitch);
             case ICED -> Mth.sin(age * 0.4F) * 12.0F;

@@ -89,6 +89,10 @@ public final class VisualCheck {
 
     @SubscribeEvent
     public static void onRenderTick(RenderTickEvent event) {
+        if (ON && event.phase == Phase.END && move != null && MC.level != null) {
+            lookForFire(event.renderTickTime);
+        }
+
         if (ON && event.phase == Phase.END && shot != null && MC.level != null) {
             Screenshot.grab(MC.gameDirectory, shot + ".png", MC.getMainRenderTarget(), message -> {
             });
@@ -1373,6 +1377,142 @@ public final class VisualCheck {
         at(to + 2, () -> MC.options.setCameraType(CameraType.FIRST_PERSON));
     }
 
+    private static String move;
+    /** For each movement: frames, frames with fire of the pilot on the screen, most of it in one frame. */
+    private static final java.util.Map<String, int[]> SEEN = new java.util.LinkedHashMap<>();
+
+    /** Counts the particles of the mod inside the picture, exactly where this frame draws them. */
+    private static void lookForFire(float partialTick) {
+        net.minecraft.client.Camera camera = MC.gameRenderer.getMainCamera();
+        Vec3 eye = camera.getPosition();
+        // With the lean of the turns, and as wide as the view of a boost.
+        Vec3 ahead = new Vec3(camera.rotation().transform(new org.joml.Vector3f(0.0F, 0.0F, 1.0F)));
+        Vec3 up = new Vec3(camera.rotation().transform(new org.joml.Vector3f(0.0F, 1.0F, 0.0F)));
+        Vec3 left = new Vec3(camera.rotation().transform(new org.joml.Vector3f(1.0F, 0.0F, 0.0F)));
+        double high = Math.tan(Math.toRadians(MC.options.fov().get() * 1.25 / 2.0));
+        double wide = high * MC.getWindow().getWidth() / MC.getWindow().getHeight();
+        int[] seen = SEEN.computeIfAbsent(move, name -> new int[3]);
+        int count = 0;
+        try {
+            java.lang.reflect.Field all = net.minecraft.client.particle.ParticleEngine.class.getDeclaredField("particles");
+            all.setAccessible(true);
+            for (Object queue : ((java.util.Map<?, ?>)all.get(MC.particleEngine)).values()) {
+                for (Object one : (Iterable<?>)queue) {
+                    boolean firework = one.getClass().getName().contains("FireworkParticles");
+                    if (!firework && !one.getClass().getName().contains("starkarmory")
+                        || one instanceof com.starkarmory.client.particle.ThrusterWake wake && wake.skipped()) {
+                        continue;
+                    }
+
+                    double[] at = new double[6];
+                    String[] names = {"xo", "yo", "zo", "x", "y", "z"};
+                    for (int i = 0; i < 6; i++) {
+                        java.lang.reflect.Field field = net.minecraft.client.particle.Particle.class.getDeclaredField(names[i]);
+                        field.setAccessible(true);
+                        at[i] = field.getDouble(one);
+                    }
+
+                    Vec3 point = new Vec3(at[0], at[1], at[2]).lerp(new Vec3(at[3], at[4], at[5]), partialTick).subtract(eye);
+                    double deep = point.dot(ahead);
+                    if (deep > 0.05 && deep < 60.0 && Math.abs(point.dot(up)) < deep * high + 0.1 && Math.abs(point.dot(left)) < deep * wide + 0.1) {
+                        count++;
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+
+        seen[0]++;
+        seen[1] += count > 0 ? 1 : 0;
+        seen[2] = Math.max(seen[2], count);
+    }
+
+    private static int moveStart;
+
+    private static void move(int ticks, String name, Runnable start) {
+        at(moveStart, () -> {
+            move = name;
+            start.run();
+        });
+        moveStart += ticks;
+    }
+
+    private static void keys(boolean ahead, boolean back, boolean sprint) {
+        MC.options.keyUp.setDown(ahead);
+        MC.options.keyDown.setDown(back);
+        MC.options.keySprint.setDown(sprint);
+    }
+
+    private static void look(double yaw, double pitch) {
+        MC.player.turn(yaw / 0.15, (pitch - MC.player.getXRot()) / 0.15);
+    }
+
+    /** Which movements put the fire of the pilot in front of the eyes. STARK_GALLERY=flames. */
+    private static void flames() {
+        moveStart = 30;
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.serverLevel().setDayTime(3000L);
+            p.teleportTo(p.serverLevel(), 0.5, 60.0, 300.5, 0.0F, 0.0F);
+            TestSuits.wear(p, TestSuits.suit("mark_50"), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0]));
+            StarkPlayerData.get(p).orElseThrow().reactor().setEnergy(Integer.MAX_VALUE);
+        });
+        server(8, p -> {
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        });
+        view(12, CameraType.FIRST_PERSON, 0.0F);
+        flames(false);
+        flames(true);
+        at(moveStart, () -> {
+            move = null;
+            SEEN.forEach((name, seen) -> com.starkarmory.StarkArmory.LOGGER.info(
+                "FIRE SEEN {}: {} of {} frames, up to {} particles", name, seen[1], seen[0], seen[2]));
+        });
+    }
+
+    private static void flames(boolean rocket) {
+        String kind = rocket ? "mega" : "normal";
+        move(30, "hover level", () -> keys(false, false, false));
+        move(25, "hover looking down (fire wanted)", () -> look(0.0, 80.0));
+        move(30, "hover backwards", () -> {
+            look(0.0, 0.0);
+            keys(false, true, false);
+        });
+        move(20, "stop", () -> keys(false, false, false));
+        if (rocket) {
+            ability(moveStart - 10, "nano_thruster", true);
+        }
+
+        move(25, kind + " hover to flight", () -> keys(true, false, false));
+        move(40, kind + " straight", () -> { });
+        move(25, kind + " 90 degrees", () -> look(90.0, 0.0));
+        move(45, kind + " 180 degrees", () -> look(180.0, 0.0));
+        move(30, kind + " climb", () -> look(0.0, -50.0));
+        move(25, kind + " straight up", () -> look(0.0, -88.0));
+        move(25, kind + " dive", () -> look(0.0, 35.0));
+        move(20, kind + " level", () -> look(0.0, 0.0));
+        for (int t = moveStart; t < moveStart + 30; t++) {
+            at(t, () -> MC.player.turn(40.0, 0.0));
+        }
+
+        move(30, kind + " long curve", () -> { });
+        if (!rocket) {
+            move(66, "boost charge", () -> keys(true, false, true));
+            move(30, "boost straight", () -> { });
+            move(25, "boost 90 degrees", () -> look(90.0, 0.0));
+            move(45, "boost 180 degrees", () -> look(180.0, 0.0));
+            move(25, "boost climb", () -> look(0.0, -50.0));
+            move(25, "boost dive", () -> look(0.0, 30.0));
+            move(20, "boost level", () -> look(0.0, 0.0));
+        }
+
+        at(moveStart + 4, () -> shot = "flames_brake_" + kind);
+        move(14, "S, emergency brake (fire wanted)", () -> keys(false, true, false));
+        move(20, "end", () -> keys(false, false, false));
+    }
+
     /** Flying with some of the pieces: fire only where there is a nozzle. STARK_GALLERY=partial. */
     private static void partial() {
         com.starkarmory.recall.SuitPiece[][] sets = {
@@ -1540,6 +1680,11 @@ public final class VisualCheck {
 
     private static void script() {
         String wanted = System.getenv("STARK_GALLERY");
+        if (wanted != null && wanted.equals("flames")) {
+            flames();
+            return;
+        }
+
         if ("aim".equals(wanted)) {
             aim();
             return;

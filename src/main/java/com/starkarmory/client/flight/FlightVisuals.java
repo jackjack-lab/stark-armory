@@ -11,6 +11,7 @@ import com.starkarmory.flight.Attitude;
 import com.starkarmory.entity.MechEntity;
 import com.starkarmory.entity.SuitShellEntity;
 import net.minecraft.world.entity.LivingEntity;
+import com.starkarmory.flight.BodyFrame;
 import com.starkarmory.flight.BodyLean;
 import com.starkarmory.flight.FlightState;
 import java.util.HashMap;
@@ -113,6 +114,8 @@ public final class FlightVisuals {
                 entry.brake = entry.brake + ((entry.state == FlightState.BRAKE ? 1.0F : 0.0F) - entry.brake) * SMOOTHING;
                 boolean free = free(living, entry);
                 entry.turnView();
+                entry.prevPitch = entry.seen ? entry.pitch : living.getXRot();
+                entry.pitch = entry.prevPitch + (living.getXRot() - entry.prevPitch) * SMOOTHING;
                 entry.tilt = entry.tilt + (targetTilt(living, entry.state, free) - entry.tilt) * SMOOTHING;
                 float yaw = living instanceof SuitShellEntity ? living.yBodyRot : living.getYRot();
                 entry.turn = BodyLean.turning(entry.turn, entry.seen ? yaw - entry.lastYaw : 0.0F, living.getXRot());
@@ -157,6 +160,26 @@ public final class FlightVisuals {
         return new BodyLean(entry.tilt(partialTick), entry.roll(partialTick), attitude(entity, entry, partialTick));
     }
 
+    /** The eyes this picture is taken from are those of this pilot. */
+    public static boolean inside(Entity entity) {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.options.getCameraType().isFirstPerson() && mc.getCameraEntity() == entity;
+    }
+
+    /** Where every part of the body is in this frame, between one tick and the next. */
+    public static BodyFrame frame(LivingEntity entity, float partialTick) {
+        BodyLean lean = lean(entity, partialTick);
+        if (!inside(entity)) {
+            return BodyFrame.of(entity.getPosition(partialTick), lean, Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot));
+        }
+
+        FlightVisuals.Entry entry = get(entity);
+        float yaw = entity.getViewYRot(partialTick);
+        float pitch = entity.getViewXRot(partialTick);
+        BodyLean aimed = entry == null ? lean : lean.aimed(Mth.lerp(partialTick, entry.prevPitch, entry.pitch), yaw, pitch, free(entity, entry));
+        return BodyFrame.inside(entity.getEyePosition(partialTick), entity.getEyeHeight(), aimed, yaw);
+    }
+
     /** Null while the usual two angles are enough. */
     @Nullable
     private static Attitude attitude(LivingEntity entity, FlightVisuals.Entry entry, float partialTick) {
@@ -197,6 +220,9 @@ public final class FlightVisuals {
         private FlightState state = FlightState.NONE;
         private float tilt;
         private float prevTilt;
+        /** Follows the sight as slowly as the tilt does. */
+        private float pitch;
+        private float prevPitch;
         private float roll;
         private float prevRoll;
         private float turn;
