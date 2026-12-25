@@ -645,6 +645,83 @@ public final class AbilityTests {
         helper.succeed();
     }
 
+    private static int stones(GameTestHelper helper, BlockPos feet) {
+        int count = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(feet.offset(-8, -4, -8), feet.offset(8, 7, 14))) {
+            count += helper.getLevel().getBlockState(pos).is(Blocks.STONE) ? 1 : 0;
+        }
+
+        return count;
+    }
+
+    /** Every special attack of every mech opens the ground or the wall in front; chests and obsidian stay, and so does everything with the setting off. */
+    @GameTest(template = "empty", batch = "terrain", timeoutTicks = 3000)
+    public static void mechAttacksBreakTheGround(GameTestHelper helper) {
+        String[][] attacks = {
+            // The slams far enough from each other for the pause of the pilot.
+            {"mark_38", "ground_slam"}, {"mark_44", "rapid_punches"}, {"mark_44", "ground_slam"}, {"mark_48", "arm_rocket"},
+            {"iron_monger", "ground_slam"}, {"mark_48", "repulsor_nova"}, {"mark_48", "micro_missiles"}
+        };
+        ServerPlayer player = pilot(helper, 25);
+        BlockPos feet = player.blockPosition();
+        net.minecraft.server.level.ServerLevel level = helper.getLevel();
+        BlockPos chest = feet.offset(1, -1, 0);
+        BlockPos hard = feet.offset(-1, -1, 0);
+        MechEntity[] mech = new MechEntity[1];
+        int[] before = new int[1];
+        int each = 66;
+        run(helper, player, age -> {
+            int turn = (age - 1) / each;
+            int step = (age - 1) % each;
+            boolean on = turn < attacks.length;
+            if (age < 1 || turn > attacks.length) {
+                return;
+            }
+
+            // The last turn is the first attack again, with the setting off.
+            String[] attack = attacks[on ? turn : 0];
+            if (step == 0) {
+                if (!on) {
+                    com.starkarmory.config.CommonConfig.MECHS_BREAK_TERRAIN.set(false);
+                }
+
+                player.setPos(Vec3.atBottomCenterOf(feet));
+                mech[0] = mech(helper, player, attack[0]);
+                for (BlockPos pos : BlockPos.betweenClosed(feet.offset(-6, -4, -6), feet.offset(6, -1, 6))) {
+                    level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+                }
+
+                for (BlockPos pos : BlockPos.betweenClosed(feet.offset(-6, 0, 5), feet.offset(6, 6, 7))) {
+                    level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+                }
+
+                level.setBlockAndUpdate(chest, Blocks.CHEST.defaultBlockState());
+                level.setBlockAndUpdate(hard, Blocks.OBSIDIAN.defaultBlockState());
+                before[0] = stones(helper, feet);
+            } else if (step == 5) {
+                mech[0].setOnGround(true);
+                TestSuits.use(player, attack[1]);
+            } else if (step == each - 1) {
+                int gone = before[0] - stones(helper, feet);
+                com.starkarmory.StarkArmory.LOGGER.info("RUBBLE {} {} {}: {} blocks", on ? "on" : "off", attack[0], attack[1], gone);
+                boolean kept = level.getBlockState(chest).is(Blocks.CHEST) && level.getBlockState(hard).is(Blocks.OBSIDIAN);
+                player.stopRiding();
+                mech[0].discard();
+                if (!on) {
+                    com.starkarmory.config.CommonConfig.MECHS_BREAK_TERRAIN.set(true);
+                }
+
+                check(on ? gone >= 5 && gone <= 90 : gone == 0, attack[0] + " " + attack[1] + " broke " + gone + " blocks");
+                check(kept, attack[0] + " " + attack[1] + " broke the chest or the obsidian");
+                if (!on) {
+                    level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(feet).inflate(20.0)).forEach(net.minecraft.world.entity.Entity::discard);
+                    clear(helper, feet);
+                    done(helper, player);
+                }
+            }
+        });
+    }
+
     /** Hunger and poison are in the pilot, not in the plating; blows are for the plating. */
     @GameTest(template = "empty", timeoutTicks = 1500)
     public static void hungerStaysInThePilot(GameTestHelper helper) {

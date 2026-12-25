@@ -2,6 +2,7 @@ package com.starkarmory.entity;
 
 import com.starkarmory.ability.AbilityExplosions;
 import com.starkarmory.ability.AbilityTargets;
+import com.starkarmory.ability.MechRubble;
 import com.starkarmory.registry.ModDamageTypes;
 import com.starkarmory.registry.ModEntities;
 import net.minecraft.core.particles.ParticleTypes;
@@ -137,6 +138,7 @@ public class RepulsorBlastEntity extends Projectile implements StarkProjectile {
             this.burst(result.getLocation());
         } else {
             this.sparks(result.getLocation());
+            MechRubble.shot(this.getOwner(), result.getLocation(), 1.3);
             this.discard();
         }
     }

@@ -142,6 +142,9 @@ public final class CommonConfig {
     public static final DoubleValue SLAM_MAX_RADIUS;
     public static final DoubleValue SLAM_MAX_KNOCKBACK;
     public static final BooleanValue SLAM_BREAKS_BLOCKS;
+    public static final BooleanValue MECHS_BREAK_TERRAIN;
+    public static final DoubleValue MECH_TERRAIN_SIZE;
+    public static final DoubleValue MECH_TERRAIN_HARDNESS;
     public static final DoubleValue SLAM_LEGION_SHARE;
     public static final IntValue NANO_FORM_TICKS;
     public static final IntValue NANO_MELT_TICKS;
@@ -282,6 +285,12 @@ public final class CommonConfig {
         SLAM_MAX_KNOCKBACK = b.comment("Knockback strength of a slam at full speed").defineInRange("maxKnockback", 2.4, 0.0, 10.0);
         SLAM_BREAKS_BLOCKS = b.comment("Whether a slam breaks the soft blocks under the pilot").define("breaksBlocks", false);
         SLAM_LEGION_SHARE = b.comment("Share of the slam damage dealt by each Legion suit imitating it").defineInRange("legionShare", 0.35, 0.0, 1.0);
+        b.pop();
+        b.push("mechs");
+        MECHS_BREAK_TERRAIN = b.comment("Whether the special attacks of a mech break the ground and the walls, with a player at the controls").define("breakTerrain", true);
+        MECH_TERRAIN_SIZE = b.comment("Multiplier on the size of the holes").defineInRange("terrainSize", 1.0, 0.1, 4.0);
+        MECH_TERRAIN_HARDNESS = b.comment("Hardest block they break: stone is 1.5, deepslate and most ores 3, iron blocks 5, obsidian 50. Chests and machines are always safe")
+            .defineInRange("terrainHardness", 3.0, 0.0, 100.0);
         b.pop();
         b.push("workshop");
         RESEARCH_TIME_MULTIPLIER = b.comment("Multiplier on the time every research takes at the Stark Workbench")

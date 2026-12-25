@@ -692,6 +692,7 @@
             "- Move with the movement keys; {key:key.jump} leaps, further if you hold it.",
             "- {key:key.attack}: you dig with the hands of the mech, as strong as an iron tool, and punch whoever is in front; it takes a little energy. {key:key.use} works chests, doors and blocks as on foot.",
             "- {key:key.starkarmory.repulsor}: heavy punch. {key:key.starkarmory.unibeam}: grab, then press again to throw. {key:key.starkarmory.missiles}: ground slam.",
+            "- Ground slam, rapid punches, rocket arm, micro missiles and nova **break the ground** and walls, up to deepslate. Chests, machines and harder blocks stay. A mech on guard by itself breaks nothing.",
             "---",
             "- {key:key.sneak} or {key:key.starkarmory.leave_suit}: climb out; the mech stays standing where you left it. To have it stand guard, use the {entry:protocols/orders|orders}.",
             "- Sneaking, right-click the mech with an empty hand: you take it apart and get the four pieces back.",

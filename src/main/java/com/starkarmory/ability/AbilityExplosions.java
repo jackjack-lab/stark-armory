@@ -26,6 +26,7 @@ public final class AbilityExplosions {
         if (projectile.level() instanceof ServerLevel level) {
             ExplosionInteraction blocks = CommonConfig.EXPLOSIONS_BREAK_BLOCKS.get() ? ExplosionInteraction.TNT : ExplosionInteraction.NONE;
             level.explode(projectile, pos.x, pos.y, pos.z, radius, blocks);
+            MechRubble.shot(owner, pos, radius);
             if (source == null) {
                 source = level.damageSources().explosion(projectile, owner);
             }

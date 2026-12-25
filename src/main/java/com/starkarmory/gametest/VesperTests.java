@@ -253,7 +253,8 @@ public final class VesperTests {
     }
 
     /** Whoever never chose follows the server; whoever chose keeps the choice. */
-    @GameTest(template = "empty")
+    // Alone and among the last: the file with the settings is read again a moment after it is written, and the chat tests need the usual name.
+    @GameTest(template = "empty", batch = "settings")
     public static void theFirstNameComesFromTheServer(GameTestHelper helper) {
         ServerPlayer plain = owner(helper);
         ServerPlayer picky = owner(helper);

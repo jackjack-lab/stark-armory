@@ -6,6 +6,7 @@ import com.starkarmory.ability.AbilityContext;
 import com.starkarmory.ability.AbilitySlot;
 import com.starkarmory.ability.ActionPose;
 import com.starkarmory.ability.InputType;
+import com.starkarmory.ability.MechRubble;
 import com.starkarmory.ability.Shockwave;
 import com.starkarmory.entity.MechEntity;
 import com.starkarmory.registry.ModSounds;
@@ -36,6 +37,10 @@ public final class GroundSlamAbility extends Ability {
         }
 
         Shockwave.blast(ctx.level(), body, player, body.position(), radius, ctx.damage(this, DAMAGE), mech ? 2.2F : 1.6F, AbilityTuning.has(ctx.suit(), this, "damage"));
+        if (mech) {
+            MechRubble.crater(player, body.position(), radius * 0.6);
+        }
+
         Shockwave.effects(ctx.level(), body, body.position(), radius, 2.0F, mech ? 1.2F : 0.8F);
         playSound(player, ModSounds.SUIT_CRASH.get(), 1.0F, 0.7F);
         return true;

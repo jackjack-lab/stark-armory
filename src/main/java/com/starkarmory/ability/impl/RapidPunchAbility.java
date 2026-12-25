@@ -6,6 +6,7 @@ import com.starkarmory.ability.AbilitySlot;
 import com.starkarmory.ability.AbilityTargets;
 import com.starkarmory.ability.ActionPose;
 import com.starkarmory.ability.InputType;
+import com.starkarmory.ability.MechRubble;
 import com.starkarmory.entity.MechEntity;
 import com.starkarmory.registry.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
@@ -54,6 +55,7 @@ public final class RapidPunchAbility extends Ability {
 
         LivingEntity target = MechAttacks.inFront(player, body, body instanceof MechEntity ? 4.5 : 3.5);
         if (target == null) {
+            MechRubble.ahead(player, 6.0, 1.3);
             playSound(player, ModSounds.PIECE_WHOOSH.get(), 0.6F, 1.3F);
             return;
         }

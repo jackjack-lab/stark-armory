@@ -1,5 +1,6 @@
 package com.starkarmory.recall;
 
+import com.starkarmory.ability.MechRubble;
 import com.starkarmory.entity.MechEntity;
 import com.starkarmory.entity.SuitPieceEntity;
 import com.starkarmory.registry.ModSounds;
@@ -18,6 +19,7 @@ public final class MechArmDelivery extends Delivery {
     private final boolean right;
     private final SuitPieceEntity entity;
     private final Vec3 aim;
+    private final Vec3 heading;
     private boolean returning;
 
     private MechArmDelivery(ServerLevel level, MechEntity mech, boolean right, SuitPieceEntity entity, Vec3 aim) {
@@ -26,6 +28,7 @@ public final class MechArmDelivery extends Delivery {
         this.right = right;
         this.entity = entity;
         this.aim = aim;
+        this.heading = aim.subtract(entity.center()).normalize();
     }
 
     public static void fire(ServerPlayer owner, MechEntity mech, boolean right, float damage) {
@@ -54,7 +57,12 @@ public final class MechArmDelivery extends Delivery {
         }
 
         if (!this.returning) {
-            this.returning = this.entity.hits() > 0 || this.entity.blocked() || this.age > OUT_TICKS;
+            boolean stopped = this.entity.blocked() || this.entity.verticalCollision;
+            this.returning = this.entity.hits() > 0 || stopped || this.age > OUT_TICKS;
+            if (stopped) {
+                MechRubble.shot(this.mech.pilot(), this.entity.center().add(this.heading), 2.4);
+            }
+
             if (this.returning) {
                 this.entity.harmless();
             }

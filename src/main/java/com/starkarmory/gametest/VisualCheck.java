@@ -1484,6 +1484,11 @@ public final class VisualCheck {
                     p.serverLevel().setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
                 }
 
+                // Behind the stone something that keeps the arms busy.
+                for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(wall.offset(-2, -2, 1), wall.offset(2, 2, 1))) {
+                    p.serverLevel().setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.OBSIDIAN.defaultBlockState());
+                }
+
                 com.starkarmory.entity.MechEntity mech = com.starkarmory.entity.MechEntity.create(
                     p.serverLevel(), suit, TestSuits.items(suit), p.position(), 0.0F, null, p.getUUID());
                 com.starkarmory.energy.SuitEnergy.receive(mech.reactor(), 1000000, false);
@@ -1497,10 +1502,12 @@ public final class VisualCheck {
                 MC.options.keyAttack.setDown(true);
             });
             if (suit.id().equals("mark_38")) {
-                view(t + 30, CameraType.THIRD_PERSON_BACK, 0.0F);
-                shoot(t + 34, "mech_digs_1");
-                shoot(t + 38, "mech_digs_2");
-                view(t + 40, CameraType.FIRST_PERSON, 0.0F);
+                at(t + 26, () -> MC.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+                for (int i = 0; i < 6; i++) {
+                    shoot(t + 30 + i * 3, "mech_digs_" + i);
+                }
+
+                at(t + 50, () -> MC.options.setCameraType(CameraType.FIRST_PERSON));
             }
 
             hold(t + 60, MC.options.keyAttack, false);
@@ -1509,6 +1516,13 @@ public final class VisualCheck {
                 com.starkarmory.StarkArmory.LOGGER.info("MECH {} after 44 ticks of digging: health {} of {}, wall open {}, cobblestone {}", suit.id(), mech.getHealth(), mech.getMaxHealth(),
                     p.serverLevel().isEmptyBlock(wall), p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, mech.getBoundingBox().inflate(6.0)).size() + p.getInventory().countItem(net.minecraft.world.item.Items.COBBLESTONE));
             });
+            if (suit.id().equals("iron_monger")) {
+                ability(t + 66, "ground_slam", true);
+                view(t + 70, CameraType.THIRD_PERSON_BACK, 45.0F);
+                shoot(t + 78, "mech_crater");
+                t += 20;
+            }
+
             t += 70;
         }
     }

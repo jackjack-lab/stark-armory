@@ -4,6 +4,7 @@ import com.starkarmory.StarkArmory;
 import com.starkarmory.ability.AbilityContext;
 import com.starkarmory.ability.AbilityManager;
 import com.starkarmory.ability.AbilityTuning;
+import com.starkarmory.ability.MechRubble;
 import com.starkarmory.energy.SuitEnergy;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.LivingEntity;
@@ -85,7 +86,7 @@ public final class MechEvents {
     @SubscribeEvent
     public static void onDug(BreakEvent event) {
         MechEntity mech = SuitAccess.drivenMech(event.getPlayer());
-        if (mech != null && !event.getPlayer().getAbilities().instabuild) {
+        if (mech != null && !MechRubble.crushing() && !event.getPlayer().getAbilities().instabuild) {
             SuitEnergy.extract(mech.reactor(), DIG_COST, false);
         }
     }

@@ -166,6 +166,7 @@
 
 - `SuitFit` misura i vertici del modello, centra, riduce a 0,85 (uguale per tutte, cosi' le teste combaciano) e accosta le braccia al corpo.
 - Mani del mech: gli occhi del pilota stanno dentro l'ingombro della macchina, quindi per il solo pilota il mech non e' puntabile (`MechEntity.isPickable`), e il server rifiuta comunque i danni che vengono da lui. Il tasto sinistro scava come un attrezzo di ferro (`dig_speed` passivo in `suit_abilities`, 8 se manca; 40 FE a blocco) e sui mob e' `mech_punch`, con la sua energia e la sua pausa. Fame, veleno e wither restano al pilota.
+- Terreno (`MechRubble`): gli attacchi speciali dei mech rompono blocchi solo con un giocatore ai comandi, mai blocchi con contenuto, piu' duri di `mechs.terrainHardness` o in zone protette (passa da `BlockEvent.BreakEvent`). Si spegne con `mechs.breakTerrain`. Pugno normale e atterraggi non rompono niente.
 - La teca per mech e' di 27 blocchi: la tuta sta nel blocco centrale del pavimento, l'energia entra da qualunque lato.
 
 ## Energia (`energy/ChestReactor`, `SuitPowerHandler`, `ReactorGroup`, `WirelessGrid`)

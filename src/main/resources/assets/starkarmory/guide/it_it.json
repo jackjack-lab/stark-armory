@@ -692,6 +692,7 @@
             "- Ti muovi con i tasti di movimento; {key:key.jump} fa un balzo, più lungo se lo tieni premuto.",
             "- {key:key.attack}: scavi con le mani del mech, forte come un attrezzo di ferro, e dai pugni a chi hai davanti; consuma un po' di energia. {key:key.use} usa casse, porte e blocchi come a piedi.",
             "- {key:key.starkarmory.repulsor}: pugno pesante. {key:key.starkarmory.unibeam}: afferra, poi premi di nuovo per lanciare. {key:key.starkarmory.missiles}: colpo a terra.",
+            "- Colpo a terra, raffica di pugni, braccio-razzo, micromissili e nova **spaccano il terreno** e i muri fino alla durezza dell'ardesia profonda. Casse, macchinari e blocchi più duri restano. Un mech di guardia da solo non rompe niente.",
             "---",
             "- {key:key.sneak} o {key:key.starkarmory.leave_suit}: scendi; il mech resta in piedi dove l'hai lasciato. Per fargli fare la guardia usa gli {entry:protocols/orders|ordini}.",
             "- Accovacciato, clic destro a mano vuota sul mech: lo smonti e riprendi i quattro pezzi.",
