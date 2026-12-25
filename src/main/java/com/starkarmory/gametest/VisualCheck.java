@@ -105,6 +105,8 @@ public final class VisualCheck {
     }
 
     private static void shoot(int tick, String name) {
+        // The advancements must not cover what is looked at.
+        at(tick, () -> MC.getToasts().clear());
         at(tick, () -> shot = name);
     }
 
@@ -727,6 +729,13 @@ public final class VisualCheck {
                 return;
             }
         });
+        server(22, p -> {
+            p.getInventory().clearContent();
+            p.teleportTo(p.serverLevel(), -9.0, -60.0, -9.0, 139.0F, -4.0F);
+        });
+        at(29, () -> MC.gui.getChat().clearMessages(true));
+        at(41, () -> MC.gui.getChat().clearMessages(true));
+        at(51, () -> MC.gui.getChat().clearMessages(true));
         shoot(30, "menu_places");
         at(32, com.starkarmory.client.glasses.GlassesConsole::confirm);
         at(33, () -> com.starkarmory.client.glasses.GlassesConsole.scroll(1));
@@ -1517,6 +1526,7 @@ public final class VisualCheck {
         });
         shoot(560, "progress_lesson");
         at(565, () -> {
+            MC.gui.getChat().clearMessages(true);
             var list = MC.player.connection.getAdvancements();
             MC.setScreen(new net.minecraft.client.gui.screens.advancements.AdvancementsScreen(list));
             list.setSelectedTab(list.getAdvancements().get(com.starkarmory.StarkArmory.id("armory/root")), true);
