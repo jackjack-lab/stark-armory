@@ -241,6 +241,189 @@ public final class AcheronBaseTests {
         return level.noCollision(new AABB(x - 0.3, y + 0.01, z - 0.3, x + 0.3, y + 1.8, z + 0.3));
     }
 
+    /** Every cell one can get to on foot, going up at most this much at each step. */
+    private static Set<BlockPos> walk(ServerLevel level, BlockPos start, double step, java.util.function.Predicate<BlockPos> within) {
+        Set<Long> seen = new HashSet<>();
+        Deque<double[]> next = new ArrayDeque<>();
+        next.add(new double[]{start.getX() + 0.5, start.getY(), start.getZ() + 0.5});
+        Set<BlockPos> reached = new HashSet<>();
+        while (!next.isEmpty() && seen.size() < 60000) {
+            double[] here = next.poll();
+            BlockPos cell = BlockPos.containing(here[0], here[1] + 0.01, here[2]);
+            if (!within.test(cell) || !seen.add(BlockPos.asLong(cell.getX(), (int)Math.round(here[1] * 2.0), cell.getZ()))) {
+                continue;
+            }
+
+            reached.add(cell);
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                double x = cell.getX() + 0.5 + side.getStepX();
+                double z = cell.getZ() + 0.5 + side.getStepZ();
+                for (double up = step; up >= -3.0; up -= 0.5) {
+                    double y = here[1] + up;
+                    if (free(level, x, y, z) && !level.noCollision(new AABB(x - 0.3, y - 0.1, z - 0.3, x + 0.3, y - 0.01, z + 0.3))) {
+                        next.add(new double[]{x, y, z});
+                        break;
+                    }
+                }
+            }
+        }
+
+        return reached;
+    }
+
+    private static final int DEEP = 36;
+
+    private static BaseBuilder factory(ServerLevel level, BlockPos center, BoundingBox clip) {
+        return new BaseBuilder(level, center, clip, level.random, BaseKind.FACTORY);
+    }
+
+    private static List<BlockState> readFactory(ServerLevel level, BlockPos center) {
+        List<BlockState> states = new ArrayList<>();
+        BlockPos.betweenClosed(center.offset(-40, -3, -32), center.offset(40, 17, 40)).forEach(pos -> states.add(level.getBlockState(pos)));
+        BlockPos.betweenClosed(center.offset(-20, 18, 12), center.offset(20, DEEP + 28, 47)).forEach(pos -> states.add(level.getBlockState(pos)));
+        return states;
+    }
+
+    /** The factory too is made chunk by chunk. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void factorySlicesMakeTheWhole(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Vec3[] centers = {TestSuits.remote(helper, 113), TestSuits.remote(helper, 114)};
+        helper.startSequence().thenWaitUntil(() -> {
+            for (Vec3 center : centers) {
+                check(TestSuits.areaTicking(helper, center), "chunks");
+            }
+        }).thenExecute(() -> {
+            BasePlan plan = BasePlan.fresh(77L, BaseLook.SNOW);
+            check(plan.redrawn(BaseKind.FACTORY), "still the old drawing");
+            check(!BasePlan.OLD.redrawn(BaseKind.FACTORY), "the old drawing is gone");
+            CompoundTag half = new CompoundTag();
+            plan.save(half);
+            half.putInt("Plan", 2);
+            check(!BasePlan.load(half).redrawn(BaseKind.FACTORY) && BasePlan.load(half).redrawn(BaseKind.OUTPOST), "a factory of the 2.6 would change halfway");
+            BlockPos whole = BlockPos.containing(centers[0]);
+            BlockPos sliced = BlockPos.containing(centers[1]);
+            long start = System.nanoTime();
+            BaseBuilder b = factory(level, whole, null);
+            plan.build(b, BaseKind.FACTORY, DEEP);
+            com.starkarmory.StarkArmory.LOGGER.info("FACTORY built whole in {} ms", (System.nanoTime() - start) / 1000000L);
+            start = System.nanoTime();
+            for (int x = -48; x < 48; x += 16) {
+                for (int z = 48; z >= -48; z -= 16) {
+                    BlockPos low = sliced.offset(x, -10, z);
+                    plan.build(factory(level, sliced, new BoundingBox(low.getX(), low.getY(), low.getZ(), low.getX() + 15, low.getY() + 110, low.getZ() + 15)), BaseKind.FACTORY, DEEP);
+                }
+            }
+
+            com.starkarmory.StarkArmory.LOGGER.info("FACTORY built in 42 slices in {} ms", (System.nanoTime() - start) / 1000000L);
+            List<BlockState> a = readFactory(level, whole);
+            List<BlockState> c = readFactory(level, sliced);
+            int wrong = 0;
+            for (int i = 0; i < a.size(); i++) {
+                wrong += a.get(i) == c.get(i) ? 0 : 1;
+            }
+
+            check(wrong == 0, wrong + " blocks differ between the whole and its slices");
+            AcheronStructure.Piece piece = new AcheronStructure.Piece(BaseKind.FACTORY, whole, DEEP, plan);
+            BoundingBox box = piece.getBoundingBox();
+            BoundingBox reach = b.reach();
+            check(reach.minX() >= box.minX() && reach.maxX() <= box.maxX() && reach.minZ() >= box.minZ() && reach.maxZ() <= box.maxZ() && reach.maxY() <= box.maxY(), "it reaches " + reach + " out of " + box);
+            for (Vec3 center : centers) {
+                empty(level, BlockPos.containing(center));
+            }
+        }).thenSucceed();
+    }
+
+    /** From the yard down the ramp without a jump, then to every room and both walks; chimneys to be seen from afar, suits half made. */
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void everyRoomOfTheFactory(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Vec3[] centers = {TestSuits.remote(helper, 115), TestSuits.remote(helper, 116), TestSuits.remote(helper, 117), TestSuits.remote(helper, 118)};
+        int[] deep = {DEEP, 28, 41, 55};
+        BaseBuilder[] builders = new BaseBuilder[centers.length];
+        helper.startSequence().thenWaitUntil(() -> {
+            for (Vec3 center : centers) {
+                check(TestSuits.areaTicking(helper, center), "chunks");
+            }
+        }).thenExecute(() -> {
+            for (int i = 0; i < centers.length; i++) {
+                builders[i] = factory(level, BlockPos.containing(centers[i]), null);
+                BasePlan.fresh(i * 991L + 5L, BaseLook.values()[i]).build(builders[i], BaseKind.FACTORY, deep[i]);
+            }
+        }).thenIdle(60).thenExecute(() -> {
+            StringBuilder wrong = new StringBuilder();
+            for (int i = 0; i < centers.length; i++) {
+                int plan = i;
+                BlockPos center = BlockPos.containing(centers[i]);
+                var marks = builders[i].marks();
+                check(marks.keySet().containsAll(List.of("YARD", "RAMP", "HALL", "LOW_WALK", "HIGH_WALK", "ASSEMBLY", "STORAGE", "LABORATORY", "CONTROL", "VAULT")), "rooms: " + marks.keySet());
+                List<BlockPos> dark = new ArrayList<>();
+                for (BlockPos pos : BlockPos.betweenClosed(center.offset(-40, 1, -32), center.offset(40, deep[i] + 12, 46))) {
+                    if (level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir() && level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos) == 0 && !level.canSeeSky(pos)
+                        && level.getBlockState(pos.below()).isValidSpawn(level, pos.below(), net.minecraft.world.entity.EntityType.ZOMBIE) && (pos.getY() - center.getY() < 17 || Math.abs(pos.getX() - center.getX()) < 6)) {
+                        dark.add(pos.subtract(center));
+                    }
+                }
+
+                if (!dark.isEmpty()) {
+                    wrong.append(plan).append(": pitch dark in ").append(dark.size()).append(" places, ").append(dark.stream().filter(pos -> dark.indexOf(pos) % Math.max(1, dark.size() / 12) == 0).map(pos -> pos.getX() + "/" + pos.getY() + "/" + pos.getZ()).toList()).append("; ");
+                }
+
+                for (AcheronMob mob : level.getEntitiesOfClass(AcheronMob.class, new AABB(center).inflate(64.0))) {
+                    if (!level.noCollision(mob, mob.getBoundingBox().deflate(0.05))) {
+                        wrong.append(i).append(": ").append(mob.kind()).append(" in a wall at ").append(mob.blockPosition().subtract(center)).append("; ");
+                    }
+                }
+
+                BlockPos.betweenClosed(center.offset(-40, 0, -32), center.offset(40, 16, 46)).forEach(pos -> {
+                    if (level.getBlockState(pos).getBlock() instanceof AcheronDoorBlock) {
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                    }
+                });
+                Set<BlockPos> ramp = walk(level, marks.get("YARD"), 0.5, pos -> Math.abs(pos.getX() - center.getX()) < 18 && pos.getZ() - center.getZ() > 12);
+                if (!ramp.contains(marks.get("RAMP"))) {
+                    wrong.append(plan).append(": the ramp stops at ").append(ramp.stream().mapToInt(pos -> pos.getY() - center.getY()).min().orElse(0)).append("; ");
+                }
+
+                Set<BlockPos> reached = walk(level, marks.get("RAMP"), 1.0, pos -> pos.getY() - center.getY() < 20);
+                marks.forEach((name, pos) -> {
+                    int light = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos);
+                    if (light < 7) {
+                        wrong.append(plan).append(": ").append(name).append(" is dark, ").append(light).append("; ");
+                    }
+
+                    if (!name.equals("YARD") && !reached.contains(pos)) {
+                        wrong.append(plan).append(": no way to ").append(name).append(' ').append(pos.subtract(center)).append("; ");
+                    }
+                });
+                List<net.minecraft.world.entity.decoration.ArmorStand> suits = level.getEntitiesOfClass(net.minecraft.world.entity.decoration.ArmorStand.class, new AABB(center).inflate(45.0));
+                Set<Long> stages = new HashSet<>();
+                suits.forEach(suit -> stages.add(java.util.stream.StreamSupport.stream(suit.getArmorSlots().spliterator(), false).filter(stack -> !stack.isEmpty()).count()));
+                if (suits.size() < 8 || stages.size() < 4) {
+                    wrong.append(plan).append(": suits ").append(suits.size()).append(" at stages ").append(stages).append("; ");
+                }
+
+                int fires = 0;
+                for (BlockPos pos : BlockPos.betweenClosed(center.offset(-20, deep[i] + 15, 12), center.offset(20, deep[i] + 28, 47))) {
+                    fires += level.getBlockState(pos).is(Blocks.CAMPFIRE) && level.getBlockState(pos).getValue(net.minecraft.world.level.block.CampfireBlock.SIGNAL_FIRE) ? 1 : 0;
+                }
+
+                if (fires < 2) {
+                    wrong.append(plan).append(": smoke from ").append(fires).append(" chimneys; ");
+                }
+
+                AcheronConsoleBlockEntity console = (AcheronConsoleBlockEntity)level.getBlockEntity(center.offset(0, 2, -15));
+                if (console == null || console.guards() != 13) {
+                    wrong.append(i).append(": guards ").append(console == null ? "no console" : console.guards()).append("; ");
+                }
+
+                empty(level, center);
+            }
+
+            check(wrong.isEmpty(), wrong.toString());
+        }).thenSucceed();
+    }
+
     /** From the gate one can walk to every room, up to the towers and down to the vault, and nobody stands in a wall. */
     @GameTest(template = "empty", timeoutTicks = 600)
     public static void everyRoomCanBeReached(GameTestHelper helper) {
@@ -294,30 +477,7 @@ public final class AcheronBaseTests {
                         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
                     }
                 });
-                Set<Long> seen = new HashSet<>();
-                Deque<double[]> next = new ArrayDeque<>();
-                next.add(new double[]{centers[i].x + 0.0, center.getY() + 1.0, center.getZ() + 20.5});
-                Set<BlockPos> reached = new HashSet<>();
-                while (!next.isEmpty() && seen.size() < 60000) {
-                    double[] here = next.poll();
-                    BlockPos cell = BlockPos.containing(here[0], here[1] + 0.01, here[2]);
-                    if (!seen.add(BlockPos.asLong(cell.getX(), (int)Math.round(here[1] * 2.0), cell.getZ()))) {
-                        continue;
-                    }
-
-                    reached.add(cell);
-                    for (Direction side : Direction.Plane.HORIZONTAL) {
-                        double x = cell.getX() + 0.5 + side.getStepX();
-                        double z = cell.getZ() + 0.5 + side.getStepZ();
-                        for (double up = 1.0; up >= -3.0; up -= 0.5) {
-                            double y = here[1] + up;
-                            if (free(level, x, y, z) && !level.noCollision(new AABB(x - 0.3, y - 0.1, z - 0.3, x + 0.3, y - 0.01, z + 0.3))) {
-                                next.add(new double[]{x, y, z});
-                                break;
-                            }
-                        }
-                    }
-                }
+                Set<BlockPos> reached = walk(level, center.offset(0, 1, 20), 1.0, pos -> true);
 
                 int plan = i;
                 builders[i].marks().forEach((name, pos) -> {

@@ -1079,7 +1079,7 @@
           "content": [
             "Compaiono solo nelle zone del mondo ancora da esplorare.",
             "- **Avamposto**: mura con camminamento, quattro torri, mastio con la console e sotterraneo. Muri, tetti, stanze e colori cambiano da uno all'altro, e seguono il bioma;",
-            "- **Fabbrica**: sotto terra. In superficie c'è un casotto con una scala;",
+            "- **Fabbrica**: sotto terra. In superficie si vedono le ciminiere che fumano, e una rampa larga scende fino alla sala;",
             "- **Piattaforma**: sospesa in cielo. Ci si arriva volando.",
             "La console risponde solo quando i difensori lì attorno sono a terra: tecnici e ricognitori non contano. Allora sveglia il boss della base; dopo una vittoria riposa per 20 minuti.",
             "La prima volta che batti un boss ricevi progetti, materiali e gadget, tu e chi ti sta vicino."
@@ -1097,6 +1097,20 @@
             "- **Condotto**: fuori dalle mura c'è una grata a terra. Rompila: la scala porta fino al deposito, senza passare dal cancello;",
             "- **Torri**: la scala interna porta al camminamento e poi in cima.",
             "Vale per gli avamposti ancora da scoprire: quelli già generati restano com'erano."
+          ]
+        },
+        {
+          "id": "factory",
+          "title": "Dentro la fabbrica",
+          "icon": "minecraft:blast_furnace",
+          "content": [
+            "Cerca il fumo: tre ciminiere segnano il piazzale. Nell'edificio al centro una rampa a spirale scende fino al corridoio degli alloggi e alla grande sala.",
+            "- **Catena di montaggio** (a ovest): due nastri con armature a cui manca ogni volta un pezzo in meno;",
+            "- **Magazzino e laboratorio** (a est): ai due lati del corridoio;",
+            "- **Passerelle**: due giri lungo i muri, uno sopra l'altro, e due ponti sopra i canali. Quando la Fonditrice allaga il pavimento, lassù sei al sicuro dal metallo;",
+            "- **Sala controllo** (a nord): ci si entra dalla passerella bassa. Il {item:starkarmory:acheron_switch} spegne la griglia laser del caveau, che sta proprio sotto;",
+            "- **Caveau**: porta blindata accanto alla console. È la stanza con più casse.",
+            "Vale per le fabbriche ancora da scoprire: quelle già generate restano com'erano."
           ]
         },
         {

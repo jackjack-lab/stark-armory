@@ -1079,7 +1079,7 @@
           "content": [
             "They appear only in parts of the world nobody has explored yet.",
             "- **Outpost**: walls with a walk, four towers, a keep with the console and a cellar. Walls, roofs, rooms and colours change from one to the next, and follow the biome;",
-            "- **Factory**: underground. On the surface there is a hut with a ladder;",
+            "- **Factory**: underground. On the surface you see its smoking chimneys, and a wide ramp goes down to the hall;",
             "- **Platform**: hanging in the sky. You get there by flying.",
             "The console answers only when the defenders around it are down: technicians and scouts do not count. Then it wakes the boss of the base; after a victory it rests for 20 minutes.",
             "The first time you beat a boss you get blueprints, materials and gadgets, you and whoever is close by."
@@ -1097,6 +1097,20 @@
             "- **Duct**: outside the walls there is a grate in the ground. Break it: the ladder leads to the store without going through the gate;",
             "- **Towers**: the stairs inside lead to the wall walk and then to the top.",
             "This is for outposts still to be found: those already generated stay as they were."
+          ]
+        },
+        {
+          "id": "factory",
+          "title": "Inside the factory",
+          "icon": "minecraft:blast_furnace",
+          "content": [
+            "Look for the smoke: three chimneys mark the yard. In the building at its centre a spiral ramp goes down to the corridor of the quarters and to the great hall.",
+            "- **Assembly line** (west): two belts of suits, each with one missing piece less than the one before;",
+            "- **Stores and laboratory** (east): on the two sides of the corridor;",
+            "- **Walks**: two rounds along the walls, one above the other, and two bridges over the channels. When the Smelter floods the floor, up there the metal cannot reach you;",
+            "- **Control room** (north): you enter it from the lower walk. The {item:starkarmory:acheron_switch} turns off the laser grid of the vault, right below;",
+            "- **Vault**: an armoured door beside the console. It is the room with the most chests.",
+            "This is for factories still to be found: those already generated stay as they were."
           ]
         },
         {

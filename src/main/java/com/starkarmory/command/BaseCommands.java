@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 /** For operators: a base where there is none. */
 final class BaseCommands {
     /** Blocks from the factory floor to the feet of whoever asks for it. */
-    private static final int DEPTH = 24;
+    private static final int DEPTH = 34;
     private static final int ALTITUDE = 40;
 
     private BaseCommands() {

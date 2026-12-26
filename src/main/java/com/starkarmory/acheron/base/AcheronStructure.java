@@ -6,6 +6,7 @@ import com.starkarmory.config.CommonConfig;
 import com.starkarmory.registry.ModStructures;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.QuartPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -51,25 +52,28 @@ public class AcheronStructure extends Structure {
         int y;
         switch (this.kind) {
             case OUTPOST -> {
-                int least = ground;
-                int most = ground;
-                for (int i = 0; i < 9; i++) {
-                    int corner = height(context, x + (i % 3 - 1) * 20, z + (i / 3 - 1) * 20);
-                    least = Math.min(least, corner);
-                    most = Math.max(most, corner);
-                }
-
-                if (most - least > SLOPE || least < context.chunkGenerator().getSeaLevel()) {
+                int level = level(context, x, z, 20);
+                if (level < 0) {
                     return Optional.empty();
                 }
 
-                y = (least + most) / 2;
+                y = level;
             }
             case FACTORY -> {
-                int top = height(context, x, z + AcheronBases.SHAFT);
-                y = Math.max(context.heightAccessor().getMinBuildHeight() + 12, Math.min(ground, top) - DEPTH);
+                // The yard wants flat land; the hall wants rock over its ceiling.
+                int top = level(context, x, z + (FactoryPlan.YARD_NORTH + FactoryPlan.YARD_SOUTH) / 2, 15);
+                if (top < 0) {
+                    return Optional.empty();
+                }
+
+                int least = Math.min(ground, top);
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    least = Math.min(least, height(context, x + side.getStepX() * 30, z + side.getStepZ() * 24));
+                }
+
+                y = Math.max(context.heightAccessor().getMinBuildHeight() + 12, least - DEPTH);
                 shaft = top - y;
-                if (top < context.chunkGenerator().getSeaLevel() || shaft < 20) {
+                if (shaft < 28) {
                     return Optional.empty();
                 }
             }
@@ -81,6 +85,19 @@ public class AcheronStructure extends Structure {
         BaseLook look = BaseLook.of(context.biomeSource().getNoiseBiome(QuartPos.fromBlock(x), QuartPos.fromBlock(y), QuartPos.fromBlock(z), context.randomState().sampler()));
         BasePlan plan = BasePlan.fresh(context.random().nextLong(), look);
         return Optional.of(new GenerationStub(center, pieces -> pieces.addPiece(new Piece(this.kind, center, up, plan))));
+    }
+
+    /** Halfway between the lowest and the highest point around here; -1 where it is too steep or under water. */
+    private static int level(GenerationContext context, int x, int z, int reach) {
+        int least = Integer.MAX_VALUE;
+        int most = Integer.MIN_VALUE;
+        for (int i = 0; i < 9; i++) {
+            int corner = height(context, x + (i % 3 - 1) * reach, z + (i / 3 - 1) * reach);
+            least = Math.min(least, corner);
+            most = Math.max(most, corner);
+        }
+
+        return most - least > SLOPE || least < context.chunkGenerator().getSeaLevel() ? -1 : (least + most) / 2;
     }
 
     private static int height(GenerationContext context, int x, int z) {
@@ -116,10 +133,7 @@ public class AcheronStructure extends Structure {
         }
 
         private static BoundingBox box(BaseKind kind, BlockPos center, int shaft, BasePlan plan) {
-            int r = plan.radius(kind);
-            return new BoundingBox(
-                center.getX() - r, center.getY() + plan.low(kind), center.getZ() - r, center.getX() + r, center.getY() + Math.max(plan.high(kind), shaft + 6), center.getZ() + (plan.redrawn(kind) ? OutpostPlan.ROAD : r)
-            );
+            return plan.reach(kind, shaft).moved(center.getX(), center.getY(), center.getZ());
         }
 
         @Override
@@ -144,16 +158,13 @@ public class AcheronStructure extends Structure {
         /** The land is levelled at the floor, not at the bottom of the cellar. */
         @Override
         public BoundingBox getBeardifierBox() {
-            if (!this.plan.redrawn(this.kind)) {
-                return this.boundingBox;
-            }
-
-            return new BoundingBox(this.center.getX() - 24, this.center.getY() + 1, this.center.getZ() - 24, this.center.getX() + 24, this.center.getY() + 18, this.center.getZ() + 24);
+            BoundingBox levelled = this.plan.levelled(this.kind, this.shaft);
+            return levelled == null ? this.boundingBox : levelled.moved(this.center.getX(), this.center.getY(), this.center.getZ());
         }
 
         @Override
         public TerrainAdjustment getTerrainAdjustment() {
-            return this.kind == BaseKind.OUTPOST ? TerrainAdjustment.BEARD_THIN : TerrainAdjustment.NONE;
+            return this.kind == BaseKind.OUTPOST || this.plan.redrawn(this.kind) ? TerrainAdjustment.BEARD_THIN : TerrainAdjustment.NONE;
         }
 
         @Override

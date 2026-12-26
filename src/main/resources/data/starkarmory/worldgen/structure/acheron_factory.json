@@ -4,5 +4,5 @@
   "biomes": "#starkarmory:has_structure/acheron_factory",
   "step": "underground_structures",
   "spawn_overrides": {},
-  "terrain_adaptation": "none"
+  "terrain_adaptation": "beard_thin"
 }

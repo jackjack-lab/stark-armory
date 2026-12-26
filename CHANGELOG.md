@@ -1,5 +1,19 @@
 # Versioni
 
+## 2.7 (26/12/2026)
+
+**Fabbrica nuova**
+- In superficie: piazzale recintato, tre ciminiere che fumano e si vedono da lontano, serbatoi e un edificio sopra l'ingresso.
+- Rampa larga a spirale fino in fondo, al posto della scala a pioli.
+- Catena di montaggio: due nastri con armature a cui manca ogni volta un pezzo in meno.
+- Magazzino, laboratorio, alloggi, sala controllo con vetrata sulla sala del boss e caveau dietro una griglia laser.
+- Due giri di passerelle ad altezze diverse e due ponti sopra i canali di metallo fuso.
+- Muri con i motivi dell'avamposto, colori secondo il bioma e pianta che può essere specchiata.
+- Solo nelle fabbriche ancora da generare.
+
+**Guida**
+- Nuova pagina "Dentro la fabbrica". Aggiornata la pagina sulle basi.
+
 ## 2.6 (25/12/2026)
 
 **Occhiali e visore**

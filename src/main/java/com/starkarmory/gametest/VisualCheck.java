@@ -67,7 +67,7 @@ public final class VisualCheck {
                 return;
             }
 
-            boolean land = "land".equals(System.getenv("STARK_GALLERY"));
+            boolean land = String.valueOf(System.getenv("STARK_GALLERY")).startsWith("land");
             LevelSettings settings = new LevelSettings(
                 "visual", GameType.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT
             );
@@ -822,8 +822,113 @@ public final class VisualCheck {
         });
     }
 
+    private static void factory() {
+        int deep = 36;
+        int y = -58;
+        at(1, () -> MC.options.hideGui = true);
+        for (int i = 0; i < 2; i++) {
+            int x = 200 * i;
+            int now = i;
+            server(5 + i * 5, p -> {
+                p.setGameMode(GameType.SPECTATOR);
+                p.serverLevel().setDayTime(3000L);
+                // The land it lies under.
+                net.minecraft.core.BlockPos.betweenClosed(x - 45, y + deep, -12, x + 45, y + deep, 70).forEach(pos -> p.serverLevel().setBlock(pos, net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2 | 16));
+                com.starkarmory.acheron.base.BasePlan.fresh(now * 991L + 6L, now == 0 ? com.starkarmory.acheron.base.BaseLook.PLAIN : com.starkarmory.acheron.base.BaseLook.SAND)
+                    .build(new com.starkarmory.acheron.base.BaseBuilder(p.serverLevel(), new net.minecraft.core.BlockPos(x, y, 0), null, p.serverLevel().random, com.starkarmory.acheron.base.BaseKind.FACTORY), com.starkarmory.acheron.base.BaseKind.FACTORY, deep);
+                p.teleportTo(p.serverLevel(), 32.5, y + deep + 24, 74.5, 143.0F, 22.0F);
+            });
+        }
+
+        Object[][] eyes = {
+            {"yard", 0, 32.5, 60.0, 74.5, 143.0F, 22.0F}, {"yard_sand", 1, -34.5, 60.0, 72.5, 217.0F, 22.0F}, {"yard_near", 0, 9.5, 40.0, 45.5, 160.0F, 0.0F},
+            {"ramp", 0, 4.5, 20.0, 37.5, 135.0F, 25.0F}, {"hall", 0, 0.5, 13.0, 15.5, 180.0F, 25.0F}, {"hall_floor", 1, 5.5, 2.7, 16.0, 160.0F, -8.0F},
+            {"assembly", 0, -29.0, 4.0, 13.5, 180.0F, 12.0F}, {"laboratory", 0, 36.5, 3.5, -4.5, 110.0F, 8.0F}, {"storage", 0, 20.5, 3.5, 5.0, 290.0F, 5.0F},
+            {"control", 0, 6.5, 9.0, -20.5, 145.0F, 15.0F}, {"control_window", 0, 0.5, 8.3, -24.5, 0.0F, 15.0F}, {"vault", 0, 0.5, 2.7, -19.0, 180.0F, 5.0F}
+        };
+        for (int i = 0; i < eyes.length; i++) {
+            Object[] eye = eyes[i];
+            int t = i < 2 ? 40 + i * 110 : 160 + i * 25;
+            server(t, p -> p.teleportTo(p.serverLevel(), 200 * (int)eye[1] + (double)eye[2], y + (double)eye[3] - 1.6, (double)eye[4], (float)eye[5], (float)eye[6]));
+            shoot(i < 2 ? t + 90 : t + 22, "f_" + eye[0]);
+        }
+    }
+
+    /** The floors of an outpost, cell by cell, read from what stands there: for the drawing of its plan. */
+    private static void plan() {
+        server(5, p -> {
+            var level = p.serverLevel();
+            var kind = com.starkarmory.acheron.base.BaseKind.OUTPOST;
+            var center = new net.minecraft.core.BlockPos(0, -48, 0);
+            var b = new com.starkarmory.acheron.base.BaseBuilder(level, center, null, level.random, kind);
+            com.starkarmory.acheron.base.BasePlan.fresh(5L, com.starkarmory.acheron.base.BaseLook.PLAIN).build(b, kind, 0);
+            int east = b.marks().get("GUARDROOM").getX() > center.getX() ? 1 : -1;
+            StringBuilder out = new StringBuilder();
+            b.marks().forEach((name, at) -> out.append("mark ").append(name).append(' ').append((at.getX() - center.getX()) * east).append(' ').append(at.getY() - center.getY()).append(' ').append(at.getZ() - center.getZ()).append('\n'));
+            for (int y : new int[]{-5, 1, 6, 12}) {
+                for (int z = -27; z <= 27; z++) {
+                    out.append("row ").append(y).append(' ').append(z).append(' ');
+                    for (int x = -27; x <= 27; x++) {
+                        var pos = center.offset(x * east, y, z);
+                        out.append(cell(level, pos));
+                    }
+
+                    out.append('\n');
+                }
+            }
+
+            try {
+                java.nio.file.Files.writeString(java.nio.file.Path.of("plan.txt"), out);
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        });
+        shoot(30, "plan");
+    }
+
+    private static char cell(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+        var feet = level.getBlockState(pos);
+        var head = level.getBlockState(pos.above());
+        var lintel = level.getBlockState(pos.above(2));
+        var glass = com.starkarmory.registry.ModBlocks.ACHERON_GLASS.get();
+        if (feet.is(com.starkarmory.registry.ModBlocks.ACHERON_DOOR.get())) {
+            return 'D';
+        }
+
+        if (feet.is(com.starkarmory.registry.ModBlocks.ACHERON_LASER.get())) {
+            return 'L';
+        }
+
+        if (feet.is(com.starkarmory.registry.ModBlocks.ACHERON_CONSOLE.get())) {
+            return 'K';
+        }
+
+        if (feet.is(net.minecraft.world.level.block.Blocks.IRON_BARS)) {
+            return 'I';
+        }
+
+        if (feet.getBlock() instanceof net.minecraft.world.level.block.ChestBlock) {
+            return 'C';
+        }
+
+        if (feet.getBlock() instanceof net.minecraft.world.level.block.BedBlock) {
+            return 'B';
+        }
+
+        boolean full = feet.isCollisionShapeFullBlock(level, pos);
+        if (full && !head.getCollisionShape(level, pos.above()).isEmpty()) {
+            return head.is(glass) || lintel.is(glass) ? 'G' : '#';
+        }
+
+        if (!feet.getCollisionShape(level, pos).isEmpty()) {
+            return 'f';
+        }
+
+        return level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty() ? ' ' : '.';
+    }
+
     /** Outposts where the world itself put them. */
-    private static void land() {
+    private static void land(boolean outpost) {
         at(1, () -> MC.options.hideGui = true);
         for (int i = 0; i < 2; i++) {
             int n = i + 1;
@@ -832,12 +937,12 @@ public final class VisualCheck {
                 p.setGameMode(GameType.SPECTATOR);
                 p.serverLevel().setDayTime(3000L);
                 var registry = p.serverLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
-                var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, com.starkarmory.StarkArmory.id("acheron_outpost"));
+                var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.STRUCTURE, com.starkarmory.StarkArmory.id(outpost ? "acheron_outpost" : "acheron_factory"));
                 var from = new net.minecraft.core.BlockPos(new int[]{0, 6000, -6000}[n], 64, new int[]{0, 3000, 5000}[n]);
                 var hit = p.serverLevel().getChunkSource().getGenerator().findNearestMapStructure(p.serverLevel(), net.minecraft.core.HolderSet.direct(registry.getHolderOrThrow(key)), from, 100, false);
                 var start = p.serverLevel().getChunk(hit.getFirst()).getStartForStructure(registry.getOrThrow(key));
                 var box = start.getBoundingBox();
-                found[0] = new net.minecraft.core.BlockPos(box.minX() + 25, box.minY() + 8, box.minZ() + 25);
+                found[0] = outpost ? new net.minecraft.core.BlockPos(box.minX() + 25, box.minY() + 8, box.minZ() + 25) : new net.minecraft.core.BlockPos(box.minX() + 40, box.maxY() - 27, box.minZ() + 60);
                 com.mojang.logging.LogUtils.getLogger().info("LAND {} at {} in {}", n, found[0], p.serverLevel().getBiome(found[0]).unwrapKey());
                 p.teleportTo(p.serverLevel(), found[0].getX() + 44.5, found[0].getY() + 30, found[0].getZ() + 56.5, 142.0F, 27.0F);
             });
@@ -2332,8 +2437,18 @@ public final class VisualCheck {
             return;
         }
 
-        if ("land".equals(wanted)) {
-            land();
+        if ("factory".equals(wanted)) {
+            factory();
+            return;
+        }
+
+        if ("plan".equals(wanted)) {
+            plan();
+            return;
+        }
+
+        if ("land".equals(wanted) || "land_factory".equals(wanted)) {
+            land("land".equals(wanted));
             return;
         }
 

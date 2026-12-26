@@ -216,6 +216,26 @@ public final class BaseBuilder {
         }
     }
 
+    /** An unfinished suit on its stand: pieces, from the boots up, says how far they got. */
+    public void suit(int x, int y, int z, Direction front, int pieces) {
+        BlockPos pos = this.at(x, y, z);
+        net.minecraft.world.entity.decoration.ArmorStand stand = pos == null ? null : net.minecraft.world.entity.EntityType.ARMOR_STAND.create(this.level.getLevel());
+        if (stand != null) {
+            net.minecraft.nbt.CompoundTag arms = new net.minecraft.nbt.CompoundTag();
+            arms.putBoolean("ShowArms", true);
+            stand.readAdditionalSaveData(arms);
+            Direction turned = this.flip && front.getAxis() == Direction.Axis.X ? front.getOpposite() : front;
+            stand.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, turned.toYRot(), 0.0F);
+            net.minecraft.world.item.Item[] parts = {net.minecraft.world.item.Items.IRON_BOOTS, net.minecraft.world.item.Items.IRON_LEGGINGS, net.minecraft.world.item.Items.IRON_CHESTPLATE, net.minecraft.world.item.Items.IRON_HELMET};
+            net.minecraft.world.entity.EquipmentSlot[] slots = {net.minecraft.world.entity.EquipmentSlot.FEET, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.HEAD};
+            for (int i = 0; i < Math.min(pieces, parts.length); i++) {
+                stand.setItemSlot(slots[i], new net.minecraft.world.item.ItemStack(parts[i]));
+            }
+
+            this.level.addFreshEntity(stand);
+        }
+    }
+
     /** round: the points it walks between while everything is quiet, none for whoever stays where it is. */
     public void guard(int x, int y, int z, AcheronKind kind, int[]... round) {
         BlockPos pos = this.at(x, y, z);
