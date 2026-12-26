@@ -167,6 +167,26 @@ public class AcheronSmelter extends AcheronBoss {
         return this.heat;
     }
 
+    /** Lumps of slag as big as a cart, and they stay hot. */
+    @Override
+    public void heavy(ServerLevel level, LivingEntity target) {
+        this.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        this.barrage(target, this.phase(), 14, () -> this.drop(target.position(), 28, 16.0, 3.2, 10.0F, ParticleTypes.FLAME));
+    }
+
+    @Override
+    protected void landed(ServerLevel level, Vec3 at) {
+        Pool pool = new Pool(at, at);
+        pool.age = FLIGHT;
+        this.pools.add(pool);
+        level.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.3, at.z, 20, 1.2, 0.2, 1.2, 0.0);
+    }
+
+    @Override
+    protected boolean busy() {
+        return this.jets > 0 || this.windup > 0;
+    }
+
     /** Somebody opened a valve. */
     public void cool() {
         this.heat = Math.max(0.0F, this.heat - VALVE);

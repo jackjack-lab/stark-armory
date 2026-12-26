@@ -39,7 +39,7 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /** Nanotech suits are reactors: locked on the body, never lost, never doubled. */
-@GameTestHolder("starkarmory")
+@GameTestHolder("starkarmory_b")
 @PrefixGameTestTemplate(false)
 public final class NanoReactorTests {
     private static ChestReactor reactor(ServerPlayer player) {

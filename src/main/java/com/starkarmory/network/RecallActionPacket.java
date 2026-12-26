@@ -31,9 +31,7 @@ public record RecallActionPacket(RecallActionPacket.Action action, @Nullable UUI
         if (player != null && player.isAlive()) {
             switch (packet.action) {
                 case NANO:
-                    if (!RecallService.nano(player)) {
-                        RecallFx.say(player, "message.starkarmory.call_from_glasses");
-                    }
+                    RecallService.callKey(player);
                     break;
                 case LEAVE:
                     RecallService.leaveStanding(player);
@@ -59,7 +57,7 @@ public record RecallActionPacket(RecallActionPacket.Action action, @Nullable UUI
     }
 
     public enum Action {
-        /** The nanites of the reactor in the chest, out or in. */
+        /** The nanites of the reactor in the chest, out or in; without any, the suit used last. */
         NANO,
         LEAVE,
         PILOT,

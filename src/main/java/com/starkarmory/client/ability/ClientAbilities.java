@@ -61,8 +61,9 @@ public final class ClientAbilities {
             slot(mc, suit, AbilitySlot.MISSILES, SuitKeys.MISSILES);
             wheel(mc, suit);
             nanoWheel(mc, suit);
-            if (aiming() && (suit == null || !SuitAccess.allows(player, charging) || charging.obstacle(player) != null)) {
+            if (charging != null && (suit == null || !SuitAccess.allows(player, charging) || charging.obstacle(player) != null)) {
                 PRESSED.remove(charging.slot());
+                windUp = null;
                 charging = null;
             }
 
@@ -161,6 +162,9 @@ public final class ClientAbilities {
             if (ability == null) {
                 HudMessages.add(Component.translatable("hud.starkarmory.ability.none"), false);
             } else if (AbilityCooldowns.ticksLeft(ability) > 0) {
+                deny(mc);
+            } else if (ability.obstacle(mc.player) != null) {
+                HudMessages.add(ability.obstacle(mc.player), true);
                 deny(mc);
             } else {
                 int[] targets = slot == AbilitySlot.MISSILES ? lockedIds() : AbilityContext.NO_TARGETS;
@@ -291,6 +295,9 @@ public final class ClientAbilities {
             if (ability == null) {
                 HudMessages.add(Component.translatable("hud.starkarmory.ability.no_secondary"), false);
             } else if (AbilityCooldowns.ticksLeft(ability) > 0) {
+                deny(mc);
+            } else if (ability.obstacle(mc.player) != null) {
+                HudMessages.add(ability.obstacle(mc.player), true);
                 deny(mc);
             } else if (windUp == null) {
                 ModNetwork.sendToServer(new AbilityInputPacket(ability.id(), true, lockedIds()));

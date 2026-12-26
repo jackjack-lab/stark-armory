@@ -172,6 +172,17 @@ public class AcheronAuditor extends AcheronBoss {
         this.setDeltaMovement(0.0, 0.03, 0.0);
     }
 
+    /** Its seal comes down three times, always where one stands. */
+    @Override
+    public void heavy(ServerLevel level, LivingEntity target) {
+        this.barrage(target, 1 + this.phase(), 13, () -> this.drop(target.position(), 22, 14.0, 2.8, 8.0F, ParticleTypes.ENCHANTED_HIT));
+    }
+
+    @Override
+    protected boolean busy() {
+        return this.acting != null;
+    }
+
     @Nullable
     public CopyStyle copying() {
         return this.memory.peekFirst();

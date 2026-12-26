@@ -86,7 +86,7 @@ public final class NanoFields {
             boolean blades = false;
             if (suit != null) {
                 for (Ability ability : AbilityToggles.active(chest)) {
-                    shield = ability instanceof NanoShieldAbility found && found.nanites() ? found : shield;
+                    shield = ability instanceof NanoShieldAbility found ? found : shield;
                     blades |= ability instanceof NanoDronesAbility;
                 }
             }

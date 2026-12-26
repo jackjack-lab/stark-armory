@@ -238,8 +238,14 @@ public final class ActionPoses {
             case CLAMP:
                 stretch(model, entity, true, amount, 0.0F, partialTick);
                 break;
-            case REPULSORS:
             case TWIN:
+                // Palms together in front of the chest, the light in between.
+                stretch(model, entity, false, amount, 0.0F, partialTick);
+                stretch(model, entity, true, amount, 0.0F, partialTick);
+                model.rightArm.yRot -= 0.42F * amount;
+                model.leftArm.yRot += 0.42F * amount;
+                break;
+            case REPULSORS:
             case RAM:
                 stretch(model, entity, false, amount, 0.0F, partialTick);
                 stretch(model, entity, true, amount, 0.0F, partialTick);

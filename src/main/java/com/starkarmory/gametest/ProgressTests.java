@@ -32,7 +32,7 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /** The advancements, one after the other, and what the assistant teaches. */
-@GameTestHolder("starkarmory")
+@GameTestHolder("starkarmory_b")
 @PrefixGameTestTemplate(false)
 public final class ProgressTests {
     private static final String FOLDER = "armory/";
@@ -82,6 +82,23 @@ public final class ProgressTests {
             at = way.indexOf(step);
         }
 
+        helper.succeed();
+    }
+
+    /** The first scan and the first mech that waits in orbit. */
+    @GameTest(template = "empty")
+    public static void scanAndOrbitAreRewarded(GameTestHelper helper) {
+        ServerPlayer player = owner(helper);
+        check(!done(player, "scan") && !done(player, "orbit"), "rewarded for nothing");
+        TestSuits.wear(player, TestSuits.suit("mark_3"), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0]));
+        com.starkarmory.vesper.VesperChat.order(player, "scan the area");
+        check(done(player, "scan"), "no reward for the scan");
+        var record = com.starkarmory.armory.ArmorySavedData.get(player.server).create(java.util.UUID.randomUUID(), player.getUUID(), TestSuits.suit("mark_44"));
+        record.setOrbit(TestSuits.items(TestSuits.suit("mark_44")));
+        second(player);
+        check(done(player, "orbit"), "no reward for the mech in orbit");
+        com.starkarmory.armory.ArmorySavedData.get(player.server).forget(record.id());
+        player.discard();
         helper.succeed();
     }
 

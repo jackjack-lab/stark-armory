@@ -137,13 +137,7 @@ public final class HudWidgets {
             return;
         }
 
-        int whole = ratioColor(mech.getHealth() / mech.getMaxHealth());
-        graphics.fill(x + 5, y, x + 11, y + 6, whole);
-        graphics.fill(x + 4, y + 7, x + 12, y + 17, whole);
-        graphics.fill(x, y + 7, x + 3, y + 17, whole);
-        graphics.fill(x + 13, y + 7, x + 16, y + 17, whole);
-        graphics.fill(x + 4, y + 18, x + 7, y + 30, whole);
-        graphics.fill(x + 9, y + 18, x + 12, y + 30, whole);
+        MechHud.icon(graphics, x, y - 4, MechHud.state(mech, player.tickCount));
     }
 
     /** The sign of a reactor that fills by itself: a ring with an arrow head and a spark inside, pulsing while it works. 7 pixels wide. */

@@ -65,27 +65,13 @@ public final class NanoCombat {
         }
 
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-        if (shield.nanites()) {
-            SuitDefinition suit = SuitCapabilities.fullSuit(player);
-            if (event.getAmount() > shield.left(suit, chest, player.level().getGameTime())) {
-                // The rest goes through once the blow really lands.
-                return;
-            }
-
-            shield.take(player, suit, chest, event.getAmount());
-        } else {
-            int cost = Math.round(event.getAmount() * NanoShieldAbility.COST_PER_DAMAGE * CommonConfig.ENERGY_MULTIPLIER.get().floatValue());
-            if (!player.getAbilities().instabuild) {
-                if (SuitEnergy.extract(player, cost, true) < cost) {
-                    return;
-                }
-
-                SuitEnergy.extract(player, cost, false);
-            }
-
-            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.METAL_CLANK.get(), SoundSource.PLAYERS, 0.8F, 1.5F);
+        SuitDefinition suit = SuitCapabilities.fullSuit(player);
+        if (event.getAmount() > shield.left(suit, chest, player.level().getGameTime())) {
+            // The rest goes through once the blow really lands.
+            return;
         }
 
+        shield.take(player, suit, chest, event.getAmount());
         event.setCanceled(true);
         if (source.getDirectEntity() instanceof LivingEntity attacker && !source.isIndirect()) {
             attacker.knockback(0.6, player.getX() - attacker.getX(), player.getZ() - attacker.getZ());
@@ -96,7 +82,7 @@ public final class NanoCombat {
         DamageSource source = event.getSource();
         if (event.getEntity() instanceof ServerPlayer victim) {
             NanoShieldAbility shield = shieldAgainst(victim, source);
-            if (shield != null && shield.nanites()) {
+            if (shield != null) {
                 event.setAmount(shield.take(victim, SuitCapabilities.fullSuit(victim), victim.getItemBySlot(EquipmentSlot.CHEST), event.getAmount()));
             }
         }

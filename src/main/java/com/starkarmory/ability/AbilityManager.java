@@ -95,9 +95,7 @@ public final class AbilityManager {
 
                     state.startCharging(ability, now);
                     ability.startCharging(player);
-                    ModNetwork.sendToTrackingAndSelf(
-                        player, new ActionPosePacket(player.getId(), ability.pose(player), ability.aimed() ? ActionPose.HELD : 0, true)
-                    );
+                    showCharge(player, state, ability);
             }
         }
     }
@@ -127,7 +125,16 @@ public final class AbilityManager {
         return true;
     }
 
+    private static void showCharge(ServerPlayer player, AbilityState state, Ability ability) {
+        state.setChargePose(ability.pose(player));
+        ModNetwork.sendToTrackingAndSelf(player, new ActionPosePacket(player.getId(), state.chargePose(), ability.aimed() ? ActionPose.HELD : 0, true));
+    }
+
     private static void cancelCharge(ServerPlayer player, AbilityState state) {
+        if (state.charging() != null) {
+            state.charging().stopCharging(player);
+        }
+
         state.stopCharging();
         ModNetwork.sendToTrackingAndSelf(player, new ActionPosePacket(player.getId(), ActionPose.NONE, 0, false));
     }
@@ -137,6 +144,7 @@ public final class AbilityManager {
         if (ability != null) {
             long held = player.level().getGameTime() - state.chargeStart();
             state.stopCharging();
+            ability.stopCharging(player);
             float charge = Mth.clamp((float)held / ability.maxChargeTicks(), 0.0F, 1.0F);
             boolean fired = charge >= ability.minCharge() && fire(player, suit, SuitAccess.reactor(player), state, ability, charge, AbilityContext.NO_TARGETS);
             if (!fired) {
@@ -225,11 +233,15 @@ public final class AbilityManager {
                 finishCharge(player, suit, state);
             }
 
-            if (charging != null && charging.aimed()) {
+            charging = state.charging();
+            if (charging != null) {
                 Component obstacle = charging.obstacle(player);
                 if (obstacle != null) {
                     ModNetwork.sendToPlayer(player, new HudMessagePacket(obstacle, true));
                     cancelCharge(player, state);
+                } else if (charging.aimed() && charging.pose(player) != state.chargePose()) {
+                    // A hand has just left, or come back.
+                    showCharge(player, state, charging);
                 }
             }
 

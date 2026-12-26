@@ -31,7 +31,7 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /** How the glasses sort the suits, and which ones the player took off it. */
-@GameTestHolder("starkarmory")
+@GameTestHolder("starkarmory_b")
 @PrefixGameTestTemplate(false)
 public final class SuitPlaceTests {
     private static ArmoryRecord register(ServerLevel level, UUID owner, NonNullList<ItemStack> items, String suit) {

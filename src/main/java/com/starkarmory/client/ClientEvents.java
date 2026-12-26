@@ -75,6 +75,8 @@ public final class ClientEvents {
                 ThrusterEffects.tick(mc);
                 TargetTracker.tick(mc);
                 HudMessages.tick();
+                com.starkarmory.client.hud.MechHud.tick(mc);
+                com.starkarmory.client.ability.ScanWave.tick(mc.level);
                 ClientAbilities.tick(mc);
                 ActionPoses.tick(mc.level);
                 BeamEffects.tick(mc.level);
@@ -93,6 +95,12 @@ public final class ClientEvents {
             LocalFlightController.tick(player);
             SuitSenses.lavaSwim(player);
         }
+    }
+
+    /** What the assistant answers in the chat is also heard. */
+    @SubscribeEvent
+    public static void onSystemMessage(net.minecraftforge.client.event.ClientChatReceivedEvent.System event) {
+        com.starkarmory.client.voice.AssistantVoice.hear(event.getMessage(), false);
     }
 
     @SubscribeEvent
@@ -137,6 +145,7 @@ public final class ClientEvents {
     public static void onRenderLevelStage(RenderLevelStageEvent event) {
         TargetTracker.captureMatrices(event);
         BeamEffects.render(event);
+        com.starkarmory.client.ability.ScanWave.render(event);
         NanoFields.render(event);
         AimEffects.render(event);
     }

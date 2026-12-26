@@ -159,6 +159,11 @@ public class StarkWorkbenchScreen extends AbstractContainerScreen<StarkWorkbench
             stacks.add(this.menu.getSlot(i).getItem());
         }
 
+        // The bench takes the rest from the bag by itself.
+        if (this.minecraft != null && this.minecraft.player != null) {
+            stacks.addAll(this.minecraft.player.getInventory().items);
+        }
+
         return stacks;
     }
 
@@ -353,7 +358,7 @@ public class StarkWorkbenchScreen extends AbstractContainerScreen<StarkWorkbench
             graphics.renderItemDecorations(this.font, result, iconX, y);
         }
 
-        graphics.drawString(this.font, Component.translatable("screen.starkarmory.workbench.fabricate_hint"), x, y + 21, -8743260, false);
+        graphics.drawWordWrap(this.font, Component.translatable("screen.starkarmory.workbench.fabricate_hint"), x, y + 21, 158, -8743260);
     }
 
     private void drawCount(GuiGraphics graphics, int x, int y, int count, int color) {
@@ -383,6 +388,10 @@ public class StarkWorkbenchScreen extends AbstractContainerScreen<StarkWorkbench
                     for (MaterialCost cost : fabrication.cost().get()) {
                         lines.add(this.costLine(stacks, cost));
                     }
+
+                    boolean ready = Materials.has(stacks.subList(0, 9), fabrication.cost().get());
+                    String hint = ready ? "click_build" : Materials.has(stacks, fabrication.cost().get()) ? "click_load" : "click_missing";
+                    lines.add(Component.translatable("screen.starkarmory.workbench." + hint).withStyle(ChatFormatting.GRAY));
 
                     graphics.renderComponentTooltip(this.font, lines, mouseX, mouseY);
                 }

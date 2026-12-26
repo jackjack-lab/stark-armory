@@ -44,8 +44,12 @@ public final class Homecoming {
         return false;
     }
 
-    /** Own case first, then any other free one. */
+    /** Own case first, then any other free one. The mechs have the sky. */
     public static boolean toCase(MinecraftServer server, ArmoryRecord record, List<ItemStack> items) {
+        if (Orbit.store(server, record, items)) {
+            return true;
+        }
+
         if (record.home() != null && place(server, record, record.home(), items)) {
             return true;
         }
@@ -62,6 +66,10 @@ public final class Homecoming {
     /** The case it would end up in right now; null if there is no free one. */
     @Nullable
     public static GlobalPos where(MinecraftServer server, ArmoryRecord record) {
+        if (record.suit() != null && record.suit().mech()) {
+            return null;
+        }
+
         if (record.home() != null && free(server, record.home())) {
             return record.home();
         }

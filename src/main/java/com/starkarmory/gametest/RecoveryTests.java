@@ -36,7 +36,7 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /** Pieces left around come home by themselves, and never twice. */
-@GameTestHolder("starkarmory")
+@GameTestHolder("starkarmory_b")
 @PrefixGameTestTemplate(false)
 public final class RecoveryTests {
     private record Lost(ServerPlayer owner, ArmoryRecord record, NonNullList<ItemStack> items) {

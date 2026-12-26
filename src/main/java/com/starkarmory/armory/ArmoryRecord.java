@@ -142,6 +142,16 @@ public final class ArmoryRecord {
         this.takeSnapshot(pieces);
     }
 
+    public void setOrbit(List<ItemStack> pieces) {
+        this.move(ArmoryState.ORBIT, this.dimension, this.pos, null);
+        this.takeSnapshot(pieces);
+    }
+
+    /** The pieces themselves, not a copy: for whoever works on a suit that exists nowhere else. */
+    NonNullList<ItemStack> kept() {
+        return this.snapshot;
+    }
+
     public void setPlatform(ResourceKey<Level> dim, BlockPos at, List<ItemStack> pieces) {
         this.move(ArmoryState.PLATFORM, dim, at, null);
         this.takeSnapshot(pieces);
@@ -191,7 +201,7 @@ public final class ArmoryRecord {
         this.dimension = dim;
         this.pos = at.immutable();
         this.holder = newHolder;
-        if (newState == ArmoryState.HALL || newState == ArmoryState.DEPOSIT || newState == ArmoryState.DESTROYED) {
+        if (newState == ArmoryState.HALL || newState == ArmoryState.DEPOSIT || newState == ArmoryState.ORBIT || newState == ArmoryState.DESTROYED) {
             this.lentTo = null;
         }
     }

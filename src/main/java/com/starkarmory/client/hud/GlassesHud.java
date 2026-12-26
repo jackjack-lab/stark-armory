@@ -306,7 +306,7 @@ public final class GlassesHud {
         int near = left ? 6 + HOLO_WIDTH + 4 : w - 6 - HOLO_WIDTH - 4;
         text(graphics, font, entry.state() == ArmoryState.HALL ? entry.place().name() : VesperTexts.state(entry), near, y, left, 0xFFFFFF, alpha);
         boolean here = entry.dimension().equals(player.level().dimension().location());
-        boolean placed = entry.state() != ArmoryState.DEPOSIT;
+        boolean placed = entry.state() != ArmoryState.DEPOSIT && entry.state() != ArmoryState.ORBIT;
         if (placed) {
             Component far = here
                 ? Component.translatable("screen.starkarmory.vesper.distance", Math.round(Math.sqrt(entry.pos().distToCenterSqr(player.position()))))

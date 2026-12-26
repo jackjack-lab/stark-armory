@@ -17,7 +17,7 @@ import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent.Context;
 
 /** What is under the floor of a row, for whoever looks at its panel. */
-public record PlatformInfoPacket(BlockPos leader, String name, int energy, int capacity, boolean dressed, List<Place> places) {
+public record PlatformInfoPacket(BlockPos leader, String name, int energy, int capacity, boolean dressed, boolean lastFirst, List<Place> places) {
     /** @param suit empty when nothing is here @param charge percent @param whole ready to be put on */
     public record Place(BlockPos at, String suit, int charge, boolean whole) {
         private void write(FriendlyByteBuf buf) {
@@ -34,7 +34,7 @@ public record PlatformInfoPacket(BlockPos leader, String name, int energy, int c
 
     public static PlatformInfoPacket of(DressingPlatformBlockEntity leader, ServerPlayer player) {
         List<DressingPlatformBlockEntity> row = leader.row();
-        return new PlatformInfoPacket(leader.getBlockPos(), leader.name(), leader.stored(), DressingPlatformBlockEntity.CAPACITY * row.size(), Fitter.suitOn(player) != null, row.stream().map(PlatformInfoPacket::place).toList());
+        return new PlatformInfoPacket(leader.getBlockPos(), leader.name(), leader.stored(), DressingPlatformBlockEntity.CAPACITY * row.size(), Fitter.suitOn(player) != null, leader.lastFirst(), row.stream().map(PlatformInfoPacket::place).toList());
     }
 
     private static Place place(DressingPlatformBlockEntity module) {
@@ -51,11 +51,12 @@ public record PlatformInfoPacket(BlockPos leader, String name, int energy, int c
         buf.writeVarInt(packet.energy);
         buf.writeVarInt(packet.capacity);
         buf.writeBoolean(packet.dressed);
+        buf.writeBoolean(packet.lastFirst);
         buf.writeCollection(packet.places, (b, place) -> place.write(b));
     }
 
     public static PlatformInfoPacket decode(FriendlyByteBuf buf) {
-        return new PlatformInfoPacket(buf.readBlockPos(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readList(Place::read));
+        return new PlatformInfoPacket(buf.readBlockPos(), buf.readUtf(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean(), buf.readList(Place::read));
     }
 
     public static void handle(PlatformInfoPacket packet, Supplier<Context> context) {

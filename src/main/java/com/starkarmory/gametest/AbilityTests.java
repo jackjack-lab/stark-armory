@@ -52,7 +52,7 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /** The numbers of docs/ABILITIES.md, measured on a target without armor. */
-@GameTestHolder("starkarmory")
+@GameTestHolder("starkarmory_b")
 @PrefixGameTestTemplate(false)
 public final class AbilityTests {
     /** Ticks the player and calls back with the age of the test. */
@@ -250,6 +250,10 @@ public final class AbilityTests {
     /** Holds the key for the given ticks, then lets go. */
     static void charged(GameTestHelper helper, String suit, String ability, double height, double ahead, int hold, float expected, float tolerance) {
         ServerPlayer player = TestSuits.duelist(helper, suit, height);
+        // Low enough for the thrusters not to ice.
+        player.setPos(TestSuits.remote(helper, 122));
+        player.getAbilities().mayfly = true;
+        player.getAbilities().flying = true;
         LivingEntity target = TestSuits.target(player, ahead, 0.0);
         run(helper, player, age -> {
             if (age == 5) {
@@ -437,7 +441,7 @@ public final class AbilityTests {
         blade(helper, "mark_33", "energy_blades", 1030, 16.0, 12.0F, 0.3F);
     }
 
-    /** Four seconds up, then ten to recharge. */
+    /** It stays up as long as it holds. */
     @GameTest(template = "empty", timeoutTicks = 160)
     public static void mark33Shield(GameTestHelper helper) {
         ServerPlayer player = TestSuits.duelist(helper, "mark_33", 1065);
@@ -446,10 +450,10 @@ public final class AbilityTests {
                 TestSuits.use(player, "energy_shield");
             } else if (age == 70) {
                 check(on(player, "energy_shield"), "the shield fell too early");
-            } else if (age == 95) {
-                check(!on(player, "energy_shield"), "the shield is still up");
+            } else if (age == 120) {
+                check(on(player, "energy_shield"), "the shield fell by itself");
                 TestSuits.use(player, "energy_shield");
-                check(!on(player, "energy_shield"), "the shield came back without recharging");
+                check(!on(player, "energy_shield"), "the shield is still up");
                 done(helper, player);
             }
         });

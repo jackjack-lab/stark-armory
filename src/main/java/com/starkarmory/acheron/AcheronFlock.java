@@ -159,6 +159,21 @@ public class AcheronFlock extends AcheronBoss {
         }
     }
 
+    /** A row of bombs from under its wings, through whoever it wants and beyond. */
+    @Override
+    public void heavy(ServerLevel level, LivingEntity target) {
+        Vec3 way = target.position().subtract(this.position()).multiply(1.0, 0.0, 1.0);
+        way = way.lengthSqr() < 0.01 ? new Vec3(1.0, 0.0, 0.0) : way.normalize();
+        for (int i = -2; i <= 2 + this.phase(); i++) {
+            this.drop(target.position().add(way.scale(i * 3.5)), 26 + 4 * (i + 2), 14.0, 2.5, 7.0F, ParticleTypes.LARGE_SMOKE);
+        }
+    }
+
+    @Override
+    protected boolean busy() {
+        return this.diving > 0;
+    }
+
     /** Stops, shows the line it will take, goes through it; afterwards it needs its breath. */
     private void dive(ServerLevel level, LivingEntity target) {
         this.diving--;

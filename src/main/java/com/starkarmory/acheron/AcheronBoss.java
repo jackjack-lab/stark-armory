@@ -44,6 +44,12 @@ public abstract class AcheronBoss extends AcheronMob {
     /** Above zero while it passes to the next phase: it neither acts nor suffers. */
     private int turning;
     private int arriving;
+    /** Hardest block that breaks: stone is 1.5, deepslate 3. */
+    private static final float WEAK = 3.0F;
+    private final List<Blow> blows = new java.util.ArrayList<>();
+    private final List<Later> later = new java.util.ArrayList<>();
+    private boolean breaks = true;
+    private int nextHeavy = 100;
 
     protected AcheronBoss(EntityType<? extends AcheronBoss> type, Level level) {
         super(type, level);
@@ -61,6 +67,135 @@ public abstract class AcheronBoss extends AcheronMob {
     protected abstract void fight(ServerLevel level, LivingEntity target);
 
     protected void entered(ServerLevel level, int phase) {
+    }
+
+    /** Something heavy on its way down. */
+    private static final class Blow {
+        private final Vec3 at;
+        private final int delay;
+        private final double from;
+        private final double radius;
+        private final float damage;
+        private final ParticleOptions trail;
+        private final java.util.Set<Integer> hit = new java.util.HashSet<>();
+        private int age;
+
+        private Blow(Vec3 at, int delay, double from, double radius, float damage, ParticleOptions trail) {
+            this.at = at;
+            this.delay = delay;
+            this.from = from;
+            this.radius = radius;
+            this.damage = damage;
+            this.trail = trail;
+        }
+    }
+
+    /** The biggest blow it has, from the second phase on: announced on the ground, it breaks what is weak. */
+    public abstract void heavy(ServerLevel level, LivingEntity target);
+
+    /** Something else is going on that must not be interrupted. */
+    protected boolean busy() {
+        return false;
+    }
+
+    public void breaksBlocks(boolean breaks) {
+        this.breaks = breaks;
+    }
+
+    /** Falls on a place after a while; a ring on the ground says where. Without a height it comes from the boss itself. */
+    protected void drop(Vec3 at, int delay, double height, double radius, float damage, ParticleOptions trail) {
+        this.blows.add(new Blow(new Vec3(at.x, this.floor(at), at.z), delay, height == 0.0 ? 0.0 : Math.max(height, at.y - this.floor(at) + 8.0), radius, damage, trail));
+    }
+
+    /** One after the other on whoever it wants, wherever they are by then. */
+    protected void barrage(LivingEntity target, int count, int every, Runnable each) {
+        for (int i = 0; i < count; i++) {
+            this.later.add(new Later(this.tickCount + i * every, target, each));
+        }
+    }
+
+    private record Later(int at, LivingEntity target, Runnable action) {
+    }
+
+    protected void landed(ServerLevel level, Vec3 at) {
+    }
+
+    private void blows(ServerLevel level) {
+        for (java.util.Iterator<Later> each = this.later.iterator(); each.hasNext();) {
+            Later next = each.next();
+            if (this.tickCount >= next.at) {
+                each.remove();
+                if (next.target.isAlive()) {
+                    next.action.run();
+                }
+            }
+        }
+
+        for (Blow blow : List.copyOf(this.blows)) {
+            blow.age++;
+            if (blow.age % 3 == 0) {
+                ring(level, ParticleTypes.WITCH, blow.at, blow.radius);
+                ring(level, ParticleTypes.WITCH, blow.at, blow.radius * blow.age / blow.delay);
+            }
+
+            if (blow.from > 0.0) {
+                // Whoever flies through its way is hit as well.
+                Vec3 now = blow.at.add(0.0, blow.from * (1.0 - (double)blow.age / blow.delay), 0.0);
+                level.sendParticles(blow.trail, now.x, now.y + 0.8, now.z, 12, 0.5, 0.5, 0.5, 0.01);
+                for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(now, now).inflate(1.3))) {
+                    if (this.foe(victim) && blow.age < blow.delay && blow.hit.add(victim.getId())) {
+                        this.strike(victim, this.damageSources().mobAttack(this), blow.damage);
+                    }
+                }
+            }
+
+            if (blow.age >= blow.delay) {
+                this.blows.remove(blow);
+                this.playSound(ModSounds.HEAVY_PUNCH.get(), 2.0F, 0.5F);
+                level.sendParticles(ParticleTypes.EXPLOSION, blow.at.x, blow.at.y + 0.3, blow.at.z, 6, blow.radius * 0.4, 0.2, blow.radius * 0.4, 0.0);
+                ring(level, blow.trail, blow.at, blow.radius);
+                this.quake(blow.at, blow.radius, 2.0, blow.damage);
+                this.crumble(level, blow.at, blow.radius);
+                this.landed(level, blow.at);
+            }
+        }
+    }
+
+    /** Weak blocks around a blow and the first layer of the floor; never machines, chests or what holds the floor up. */
+    protected void crumble(ServerLevel level, Vec3 at, double radius) {
+        if (!this.breaks || !CommonConfig.ACHERON_BOSSES_BREAK.get() || !net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(level, this)) {
+            return;
+        }
+
+        int ground = BlockPos.containing(at.x, at.y - 0.5, at.z).getY();
+        BlockPos center = BlockPos.containing(at.x, ground, at.z);
+        int far = (int)Math.ceil(radius);
+        int broken = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-far, 0, -far), center.offset(far, 3, far))) {
+            double away = Math.hypot(pos.getX() + 0.5 - at.x, pos.getZ() + 0.5 - at.z);
+            boolean floor = pos.getY() == ground;
+            if (away > (floor ? radius * 0.6 : radius) || floor && (ground < this.post().getY() - 1 || !level.getBlockState(pos.below()).blocksMotion())) {
+                continue;
+            }
+
+            net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+            float hardness = state.getDestroySpeed(level, pos);
+            if (state.isAir()
+                || state.liquid()
+                || state.hasBlockEntity()
+                || hardness < 0.0F
+                || hardness > WEAK
+                || state.is(net.minecraft.tags.BlockTags.NEEDS_DIAMOND_TOOL)
+                || !net.minecraftforge.event.ForgeEventFactory.onEntityDestroyBlock(this, pos, state)) {
+                continue;
+            }
+
+            if (broken++ % 4 == 0) {
+                level.destroyBlock(pos, false, this);
+            } else {
+                level.setBlockAndUpdate(pos, state.getFluidState().createLegacyBlock());
+            }
+        }
     }
 
     @Override
@@ -164,7 +299,14 @@ public abstract class AcheronBoss extends AcheronMob {
             return;
         }
 
+        this.blows(level);
         if (this.getTarget() != null && this.getTarget().isAlive()) {
+            if (this.phase() > 1 && !this.servant() && --this.nextHeavy <= 0 && !this.busy()) {
+                this.nextHeavy = 280 - 40 * this.phase();
+                this.playSound(ModSounds.ACHERON_ALARM.get(), 2.0F, 0.4F);
+                this.heavy(level, this.getTarget());
+            }
+
             this.fight(level, this.getTarget());
         }
     }

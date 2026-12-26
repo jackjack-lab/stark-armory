@@ -25,7 +25,7 @@ public final class OptionsScreen extends Screen {
     @Override
     protected void init() {
         int x = (this.width - WIDTH) / 2;
-        int y = this.height / 6 + 12;
+        int y = Math.max(20, this.height / 6 - 14);
         this.slider(x, y, "camera_bank", 0, 150, ClientConfig.CAMERA_BANK.get(), ClientConfig.CAMERA_BANK::set);
         this.slider(x, y + 26, "flight_volume", 0, 100, ClientConfig.FLIGHT_VOLUME.get(), ClientConfig.FLIGHT_VOLUME::set);
         this.slider(x, y + 52, "hud_scale", 50, 200, ClientConfig.HUD_SCALE.get(), ClientConfig.HUD_SCALE::set);
@@ -38,7 +38,17 @@ public final class OptionsScreen extends Screen {
                 .withInitialValue(ClientConfig.SUIT_LIST_LEFT.get())
                 .create(x, y + 104, WIDTH, 20, Component.translatable("option.starkarmory.suit_list"), (button, left) -> ClientConfig.SUIT_LIST_LEFT.set(left))
         );
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).bounds(x, y + 142, WIDTH, 20).build());
+        this.addRenderableWidget(
+            CycleButton.onOffBuilder(ClientConfig.VOICE.get())
+                .create(x, y + 130, WIDTH / 2 - 2, 20, Component.translatable("option.starkarmory.voice"), (button, on) -> com.starkarmory.client.voice.AssistantVoice.turn(on))
+        );
+        this.addRenderableWidget(
+            CycleButton.booleanBuilder(Component.translatable("option.starkarmory.voice.female"), Component.translatable("option.starkarmory.voice.male"))
+                .withInitialValue(ClientConfig.VOICE_FEMALE.get())
+                .create(x + WIDTH / 2 + 2, y + 130, WIDTH / 2 - 2, 20, Component.translatable("option.starkarmory.voice.kind"), (button, female) -> com.starkarmory.client.voice.AssistantVoice.setFemale(female))
+        );
+        this.slider(x, y + 156, "voice_volume", 0, 100, ClientConfig.VOICE_VOLUME.get(), ClientConfig.VOICE_VOLUME::set);
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).bounds(x, y + 180, WIDTH, 20).build());
     }
 
     private void slider(int x, int y, String name, int least, int most, double value, DoubleConsumer change) {
@@ -57,7 +67,7 @@ public final class OptionsScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(graphics);
-        graphics.drawCenteredString(this.font, this.title, this.width / 2, this.height / 6 - 8, 0xFFFFFF);
+        graphics.drawCenteredString(this.font, this.title, this.width / 2, Math.max(20, this.height / 6 - 14) - 14, 0xFFFFFF);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 

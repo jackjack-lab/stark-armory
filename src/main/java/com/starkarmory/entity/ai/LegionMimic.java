@@ -38,6 +38,7 @@ final class LegionMimic {
     private static final double TAKE_OFF_DISTANCE = 14.0;
     private static final double MIN_GAP = 2.0;
     private static final int WING_SUITS = 8;
+    private static final double FAR_AWAY = 90.0;
 
     private record Order(int due, float charge, boolean beam) {
     }
@@ -58,6 +59,8 @@ final class LegionMimic {
     private int hold;
     private int landing;
     private int blocked;
+    private int shutOut;
+    private final AirPath path = new AirPath();
     private int cooldown;
     private int signatureCooldown;
     private float groundYaw = Float.NaN;
@@ -222,19 +225,31 @@ final class LegionMimic {
     private void fly(ServerPlayer owner, SuitMotion leader, Vec3 goal, SuitMotionState wanted) {
         this.shell.setNoGravity(true);
         Vec3 center = this.shell.position().add(0.0, this.shell.getBbHeight() / 2.0F, 0.0);
+        Vec3 leaderAt = owner.position().add(0.0, Math.max(owner.getBbHeight(), this.shell.getBbHeight() + 0.1) / 2.0, 0.0);
+        goal = AirPath.near(this.shell, leaderAt, goal);
+        boolean cut = this.shell.tickCount % 5 == this.shell.getId() % 5 && !AirPath.clear(this.shell, center, goal);
+        Vec3 heading = this.path.toward(this.shell, center, goal, this.blocked > 4 || cut);
+        boolean around = this.path.active();
+        goal = around ? heading : goal;
         Vec3 offset = goal.subtract(center);
         double distance = offset.length();
         double closing = Math.min(distance * 0.2, 0.35 + distance * 0.08);
         Vec3 want = this.drift(leader, goal).add(distance < 1.0E-4 ? Vec3.ZERO : offset.scale(Math.min(closing, 2.2) / distance)).add(this.push);
         Vec3 velocity = this.shell.getDeltaMovement();
-        want = this.avoid(center, velocity, want, distance);
+        want = around ? offset.scale(Math.min(0.4, distance) / Math.max(distance, 1.0E-4)).add(this.push) : this.avoid(center, velocity, want, distance);
         Vec3 next = velocity.lerp(want, 0.3);
         this.shell.setDeltaMovement(next);
-        boolean stuck = distance > 5.0 && (this.shell.horizontalCollision || this.shell.verticalCollision);
+        boolean stuck = distance > 1.0 && (this.shell.horizontalCollision || this.shell.verticalCollision);
         this.blocked = stuck ? this.blocked + 1 : Math.max(0, this.blocked - 1);
-        if (this.blocked > 20) {
-            this.shell.ghost(30);
+        // Shut out by walls on every side it turns up behind its owner, as pets do.
+        this.shutOut = this.path.lost() && center.distanceTo(leaderAt) > 6.0 ? this.shutOut + 1 : 0;
+        if (this.shutOut > 60 || center.distanceTo(leaderAt) > FAR_AWAY) {
+            Vec3 behind = AirPath.near(this.shell, leaderAt, leaderAt.subtract(AbilityTargets.forward(owner.getYRot()).scale(4.0)));
+            this.shell.moveTo(behind.x, behind.y - this.shell.getBbHeight() / 2.0F, behind.z);
+            this.shell.setDeltaMovement(Vec3.ZERO);
+            this.shutOut = 0;
             this.blocked = 0;
+            return;
         }
 
         this.shell.passThroughWalls();

@@ -186,6 +186,15 @@ public class SuitArmorItem extends ArmorItem implements GeoItem {
             }
         }
 
+        if (SuitIntegrity.max(stack) > 0 && SuitIntegrity.stored(stack) < SuitIntegrity.max(stack)) {
+            net.minecraft.network.chat.MutableComponent list = Component.empty();
+            for (ItemStack material : com.starkarmory.block.entity.RepairStationBlockEntity.materials()) {
+                list.append(list.getSiblings().isEmpty() ? "" : " / ").append(com.starkarmory.block.entity.RepairStationBlockEntity.needed(stack, material) + " ").append(material.getHoverName());
+            }
+
+            tooltip.add(Component.translatable("tooltip.starkarmory.repair_with", list).withStyle(ChatFormatting.GRAY));
+        }
+
         if (SuitIntegrity.isDamaged(stack)) {
             tooltip.add(Component.translatable("tooltip.starkarmory.damaged").withStyle(ChatFormatting.RED));
         } else {

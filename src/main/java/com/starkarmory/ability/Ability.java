@@ -115,6 +115,10 @@ public abstract class Ability {
     public void startCharging(ServerPlayer player) {
     }
 
+    /** The charge is over: let go, called off or fired. */
+    public void stopCharging(ServerPlayer player) {
+    }
+
     public void onToggle(AbilityContext ctx, boolean on) {
     }
 
@@ -160,7 +164,8 @@ public abstract class Ability {
     }
 
     protected static void playSound(ServerPlayer player, SoundEvent sound, float volume, float pitch) {
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, volume, pitch);
+        // Attached to the wearer, who may be flying away from here.
+        player.level().playSound(null, player, sound, SoundSource.PLAYERS, volume, pitch);
     }
 
     protected static void hudMessage(ServerPlayer player, Component text, boolean alert) {

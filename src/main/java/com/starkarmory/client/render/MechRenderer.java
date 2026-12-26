@@ -39,7 +39,13 @@ public class MechRenderer extends SuitShellRenderer<MechEntity> {
 
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mech.hasPassenger(mc.player) && mc.options.getCameraType().isFirstPerson()) {
-            model.getBone("helmet").ifPresent(bone -> bone.setHidden(true));
+            // The eyes are where its neck is: only arms and boots are in the picture.
+            for (String part : new String[]{"armorHead", "armorBody", "armorRightLeg", "armorLeftLeg"}) {
+                model.getBone(part).ifPresent(bone -> {
+                    bone.setHidden(true);
+                    bone.setChildrenHidden(true);
+                });
+            }
         }
     }
 }

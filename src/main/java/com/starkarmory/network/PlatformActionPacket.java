@@ -1,5 +1,8 @@
 package com.starkarmory.network;
 
+import com.starkarmory.armory.ArmoryRecord;
+import com.starkarmory.armory.ArmorySavedData;
+import com.starkarmory.armory.SuitIds;
 import com.starkarmory.block.entity.DressingPlatformBlockEntity;
 import com.starkarmory.vesper.VesperOrders;
 import java.util.UUID;
@@ -21,7 +24,13 @@ public record PlatformActionPacket(BlockPos platform, Action action, String name
         TAKE_OFF,
         RENAME,
         /** Bring one from somewhere else. */
-        BRING
+        BRING,
+        /** The one that waits in this very platform goes back to its case or carousel. */
+        SEND_HOME,
+        /** Off, and home. */
+        TAKE_OFF_HOME,
+        /** The other suit first, when nobody chooses. */
+        ORDER
     }
 
     public static void encode(PlatformActionPacket packet, FriendlyByteBuf buf) {
@@ -45,6 +54,17 @@ public record PlatformActionPacket(BlockPos platform, Action action, String name
         switch (packet.action) {
             case WEAR -> platform.wish(player, packet.platform);
             case TAKE_OFF -> platform.wishOff(player);
+            case TAKE_OFF_HOME -> platform.wishHome(player);
+            case SEND_HOME -> {
+                ArmoryRecord record = ArmorySavedData.get(player.server).get(SuitIds.common(platform.rack().stacks()));
+                if (record != null && record.owner().equals(player.getUUID())) {
+                    VesperOrders.homeFrom(player, record.id());
+                }
+            }
+            case ORDER -> {
+                platform.setLastFirst(!platform.lastFirst());
+                ModNetwork.sendToPlayer(player, PlatformInfoPacket.of(platform.leader(), player));
+            }
             case RENAME -> platform.rename(packet.name);
             case BRING -> {
                 if (packet.suit != null) {

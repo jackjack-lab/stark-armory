@@ -8,7 +8,8 @@
     "ChunkMapMixin",
     "TrackedEntityMixin",
     "ServerGamePacketMixin",
-    "SlotMixin"
+    "SlotMixin",
+    "InventoryMixin"
   ],
   "client": [],
   "injectors": {

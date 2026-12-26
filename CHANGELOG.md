@@ -1,5 +1,47 @@
 # Versioni
 
+## 2.8 (26/12/2026)
+
+**Assistente**
+- Ha una voce, maschile o femminile. Si accende e si spegne accanto al nome nel Tablet, dalle opzioni o in chat ("parla", "zitto"). Usa le voci di Windows, senza internet; su altri sistemi parla il narratore del gioco.
+- "Scansiona la zona": un'onda di luce parte dall'armatura e per 12 secondi mostra attraverso i muri nemici, giocatori e animali entro 48 blocchi.
+- Soprannomi per le armature: "soprannomina la mark 42 Fulmine", poi "chiama Fulmine". I nomi vengono capiti anche con una lettera sbagliata.
+- Nuovi ordini: "diagnosi" e "che ore sono".
+
+**Mech**
+- Niente più teca: finiti i quattro pezzi salgono in orbita, e chiamati scendono con un razzo a cielo aperto. La teca per mech non si costruisce più, quelle già piazzate restano.
+- Scavano 3x3 blocchi alla volta.
+- HUD proprio con la sagoma dei danni, allarme quando si perde un braccio. Il braccio di ricambio ripara un quarto del mech.
+
+**Armature e tasti**
+- B chiama l'ultima armatura usata, o fa uscire quella nanotech dal reattore. Tenuto premuto avvia House Party.
+- Le armature che si montano solo con la piattaforma si tolgono solo con la piattaforma.
+- Piattaforma: scegli se montare la prima messa o l'ultima lasciata, e manda le armature a casa dal pannello.
+- L'unibeam funziona solo in hovering.
+- Lo scudo di energia è uguale su tutte le armature.
+- Impulso combinato rifatto: una sfera cresce fra le mani, poi parte e scoppia.
+
+**Deposito, banco e riparazioni**
+- Un'armatura nel deposito può uscire dopo 5-10 minuti, di più se è rotta. Con i minerali si ripara da lì, come i mech in orbita.
+- Banco Stark: un clic porta i materiali dall'inventario, il secondo costruisce. Se manca qualcosa dice cosa e quanto.
+- Stazione di riparazione: mostra quali materiali servono e quanti.
+- Tablet e tavolo olografico: clic, CTRL + clic e SHIFT + clic per scegliere le armature.
+
+**Boss**
+- Un colpo pesante a testa dalla seconda fase: massi di scoria, salto col martello, bombe, timbri. Un cerchio segna dove cade e i blocchi deboli si rompono. Si può spegnere nelle impostazioni.
+
+**Corretto**
+- Il suono dell'unibeam segue il raggio.
+- Una mano in volo, o che tiene lama o scudo, non spara più.
+- Le armature che si pilotano da sole non entrano più nei blocchi: aggirano gli ostacoli e usano le porte.
+- L'HUD dei mech segnava sempre 0% di energia.
+- I mech non restano sospesi in aria e la visuale non finisce dentro il modello.
+- Le armature distrutte o autodistrutte spariscono da tutti i menu.
+- Le porte blindate sfondate non lasciano più strisce.
+
+**Guida**
+- Nuova pagina "Il deposito". Aggiornate le pagine su tasti, mech, piattaforma, banco, riparazioni, assistente, ordini in chat, boss e problemi comuni.
+
 ## 2.7 (26/12/2026)
 
 **Fabbrica nuova**

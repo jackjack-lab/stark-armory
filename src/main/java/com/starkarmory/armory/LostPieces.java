@@ -4,6 +4,7 @@ import com.starkarmory.armory.PieceBook.Piece;
 import com.starkarmory.armory.PieceBook.Where;
 import com.starkarmory.block.entity.SuitRack;
 import com.starkarmory.config.CommonConfig;
+import com.starkarmory.item.NanoReactorItem;
 import com.starkarmory.item.SuitArmorItem;
 import com.starkarmory.recall.DeliveryManager;
 import com.starkarmory.recall.GatherDelivery;
@@ -61,6 +62,9 @@ public final class LostPieces {
     private static final String VERSION = "PieceVersion";
     private static final double SHOW_RANGE = 96.0;
     private static final Map<UUID, Integer> ORPHANS = new HashMap<>();
+    /** Suits somebody has thrown away in the creative inventory: by whom, and when. */
+    private static final Map<UUID, Deleted> DELETED = new HashMap<>();
+    private static final int DELETED_TICKS = 100;
 
     private LostPieces() {
     }
@@ -170,12 +174,81 @@ public final class LostPieces {
         }
     }
 
+    /** The creative inventory has just written over this stack: it may be on the cursor, or gone for good. */
+    public static void deleted(ServerPlayer player, ItemStack stack) {
+        ArmoryRecord record = ArmorySavedData.get(player.server).get(SuitIds.get(stack));
+        if (record != null) {
+            DELETED.put(record.id(), new Deleted(player.getUUID(), now(player.server)));
+        }
+    }
+
+    /** After a while on nobody's cursor a deleted suit is written off. */
+    private static void writeOff(ServerPlayer player) {
+        ArmorySavedData data = ArmorySavedData.get(player.server);
+        for (Map.Entry<UUID, Deleted> entry : List.copyOf(DELETED.entrySet())) {
+            if (!entry.getValue().by.equals(player.getUUID()) || now(player.server) - entry.getValue().since < DELETED_TICKS) {
+                continue;
+            }
+
+            DELETED.remove(entry.getKey());
+            ArmoryRecord record = data.get(entry.getKey());
+            boolean loose = record != null && (record.state() == ArmoryState.LOOSE || record.state() == ArmoryState.WORN);
+            if (loose && !DeliveryManager.isBusy(record.id()) && !anywhere(player, record.id())) {
+                record.setDestroyed(player.level().dimension(), player.blockPosition(), List.of());
+                data.changed(record);
+            }
+        }
+    }
+
+    private static boolean anywhere(ServerPlayer player, UUID suit) {
+        for (ServerPlayer other : player.server.getPlayerList().getPlayers()) {
+            if (carries(other, suit)) {
+                return true;
+            }
+        }
+
+        // What a player is said to hold, and does not, is what was deleted.
+        return carries(player, suit)
+            || PieceBook.get(player.server).all().stream().anyMatch(
+                piece -> suit.equals(SuitIds.get(piece.copy)) && (piece.where != Where.HELD || !player.getUUID().equals(piece.holder))
+            );
+    }
+
+    private static boolean carries(ServerPlayer player, UUID suit) {
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (suit.equals(SuitIds.get(inventory.getItem(i)))) {
+                return true;
+            }
+        }
+
+        return suit.equals(SuitIds.get(player.containerMenu.getCarried()))
+            || player.containerMenu.slots.stream().anyMatch(slot -> suit.equals(SuitIds.get(slot.getItem())));
+    }
+
+    /** A piece of a suit that had been written off has turned up. */
+    private static void revive(ServerLevel level, ItemStack stack, BlockPos pos) {
+        ArmorySavedData data = ArmorySavedData.get(level.getServer());
+        ArmoryRecord record = data.get(SuitIds.get(stack));
+        if (record != null && record.state() == ArmoryState.DESTROYED) {
+            record.setLoose(level.dimension(), pos);
+            data.changed(record);
+        }
+    }
+
+    private record Deleted(UUID by, long since) {
+    }
+
     /** Everything a player carries: old copies vanish, the rest is written down. */
     public static void scan(ServerPlayer player) {
         Set<UUID> seen = new HashSet<>();
         Inventory inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack stack = inventory.getItem(i);
+            if (stack.getItem() instanceof NanoReactorItem) {
+                revive(player.serverLevel(), stack, player.blockPosition());
+            }
+
             if (!follows(stack)) {
                 continue;
             }
@@ -195,7 +268,10 @@ public final class LostPieces {
             }
 
             held(player, stack);
+            revive(player.serverLevel(), stack, player.blockPosition());
         }
+
+        writeOff(player);
     }
 
     @SubscribeEvent
@@ -253,6 +329,11 @@ public final class LostPieces {
     /** On the ground, thrown now or saved there long ago. It no longer expires, burns or breaks. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onJoin(EntityJoinLevelEvent event) {
+        if (event.getLevel() instanceof ServerLevel thrown && event.getEntity() instanceof ItemEntity item) {
+            // Thrown on the ground, not away.
+            DELETED.remove(SuitIds.get(item.getItem()));
+        }
+
         if (event.getLevel() instanceof ServerLevel level && event.getEntity() instanceof ItemEntity item && follows(item.getItem())) {
             if (ArmorySavedData.known(level.getServer()) == null) {
                 return;
@@ -313,6 +394,7 @@ public final class LostPieces {
     @SubscribeEvent
     public static void onStopped(ServerStoppedEvent event) {
         ORPHANS.clear();
+        DELETED.clear();
     }
 
     /** Suits whose flight was cut short by a crash: nobody carries them any more, only the record has them. */

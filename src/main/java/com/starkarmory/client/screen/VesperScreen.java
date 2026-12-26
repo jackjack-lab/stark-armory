@@ -57,6 +57,8 @@ public class VesperScreen extends Screen {
     @Nullable
     private final BlockPos table;
     private final Set<UUID> chosen = new LinkedHashSet<>();
+    /** Where a selection with SHIFT starts. */
+    private UUID anchor;
     private int page;
     private int scroll;
     private int left;
@@ -127,13 +129,23 @@ public class VesperScreen extends Screen {
         this.alone.clear();
         this.destruct = null;
         String typed = this.name == null ? ClientArmory.assistant() : this.name.getValue();
-        this.name = new EditBox(this.font, this.left + 8, this.top + 7, 104, 12, Component.translatable(KEY + "name"));
+        this.name = new EditBox(this.font, this.left + 8, this.top + 7, 74, 12, Component.translatable(KEY + "name"));
         this.name.setMaxLength(Vesper.NAME_LENGTH);
         this.name.setBordered(false);
         this.name.setTextColor(HoloStyle.ACCENT);
         this.name.setValue(typed);
         this.name.setTooltip(Tooltip.create(Component.translatable(KEY + "name.tooltip")));
         this.addRenderableWidget(this.name);
+        boolean speaks = com.starkarmory.config.ClientConfig.VOICE.get();
+        boolean female = com.starkarmory.config.ClientConfig.VOICE_FEMALE.get();
+        this.addRenderableWidget(Button.builder(Component.literal("\u266a").withStyle(speaks ? net.minecraft.ChatFormatting.AQUA : net.minecraft.ChatFormatting.DARK_GRAY), button -> {
+            com.starkarmory.client.voice.AssistantVoice.turn(!speaks);
+            this.sample();
+        }).bounds(this.left + 84, this.top + 4, 13, 14).tooltip(Tooltip.create(Component.translatable(KEY + (speaks ? "voice.on" : "voice.off")))).build());
+        this.addRenderableWidget(Button.builder(Component.literal(female ? "\u2640" : "\u2642"), button -> {
+            com.starkarmory.client.voice.AssistantVoice.setFemale(!female);
+            this.sample();
+        }).bounds(this.left + 98, this.top + 4, 13, 14).tooltip(Tooltip.create(Component.translatable(KEY + (female ? "voice.female" : "voice.male")))).build());
         if (this.page != 0) {
             return;
         }
@@ -161,6 +173,12 @@ public class VesperScreen extends Screen {
         );
         this.destruct.setTooltip(Tooltip.create(Component.translatable(KEY + "destruct.tooltip")));
         this.refresh();
+    }
+
+    /** A few words, to hear how it sounds now. */
+    private void sample() {
+        com.starkarmory.client.voice.AssistantVoice.say(Component.translatable(KEY + "voice.sample", this.name.getValue()).getString(), true);
+        this.rebuildWidgets();
     }
 
     private Button button(String text, int x, int y, int width, Button.OnPress press) {
@@ -314,9 +332,7 @@ public class VesperScreen extends Screen {
             if (row < suits.size()) {
                 ArmoryEntry entry = suits.get(row);
                 this.looked = entry.id();
-                if (entry.state() != ArmoryState.DESTROYED && !this.chosen.remove(entry.id())) {
-                    this.chosen.add(entry.id());
-                }
+                this.anchor = Selection.click(suits.stream().map(ArmoryEntry::id).toList(), this.chosen, entry.id(), this.anchor, hasControlDown(), hasShiftDown());
             }
 
             return true;
@@ -489,13 +505,10 @@ public class VesperScreen extends Screen {
             graphics.enableScissor(viewX + 1, this.top + 23, viewX + VIEW_WIDTH - 1, this.top + 21 + VIEW_HEIGHT);
             drawSuit(graphics, suit, viewX + VIEW_WIDTH / 2, this.top + 101, 37.0F, turn, this.pitch, partialTick);
             graphics.disableScissor();
-            String where = entry.state() == ArmoryState.DEPOSIT || entry.state() == ArmoryState.DESTROYED
+            String where = entry.state() == ArmoryState.DEPOSIT || entry.state() == ArmoryState.ORBIT
                 ? ""
                 : entry.pos().getX() + " " + entry.pos().getY() + " " + entry.pos().getZ() + "  " + entry.dimension().getPath();
             graphics.drawString(this.font, where, viewX + VIEW_WIDTH - 4 - this.font.width(where), this.top + 102, HoloStyle.MUTED, false);
-            if (entry.state() == ArmoryState.DESTROYED) {
-                graphics.drawString(this.font, Component.translatable(KEY + "plan_kept"), viewX + 4, this.top + 102, HoloStyle.GOOD, false);
-            }
         }
     }
 
@@ -553,7 +566,7 @@ public class VesperScreen extends Screen {
         int line = 0;
         int listX = x + size + 10;
         for (ArmoryEntry entry : suits()) {
-            if (entry.state() == ArmoryState.DESTROYED || entry.state() == ArmoryState.DEPOSIT) {
+            if (entry.state() == ArmoryState.ORBIT || entry.state() == ArmoryState.DEPOSIT) {
                 continue;
             }
 

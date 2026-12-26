@@ -40,6 +40,12 @@ public final class SuitEnergy {
     }
 
     public static float ratio(LivingEntity entity) {
+        com.starkarmory.entity.MechEntity mech = SuitAccess.drivenMech(entity);
+        if (mech != null && entity.level().isClientSide) {
+            // Clients know how full a mech is, not what its pieces hold.
+            return mech.charge();
+        }
+
         ChestReactor reactor = chestReactor(entity);
         return reactor != null ? reactor.ratio() : ratio(SuitAccess.reactor(entity));
     }

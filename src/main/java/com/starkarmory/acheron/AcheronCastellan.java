@@ -1,5 +1,6 @@
 package com.starkarmory.acheron;
 
+import net.minecraft.util.Mth;
 import com.starkarmory.registry.ModEntities;
 import com.starkarmory.registry.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,6 +26,9 @@ public class AcheronCastellan extends AcheronBoss {
     /** Counts down through aim and run. */
     private int charge;
     private int stunned;
+    private static final int LEAP = 24;
+    private int leap;
+    private Vec3 goal = Vec3.ZERO;
     private int volley = 40;
     private int shots;
     private boolean hit;
@@ -68,6 +72,17 @@ public class AcheronCastellan extends AcheronBoss {
 
     @Override
     protected void fight(ServerLevel level, LivingEntity target) {
+        if (this.leap > 0) {
+            this.getNavigation().stop();
+            Vec3 left = this.goal.subtract(this.position()).scale(1.0 / this.leap);
+            this.setDeltaMovement(left.x, this.getDeltaMovement().y, left.z);
+            if (--this.leap == 0) {
+                this.stance(REST);
+            }
+
+            return;
+        }
+
         if (this.stunned > 0) {
             this.getNavigation().stop();
             if (--this.stunned % 6 == 0) {
@@ -111,6 +126,21 @@ public class AcheronCastellan extends AcheronBoss {
         } else {
             this.getNavigation().stop();
         }
+    }
+
+    /** Up, and down again with the hammer first. */
+    @Override
+    public void heavy(ServerLevel level, LivingEntity target) {
+        this.leap = LEAP;
+        this.goal = new Vec3(target.getX(), this.floor(target.position()), target.getZ());
+        this.setDeltaMovement(0.0, 0.05 * LEAP + Mth.clamp(this.goal.y - this.getY(), -6.0, 10.0) / LEAP, 0.0);
+        this.stance(RAISE);
+        this.drop(this.goal, LEAP, 0.0, 3.4, 9.0F, ParticleTypes.CLOUD);
+    }
+
+    @Override
+    protected boolean busy() {
+        return this.charge > 0 || this.windup > 0 || this.stunned > 0;
     }
 
     private void smash(ServerLevel level) {
@@ -160,6 +190,7 @@ public class AcheronCastellan extends AcheronBoss {
             this.stunned = STUNNED;
             this.stance(OPEN);
             this.playSound(ModSounds.SHIELD_BREAK.get(), 1.4F, 0.7F);
+            this.crumble(level, this.position().add(this.way.scale(1.8)), 1.8);
             level.sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY(0.5), this.getZ(), 3, 0.5, 0.5, 0.5, 0.0);
         }
 

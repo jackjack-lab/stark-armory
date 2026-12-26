@@ -1,0 +1,20 @@
+package com.starkarmory.client.mixin;
+
+import com.starkarmory.client.ability.ScanWave;
+import net.minecraft.world.entity.Entity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/** The outline of whoever a scan has found says what it is. */
+@Mixin(Entity.class)
+public abstract class EntityMixin {
+    @Inject(method = "getTeamColor", at = @At("HEAD"), cancellable = true)
+    private void starkarmory$scanned(CallbackInfoReturnable<Integer> cir) {
+        Entity entity = (Entity)(Object)this;
+        if (entity.level().isClientSide && ScanWave.marked(entity)) {
+            cir.setReturnValue(ScanWave.color(entity));
+        }
+    }
+}

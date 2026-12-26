@@ -1,5 +1,14 @@
 package com.starkarmory.vesper;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.EquipmentSlot;
+import com.starkarmory.block.entity.SuitRack;
+import com.starkarmory.energy.SuitEnergy;
+import com.starkarmory.suit.SuitIntegrity;
+import com.starkarmory.suit.SuitCapabilities;
+import com.starkarmory.network.VoicePacket;
+import com.starkarmory.network.ModNetwork;
 import com.starkarmory.progress.GlassesLesson;
 import net.minecraft.core.GlobalPos;
 import com.starkarmory.armory.SuitPlace;
@@ -63,6 +72,11 @@ public final class VesperChat {
     private static final Pattern NO = words("no", "annulla\\w*", "cancel", "rifiut\\w*", "decline", "refuse");
     private static final Pattern ACCEPT = words("accett\\w*", "accept", "si", "yes", "indossa\\w*", "wear");
     private static final Pattern HELP = words("aiuto", "help", "comandi", "commands", "cosa sai fare");
+    private static final Pattern SCAN = words("scan\\w*", "scansion\\w*", "perlustra\\w*");
+    private static final Pattern DIAGNOSE = words("diagnos\\w*", "rapporto", "report");
+    private static final Pattern CLOCK = words("che or[ae]", "what time", "meteo", "weather", "che tempo fa", "dove sono", "where am i");
+    private static final Pattern QUIET = words("zitt[oa]", "silenzio", "muto", "mute", "be quiet", "shut up", "voce spenta", "voice off");
+    private static final Pattern SPEAK = words("parla", "parlami", "speak", "unmute", "voce accesa", "voice on");
     private static final Pattern GLASSES = words("occhiali", "glasses");
     private static final Pattern EXPLAIN = words("spieg\\w*", "insegn\\w*", "come", "explain\\w*", "teach\\w*", "how");
     private static final Pattern DEPOSIT = words("deposit\\w*", "storage");
@@ -193,7 +207,11 @@ public final class VesperChat {
             return;
         }
 
-        String text = SuitNames.plain(order);
+        if (Nicknames.hear(player, order)) {
+            return;
+        }
+
+        String text = Nicknames.expand(player, SuitNames.plain(order));
         if (text.isBlank()) {
             reply(player, "listening");
             return;
@@ -228,6 +246,16 @@ public final class VesperChat {
             HouseParty.start(player);
         } else if (has(CLEAN_SLATE, text)) {
             confirm(player, Component.translatable("vesper.starkarmory.chat.clean_slate"), () -> CleanSlate.start(player));
+        } else if (has(SCAN, text)) {
+            AreaScan.start(player);
+        } else if (has(DIAGNOSE, text) && found.suits().isEmpty()) {
+            diagnosis(player);
+        } else if (has(CLOCK, text)) {
+            clock(player);
+        } else if (has(QUIET, text) || has(SPEAK, text)) {
+            boolean on = !has(QUIET, text);
+            ModNetwork.sendToPlayer(player, new VoicePacket(on));
+            reply(player, on ? "voice_on" : "voice_off", Vesper.name(player));
         } else if (has(HELP, text)) {
             reply(player, "help", Vesper.name(player));
         } else if (has(YES, text) && found.suits().isEmpty() && text.strip().indexOf(' ') < 0) {
@@ -369,13 +397,44 @@ public final class VesperChat {
         }
 
         String left = left(rest);
-        if (!left.isEmpty()) {
+        SuitDefinition close = left.isEmpty() ? null : SuitNames.guess(left);
+        if (close != null) {
+            give(player, Order.CALL, new Wanted(player, Set.of(close), false, false), record -> record.state().recallable(), null);
+        } else if (!left.isEmpty()) {
             reply(player, "no_such_suit", left);
         } else if (NanoReactors.worn(player) || SuitIds.wornWhole(player) != null) {
             reply(player, Component.translatable("message.starkarmory.suit_already_worn"));
         } else {
             RecallService.callLast(player);
         }
+    }
+
+    /** The suit on the body, or the mech one drives. */
+    private static void diagnosis(ServerPlayer player) {
+        SuitDefinition suit = SuitCapabilities.fullSuit(player);
+        if (suit == null) {
+            reply(player, "diagnosis_none");
+            return;
+        }
+
+        MutableComponent text = Component.translatable("vesper.starkarmory.chat.diagnosis", Component.translatable(suit.translationKey()), Math.round(SuitEnergy.ratio(player) * 100.0F));
+        int worst = 100;
+        for (EquipmentSlot slot : SuitRack.SLOTS) {
+            ItemStack piece = player.getItemBySlot(slot);
+            int left = Math.round(SuitIntegrity.ratio(piece) * 100.0F);
+            worst = Math.min(worst, left);
+            text.append("\n").append(piece.getHoverName()).append(": " + left + "%");
+        }
+
+        reply(player, text.append("\n").append(Component.translatable("vesper.starkarmory.chat.diagnosis." + (worst < 50 ? "repair" : "fine"))));
+    }
+
+    private static void clock(ServerPlayer player) {
+        long time = (player.level().getDayTime() + 6000L) % 24000L;
+        String hour = String.format(Locale.ROOT, "%02d:%02d", time / 1000L, time % 1000L * 60L / 1000L);
+        String sky = player.level().isThundering() ? "storm" : player.level().isRaining() ? "rain" : "clear";
+        BlockPos at = player.blockPosition();
+        reply(player, "clock", hour, Component.translatable("vesper.starkarmory.chat.sky." + sky), at.getX(), at.getY(), at.getZ());
     }
 
     /** The words of a call that mean nothing to it: a suit or a player that is not there. */
@@ -486,7 +545,7 @@ public final class VesperChat {
                 state = Component.translatable("screen.starkarmory.vesper.lent", state, entry.friend());
             }
 
-            boolean placed = record.state() != ArmoryState.DEPOSIT;
+            boolean placed = record.state() != ArmoryState.DEPOSIT && record.state() != ArmoryState.ORBIT;
             lines.append("\n").append(Component.translatable("vesper.starkarmory.chat.status." + (placed ? "line" : "stored"),
                 Component.translatable(record.suit().translationKey()), state, Math.round(entry.energy() / 10.0F), entry.pos().getX(), entry.pos().getY(), entry.pos().getZ()
             ));
@@ -501,9 +560,9 @@ public final class VesperChat {
     }
 
     private static void deposit(ServerPlayer player, Wanted wanted, boolean take, boolean toCase) {
-        List<SuitDeposit.Line> stored = chosen(ArmorySavedData.get(player.server).depositOf(player.getUUID()).stream().map(SuitDeposit::line).toList(), wanted);
+        List<SuitDeposit.Line> stored = chosen(ArmorySavedData.get(player.server).depositOf(player.getUUID()).stream().map(entry -> entry.line(com.starkarmory.armory.Depot.waiting(player.server, entry))).toList(), wanted);
         if (stored.isEmpty()) {
-            reply(player, Component.translatable("screen.starkarmory.deposit.empty"));
+            reply(player, Component.translatable("screen.starkarmory.deposit.empty").append(". ").append(Component.translatable("screen.starkarmory.deposit.help")));
         } else if (!take && !toCase) {
             MutableComponent lines = Component.translatable("screen.starkarmory.deposit.count", stored.size());
             stored.stream().limit(MOST_LINES).forEach(line -> lines.append("\n").append(line(line)));
@@ -525,6 +584,7 @@ public final class VesperChat {
             .append(suit == null ? Component.literal(line.suitId()) : Component.translatable(suit.translationKey()))
             .append(" - ")
             .append(Component.translatable("screen.starkarmory.deposit.pieces", line.pieces()))
+            .append(line.delay() > 0 ? Component.literal(" ").append(Component.translatable("screen.starkarmory.deposit.wait", com.starkarmory.armory.Depot.clock(line.delay()))) : Component.empty())
             .append(line.away() ? " " : "")
             .append(line.where());
     }

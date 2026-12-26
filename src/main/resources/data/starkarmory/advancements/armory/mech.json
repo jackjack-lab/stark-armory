@@ -2,7 +2,7 @@
   "parent": "starkarmory:armory/repair_station",
   "display": {
     "icon": {
-      "item": "starkarmory:mech_case"
+      "item": "starkarmory:mark_44_helmet"
     },
     "title": {
       "translate": "advancement.starkarmory.mech"

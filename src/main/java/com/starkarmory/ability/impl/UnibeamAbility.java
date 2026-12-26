@@ -7,14 +7,23 @@ import com.starkarmory.ability.AbilitySlot;
 import com.starkarmory.ability.AbilityTargets;
 import com.starkarmory.ability.ActionPose;
 import com.starkarmory.ability.InputType;
+import com.starkarmory.data.StarkPlayerData;
+import com.starkarmory.flight.FlightState;
 import com.starkarmory.registry.ModDamageTypes;
 import com.starkarmory.registry.ModSounds;
+import com.starkarmory.suit.SuitAccess;
+import com.starkarmory.suit.SuitDefinition;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 public final class UnibeamAbility extends Ability {
     private static final int DURATION = 14;
@@ -52,6 +61,24 @@ public final class UnibeamAbility extends Ability {
         playSound(player, ModSounds.REPULSOR_CHARGE.get(), 1.0F, 0.6F);
     }
 
+    /** The hum of the charge ends with the charge, fired or not. */
+    @Override
+    public void stopCharging(ServerPlayer player) {
+        ClientboundStopSoundPacket hush = new ClientboundStopSoundPacket(ModSounds.REPULSOR_CHARGE.getId(), SoundSource.PLAYERS);
+        player.connection.send(hush);
+        player.serverLevel().getChunkSource().broadcast(player, hush);
+    }
+
+    /** All the thrust has to hold the suit still. A model that cannot fly, or a mech, stands on its feet. */
+    @Override
+    @Nullable
+    public Component obstacle(Player player) {
+        SuitDefinition suit = SuitAccess.active(player);
+        boolean flies = suit != null && suit.stats().canFly() && SuitAccess.drivenMech(player) == null;
+        FlightState state = StarkPlayerData.get(player).map(StarkPlayerData::lastFlightState).orElse(FlightState.NONE);
+        return !flies || state == FlightState.HOVER ? null : Component.translatable("hud.starkarmory.ability.needs_hover");
+    }
+
     @Override
     public boolean activate(AbilityContext ctx) {
         ServerPlayer player = ctx.player();
@@ -62,7 +89,7 @@ public final class UnibeamAbility extends Ability {
         ctx.state().startChannel(this, 14, ctx.charge());
         showFx(player, AbilityFx.UNIBEAM_BEAM, 14, ctx.charge() * this.scale);
         showPose(player, ActionPose.UNIBEAM, 14, false);
-        playSound(player, ModSounds.UNIBEAM.get(), 1.5F, 1.1F - 0.2F * ctx.charge());
+        playSound(player, ModSounds.UNIBEAM.get(), 1.5F, 1.05F - 0.05F * ctx.charge());
         return true;
     }
 
@@ -111,7 +138,7 @@ public final class UnibeamAbility extends Ability {
 
         level.sendParticles(ParticleTypes.FLASH, start.x + look.x, start.y + look.y, start.z + look.z, 1, 0.0, 0.0, 0.0, 0.0);
         showPose(player, ActionPose.UNIBEAM, 10, false);
-        playSound(player, ModSounds.UNIBEAM.get(), 1.6F, 0.6F);
+        playSound(player, ModSounds.UNIBEAM.get(), 1.6F, 0.9F);
         return true;
     }
 }

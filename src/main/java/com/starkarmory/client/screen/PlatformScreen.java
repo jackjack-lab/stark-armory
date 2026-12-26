@@ -28,7 +28,7 @@ import net.minecraft.util.Mth;
 /** The panel of a row of platforms: its name, the suits under the floor and those that could come. */
 public final class PlatformScreen extends Screen {
     private static final int WIDTH = 300;
-    private static final int HEIGHT = 178;
+    private static final int HEIGHT = 198;
     private static final int ROW = 24;
     private static final int ROWS = 5;
     private static final int SECOND = 152;
@@ -73,14 +73,17 @@ public final class PlatformScreen extends Screen {
         for (int i = 0; i < this.info.places().size(); i++) {
             Place place = this.info.places().get(i);
             if (place.whole()) {
-                this.button(this.info.dressed() ? "swap" : "wear", this.left + 90, this.top + 40 + i * ROW, 54, () -> this.send(place.at(), Action.WEAR, null, true));
+                this.button(this.info.dressed() ? "swap" : "wear", this.left + 88, this.top + 40 + i * ROW, 42, () -> this.send(place.at(), Action.WEAR, null, true));
+                this.button("home", this.left + 131, this.top + 40 + i * ROW, 15, () -> this.send(place.at(), Action.SEND_HOME, null, true));
             }
         }
 
         if (this.info.dressed()) {
-            this.button("take_off", this.left + WIDTH - 72, this.top + 5, 64, () -> this.send(this.info.leader(), Action.TAKE_OFF, null, true));
+            this.button("take_off", this.left + WIDTH - 144, this.top + 5, 50, () -> this.send(this.info.leader(), Action.TAKE_OFF, null, true));
+            this.button("take_off_home", this.left + WIDTH - 92, this.top + 5, 84, () -> this.send(this.info.leader(), Action.TAKE_OFF_HOME, null, true));
         }
 
+        this.button(this.info.lastFirst() ? "order_last" : "order_first", this.left + 6, this.top + HEIGHT - 34, WIDTH - 12, () -> this.send(this.info.leader(), Action.ORDER, null, false));
         boolean room = this.info.places().stream().anyMatch(place -> place.suit().isEmpty());
         List<ArmoryEntry> others = others();
         this.scroll = Mth.clamp(this.scroll, 0, Math.max(0, others.size() - ROWS));
@@ -131,8 +134,8 @@ public final class PlatformScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(graphics);
         HoloStyle.window(graphics, this.left, this.top, WIDTH, HEIGHT);
-        HoloStyle.panel(graphics, this.left + 6, this.top + 24, COLUMN, HEIGHT - 42);
-        HoloStyle.panel(graphics, this.left + SECOND, this.top + 24, COLUMN, HEIGHT - 42);
+        HoloStyle.panel(graphics, this.left + 6, this.top + 24, COLUMN, HEIGHT - 62);
+        HoloStyle.panel(graphics, this.left + SECOND, this.top + 24, COLUMN, HEIGHT - 62);
         graphics.drawString(this.font, Component.translatable(KEY + "here"), this.left + 10, this.top + 28, HoloStyle.MUTED, false);
         graphics.drawString(this.font, Component.translatable(KEY + "elsewhere"), this.left + SECOND + 4, this.top + 28, HoloStyle.MUTED, false);
         for (int i = 0; i < this.info.places().size(); i++) {

@@ -1,0 +1,22 @@
+{
+  "parent": "starkarmory:armory/call",
+  "display": {
+    "icon": {
+      "item": "starkarmory:scan_glasses"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.scan"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.scan.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "scan"
+      }
+    }
+  }
+}

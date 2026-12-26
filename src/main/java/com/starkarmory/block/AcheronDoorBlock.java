@@ -9,6 +9,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -24,6 +25,8 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
@@ -74,6 +77,10 @@ public class AcheronDoorBlock extends Block {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        if (state.getValue(BROKEN)) {
+            return Shapes.empty();
+        }
+
         boolean x = state.getValue(AXIS) == Direction.Axis.X;
         return state.getValue(OPEN) ? x ? SILL_X : SILL_Z : x ? ALONG_X : ALONG_Z;
     }
@@ -81,6 +88,27 @@ public class AcheronDoorBlock extends Block {
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return state.getValue(OPEN) ? Shapes.empty() : this.getShape(state, level, pos, context);
+    }
+
+    /** Broken doors come from older worlds: nothing is seen of them, and they go away by themselves. */
+    @Override
+    public RenderShape getRenderShape(BlockState state) {
+        return state.getValue(BROKEN) ? RenderShape.INVISIBLE : RenderShape.MODEL;
+    }
+
+    @Override
+    public boolean canBeReplaced(BlockState state, BlockPlaceContext context) {
+        return state.getValue(BROKEN) || super.canBeReplaced(state, context);
+    }
+
+    @Override
+    public boolean isRandomlyTicking(BlockState state) {
+        return state.getValue(BROKEN);
+    }
+
+    @Override
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        level.removeBlock(pos, false);
     }
 
     /** The Consortium's own plan their way through it: it opens when they reach it. */
@@ -154,12 +182,13 @@ public class AcheronDoorBlock extends Block {
         }
     }
 
-    /** Opens the whole door and leaves it so. */
+    /** The whole door is blown to pieces: nothing stays in the opening. */
     public static void force(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof AcheronDoorBlock && !state.getValue(BROKEN)) {
             for (BlockPos at : group(level, pos)) {
-                level.setBlockAndUpdate(at, level.getBlockState(at).setValue(OPEN, true).setValue(BROKEN, true));
+                level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 24, 0.35, 0.35, 0.35, 0.15);
                 level.sendParticles(ParticleTypes.LARGE_SMOKE, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 3, 0.3, 0.3, 0.3, 0.02);
             }
 

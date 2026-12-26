@@ -11,6 +11,7 @@ public final class AbilityState {
     @Nullable
     private Ability charging;
     private long chargeStart;
+    private ActionPose chargePose = ActionPose.NONE;
     /** Since when each hand has been gathering its charge: right, left. */
     private final long[] handStart = new long[2];
     @Nullable
@@ -44,6 +45,15 @@ public final class AbilityState {
     /** The hands are up, pointing at something. The client keeps this for its own player only. */
     public boolean aiming() {
         return this.charging != null && this.charging.aimed();
+    }
+
+    /** The pose the others were told about. */
+    public ActionPose chargePose() {
+        return this.chargePose;
+    }
+
+    public void setChargePose(ActionPose pose) {
+        this.chargePose = pose;
     }
 
     public long chargeStart() {

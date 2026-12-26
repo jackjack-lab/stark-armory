@@ -1,5 +1,6 @@
 package com.starkarmory.client.hud;
 
+import com.starkarmory.entity.MechEntity;
 import net.minecraft.world.entity.player.Player;
 import com.starkarmory.client.armory.ClientArmory;
 import com.starkarmory.client.flight.FreeFlight;
@@ -55,7 +56,13 @@ public final class SuitHudOverlay {
             int h = Math.round(height / scale);
             int cx = w / 2;
             int cy = h / 2;
-            HudWidgets.crosshair(graphics, cx, cy, color);
+            MechEntity mech = SuitAccess.drivenMech(player);
+            if (mech != null) {
+                MechHud.frame(graphics, font, player, mech, w, h, color);
+            } else {
+                HudWidgets.crosshair(graphics, cx, cy, color);
+            }
+
             if (FreeFlight.turned()) {
                 HudWidgets.horizon(graphics, font, cx, cy, FreeFlight.attitude(partialTick), color);
             }
@@ -157,6 +164,12 @@ public final class SuitHudOverlay {
         int y = h - 64;
         graphics.drawString(font, Component.translatable("hud.starkarmory.integrity"), 10, y - 11, HudWidgets.argb(color, 192), true);
         HudWidgets.silhouette(graphics, 12, y, player);
+        MechEntity mech = SuitAccess.drivenMech(player);
+        if (mech != null) {
+            float ratio = mech.getHealth() / mech.getMaxHealth();
+            graphics.drawString(font, Component.literal(Math.round(ratio * 100.0F) + "%"), 52, y + 8, HudWidgets.argb(HudWidgets.levelColor(ratio, color), 255), true);
+        }
+
         SuitDefinition suit = SuitCapabilities.fullSuit(player);
         int most = suit == null ? 0 : NaniteReserve.max(suit);
         if (most > 0) {

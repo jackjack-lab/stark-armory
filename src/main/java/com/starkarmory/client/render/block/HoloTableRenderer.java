@@ -171,7 +171,7 @@ public final class HoloTableRenderer implements BlockEntityRenderer<HoloTableBlo
         int away = 0;
         for (ArmoryEntry entry : ClientArmory.suits()) {
             SuitDefinition suit = ModSuits.byId(entry.suitId());
-            if (suit == null || entry.state() == ArmoryState.DESTROYED || entry.state() == ArmoryState.DEPOSIT) {
+            if (suit == null || entry.state() == ArmoryState.ORBIT || entry.state() == ArmoryState.DEPOSIT) {
                 continue;
             }
 

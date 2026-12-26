@@ -1,5 +1,8 @@
 package com.starkarmory.research;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.item.ItemStack;
@@ -46,7 +49,24 @@ public final class Materials {
         return true;
     }
 
-    private static int[] allocate(List<ItemStack> stacks, List<MaterialCost> costs) {
+    /** What there is not enough of, with how many more. */
+    public static Component missing(List<ItemStack> stacks, List<MaterialCost> costs) {
+        MutableComponent text = Component.empty();
+        boolean first = true;
+        for (MaterialCost cost : costs) {
+            int left = cost.count() - available(stacks, cost);
+            if (left > 0) {
+                text.append(first ? "" : ", ").append(left + " \u00d7 ").append(cost.display(0L).getHoverName());
+                first = false;
+            }
+        }
+
+        return text;
+    }
+
+    /** How many to take from each stack, or null if they are not enough. */
+    @Nullable
+    public static int[] allocate(List<ItemStack> stacks, List<MaterialCost> costs) {
         int[] taken = new int[stacks.size()];
 
         for (MaterialCost cost : costs) {

@@ -83,7 +83,7 @@ public final class VisualCheck {
                 script();
             }
 
-            if (!(MC.screen instanceof net.minecraftforge.client.gui.ModListScreen || MC.screen instanceof net.minecraft.client.gui.screens.advancements.AdvancementsScreen || MC.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen || MC.screen instanceof com.starkarmory.client.screen.CarouselScreen || MC.screen instanceof com.starkarmory.client.screen.PickScreen)) {
+            if (!("note28".equals(System.getenv("STARK_GALLERY")) || MC.screen instanceof net.minecraftforge.client.gui.ModListScreen || MC.screen instanceof net.minecraft.client.gui.screens.advancements.AdvancementsScreen || MC.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen || MC.screen instanceof com.starkarmory.client.screen.CarouselScreen || MC.screen instanceof com.starkarmory.client.screen.PickScreen)) {
                 MC.setScreen(null);
             }
 
@@ -2116,6 +2116,194 @@ public final class VisualCheck {
         }
     }
 
+    private static void mechWhere(int tick, String what) {
+        at(tick, () -> {
+            net.minecraft.world.entity.Entity mech = MC.player.getVehicle();
+            com.starkarmory.StarkArmory.LOGGER.info("MECHVIEW {} client {}: feet {} ground {} gravity {} speed {} camera {} of height {}", what, mech == null ? "none" : mech.getClass().getSimpleName(),
+                mech == null ? MC.player.getY() : mech.getY(), mech != null && mech.onGround(), mech != null && !mech.isNoGravity(), mech == null ? null : mech.getDeltaMovement(),
+                MC.gameRenderer.getMainCamera().getPosition(), mech == null ? 0 : mech.getBbHeight());
+        });
+        server(tick, p -> {
+            if (p.getVehicle() instanceof com.starkarmory.entity.MechEntity mech) {
+                com.starkarmory.StarkArmory.LOGGER.info("MECHVIEW {} server: feet {} ground {} gravity {} mode {} flying {}", what, mech.getY(), mech.onGround(), !mech.isNoGravity(), mech.mode(), mech.flying());
+            }
+        });
+    }
+
+    /** Where a mech stands and what its pilot sees: on foot, after a flight, after a landing by pod. STARK_GALLERY=mechview. */
+    private static void use(int tick, net.minecraft.core.BlockPos pos) {
+        server(tick, p -> {
+            p.teleportTo(p.serverLevel(), pos.getX() + 0.5, pos.getY(), pos.getZ() + 3.5, 180.0F, 20.0F);
+            var state = p.level().getBlockState(pos);
+            state.use(p.level(), p, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false));
+        });
+    }
+
+    /** What version 2.8 adds: the screens, the pulse, the scan and the heavy blows. STARK_GALLERY=note28. */
+    private static void note28() {
+        net.minecraft.core.BlockPos bench = new net.minecraft.core.BlockPos(0, -60, 0);
+        net.minecraft.core.BlockPos station = new net.minecraft.core.BlockPos(10, -60, 0);
+        net.minecraft.core.BlockPos platform = new net.minecraft.core.BlockPos(20, -61, 0);
+        server(1, p -> {
+            p.getInventory().clearContent();
+            strip(p);
+            p.setGameMode(GameType.SURVIVAL);
+            ServerLevel level = p.serverLevel();
+            level.getServer().setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            level.setDayTime(6000L);
+            level.setBlock(bench, com.starkarmory.registry.ModBlocks.STARK_WORKBENCH.get().defaultBlockState(), 3);
+            level.setBlock(station, com.starkarmory.registry.ModBlocks.REPAIR_STATION.get().defaultBlockState(), 3);
+            com.starkarmory.research.ResearchProjects.all().forEach(project -> com.starkarmory.research.Research.unlock(p.server, p.getUUID(), project));
+            var project = com.starkarmory.research.ResearchProjects.all().stream().filter(each -> !each.fabrications().isEmpty()).findFirst().orElseThrow();
+            project.fabrications().get(0).cost().get().forEach(cost -> {
+                ItemStack stack = cost.display(0L);
+                stack.setCount(cost.count());
+                p.getInventory().add(stack);
+            });
+            ItemStack broken = TestSuits.items(TestSuits.suit("mark_7")).get(1);
+            com.starkarmory.suit.SuitIntegrity.set(broken, com.starkarmory.suit.SuitIntegrity.max(broken) / 5);
+            ((com.starkarmory.block.entity.RepairStationBlockEntity)level.getBlockEntity(station)).items().setStackInSlot(0, broken);
+            var block = com.starkarmory.registry.ModBlocks.DRESSING_PLATFORM.get();
+            block.build(level, platform, net.minecraft.core.Direction.SOUTH);
+            var be = (com.starkarmory.block.entity.DressingPlatformBlockEntity)level.getBlockEntity(platform);
+            be.energy().set(40000);
+            be.receive(TestSuits.items(TestSuits.suit("mark_3")));
+        });
+        use(30, bench);
+        shoot(45, "n_0_bench");
+        at(47, () -> MC.player.closeContainer());
+        use(50, station);
+        shoot(62, "n_1_station");
+        at(64, () -> MC.player.closeContainer());
+        server(65, p -> p.getInventory().clearContent());
+        use(66, platform);
+        shoot(80, "n_2_platform");
+        at(82, () -> MC.setScreen(null));
+        at(84, () -> MC.setScreen(new com.starkarmory.client.screen.VesperScreen(null)));
+        shoot(88, "n_3_tablet");
+        at(90, () -> MC.setScreen(new com.starkarmory.client.screen.OptionsScreen(null)));
+        shoot(94, "n_4_options");
+        at(96, () -> MC.setScreen(null));
+        // The pulse, from the side and from the front.
+        server(98, p -> {
+            p.setGameMode(GameType.CREATIVE);
+            p.getInventory().clearContent();
+            TestSuits.wear(p, TestSuits.suit("mark_47"), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0]));
+            p.teleportTo(p.serverLevel(), 0.5, -60.0, 60.5, 0.0F, 0.0F);
+        });
+        view(112, CameraType.THIRD_PERSON_FRONT, 0.0F);
+        ability(120, "twin_pulse", true);
+        shoot(131, "n_9_pulse");
+        // The scan, with walls in between.
+        server(150, p -> {
+            ServerLevel level = p.serverLevel();
+            p.teleportTo(level, 0.5, -60.0, 100.5, 0.0F, 0.0F);
+            for (int x = -6; x <= 6; x++) {
+                for (int y = 0; y < 4; y++) {
+                    level.setBlockAndUpdate(new net.minecraft.core.BlockPos(x, -60 + y, 112), net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState());
+                }
+            }
+
+            net.minecraft.world.entity.EntityType<?>[] kinds = {net.minecraft.world.entity.EntityType.ZOMBIE, net.minecraft.world.entity.EntityType.COW, net.minecraft.world.entity.EntityType.SKELETON, net.minecraft.world.entity.EntityType.SHEEP};
+            for (int i = 0; i < kinds.length; i++) {
+                var mob = (net.minecraft.world.entity.Mob)kinds[i].create(level);
+                mob.setNoAi(true);
+                mob.moveTo(-4.5 + i * 3.0, -60.0, 115.5, 180.0F, 0.0F);
+                level.addFreshEntity(mob);
+            }
+        });
+        view(152, CameraType.THIRD_PERSON_BACK, 8.0F);
+        at(160, () -> MC.player.connection.sendChat("Jarvis, scansiona la zona"));
+        shoot(166, "n_5_scan_wave");
+        shoot(186, "n_6_scan_found");
+        // A heavy blow of the smelter on a floor of stone.
+        server(200, p -> {
+            ServerLevel level = p.serverLevel();
+            strip(p);
+            for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(-14, -61, 146, 14, -61, 174)) {
+                level.setBlock(pos, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+            }
+
+            p.setInvulnerable(true);
+            p.teleportTo(level, 0.5, -60.0, 150.5, 0.0F, 0.0F);
+            var boss = (com.starkarmory.acheron.AcheronBoss)com.starkarmory.registry.ModEntities.acheron(com.starkarmory.acheron.AcheronKind.SMELTER).create(level);
+            boss.moveTo(0.5, -60.0, 168.5, 180.0F, 0.0F);
+            boss.guard(new net.minecraft.core.BlockPos(0, -60, 168));
+            level.addFreshEntity(boss);
+        });
+        server(270, p -> p.serverLevel().getEntitiesOfClass(com.starkarmory.acheron.AcheronBoss.class, p.getBoundingBox().inflate(60.0)).forEach(boss -> {
+            var cow = net.minecraft.world.entity.EntityType.COW.create(p.serverLevel());
+            cow.setNoAi(true);
+            cow.setInvulnerable(true);
+            cow.moveTo(0.5, -60.0, 159.5, 0.0F, 0.0F);
+            p.serverLevel().addFreshEntity(cow);
+            boss.heavy(p.serverLevel(), cow);
+        }));
+        view(272, CameraType.FIRST_PERSON, 8.0F);
+        shoot(286, "n_7_heavy_falls");
+        shoot(320, "n_8_heavy_hole");
+        at(324, () -> MC.setScreen(new com.starkarmory.client.screen.DepositScreen(java.util.List.of(
+            new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_3", 4, 620, 400, true, net.minecraft.network.chat.Component.empty(), 7300),
+            new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_6", 4, 1000, 1000, true, net.minecraft.network.chat.Component.empty()),
+            new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_7", 1, 0, 0, false, net.minecraft.network.chat.Component.translatable("screen.starkarmory.deposit.held", "Rhodey"))
+        ), 900, 2100)));
+        shoot(328, "n_a_deposit");
+    }
+
+    private static void mechView() {
+        server(1, p -> {
+            strip(p);
+            p.setGameMode(GameType.SURVIVAL);
+            p.getInventory().clearContent();
+            p.serverLevel().setDayTime(6000L);
+            p.teleportTo(p.serverLevel(), 0.5, -60.0, 240.5, 0.0F, 0.0F);
+            SuitDefinition suit = TestSuits.suit("mark_44");
+            com.starkarmory.entity.MechEntity mech = com.starkarmory.entity.MechEntity.create(p.serverLevel(), suit, TestSuits.items(suit), p.position().add(0.0, 0.0, 4.0), 180.0F, null, p.getUUID());
+            com.starkarmory.energy.SuitEnergy.receive(mech.reactor(), 1000000, false);
+            p.serverLevel().addFreshEntity(mech);
+        });
+        view(3, CameraType.FIRST_PERSON, 0.0F);
+        shoot(24, "mv_0_before");
+        server(26, p -> p.serverLevel().getEntitiesOfClass(com.starkarmory.entity.MechEntity.class, p.getBoundingBox().inflate(9.0)).forEach(mech -> mech.enter(p)));
+        mechWhere(40, "in");
+        shoot(42, "mv_1_first");
+        view(44, CameraType.FIRST_PERSON, 60.0F);
+        shoot(50, "mv_2_down");
+        view(52, CameraType.FIRST_PERSON, -40.0F);
+        shoot(58, "mv_3_up");
+        view(60, CameraType.THIRD_PERSON_BACK, 10.0F);
+        shoot(66, "mv_4_back");
+        view(68, CameraType.THIRD_PERSON_FRONT, 0.0F);
+        shoot(74, "mv_5_front");
+        hold(76, MC.options.keyUp, true);
+        shoot(90, "mv_6_walk");
+        mechWhere(90, "walking");
+        hold(92, MC.options.keyUp, false);
+        ability(96, "mech_flight", true);
+        view(98, CameraType.THIRD_PERSON_BACK, -30.0F);
+        hold(100, MC.options.keyUp, true);
+        hold(130, MC.options.keyUp, false);
+        mechWhere(134, "flying");
+        shoot(136, "mv_7_flying");
+        ability(140, "mech_flight", true);
+        mechWhere(150, "switched off");
+        mechWhere(190, "down again");
+        shoot(192, "mv_8_down");
+        ability(200, "mech_flight", true);
+        view(202, CameraType.THIRD_PERSON_BACK, -30.0F);
+        hold(204, MC.options.keyUp, true);
+        hold(224, MC.options.keyUp, false);
+        server(230, net.minecraft.server.level.ServerPlayer::stopRiding);
+        server(236, p -> p.serverLevel().getEntitiesOfClass(com.starkarmory.entity.MechEntity.class, p.getBoundingBox().inflate(40.0)).forEach(mech ->
+            com.starkarmory.StarkArmory.LOGGER.info("MECHVIEW left alone: {} ground {} gravity {}", mech.getY(), mech.onGround(), !mech.isNoGravity())));
+        server(280, p -> p.serverLevel().getEntitiesOfClass(com.starkarmory.entity.MechEntity.class, p.getBoundingBox().inflate(40.0)).forEach(mech -> {
+            com.starkarmory.StarkArmory.LOGGER.info("MECHVIEW left alone later: {} ground {} gravity {}", mech.getY(), mech.onGround(), !mech.isNoGravity());
+            mech.enter(p);
+        }));
+        mechWhere(300, "in again");
+        shoot(302, "mv_9_again");
+    }
+
     /** Which movements put the fire of the pilot in front of the eyes. STARK_GALLERY=flames. */
     private static void flames() {
         moveStart = 30;
@@ -2392,6 +2580,16 @@ public final class VisualCheck {
             return;
         }
 
+        if ("note28".equals(wanted)) {
+            note28();
+            return;
+        }
+
+        if ("mechview".equals(wanted)) {
+            mechView();
+            return;
+        }
+
         if ("mech".equals(wanted)) {
             mechHands();
             return;
@@ -2610,11 +2808,12 @@ public final class VisualCheck {
 
         if ("deposit".equals(wanted)) {
             at(20, () -> MC.setScreen(new com.starkarmory.client.screen.DepositScreen(java.util.List.of(
-                new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_3", 4, 620, 400, true, net.minecraft.network.chat.Component.empty()),
+                new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_3", 4, 620, 400, true, net.minecraft.network.chat.Component.empty(), 7300),
+                new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_6", 4, 1000, 1000, true, net.minecraft.network.chat.Component.empty()),
                 new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_42", 2, 0, 900, false, net.minecraft.network.chat.Component.empty()),
                 new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_4", 2, 0, 0, false, net.minecraft.network.chat.Component.translatable("screen.starkarmory.deposit.at", 120, 64, -340)),
                 new com.starkarmory.armory.SuitDeposit.Line(UUID.randomUUID(), "mark_7", 1, 0, 0, false, net.minecraft.network.chat.Component.translatable("screen.starkarmory.deposit.held", "Rhodey"))
-            ))));
+            ), 900, 2100)));
             shoot(20, "deposit");
             return;
         }

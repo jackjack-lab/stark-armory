@@ -1,0 +1,22 @@
+{
+  "parent": "starkarmory:armory/mech",
+  "display": {
+    "icon": {
+      "item": "starkarmory:mark_44_chestplate"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.orbit"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.orbit.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "orbit"
+      }
+    }
+  }
+}

@@ -45,6 +45,10 @@ public final class ClientPacketHandler {
 
     public static void flightState(int entityId, FlightState state) {
         FlightVisuals.setState(entityId, state);
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != null && mc.level.getEntity(entityId) instanceof net.minecraft.world.entity.player.Player player) {
+            com.starkarmory.data.StarkPlayerData.get(player).ifPresent(data -> data.setLastFlightState(state));
+        }
     }
 
     public static void barrelRoll(BarrelRollPacket packet) {
@@ -95,8 +99,8 @@ public final class ClientPacketHandler {
         Minecraft.getInstance().setScreen(new CoreScreen(packet));
     }
 
-    public static void openDeposit(List<SuitDeposit.Line> lines) {
-        Minecraft.getInstance().setScreen(new DepositScreen(lines));
+    public static void openDeposit(List<SuitDeposit.Line> lines, int minerals, int needed) {
+        Minecraft.getInstance().setScreen(new DepositScreen(lines, minerals, needed));
     }
 
     public static void incomingPieces(int mask) {

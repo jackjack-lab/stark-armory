@@ -1,5 +1,6 @@
 package com.starkarmory.entity;
 
+import com.starkarmory.entity.ai.AirPath;
 import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import java.util.Arrays;
 import com.mojang.datafixers.util.Pair;
@@ -129,6 +130,8 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     private int modeTicks;
     private boolean validated;
     private int noclipTicks;
+    private final AirPath path = new AirPath();
+    private int bumps;
     private int stuckTicks;
     private double bestDistance = Double.MAX_VALUE;
     @Nullable
@@ -458,6 +461,10 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         this.entityData.set(DOOR, (byte)0);
     }
 
+    protected boolean leavingCase() {
+        return this.leaving != null;
+    }
+
     /** The case around it is no wall to choke in. */
     @Override
     public boolean isInWall() {
@@ -583,9 +590,14 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         this.noclipTicks = Math.max(this.noclipTicks, ticks);
     }
 
+    /** Whoever went through a wall comes out on the other side before it is solid again. */
+    private boolean inBlocks() {
+        return !this.level().noCollision(null, this.getBoundingBox().deflate(0.05));
+    }
+
     /** Uses up the ghost ticks for whoever flies the suit without steer(). */
     public void passThroughWalls() {
-        this.noPhysics = this.noclipTicks > 0;
+        this.noPhysics = this.noclipTicks > 0 || this.noPhysics && this.inBlocks();
         if (this.noclipTicks > 0) {
             this.noclipTicks--;
         }
@@ -939,6 +951,16 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     }
 
     private void steer(Vec3 center, Vec3 goal, double distance, double speed) {
+        boolean bumped = this.horizontalCollision || this.verticalCollision && distance > 2.0;
+        this.bumps = bumped ? this.bumps + 1 : Math.max(0, this.bumps - 1);
+        Vec3 heading = this.noPhysics ? goal : this.path.toward(this, center, goal, this.bumps > 4 || this.stuckTicks > 15);
+        if (this.path.active()) {
+            // It knows the way: no hurry, and no wall to go through.
+            this.stuckTicks = 0;
+            this.bestDistance = distance;
+            speed = Math.min(speed, 0.45);
+        }
+
         if (!(distance < this.bestDistance - 0.1) && !(distance < 1.5)) {
             if (++this.stuckTicks > 60) {
                 this.noclipTicks = 30;
@@ -950,13 +972,13 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
             this.stuckTicks = 0;
         }
 
-        boolean ghost = this.noclipTicks > 0;
-        if (ghost) {
+        boolean ghost = this.noclipTicks > 0 || this.noPhysics && this.inBlocks();
+        if (this.noclipTicks > 0) {
             this.noclipTicks--;
         }
 
         this.noPhysics = ghost;
-        Vec3 velocity = PieceSteering.step(this.level(), this, center, this.getDeltaMovement(), goal, speed, 0.12, !ghost, this.getId());
+        Vec3 velocity = PieceSteering.step(this.level(), this, center, this.getDeltaMovement(), heading, speed, 0.12, !ghost, this.getId());
         this.setDeltaMovement(velocity);
         if (velocity.horizontalDistanceSqr() > 0.001) {
             float yaw = (float)(Mth.atan2(-velocity.x, velocity.z) * 180.0F / (float)Math.PI);

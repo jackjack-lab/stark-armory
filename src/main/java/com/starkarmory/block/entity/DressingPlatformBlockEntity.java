@@ -1,5 +1,11 @@
 package com.starkarmory.block.entity;
 
+import com.starkarmory.vesper.VesperOrders;
+import com.starkarmory.armory.SuitIds;
+import com.starkarmory.armory.ArmoryState;
+import com.starkarmory.armory.ArmorySavedData;
+import com.starkarmory.armory.ArmoryRecord;
+import java.util.Comparator;
 import com.starkarmory.progress.Milestone;
 import net.minecraft.util.Mth;
 import net.minecraft.server.level.ServerPlayer;
@@ -98,6 +104,12 @@ public class DressingPlatformBlockEntity extends StarkBlockEntity implements Dro
     // Only the first of a row uses what follows.
     /** What players on this machine are in the middle of: coming back means going on with it. */
     private final Map<UUID, Goal> goals = new HashMap<>();
+    /** When the suit in here was whole, 0 if there is none; it decides which one goes on first. */
+    private long arrived;
+    private boolean lastFirst;
+    /** The suit that goes home once it is off. */
+    @Nullable
+    private UUID homeward;
     @Nullable
     private UUID served;
     @Nullable
@@ -169,6 +181,10 @@ public class DressingPlatformBlockEntity extends StarkBlockEntity implements Dro
             return;
         }
 
+        if (this.homeward != null) {
+            this.sendHome();
+        }
+
         if (this.hold > 0) {
             this.hold--;
             return;
@@ -231,7 +247,7 @@ public class DressingPlatformBlockEntity extends StarkBlockEntity implements Dro
             if (this.room(row, worn)) {
                 this.undress(player);
             } else {
-                row.stream().filter(module -> module.rack.isComplete() && module.rack.suit() != worn).findFirst().ifPresent(module -> this.dress(player, module, module.rack.suit()));
+                this.loaded(row).stream().filter(module -> module.rack.suit() != worn).findFirst().ifPresent(module -> this.dress(player, module, module.rack.suit()));
             }
         }
     }
@@ -239,7 +255,7 @@ public class DressingPlatformBlockEntity extends StarkBlockEntity implements Dro
     /** Somebody without a suit, or with half of one the machine knows nothing about. */
     private void goOn(Player player, List<DressingPlatformBlockEntity> row, @Nullable SuitDefinition worn) {
         if (worn == null) {
-            row.stream().filter(module -> module.rack.isComplete()).findFirst().ifPresent(module -> this.dress(player, module, module.rack.suit()));
+            this.loaded(row).stream().findFirst().ifPresent(module -> this.dress(player, module, module.rack.suit()));
             return;
         }
 
@@ -579,6 +595,53 @@ public class DressingPlatformBlockEntity extends StarkBlockEntity implements Dro
         return wanted != null && this.aim(player, new Goal(module.immutable(), wanted));
     }
 
+    /** Which suit goes on when nobody chose one: the last left here, or the first. */
+    public boolean lastFirst() {
+        return this.leader().lastFirst;
+    }
+
+    public void setLastFirst(boolean last) {
+        for (DressingPlatformBlockEntity module : this.row()) {
+            module.lastFirst = last;
+            module.setChanged();
+        }
+    }
+
+    /** Off, and then home by itself. */
+    public boolean wishHome(Player player) {
+        DressingPlatformBlockEntity leader = this.leader();
+        if (leader != this) {
+            return leader.wishHome(player);
+        }
+
+        UUID worn = SuitIds.wornWhole(player);
+        if (!this.wishOff(player)) {
+            return false;
+        }
+
+        this.homeward = worn;
+        return true;
+    }
+
+    /** The one just taken off leaves as soon as the floor has closed over it. */
+    private void sendHome() {
+        ArmoryRecord record = ArmorySavedData.get(this.level.getServer()).get(this.homeward);
+        if (record == null || record.state() != ArmoryState.PLATFORM && !this.goals.containsKey(record.owner())) {
+            this.homeward = null;
+        } else if (record.state() == ArmoryState.PLATFORM) {
+            this.homeward = null;
+            if (this.level.getPlayerByUUID(record.owner()) instanceof ServerPlayer owner) {
+                VesperOrders.homeFrom(owner, record.id());
+            }
+        }
+    }
+
+    /** The places with a whole suit, the one to put on first in front. */
+    private List<DressingPlatformBlockEntity> loaded(List<DressingPlatformBlockEntity> row) {
+        Comparator<DressingPlatformBlockEntity> order = Comparator.comparingLong(module -> module.arrived);
+        return row.stream().filter(module -> module.rack.isComplete()).sorted(this.lastFirst() ? order.reversed() : order).toList();
+    }
+
     /** Chosen by hand, also with other suits still under the floor. */
     public boolean wishOff(Player player) {
         DressingPlatformBlockEntity leader = this.leader();
@@ -664,6 +727,10 @@ public class DressingPlatformBlockEntity extends StarkBlockEntity implements Dro
     }
 
     private void changed() {
+        if (this.level != null && !this.level.isClientSide) {
+            this.arrived = !this.rack.isComplete() ? 0L : this.arrived == 0L ? this.level.getGameTime() : this.arrived;
+        }
+
         this.sync();
         Platforms.changed(this);
     }
@@ -892,6 +959,8 @@ public class DressingPlatformBlockEntity extends StarkBlockEntity implements Dro
         CompoundTag suit = new CompoundTag();
         this.rack.save(suit);
         tag.put("Suit", suit);
+        tag.putLong("Arrived", this.arrived);
+        tag.putBoolean("LastFirst", this.lastFirst);
         if (!this.outgoing.isEmpty()) {
             CompoundTag old = new CompoundTag();
             this.outgoing.save(old);
@@ -912,6 +981,8 @@ public class DressingPlatformBlockEntity extends StarkBlockEntity implements Dro
         this.outgoing.load(tag.getCompound("Outgoing"));
         this.energy.set(tag.getInt("Energy"));
         this.name = tag.getString("Name");
+        this.arrived = tag.getLong("Arrived");
+        this.lastFirst = tag.getBoolean("LastFirst");
         this.owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
     }
 

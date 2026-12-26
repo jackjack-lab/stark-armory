@@ -6,13 +6,14 @@ import com.starkarmory.ability.AbilitySlot;
 import com.starkarmory.ability.AbilityState;
 import com.starkarmory.ability.ArmAim;
 import com.starkarmory.ability.ActionPose;
+import com.starkarmory.ability.Hands;
 import com.starkarmory.ability.InputType;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.entity.RepulsorBlastEntity;
 import com.starkarmory.network.ModNetwork;
 import com.starkarmory.network.RepulsorShotPacket;
 import com.starkarmory.registry.ModSounds;
-import com.starkarmory.suit.SuitCapabilities;
+import com.starkarmory.suit.SuitAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -66,14 +67,18 @@ public final class RepulsorAbility extends Ability {
     @Override
     @Nullable
     public Component obstacle(Player player) {
-        return player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty()
+        if (!player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty()) {
+            return Component.translatable("hud.starkarmory.ability.needs_free_hands");
+        }
+
+        return armed(player, true) || armed(player, false) || SuitAccess.drivenMech(player) != null
             ? null
-            : Component.translatable("hud.starkarmory.ability.needs_free_hands");
+            : Component.translatable("hud.starkarmory.ability.hands_busy");
     }
 
-    /** Whether this palm can fire: the arm is armored and does not hold a shield. */
-    private static boolean armed(LivingEntity wearer, boolean left) {
-        return SuitCapabilities.of(wearer).arm(left) && !(left && NanoShieldAbility.up(wearer));
+    /** Whether this palm can fire. */
+    public static boolean armed(LivingEntity wearer, boolean left) {
+        return Hands.ready(wearer, left);
     }
 
     /** The hand that has been charging longer fires next, so they alternate; the right one starts. */

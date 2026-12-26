@@ -105,9 +105,15 @@ public final class SpawnPoints {
 
     @Nullable
     public static Vec3 podLanding(ServerLevel level, LivingEntity wearer) {
+        return podLanding(level, wearer, 0);
+    }
+
+    /** @param index the first of several is in front, the others around */
+    @Nullable
+    public static Vec3 podLanding(ServerLevel level, LivingEntity wearer, int index) {
         Vec3 look = wearer.getLookAngle();
         Vec3 flat = new Vec3(look.x, 0.0, look.z);
-        flat = flat.lengthSqr() < 0.001 ? new Vec3(0.0, 0.0, 1.0) : flat.normalize();
+        flat = (flat.lengthSqr() < 0.001 ? new Vec3(0.0, 0.0, 1.0) : flat.normalize()).yRot(index * 55 * Mth.DEG_TO_RAD);
 
         for (double distance : new double[]{7.0, 5.0, 9.0}) {
             for (int turn : new int[]{0, 35, -35, 70, -70, 120, -120, 180}) {

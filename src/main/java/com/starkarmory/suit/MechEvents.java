@@ -14,6 +14,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent.HarvestCheck;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.LeftClickBlock;
 import net.minecraftforge.event.level.BlockEvent.BreakEvent;
 import com.starkarmory.armory.ArmoryRecord;
+import com.starkarmory.armory.Orbit;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.SuitIds;
 import com.starkarmory.block.entity.SuitRack;
@@ -113,6 +114,10 @@ public final class MechEvents {
     }
 
     public static void tick(ServerPlayer player) {
+        if (player.tickCount % 20 == 3 && player.isAlive() && !player.isSpectator()) {
+            Orbit.collect(player);
+        }
+
         if (!player.isPassenger() && !player.isSpectator() && player.isAlive()) {
             SuitDefinition suit = SuitCapabilities.wornSuit(player);
             if (suit != null && suit.mech()) {

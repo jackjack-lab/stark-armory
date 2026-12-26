@@ -1,10 +1,14 @@
 package com.starkarmory.protocol;
 
 import java.util.List;
+import com.starkarmory.recall.RecallFx;
+import com.starkarmory.suit.ModSuits;
 import com.starkarmory.suit.NanoReactors;
+import com.starkarmory.suit.SuitDefinition;
 import com.starkarmory.vesper.Vesper;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
+import com.starkarmory.armory.Depot;
 import com.starkarmory.armory.Homecoming;
 import com.starkarmory.armory.SuitDeposit;
 import com.starkarmory.network.ModNetwork;
@@ -26,9 +30,18 @@ public final class DepositTerminal {
 
     public static void open(ServerPlayer player) {
         if (Vesper.linked(player)) {
-            List<SuitDeposit.Line> lines = new java.util.ArrayList<>(ArmorySavedData.get(player.server).depositOf(player.getUUID()).stream().map(SuitDeposit::line).toList());
+            List<SuitDeposit.Line> lines = new java.util.ArrayList<>(ArmorySavedData.get(player.server).depositOf(player.getUUID()).stream().map(entry -> entry.line(Depot.waiting(player.server, entry))).toList());
             lines.addAll(com.starkarmory.armory.LostPieces.lines(player));
-            ModNetwork.sendToPlayer(player, new OpenDepositPacket(lines));
+            ModNetwork.sendToPlayer(player, new OpenDepositPacket(lines, Depot.minerals(player.server, player.getUUID()), Depot.needed(player.server, player.getUUID())));
+        }
+    }
+
+    /** Minerals from the bag of the player, for whatever has to be mended. */
+    public static void load(ServerPlayer player) {
+        if (Vesper.linked(player)) {
+            boolean needed = Depot.needed(player.server, player.getUUID()) > 0;
+            int loaded = needed ? Depot.load(player) : 0;
+            RecallFx.say(player, !needed ? "message.starkarmory.deposit_nothing_to_mend" : loaded == 0 ? "message.starkarmory.deposit_no_minerals" : "message.starkarmory.deposit_loaded", loaded);
         }
     }
 
@@ -41,6 +54,13 @@ public final class DepositTerminal {
         }
 
         if (entry == null || !entry.owner().equals(player.getUUID()) || !Vesper.linked(player)) {
+            return false;
+        }
+
+        int wait = Depot.waiting(player.server, entry);
+        if (wait > 0) {
+            SuitDefinition suit = ModSuits.byId(entry.suitId());
+            RecallFx.say(player, "message.starkarmory.deposit_waiting", suit == null ? entry.suitId() : Component.translatable(suit.translationKey()), Depot.clock(wait));
             return false;
         }
 

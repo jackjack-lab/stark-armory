@@ -147,4 +147,5 @@ Regole: niente attacchi a casa del giocatore, niente comparse fuori dalle basi, 
 - [x] 2.6 (richiesta) Getto dei propulsori sull'acqua: in hover anelli che si allargano, in volo veloce una scia alta di spruzzi come un jet radente.
 - [x] 2.6 Pattern per muri (zoccolo, pilastri, fasce, finestre, cornice) e tetti (parapetto, falde, gradoni, lucernari), blocchi nuovi, porte, stanze a caso, arredi, biomi, luci d'allarme, laser, condotti; avamposto nuovo.
 - [x] 2.7 Fabbrica nuova (`FactoryPlan`): sala del boss con vasche, valvole e console dov'erano, tutto il resto intorno. Progetto 3 in `BasePlan`.
-- [ ] 2.8 Piattaforma nuova, stazione sottomarina, premi, trofei, occhiali.
+- [x] 2.8 Le 24 voci della nota di idee: voce e scansione dell'assistente, mech in orbita, deposito, banco, tasto B, colpi pesanti dei boss.
+- [ ] 2.9 Piattaforma nuova, stazione sottomarina, premi, trofei, occhiali.

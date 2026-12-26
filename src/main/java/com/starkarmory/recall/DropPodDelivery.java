@@ -14,6 +14,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
@@ -40,6 +41,9 @@ public final class DropPodDelivery extends Delivery {
     private final NonNullList<ItemStack> items;
     private final Vec3 landing;
     private final DropPodEntity pod;
+    /** What the suit does once it is whole; opens for its wearer if there is nothing. */
+    @Nullable
+    private final Consumer<SuitShellEntity> then;
     private Vec3 lastSeen;
     private int stageTicks;
     /** From the ground up, the head last. */
@@ -60,9 +64,11 @@ public final class DropPodDelivery extends Delivery {
         @Nullable UUID ownerId,
         SuitDefinition suit,
         NonNullList<ItemStack> items,
-        Vec3 landing
+        Vec3 landing,
+        @Nullable Consumer<SuitShellEntity> then
     ) {
         super(level, recordId);
+        this.then = then;
         this.wearerId = wearer.getUUID();
         this.ownerId = ownerId;
         this.suit = suit;
@@ -85,7 +91,20 @@ public final class DropPodDelivery extends Delivery {
         NonNullList<ItemStack> items,
         Vec3 landing
     ) {
-        DeliveryManager.start(new DropPodDelivery(level, recordId, wearer, ownerId, suit, items, landing));
+        launch(level, recordId, wearer, ownerId, suit, items, landing, null);
+    }
+
+    public static void launch(
+        ServerLevel level,
+        @Nullable UUID recordId,
+        LivingEntity wearer,
+        @Nullable UUID ownerId,
+        SuitDefinition suit,
+        NonNullList<ItemStack> items,
+        Vec3 landing,
+        @Nullable Consumer<SuitShellEntity> then
+    ) {
+        DeliveryManager.start(new DropPodDelivery(level, recordId, wearer, ownerId, suit, items, landing, then));
     }
 
     @Override
@@ -185,7 +204,9 @@ public final class DropPodDelivery extends Delivery {
         }
 
         this.level.addFreshEntity(shell);
-        if (wearer != null) {
+        if (this.then != null) {
+            this.then.accept(shell);
+        } else if (wearer != null) {
             shell.openFor(wearer);
         }
 

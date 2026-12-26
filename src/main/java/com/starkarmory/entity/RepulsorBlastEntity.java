@@ -30,6 +30,9 @@ public class RepulsorBlastEntity extends Projectile implements StarkProjectile {
     private static final int LIFETIME = 30;
     /** From this size on a shot can bring down an armoured door. */
     private static final float STRONG = 0.45F;
+    /** Still between the hands of its owner, growing. */
+    private static final EntityDataAccessor<Boolean> HELD = SynchedEntityData.defineId(RepulsorBlastEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final int LONGEST_HOLD = 40;
     private float damage = 4.0F;
     private float blastRadius;
 
@@ -54,7 +57,37 @@ public class RepulsorBlastEntity extends Projectile implements StarkProjectile {
     @Override
     protected void defineSynchedData() {
         this.entityData.define(SIZE, 0.2F);
+        this.entityData.define(HELD, false);
         this.entityData.define(COLOR, 12580095);
+    }
+
+    /** Kept between two hands until it is let go. */
+    public static RepulsorBlastEntity hold(Level level, LivingEntity owner, int color) {
+        RepulsorBlastEntity blast = create(level, owner, between(owner, 1.0F), Vec3.ZERO, 0.1F, 0.0F, 0.0F, color);
+        blast.entityData.set(HELD, true);
+        return blast;
+    }
+
+    public void grow(float size) {
+        this.entityData.set(SIZE, size);
+    }
+
+    public void release(Vec3 velocity, float damage, float blastRadius) {
+        this.entityData.set(HELD, false);
+        this.tickCount = 0;
+        this.damage = damage;
+        this.blastRadius = blastRadius;
+        this.setDeltaMovement(velocity);
+        this.faceMovement();
+    }
+
+    public boolean held() {
+        return this.entityData.get(HELD);
+    }
+
+    /** In front of the chest, where the palms meet. */
+    public static Vec3 between(LivingEntity owner, float partialTick) {
+        return owner.getEyePosition(partialTick).add(owner.getViewVector(partialTick).scale(1.05)).subtract(0.0, 0.42, 0.0);
     }
 
     public float size() {
@@ -68,6 +101,17 @@ public class RepulsorBlastEntity extends Projectile implements StarkProjectile {
     @Override
     public void tick() {
         super.tick();
+        if (this.held()) {
+            if (this.getOwner() instanceof LivingEntity owner && owner.isAlive() && this.tickCount < LONGEST_HOLD) {
+                this.setPos(between(owner, 1.0F));
+                this.setDeltaMovement(Vec3.ZERO);
+            } else if (!this.level().isClientSide) {
+                this.discard();
+            }
+
+            return;
+        }
+
         Vec3 motion = this.getDeltaMovement();
         if (!this.level().isClientSide) {
             HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);

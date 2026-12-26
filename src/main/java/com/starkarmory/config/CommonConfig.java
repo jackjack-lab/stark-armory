@@ -82,11 +82,14 @@ public final class CommonConfig {
     public static final IntValue ACHERON_SIGHT;
     public static final IntValue ACHERON_FLYER_SIGHT;
     public static final BooleanValue ACHERON_REBUILD;
+    public static final BooleanValue ACHERON_BOSSES_BREAK;
     public static final BooleanValue ACHERON_CHALLENGE;
     public static final DoubleValue ACHERON_JAMMER_DRAIN;
     public static final IntValue COOP_RANGE;
     public static final BooleanValue VOID_RESCUE_ENABLED;
     public static final BooleanValue GIVE_MANUAL;
+    public static final IntValue SCAN_RADIUS;
+    public static final IntValue SCAN_SECONDS;
     public static final IntValue LEGION_MAX;
     public static final IntValue LEGION_MIN_FOR_HOUSE_PARTY;
     public static final BooleanValue DESTROYED_SUITS_LEAVE_SCRAP;
@@ -157,6 +160,10 @@ public final class CommonConfig {
     public static final DoubleValue SLAM_MAX_KNOCKBACK;
     public static final BooleanValue SLAM_BREAKS_BLOCKS;
     public static final BooleanValue MECHS_BREAK_TERRAIN;
+    public static final BooleanValue MECHS_DIG_WIDE;
+    public static final DoubleValue MECH_ARM_MENDS;
+    public static final IntValue DEPOSIT_MINUTES;
+    public static final IntValue DEPOSIT_MINUTES_BROKEN;
     public static final DoubleValue MECH_WALK_SPEED;
     public static final DoubleValue MECH_TERRAIN_SIZE;
     public static final DoubleValue MECH_TERRAIN_HARDNESS;
@@ -308,6 +315,8 @@ public final class CommonConfig {
         b.push("mechs");
         MECH_WALK_SPEED = b.comment("Blocks per second of a mech on its feet with a player at the controls: somebody on foot makes 4.3").defineInRange("walkSpeed", 3.2, 0.5, 12.0);
         MECHS_BREAK_TERRAIN = b.comment("Whether the special attacks of a mech break the ground and the walls, with a player at the controls").define("breakTerrain", true);
+        MECHS_DIG_WIDE = b.comment("Whether a mech digs three blocks by three with every block its pilot breaks").define("digWide", true);
+        MECH_ARM_MENDS = b.comment("Share of the whole machine that is mended when a spare arm arrives").defineInRange("spareArmMends", 0.25, 0.0, 1.0);
         MECH_TERRAIN_SIZE = b.comment("Multiplier on the size of the holes").defineInRange("terrainSize", 1.0, 0.1, 4.0);
         MECH_TERRAIN_HARDNESS = b.comment("Hardest block they break: stone is 1.5, deepslate and most ores 3, iron blocks 5, obsidian 50. Chests and machines are always safe")
             .defineInRange("terrainHardness", 3.0, 0.0, 100.0);
@@ -351,6 +360,8 @@ public final class CommonConfig {
             .defineInRange("farDistance", 256, 16, 100000);
         RECALL_SPAWN_DISTANCE = b.comment("How far away pieces of a distant suit appear (capped by the server view distance)")
             .defineInRange("spawnDistance", 64, 16, 256);
+        DEPOSIT_MINUTES = b.comment("Minutes a whole suit has to stay in the deposit before it can be called again").defineInRange("depositMinutes", 5, 0, 240);
+        DEPOSIT_MINUTES_BROKEN = b.comment("The same for a suit in pieces: anything in between takes a time in between").defineInRange("depositMinutesBroken", 10, 0, 240);
         PIECES_RETURN = b.comment("Whether pieces of armor left on the ground go back to their owner by themselves").define("lostPiecesReturn", true);
         PIECES_RETURN_SECONDS = b.comment("Seconds a piece has to lie on the ground before it leaves").defineInRange("lostPiecesSeconds", 5, 1, 3600);
         SUITS_RETURN_ON_DEATH = b.comment(
@@ -424,6 +435,7 @@ public final class CommonConfig {
         ACHERON_STEALTH = b.comment("Whether guards who suspect nothing only see what is in front of them, and drones what they light").define("stealth", true);
         ACHERON_SIGHT = b.comment("Blocks at which a quiet guard sees somebody on the ground").defineInRange("sight", 24, 4, 48);
         ACHERON_FLYER_SIGHT = b.comment("Blocks at which guards see somebody who flies").defineInRange("flyerSight", 48, 4, 48);
+        ACHERON_BOSSES_BREAK = b.comment("Whether the heavy attacks of the bosses break weak blocks around them; also needs the game rule mobGriefing. Chests, machines and the last layer of a floor are always safe").define("bossesBreakBlocks", true);
         ACHERON_REBUILD = b.comment("Whether technicians put up again the turrets that were destroyed").define("rebuildTurrets", true);
         ACHERON_CHALLENGE = b.comment("Whether troops have more health against players who have beaten bosses (15% each) or come together (25% each)").define("challenge", true);
         ACHERON_JAMMER_DRAIN = b.comment("Percent of its full charge a suit loses every second near a jammer").defineInRange("jammerDrain", 0.8, 0.0, 100.0);
@@ -434,6 +446,10 @@ public final class CommonConfig {
             .define("nanoGauntletEnabled", true);
         EXTREMIS_FOOD_COST = b.comment("Food points the Extremis armor takes when it forms on the body").defineInRange("extremisFoodCost", 6, 0, 20);
         VOID_RESCUE_ENABLED = b.comment("Space suits bring a wearer who falls into the void back to solid ground").define("voidRescueEnabled", true);
+        b.pop();
+        b.push("scan");
+        SCAN_RADIUS = b.comment("Blocks around the player that the assistant scans when asked in the chat").defineInRange("radius", 48, 8, 128);
+        SCAN_SECONDS = b.comment("Seconds whoever it finds stays outlined").defineInRange("seconds", 12, 1, 120);
         b.pop();
         b.push("guide");
         GIVE_MANUAL = b.comment("Players get the Stark Manual (how to play the mod) the first time they join a world").define("giveManualOnFirstJoin", true);

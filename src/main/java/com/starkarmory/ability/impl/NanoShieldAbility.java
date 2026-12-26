@@ -19,11 +19,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * A shield in front. The plain one pays energy for every blow; the one of nanotech suits is a blue field that takes a fixed amount
- * of damage, cracks on the way and has to recharge once broken. What it has taken is on the chestplate, so everybody sees the cracks.
+ * A blue field in front, the same on every suit: it takes a fixed amount of damage, cracks on the way and has to recharge once broken.
+ * What it has taken is on the chestplate, so everybody sees the cracks. Only the projector differs: made of nanites or part of the arm.
  */
 public final class NanoShieldAbility extends Ability {
-    public static final int COST_PER_DAMAGE = 120;
     /** Pictures of the field, from whole to about to burst. */
     public static final int CRACKS = 4;
     private static final String TAG = "NanoShield";
@@ -72,7 +71,7 @@ public final class NanoShieldAbility extends Ability {
             return ctx.ticks(this, "recharge", RECHARGE);
         }
 
-        return this.nanites ? this.cooldown(1.0F) : super.cooldownAfter(ctx);
+        return this.cooldown(1.0F);
     }
 
     private float max(SuitDefinition suit) {

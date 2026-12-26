@@ -1,5 +1,6 @@
 package com.starkarmory.vesper;
 
+import com.starkarmory.entity.ai.AirPath;
 import net.minecraft.core.BlockPos;
 import com.starkarmory.progress.Milestone;
 import com.starkarmory.suit.PlatformSuits;
@@ -18,6 +19,8 @@ import net.minecraft.core.GlobalPos;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.ArmoryState;
+import com.starkarmory.armory.Depot;
+import com.starkarmory.armory.Orbit;
 import com.starkarmory.armory.Homecoming;
 import com.starkarmory.armory.SuitDeposit;
 import com.starkarmory.armory.SuitIds;
@@ -147,6 +150,7 @@ public final class VesperOrders {
     private static boolean flies(ServerPlayer player, ArmoryRecord record) {
         ChestReactor reactor = NanoReactors.reactor(player);
         return record.state() != ArmoryState.STOWED
+            && !(record.suit() != null && record.suit().mech())
             && record.state() != ArmoryState.DESTROYED
             && !(reactor != null && record.id().equals(reactor.nanoId()))
             && !(record.state() == ArmoryState.WORN && record.heldBy(player.getUUID()) && PlatformSuits.worn(player));
@@ -155,6 +159,11 @@ public final class VesperOrders {
     /** Asked for at a platform itself: no tablet needed. */
     public static int bring(ServerPlayer player, UUID suit, GlobalPos platform) {
         return obey(player, Order.PLATFORM, List.of(suit), null, platform);
+    }
+
+    /** Asked for at the machine itself, for a suit that waits under its floor. */
+    public static int homeFrom(ServerPlayer player, UUID suit) {
+        return obey(player, Order.HOME, List.of(suit), null, null);
     }
 
     private static int obey(ServerPlayer player, Order order, List<UUID> wanted, @Nullable UUID friendId, @Nullable GlobalPos platform) {
@@ -346,6 +355,15 @@ public final class VesperOrders {
             return unreachable(record);
         }
 
+        if (Depot.waiting(player.server, record) > 0) {
+            return "message.starkarmory.deposit_waiting_any";
+        }
+
+        if (record.state() == ArmoryState.ORBIT) {
+            boolean alone = !toWear && record.suit().sentry();
+            return Orbit.drop(player, record, index, alone ? shell -> shell.guard(shell.position()) : null) ? DONE : "message.starkarmory.needs_open_sky";
+        }
+
         SuitShellEntity shell = Deploy.near(player, record, index);
         if (shell == null) {
             return unreachable(record);
@@ -355,7 +373,7 @@ public final class VesperOrders {
         if (toWear || !record.suit().sentry()) {
             shell.flyTo(player, false, 15);
         } else {
-            shell.guard(player.position().add(ring(index + 1)));
+            shell.guard(post(player, shell, index));
         }
 
         return DONE;
@@ -417,6 +435,8 @@ public final class VesperOrders {
                 }
 
                 return unreachable(record);
+            case ORBIT:
+                return "message.starkarmory.vesper_already_home";
             case STOWED:
                 return "message.starkarmory.vesper_stowed";
             default:
@@ -476,6 +496,14 @@ public final class VesperOrders {
             return "message.starkarmory.suit_on_its_way";
         }
 
+        if (Depot.waiting(player.server, record) > 0) {
+            return "message.starkarmory.deposit_waiting_any";
+        }
+
+        if (record.state() == ArmoryState.ORBIT) {
+            return Orbit.drop(player, record, index, follow ? SuitShellEntity::follow : shell -> shell.guard(shell.position())) ? DONE : "message.starkarmory.needs_open_sky";
+        }
+
         SuitShellEntity shell = fromFriend(player, record) ? Deploy.near(player, record, index) : null;
         if (shell == null) {
             return unreachable(record);
@@ -485,7 +513,7 @@ public final class VesperOrders {
         if (follow) {
             shell.follow();
         } else {
-            shell.guard(player.position().add(ring(index + 1)));
+            shell.guard(post(player, shell, index));
         }
 
         return DONE;
@@ -500,7 +528,7 @@ public final class VesperOrders {
             return "message.starkarmory.suit_on_its_way";
         }
 
-        if (record.state() == ArmoryState.HALL || record.state() == ArmoryState.PLATFORM) {
+        if (record.state() == ArmoryState.HALL || record.state() == ArmoryState.PLATFORM || record.state() == ArmoryState.ORBIT || record.state() == ArmoryState.DEPOSIT) {
             return "message.starkarmory.vesper_not_out";
         }
 
@@ -511,6 +539,12 @@ public final class VesperOrders {
 
         shell.stand();
         return DONE;
+    }
+
+    /** A place around the player that is not in a wall. */
+    private static Vec3 post(ServerPlayer player, SuitShellEntity shell, int index) {
+        Vec3 up = new Vec3(0.0, (shell.getBbHeight() + 0.1) / 2.0, 0.0);
+        return AirPath.near(shell, player.position().add(up), player.position().add(ring(index + 1)).add(up)).subtract(up);
     }
 
     private static Vec3 ring(int index) {
@@ -553,6 +587,16 @@ public final class VesperOrders {
             return friend.getUUID().equals(record.lentTo());
         }
 
+        if (record.state() == ArmoryState.ORBIT) {
+            boolean dropped = Orbit.drop(friend, record, index, wear || !suit.sentry() ? null : SuitShellEntity::follow);
+            if (dropped) {
+                record.lend(friend.getUUID());
+                data.changed(record);
+            }
+
+            return dropped;
+        }
+
         SuitShellEntity shell = Deploy.near(friend, record, index);
         if (shell == null) {
             return false;
@@ -593,6 +637,9 @@ public final class VesperOrders {
                     return "message.starkarmory.vesper_out_of_range";
                 }
 
+                break;
+            case ORBIT:
+                shell = null;
                 break;
             default:
                 return unreachable(record);

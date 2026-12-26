@@ -36,6 +36,10 @@ public final class SuitSenses {
     }
 
     public static boolean highlighted(Entity entity) {
+        if (ScanWave.marked(entity)) {
+            return true;
+        }
+
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null
             && ClientConfig.RADAR.get()

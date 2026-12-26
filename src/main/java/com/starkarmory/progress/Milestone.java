@@ -40,6 +40,8 @@ public enum Milestone {
     EVERY_SUIT(player -> Research.unlocked(player).containsAll(ModSuits.all().stream().map(SuitDefinition::location).toList())),
     CHEST_REACTOR(player -> reactor(player) > 0),
     CLEAN_REACTOR(player -> reactor(player) >= ChestReactor.CLEAN_LEVEL),
+    SCAN,
+    ORBIT(player -> owns(player, record -> record.state() == ArmoryState.ORBIT)),
     MECH(player -> SuitAccess.drivenMech(player) != null),
     REMOTE(RemotePilot::isPiloting),
     LENT(player -> owns(player, record -> record.lentTo() != null)),

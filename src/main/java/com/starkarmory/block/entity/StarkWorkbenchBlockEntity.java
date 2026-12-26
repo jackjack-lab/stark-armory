@@ -1,5 +1,9 @@
 package com.starkarmory.block.entity;
 
+import net.minecraftforge.items.ItemHandlerHelper;
+import java.util.List;
+import java.util.ArrayList;
+import com.starkarmory.research.MaterialCost;
 import com.starkarmory.block.StarkWorkbenchBlock;
 import com.starkarmory.menu.StarkWorkbenchMenu;
 import com.starkarmory.registry.ModBlockEntities;
@@ -173,8 +177,8 @@ public class StarkWorkbenchBlockEntity extends StarkBlockEntity implements MenuP
             tell(player, "message.starkarmory.bench_busy");
         } else if (!Research.canResearch(Research.unlocked(player), project)) {
             tell(player, "message.starkarmory.research_locked");
-        } else if (!player.getAbilities().instabuild && !Materials.consume(this.items, 0, 9, project.cost())) {
-            tell(player, "message.starkarmory.missing_materials");
+        } else if (!player.getAbilities().instabuild && (this.gather(player, project.cost()) < 0 || !Materials.consume(this.items, 0, 9, project.cost()))) {
+            return;
         } else {
             this.active = project.id();
             this.researcher = player.getUUID();
@@ -199,9 +203,19 @@ public class StarkWorkbenchBlockEntity extends StarkBlockEntity implements MenuP
                     || ItemStack.isSameItemSameTags(output, result) && output.getCount() + result.getCount() <= output.getMaxStackSize();
                 if (!fits) {
                     tell(player, "message.starkarmory.output_full");
-                } else if (!creative && !Materials.consume(this.items, 0, 9, fabrication.cost().get())) {
-                    tell(player, "message.starkarmory.missing_materials");
                 } else {
+                    if (!creative) {
+                        int moved = this.gather(player, fabrication.cost().get());
+                        if (moved > 0) {
+                            // First they are seen on the bench, the next click builds.
+                            player.displayClientMessage(Component.translatable("message.starkarmory.materials_ready", fabrication.name()), true);
+                        }
+
+                        if (moved != 0 || !Materials.consume(this.items, 0, 9, fabrication.cost().get())) {
+                            return;
+                        }
+                    }
+
                     if (!output.isEmpty()) {
                         result.grow(output.getCount());
                     }
@@ -211,6 +225,58 @@ public class StarkWorkbenchBlockEntity extends StarkBlockEntity implements MenuP
                 }
             }
         }
+    }
+
+    /**
+     * Brings what is missing on the bench from the bag, all of it or nothing, and says what there is not.
+     *
+     * @return how many items moved, or -1 if they are not all there
+     */
+    private int gather(ServerPlayer player, List<MaterialCost> costs) {
+        Inventory bag = player.getInventory();
+        List<ItemStack> stacks = new ArrayList<>();
+        for (int i = 0; i < INPUTS; i++) {
+            stacks.add(this.items.getStackInSlot(i));
+        }
+
+        stacks.addAll(bag.items);
+        int[] taken = Materials.allocate(stacks, costs);
+        if (taken == null) {
+            player.displayClientMessage(Component.translatable("message.starkarmory.missing_list", Materials.missing(stacks, costs)), true);
+            return -1;
+        }
+
+        List<ItemStack> coming = new ArrayList<>();
+        int moved = 0;
+        for (int i = 0; i < bag.items.size(); i++) {
+            if (taken[INPUTS + i] > 0) {
+                coming.add(bag.removeItem(i, taken[INPUTS + i]));
+                moved += taken[INPUTS + i];
+            }
+        }
+
+        if (moved == 0) {
+            return 0;
+        }
+
+        // What this piece does not need makes room, back into the bag.
+        for (int i = 0; i < INPUTS; i++) {
+            if (taken[i] == 0 && !this.items.getStackInSlot(i).isEmpty()) {
+                bag.placeItemBackInInventory(this.items.extractItem(i, 64, false));
+            }
+        }
+
+        for (ItemStack stack : coming) {
+            ItemStack left = ItemHandlerHelper.insertItemStacked(this.items, stack, false);
+            if (!left.isEmpty()) {
+                bag.placeItemBackInInventory(left);
+                tell(player, "message.starkarmory.bench_full");
+                moved = -1;
+            }
+        }
+
+        this.level.playSound(null, this.worldPosition, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5F, 1.4F);
+        return moved;
     }
 
     private static void tell(Player player, String key) {

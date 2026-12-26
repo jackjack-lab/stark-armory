@@ -147,7 +147,7 @@ public class NanoWeaponLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
 
         track.bow = AbilityToggles.isOn(chest, ModAbilities.NANO_BLADES.get()) || track.bow && !wanted[BLADE];
         track.palette = ((SuitArmorItem)chest.getItem()).definition().palette();
-        track.projector = AbilityToggles.isOn(chest, ModAbilities.NANO_SHIELD.get()) || track.projector && !wanted[SHIELD];
+        track.projector = true;
         track.seen = now;
         return track;
     }

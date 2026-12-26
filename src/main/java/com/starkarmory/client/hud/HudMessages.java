@@ -22,6 +22,7 @@ public final class HudMessages {
     }
 
     public static void add(Component text, boolean alert) {
+        com.starkarmory.client.voice.AssistantVoice.hear(text, alert);
         Minecraft mc = Minecraft.getInstance();
         mc.getSoundManager().play(SimpleSoundInstance.forUI(alert ? ModSounds.HUD_ALERT.get() : ModSounds.HUD_BEEP.get(), 1.0F, alert ? 0.7F : 0.45F));
         if (!HudState.visorActive(mc)) {

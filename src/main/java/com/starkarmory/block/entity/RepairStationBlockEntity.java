@@ -1,5 +1,9 @@
 package com.starkarmory.block.entity;
 
+import net.minecraft.world.item.crafting.Ingredient;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.util.Mth;
 import com.starkarmory.energy.WirelessReceiver;
 import com.starkarmory.energy.WirelessGrid;
 import com.starkarmory.energy.BlockEnergy;
@@ -145,7 +149,27 @@ public class RepairStationBlockEntity extends StarkBlockEntity implements MenuPr
         return true;
     }
 
-    private static float value(ItemStack material) {
+    /** How many of a material make this piece whole again. */
+    public static int needed(ItemStack piece, ItemStack material) {
+        int max = SuitIntegrity.max(piece);
+        int left = max - SuitIntegrity.stored(piece);
+        return left <= 0 ? 0 : Mth.positiveCeilDiv(left, Math.max(1, Math.round(max * value(material))));
+    }
+
+    /** What it takes, the best first. */
+    public static List<ItemStack> materials() {
+        ItemStack[] titanium = Ingredient.of(ModTags.Items.INGOTS_TITANIUM).getItems();
+        List<ItemStack> list = new ArrayList<>(List.of(new ItemStack(ModItems.NANITES.get()), new ItemStack(ModItems.ALLOY_PLATE.get())));
+        if (titanium.length > 0) {
+            list.add(titanium[0].copyWithCount(1));
+        }
+
+        list.add(new ItemStack(net.minecraft.world.item.Items.IRON_INGOT));
+        return list;
+    }
+
+    /** Share of a piece it mends. */
+    public static float value(ItemStack material) {
         if (material.is(ModItems.NANITES.get())) {
             return 0.5F;
         } else if (material.is(ModItems.ALLOY_PLATE.get())) {

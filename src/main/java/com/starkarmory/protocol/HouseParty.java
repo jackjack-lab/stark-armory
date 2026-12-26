@@ -4,6 +4,7 @@ import com.starkarmory.progress.Milestone;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.ArmoryState;
+import com.starkarmory.armory.Orbit;
 import com.starkarmory.config.CommonConfig;
 import com.starkarmory.entity.ShellMode;
 import com.starkarmory.entity.SuitShellEntity;
@@ -44,10 +45,16 @@ public final class HouseParty {
                         break;
                     }
 
-                    if (!DeliveryManager.isBusy(record.id())) {
+                    if (record.state() == ArmoryState.ORBIT) {
+                        int slot = sent;
+                        if (Orbit.drop(player, record, sent, shell -> shell.follow(slot))) {
+                            data.changed(record);
+                            sent++;
+                        }
+                    } else if (!DeliveryManager.isBusy(record.id())) {
                         SuitShellEntity shell = switch (record.state()) {
                             case SHELL -> alreadyOut(level, record);
-                            case HALL -> Deploy.launch(level, player, record, sent);
+                            case HALL, DEPOSIT -> Deploy.launch(level, player, record, sent);
                             default -> null;
                         };
                         if (shell != null) {

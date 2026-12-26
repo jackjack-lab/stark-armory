@@ -34,7 +34,7 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /** How the troops of the Consortium see, warn each other, move and shoot. */
-@GameTestHolder("starkarmory")
+@GameTestHolder("starkarmory_b")
 @PrefixGameTestTemplate(false)
 public final class AcheronAlertTests {
     private static final float SOUTH = 0.0F;

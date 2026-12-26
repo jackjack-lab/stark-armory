@@ -6,10 +6,14 @@ import com.starkarmory.ability.AbilityFx;
 import com.starkarmory.ability.AbilitySlot;
 import com.starkarmory.ability.AbilityTargets;
 import com.starkarmory.ability.ActionPose;
+import com.starkarmory.ability.Hands;
 import com.starkarmory.ability.InputType;
 import com.starkarmory.entity.RepulsorBlastEntity;
 import com.starkarmory.registry.ModSounds;
 import net.minecraft.server.level.ServerPlayer;
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.chat.Component;
 
 public final class NanoCannonAbility extends Ability {
     private static final int WINDUP = 16;
@@ -17,6 +21,12 @@ public final class NanoCannonAbility extends Ability {
 
     public NanoCannonAbility() {
         super(Ability.Properties.of(AbilitySlot.SECONDARY, InputType.TAP).energy(12000).cooldown(240).pose(ActionPose.CANNON));
+    }
+
+    @Override
+    @Nullable
+    public Component obstacle(Player player) {
+        return Hands.busy(player, false);
     }
 
     @Override

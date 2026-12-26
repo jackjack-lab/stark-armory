@@ -6,10 +6,14 @@ import com.starkarmory.ability.AbilityFx;
 import com.starkarmory.ability.AbilitySlot;
 import com.starkarmory.ability.AbilityTargets;
 import com.starkarmory.ability.ActionPose;
+import com.starkarmory.ability.Hands;
 import com.starkarmory.ability.InputType;
 import com.starkarmory.registry.ModDamageTypes;
 import com.starkarmory.registry.ModSounds;
 import net.minecraft.server.level.ServerPlayer;
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -20,6 +24,12 @@ public final class WristLaserAbility extends Ability {
 
     public WristLaserAbility() {
         super(Ability.Properties.of(AbilitySlot.SECONDARY, InputType.TAP).energy(4000).cooldown(160).pose(ActionPose.LASER));
+    }
+
+    @Override
+    @Nullable
+    public Component obstacle(Player player) {
+        return Hands.busy(player, true);
     }
 
     @Override

@@ -10,6 +10,7 @@
     "EntityTurnMixin",
     "HumanoidModelMixin",
     "LevelRendererMixin",
+    "EntityMixin",
     "MinecraftMixin"
   ],
   "injectors": {

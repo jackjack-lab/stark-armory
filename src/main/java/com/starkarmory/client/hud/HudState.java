@@ -88,7 +88,7 @@ public final class HudState {
         if (configured >= 0) {
             return configured;
         } else {
-            return suit == null ? 5232895 : suit.hudStyle().color();
+            return suit == null ? 5232895 : suit.mech() ? MechHud.COLOR : suit.hudStyle().color();
         }
     }
 }

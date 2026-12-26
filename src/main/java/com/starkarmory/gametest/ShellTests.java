@@ -22,7 +22,7 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /** Called suits: landing, opening, being walked into. And no two suits on the same spot. */
-@GameTestHolder("starkarmory")
+@GameTestHolder("starkarmory_b")
 @PrefixGameTestTemplate(false)
 public final class ShellTests {
     private static Vec3 platform(GameTestHelper helper, int place, int radius, boolean walls) {

@@ -5,8 +5,8 @@
     "energy": 500
   },
   "energy_shield": {
-    "duration": 4,
-    "recharge": 10,
-    "energy": 1000
+    "energy": 500,
+    "absorb": 40,
+    "recharge": 12
   }
 }

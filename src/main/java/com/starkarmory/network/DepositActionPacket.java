@@ -1,5 +1,6 @@
 package com.starkarmory.network;
 
+import com.starkarmory.armory.SuitDeposit;
 import com.starkarmory.protocol.DepositTerminal;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -22,7 +23,9 @@ public record DepositActionPacket(@Nullable UUID entry, boolean toCase) {
     public static void handle(DepositActionPacket packet, Supplier<Context> context) {
         ServerPlayer player = context.get().getSender();
         if (player != null && player.isAlive()) {
-            if (packet.entry != null) {
+            if (SuitDeposit.MINERALS.equals(packet.entry)) {
+                DepositTerminal.load(player);
+            } else if (packet.entry != null) {
                 DepositTerminal.claim(player, packet.entry, packet.toCase);
             }
 

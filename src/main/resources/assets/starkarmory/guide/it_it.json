@@ -84,6 +84,8 @@
             "- **Aria pulita**: Passa al reattore del nuovo elemento.",
             "- **Come nuova**: Costruisci la stazione di riparazione.",
             "- **Bagaglio a mano**: Costruisci l'armatura in valigetta.",
+            "- **Chi va là**: Chiedi all'assistente di scansionare la zona con un'armatura addosso.",
+            "- **Parcheggio in alto**: Tieni un mech pronto in orbita.",
             "- **Taglia extra**: Sali su un mech.",
             "- **A tavoletta**: Usa il boost in volo.",
             "- **Entrata in scena**: Atterra pesantemente da grande altezza.",
@@ -106,7 +108,7 @@
             "Tutti i tasti si cambiano in Opzioni → Controlli → Stark Solution. Qui vedi quelli che stai usando.",
             "# Armi",
             "- {key:key.starkarmory.repulsor}: repulsore. Tieni premuto con entrambe le mani vuote per puntare i palmi, clicca per sparare: prima la destra, poi la sinistra, e ognuna si ricarica per conto suo. Le due barre sotto il mirino sono le cariche, la linea indica chi spara dopo. Con lo scudo alzato spara solo la destra. In volo, mentre miri, le mani non spingono: vai al 70% della velocità. Alcune armature qui hanno un'altra arma, come il lanciafiamme o il pugno del mech.",
-            "- {key:key.starkarmory.unibeam}: unibeam dal petto, tieni premuto per caricare.",
+            "- {key:key.starkarmory.unibeam}: unibeam dal petto, tieni premuto per caricare. Funziona solo in **hovering**, cioè fermo in volo.",
             "- {key:key.starkarmory.missiles}: missili sui bersagli agganciati dal visore.",
             "- {key:key.starkarmory.ability_wheel}: tienilo premuto per aprire la ruota delle abilità e sceglierne una; toccalo per usare quella scelta.",
             "# Armatura",
@@ -117,7 +119,8 @@
             "- {key:key.starkarmory.details}: con gli occhiali accesi, nasconde o mostra le informazioni sul blocco che guardi. Con il casco chiuso, il radar dei mob.",
             "---",
             "# Richiamo",
-            "- {key:key.starkarmory.recall} toccato: fa uscire l'armatura nanotech dal reattore che hai nel petto, o la fa rientrare.",
+            "- {key:key.starkarmory.recall} toccato: chiama l'**ultima armatura** che hai usato. Se nel petto hai un reattore nanotech fa uscire quella, o la fa rientrare.",
+            "- {key:key.starkarmory.recall} tenuto premuto: {entry:protocols/house_party|House Party}, tutte le armature della Legione.",
             "- {key:key.pickItem} con gli occhiali accesi: chiama l'armatura scelta nel menu. Il menu si usa con **CTRL + rotella** e {key:key.starkarmory.glasses_orders}: vedi {entry:protocols/glasses|Gli occhiali}.",
             "- {key:key.sneak} + {key:key.starkarmory.recall}: toglie il reattore nanotech. Tenuti per 3 secondi: protocollo Clean Slate.",
             "- {key:key.starkarmory.leave_suit}: esci e lascia l'armatura in piedi. Serve anche per scendere dal mech, richiudere la valigetta e finire il pilotaggio remoto.",
@@ -294,9 +297,9 @@
             "---",
             "# Come si usa",
             "- Clic destro per aprirlo. Scegli un progetto dall'elenco: l'ologramma mostra l'armatura.",
-            "- Metti i materiali nella **griglia** del banco: ricerca e fabbricazione li prendono da lì.",
+            "- I materiali restano pure nel tuo **inventario**: il banco prende da solo quelli che servono e li mette nella griglia. Se manca qualcosa non prende niente e ti dice cosa e quanto.",
             "- Premi **Ricerca**. I materiali si consumano subito, poi il banco lavora da solo per il tempo indicato.",
-            "- A ricerca finita clicca un pezzo per fabbricarlo. Esce nello **slot di uscita**, che va svuotato prima di fabbricarne un altro.",
+            "- A ricerca finita **clicca un pezzo**: il primo clic porta i materiali sul banco, il secondo lo costruisce. Esce nello **slot di uscita**, che va svuotato prima di costruirne un altro. In rosso vedi quello che manca.",
             "---",
             "# Da sapere",
             "- Un banco fa una ricerca alla volta, ma puoi costruirne più di uno.",
@@ -502,7 +505,8 @@
             },
             "Funziona a energia: mettila accanto a un reattore Arc.",
             "- Metti il pezzo nel suo slot e un materiale nell'altro.",
-            "- I materiali comprano integrità: un lingotto di ferro poca, uno di titanio di più, una piastra in lega ancora di più, i naniti più di tutti.",
+            "- Vanno bene quattro materiali. Uno ripara questa parte del pezzo: **naniti** 50%, **piastra in lega** 25%, **titanio** 15%, **ferro** 8%.",
+            "- A destra dello schermo, e passando il mouse sul pezzo rotto, leggi quanti ne servono di ognuno. Ne basta un tipo solo.",
             "- L'energia trasforma quell'integrità comprata in riparazione, un po' alla volta.",
             "Un pezzo danneggiato torna indossabile solo a riparazione completa."
           ]
@@ -534,15 +538,12 @@
             "- Clic destro a mano vuota: indossi l'armatura esposta.",
             "- Accovacciato, a mano vuota, con la teca vuota: ci riponi l'armatura che indossi.",
             "- Accovacciato, a mano vuota, con un'armatura completa in teca: la **registri** (servono gli impianti).",
-            "- I mech ({suit:mark_38}, {suit:mark_44}, {suit:mark_48} e {suit:iron_monger}) stanno solo nella {item:starkarmory:mech_case}, grande 3x3x3 blocchi: cresce davanti a te e si rompe tutta insieme.",
-            {
-              "recipe": "starkarmory:mech_case"
-            },
+            "- I mech ({suit:mark_38}, {suit:mark_44}, {suit:mark_48} e {suit:iron_monger}) non stanno in teca: aspettano in orbita, vedi {entry:wearing/mechs|Mech}.",
             "---",
             "Ogni teca ha una riserva di energia che ricarica la corazza esposta. Le teche affiancate si dividono l'energia: basta un reattore Arc accanto a una di loro per alimentare tutta la galleria.",
             "Un'armatura registrata parte dalla sua teca quando la chiami e ci torna in volo quando la rimandi alla Hall. Prima di uscire e di entrare aspetta che il **vetro** sia salito; lascia libero lo spazio davanti.",
             "Appoggia un {item:starkarmory:jarvis_core} a una teca per controllare tutta la galleria, vedi {entry:protocols/core|Nucleo {assistant}}.",
-            "Se muori, l'armatura che indossi e tutte quelle schierate tornano nelle tue teche con i danni e l'energia che avevano, anche da un'altra dimensione. Senza teche libere finiscono nel **deposito**: riprendile con il {item:starkarmory:armory_tablet} o dal Nucleo {assistant}.",
+            "Se muori, l'armatura che indossi e tutte quelle schierate tornano nelle tue teche con i danni e l'energia che avevano, anche da un'altra dimensione. Senza teche libere finiscono nel {entry:deploy/deposit|deposito}.",
             {
               "recipe": "starkarmory:armory_tablet"
             }
@@ -693,14 +694,17 @@
           "icon": "starkarmory:mark_44_helmet",
           "content": [
             "La {suit:mark_44}, la {suit:mark_48}, la {suit:iron_monger} e la {suit:mark_38} sono **mech**: troppo grandi per indossarli, si guidano come una cavalcatura.",
-            "- Per salire indossa a mano i quattro pezzi, che diventano il mech con te dentro, oppure fai clic destro su un tuo mech in piedi.",
+            "- Costruiti tutti e quattro i pezzi il mech sale in **orbita** da solo e aspetta lì: niente teca.",
+            "- **Chiamalo** come ogni altra armatura, dagli occhiali, dal tablet, dalla chat o con {key:key.starkarmory.recall}: scende dal cielo con un razzo. Serve **cielo aperto** sopra di te. Poi clic destro per salire.",
+            "- **A casa** lo rimanda in orbita, dove i minerali del {entry:deploy/deposit|deposito} lo riparano.",
             "- Ti muovi con i tasti di movimento; {key:key.jump} fa un balzo, più lungo se lo tieni premuto.",
-            "- {key:key.attack}: scavi con le mani del mech, forte come un attrezzo di ferro, e dai pugni a chi hai davanti; consuma un po' di energia. {key:key.use} usa casse, porte e blocchi come a piedi.",
+            "- {key:key.attack}: scavi con le mani del mech, forte come un attrezzo di ferro e **3x3 blocchi** alla volta, e dai pugni a chi hai davanti; consuma un po' di energia. {key:key.use} usa casse, porte e blocchi come a piedi.",
             "- {key:key.starkarmory.repulsor}: pugno pesante. {key:key.starkarmory.unibeam}: afferra, poi premi di nuovo per lanciare. {key:key.starkarmory.missiles}: colpo a terra.",
             "- Colpo a terra, raffica di pugni, braccio-razzo, micromissili e nova **spaccano il terreno** e i muri fino alla durezza dell'ardesia profonda. Casse, macchinari e blocchi più duri restano. Un mech di guardia da solo non rompe niente.",
             "---",
             "- {key:key.sneak} o {key:key.starkarmory.leave_suit}: scendi; il mech resta in piedi dove l'hai lasciato. Per fargli fare la guardia usa gli {entry:protocols/orders|ordini}.",
             "- Accovacciato, clic destro a mano vuota sul mech: lo smonti e riprendi i quattro pezzi.",
+            "- Il mech ha un suo HUD: la sagoma mostra i danni parte per parte e un allarme avvisa quando perdi un braccio. Il braccio di ricambio che arriva ripara anche un quarto del mech.",
             "Dentro il mech i colpi li prende lui, non tu, e si consumano i pezzi di cui è fatto. Non affoghi, ma fame e veleno restano tuoi."
           ]
         }
@@ -720,7 +724,7 @@
               "recipe": "starkarmory:dressing_platform"
             },
             "I bracci sotto il pavimento ti avvitano addosso l'armatura, dagli stivali al casco, in circa tre secondi, e te la tolgono altrettanto in fretta. Non devi stare fermo: i bracci ti seguono finché resti sulla piattaforma.",
-            "La {suit:mark_1}, la {suit:mark_2}, la {suit:mark_3}, la {suit:mark_4}, la {suit:mark_6} e la {suit:war_machine_mk1} si mettono e si tolgono **solo così**. Le altre possono usarla se vuoi.",
+            "La {suit:mark_1}, la {suit:mark_2}, la {suit:mark_3}, la {suit:mark_4}, la {suit:mark_6} e la {suit:war_machine_mk1} si mettono e si tolgono **solo così**: dall'inventario i loro pezzi non si sfilano. Le altre possono usarla se vuoi.",
             "- Occupa 3x3 blocchi: scava una buca profonda uno e posala dentro, resta a filo del pavimento.",
             "- Clic destro con i pezzi in mano per caricarli, poi sali.",
             "- Per smontare l'armatura sali su una piattaforma vuota.",
@@ -730,6 +734,8 @@
             "Con l'energia di un reattore vicino lavora a piena velocità, senza a metà.",
             "Una di queste armature, se registrata e chiamata, vola fino alla piattaforma libera più vicina.",
             "Clic destro a mano vuota: il pannello. Da lì le dai un nome, scegli l'armatura da indossare, cambi quella che hai addosso o fai arrivare le altre.",
+            "- **Togli e a casa** smonta l'armatura che indossi e la manda alla sua teca o giostra. **⌂** accanto a un'armatura manda a casa quella.",
+            "- **Se non scelgo**: con più armature sotto il pavimento decidi se salendo ti monta la prima messa o l'ultima lasciata.",
             "---",
             "**In fila**: fino a cinque piattaforme in linea diventano una sola macchina, con energia e armature in comune. I bracci corrono sui binari e ti seguono mentre cammini, in un senso e nell'altro. Su una fila l'armatura si mette e si toglie in un secondo e mezzo, anche solo passandoci sopra.",
             "- Se corri rallentano, se esci si ritirano e riprendono quando torni.",
@@ -873,10 +879,28 @@
           "title": "Dove sono le mie armature",
           "icon": "starkarmory:hall_of_armor",
           "content": [
-            "Ogni armatura registrata ha uno stato: nella teca, indossata, in volo, in piedi da sola, riposta (nanotech), sparsa o distrutta.",
+            "Ogni armatura registrata ha uno stato: nella teca, indossata, in volo, in piedi da sola, riposta (nanotech), nel deposito, in orbita (mech) o sparsa.",
             "- Lo vedi negli occhiali e nella scheda **Le mie armature** del terminale {assistant}.",
             "- **Sparsa** vuol dire che è in un inventario o in una cassa. Nel deposito del {item:starkarmory:armory_tablet} vedi dove sono i pezzi messi in una cassa o presi da altri, e li richiami con **Richiama**.",
-            "- **Distrutta** vuol dire ridotta a rottami: ripara i pezzi alla stazione e indossala di nuovo."
+            "- Un'armatura **distrutta** o fatta esplodere sparisce dall'elenco. Il progetto resta: puoi ricostruirla."
+          ]
+        },
+        {
+          "id": "deposit",
+          "title": "Il deposito",
+          "icon": "minecraft:ender_chest",
+          "content": [
+            "Il **deposito** è un magazzino fuori dal mondo. Non si costruisce e non si trova da nessuna parte: ce l'hai già.",
+            "Un'armatura ci finisce quando dovrebbe tornare a casa ma **non c'è una teca o un posto di giostra libero**, per esempio dopo la tua morte. Lì non si perde niente.",
+            "# Come la riprendo",
+            "- Apri il {item:starkarmory:armory_tablet} o il {item:starkarmory:holo_table}, pagina **Deposito**. In chat: *{assistant}, deposito*.",
+            "- Un'armatura intera può uscire dopo **5 minuti**, una a pezzi dopo **10**: accanto al nome vedi quanto manca. Poi la chiami come le altre.",
+            "- **In teca** la mette in una teca libera, **Prendi** ti dà i pezzi in mano.",
+            "# Riparare da lì",
+            "- **Carica minerali** prende dal tuo inventario ferro, oro, titanio, piastre in lega o naniti, solo quanti ne servono. Le armature nel deposito e i mech in orbita si riparano da soli, un po' alla volta, e si ricaricano.",
+            "---",
+            "Vuoi che non ci finiscano più? Costruisci più teche ({entry:energy/hall|Hall of Armor}) o una giostra più grande.",
+            "Il **deposito blindato** di un avamposto Acheron è un'altra cosa: è una stanza con delle casse."
           ]
         }
       ]
@@ -908,7 +932,8 @@
           "icon": "starkarmory:armory_tablet",
           "content": [
             "{assistant} ti accoglie, commenta e fa eseguire gli ordini. Il nome lo decidi tu: cliccalo in alto a sinistra nel {item:starkarmory:armory_tablet}, oppure scrivi /assistant name seguito dal nuovo nome.",
-            "Il tablet elenca le tue armature registrate con stato, carica e posizione. Clicca quelle che vuoi, anche più di una, e trascina il modello per girarlo.",
+            "**Ha anche una voce.** Accanto al nome, **♪** la accende e la spegne, **♂** e **♀** scelgono se è maschile o femminile. Il volume è nelle opzioni della mod. Usa le voci di Windows, senza internet; su altri sistemi parla il narratore del gioco.",
+            "Il tablet elenca le tue armature registrate con stato, carica e posizione. **Clic** ne sceglie una sola, **CTRL + clic** ne aggiunge o toglie una, **SHIFT + clic** prende tutte quelle in mezzo. Trascina il modello per girarlo.",
             "---",
             "# Gli ordini",
             "- **Chiama**: una sola, con gli impianti, ti si monta addosso; senza impianti atterra davanti a te e si apre. Se ne scegli di più atterrano attorno a te.",
@@ -950,7 +975,11 @@
           "icon": "minecraft:writable_book",
           "content": [
             "Tutto quello che chiedi dal tablet lo puoi anche scrivere in chat, senza averlo con te. Comincia il messaggio con **{assistant}**.",
-            "- *{assistant}, chiamami la mark 42*. Vanno bene numeri, nomi e soprannomi.",
+            "- *{assistant}, chiamami la mark 42*. Vanno bene numeri, nomi e soprannomi, anche con una lettera sbagliata.",
+            "- *{assistant}, soprannomina la mark 42 Fulmine*: da allora risponde anche a *Fulmine*. *soprannomi* li elenca; lo stesso ordine senza un nuovo nome lo toglie.",
+            "- *{assistant}, scansiona la zona*: con un'armatura completa addosso parte un'onda di luce, e per 12 secondi vedi attraverso i muri chi c'è entro 48 blocchi. Rosso i nemici, azzurro i giocatori, verde gli altri.",
+            "- *{assistant}, diagnosi*: carica e stato di ogni pezzo che indossi. *che ore sono*: ora, tempo e posizione.",
+            "- *{assistant}, zitto* spegne la voce, *parla* la riaccende.",
             "- *{assistant}, tutte a casa*; *seguitemi*; *difendetemi*.",
             "- *{assistant}, la mark 42 torna alla giostra 2*. Va bene anche il nome che hai dato alla giostra. Se non dici dove, te lo chiede.",
             "- *{assistant}, house party*.",
@@ -1049,6 +1078,7 @@
             "- che siano nelle teche o già in giro da sole.",
             "---",
             "# Come si avvia",
+            "- tieni premuto {key:key.starkarmory.recall};",
             "- con gli occhiali accesi scegli **House Party**, l'ultima voce del primo menu, e poi **Avvia House Party**;",
             "- con un'armatura addosso scrivi in chat *{assistant}, house party*;",
             "- oppure premi **House Party** nel terminale {assistant}.",
@@ -1165,10 +1195,11 @@
           "icon": "starkarmory:acheron_valve",
           "content": [
             "Ognuno ha tre fasi e diventa più resistente per ogni giocatore in più. Durante l'ingresso nessuno può ferire l'altro.",
-            "- **Il Castellano** tiene l'avamposto. Lo scudo ferma i colpi frontali: aggiralo, o colpiscilo mentre alza il martello. Se la sua carica finisce contro un muro resta scoperto. A ogni fase chiama rinforzi;",
-            "- **La Fonditrice** lancia metallo fuso: allontanati dai cerchi di fumo. Dalla seconda fase la sala si scalda e oltre il 60% brucia: apri le valvole sui pilastri. Rovescia anche le vasche: un quarto della sala fuma, poi si allaga. I due corridoi al centro restano asciutti. Nella terza due getti di fuoco girano attorno a lei: saltali o vola;",
-            "- **Stormo** combatte in volo. Con almeno tre droni attorno subisce pochi danni: abbatti prima lo sciame. La scia viola mostra dove si tufferà, e dopo il tuffo resta scoperto. Dalla seconda fase due piloni riparano e richiamano i droni: distruggili;",
-            "- **Il Revisore** ti restituisce l'ultima abilità usata. Se ripeti la stessa due volte di fila gli fai un quarto dei danni: cambia sempre. Nella terza fase appare con due ombre di carta: basta un colpo per farle sparire."
+            "Dalla seconda fase ognuno ha un **colpo pesante**: suona un allarme e un cerchio viola segna dove cadrà. Esci dal cerchio, anche se voli. Rompe i blocchi più deboli del pavimento e dei muri, mai casse e macchinari. Il server può impedirlo.",
+            "- **Il Castellano** tiene l'avamposto. Lo scudo ferma i colpi frontali: aggiralo, o colpiscilo mentre alza il martello. Se la sua carica finisce contro un muro lo sfonda e resta scoperto. Colpo pesante: salta e ricade col martello. A ogni fase chiama rinforzi;",
+            "- **La Fonditrice** lancia metallo fuso: allontanati dai cerchi di fumo. Colpo pesante: massi di scoria che lasciano una pozza rovente. Dalla seconda fase la sala si scalda e oltre il 60% brucia: apri le valvole sui pilastri. Rovescia anche le vasche: un quarto della sala fuma, poi si allaga. I due corridoi al centro restano asciutti. Nella terza due getti di fuoco girano attorno a lei: saltali o vola;",
+            "- **Stormo** combatte in volo. Con almeno tre droni attorno subisce pochi danni: abbatti prima lo sciame. La scia viola mostra dove si tufferà, e dopo il tuffo resta scoperto. Dalla seconda fase due piloni riparano e richiamano i droni: distruggili. Colpo pesante: una fila di bombe, spostati di lato;",
+            "- **Il Revisore** ti restituisce l'ultima abilità usata. Se ripeti la stessa due volte di fila gli fai un quarto dei danni: cambia sempre. Colpo pesante: timbri dall'alto, sempre dove sei, quindi non fermarti. Nella terza fase appare con due ombre di carta: basta un colpo per farle sparire."
           ]
         }
       ]
@@ -1276,13 +1307,17 @@
           "content": [
             "# L'armatura non vola",
             "Servono tutti e quattro i pezzi della stessa armatura e un po' di energia nella corazza. La {suit:mark_1} e i mech non volano.",
+            "# Dov'è finita la mia armatura?",
+            "Se non c'era una teca libera è nel {entry:deploy/deposit|deposito}: aprilo dal {item:starkarmory:armory_tablet}. Un mech invece è in orbita.",
+            "# L'unibeam non parte",
+            "Vola e resta fermo in aria: da terra o in corsa non si carica. Serve anche che le mani non tengano un'arma, se vuoi usare i repulsori.",
             "# Il richiamo non fa niente",
             "Servono gli impianti e un'armatura registrata che sia in una teca, in piedi da sola o riposta nel reattore. Se è nell'inventario o in una cassa è sparsa e non risponde.",
             "---",
             "# Non riesco a indossare un pezzo",
-            "È danneggiato: riparalo del tutto alla stazione di riparazione.",
+            "È danneggiato: riparalo del tutto alla {entry:energy/repair|stazione di riparazione}. Passaci sopra il mouse per leggere quanti materiali servono.",
             "# Il banco non ricerca",
-            "Controlla i materiali nella griglia, che il progetto precedente sia ricercato e che il banco non stia già lavorando. Il banco di fortuna fa solo la {suit:mark_1}.",
+            "Il messaggio dice quali materiali mancano. Controlla anche che il progetto precedente sia ricercato e che il banco non stia già lavorando. Il banco di fortuna fa solo la {suit:mark_1}.",
             "---",
             "# Sono lento e perdo vita",
             "È l'avvelenamento da palladio: installa il reattore a nuovo elemento.",

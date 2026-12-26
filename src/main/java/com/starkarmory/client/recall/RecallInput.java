@@ -6,6 +6,7 @@ import com.starkarmory.client.protocol.ProtocolScreens;
 import com.starkarmory.client.protocol.RemoteView;
 import com.starkarmory.energy.ChestReactor;
 import com.starkarmory.network.ModNetwork;
+import com.starkarmory.network.ProtocolPacket;
 import com.starkarmory.network.RecallActionPacket;
 import com.starkarmory.suit.NanoReactors;
 import com.starkarmory.suit.SuitAccess;
@@ -20,6 +21,10 @@ public final class RecallInput {
     private static final int CLEAN_SLATE_TICKS = 60;
     /** How long the key has been down; negative when it is not, or has already done its work. */
     private static int held = -1;
+    private static final int PARTY_HINT_TICKS = 8;
+    private static final int PARTY_TICKS = 30;
+    /** The same without the sneak key; the least number there is once the party has started, until the key comes up. */
+    private static int calling = -1;
 
     private RecallInput() {
     }
@@ -41,9 +46,24 @@ public final class RecallInput {
         while (SuitKeys.RECALL.consumeClick()) {
             if (player.isShiftKeyDown()) {
                 held = 0;
-            } else {
-                ModNetwork.sendToServer(new RecallActionPacket(RecallActionPacket.Action.NANO));
+            } else if (calling < 0) {
+                calling = 0;
             }
+        }
+
+        if (calling >= 0) {
+            // Let go it calls one suit, held down all of them.
+            if (!SuitKeys.RECALL.isDown()) {
+                ModNetwork.sendToServer(new RecallActionPacket(RecallActionPacket.Action.NANO));
+                calling = -1;
+            } else if (++calling == PARTY_HINT_TICKS) {
+                HudMessages.add(Component.translatable("hud.starkarmory.house_party_hold"), false);
+            } else if (calling >= PARTY_TICKS) {
+                ModNetwork.sendToServer(new ProtocolPacket(ProtocolPacket.Protocol.HOUSE_PARTY));
+                calling = Integer.MIN_VALUE;
+            }
+        } else if (calling == Integer.MIN_VALUE && !SuitKeys.RECALL.isDown()) {
+            calling = -1;
         }
 
         if (held < 0) {
@@ -66,5 +86,6 @@ public final class RecallInput {
 
     public static void clear() {
         held = -1;
+        calling = -1;
     }
 }

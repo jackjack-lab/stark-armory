@@ -1,5 +1,6 @@
 package com.starkarmory.vesper;
 
+import org.jetbrains.annotations.Nullable;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.starkarmory.StarkArmory;
@@ -117,6 +118,47 @@ public final class SuitNames {
             StarkArmory.LOGGER.warn("No suit names in {}", language, e);
             return new JsonObject();
         }
+    }
+
+    /** A name with one wrong letter, two if it is long; null if none or more than one is that close. */
+    @Nullable
+    static SuitDefinition guess(String words) {
+        SuitDefinition best = null;
+        for (Alias alias : aliases()) {
+            int slips = alias.text.length() >= 9 ? 2 : 1;
+            if (alias.text.length() >= 4 && !alias.text.startsWith("mk") && alias.suit != best && distance(alias.text, words, slips) <= slips) {
+                if (best != null) {
+                    return null;
+                }
+
+                best = alias.suit;
+            }
+        }
+
+        return best;
+    }
+
+    private static int distance(String a, String b, int most) {
+        if (Math.abs(a.length() - b.length()) > most) {
+            return most + 1;
+        }
+
+        int[] row = new int[b.length() + 1];
+        for (int i = 0; i <= b.length(); i++) {
+            row[i] = i;
+        }
+
+        for (int i = 1; i <= a.length(); i++) {
+            int corner = row[0];
+            row[0] = i;
+            for (int j = 1; j <= b.length(); j++) {
+                int change = corner + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1);
+                corner = row[j];
+                row[j] = Math.min(change, Math.min(row[j], row[j - 1]) + 1);
+            }
+        }
+
+        return row[b.length()];
     }
 
     public static Found find(String plain) {

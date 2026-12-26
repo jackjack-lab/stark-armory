@@ -1,5 +1,8 @@
 package com.starkarmory.client.screen;
 
+import net.minecraft.world.item.ItemStack;
+import java.util.List;
+import com.starkarmory.block.entity.RepairStationBlockEntity;
 import com.starkarmory.menu.RepairStationMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -21,6 +24,16 @@ public class RepairStationScreen extends AbstractContainerScreen<RepairStationMe
         this.renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
+        List<ItemStack> materials = RepairStationBlockEntity.materials();
+        for (int i = 0; i < materials.size(); i++) {
+            int x = this.leftPos + this.imageWidth + 6;
+            int y = this.topPos + 28 + i * 20;
+            if (mouseX >= x && mouseX < x + 60 && mouseY >= y && mouseY < y + 18) {
+                ItemStack material = materials.get(i);
+                int percent = Math.round(RepairStationBlockEntity.value(material) * 100.0F);
+                graphics.renderComponentTooltip(this.font, List.of(material.getHoverName(), Component.translatable("screen.starkarmory.repair.mends", percent)), mouseX, mouseY);
+            }
+        }
     }
 
     @Override
@@ -34,6 +47,19 @@ public class RepairStationScreen extends AbstractContainerScreen<RepairStationMe
         float pulse = repairing && this.minecraft != null && this.minecraft.level != null ? (float)(this.minecraft.level.getGameTime() % 20L) / 20.0F : 0.0F;
         HoloStyle.arrow(graphics, x + 56 + 21, y + 32, pulse);
         HoloStyle.playerInventory(graphics, x + 8, y + 94);
+        // To the right: what mends it, and how many of each would do it alone.
+        List<ItemStack> materials = RepairStationBlockEntity.materials();
+        ItemStack piece = this.menu.getSlot(0).getItem();
+        HoloStyle.window(graphics, x + this.imageWidth + 2, y, 74, 32 + materials.size() * 20);
+        graphics.drawString(this.font, Component.translatable("screen.starkarmory.repair.needs"), x + this.imageWidth + 7, y + 6, -11544321, false);
+        graphics.drawString(this.font, Component.translatable("screen.starkarmory.repair.one_of"), x + this.imageWidth + 7, y + 16, -8743260, false);
+        for (int i = 0; i < materials.size(); i++) {
+            int rowY = y + 29 + i * 20;
+            graphics.renderItem(materials.get(i), x + this.imageWidth + 7, rowY);
+            String count = piece.isEmpty() ? "-" : "\u00d7 " + RepairStationBlockEntity.needed(piece, materials.get(i));
+            graphics.drawString(this.font, count, x + this.imageWidth + 28, rowY + 4, -2558721, false);
+        }
+
         HoloStyle.bar(graphics, x + 8, y + 66, 76, 5, this.menu.integrity() / 1000.0F, -10682486);
         HoloStyle.bar(graphics, x + 92, y + 66, 76, 5, this.menu.energy() / 1000.0F, -11544321);
     }

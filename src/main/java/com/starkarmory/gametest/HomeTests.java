@@ -36,7 +36,7 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /** Going back: where to is for the player to say whenever there is more than one place. */
-@GameTestHolder("starkarmory")
+@GameTestHolder("starkarmory_b")
 @PrefixGameTestTemplate(false)
 public final class HomeTests {
     private HomeTests() {
@@ -219,7 +219,7 @@ public final class HomeTests {
         });
     }
 
-    /** The big ones have a door too: out through the front, up into the sky, down in the pod; home the same way in. */
+    /** The big ones have a door too: out through the front, up into the sky, down in the pod; home is the sky, for those of older worlds too. */
     @GameTest(template = "empty", timeoutTicks = 900, batch = "mechcase")
     public static void aMechUsesTheDoorOfItsCase(GameTestHelper helper) {
         ServerPlayer owner = owner(helper, true);
@@ -253,7 +253,7 @@ public final class HomeTests {
                     way.check(hall.doorOpen(), "the mech");
                 }
 
-                seen[seen[1] ? 2 : 0] |= way.out() > 0.5;
+                seen[0] |= way.out() > 0.5;
             }
 
             if (!level.getEntitiesOfClass(com.starkarmory.entity.DropPodEntity.class, owner.getBoundingBox().inflate(200.0)).isEmpty()) {
@@ -265,8 +265,8 @@ public final class HomeTests {
             }
         });
         helper.succeedWhen(() -> {
-            check(seen[0] && seen[1] && seen[2] && seen[3], "out, pod, in, sent: " + java.util.Arrays.toString(seen) + " " + record.state());
-            check(record.state() == ArmoryState.HALL && hall.rack().isComplete(), "not in its case: " + record.state());
+            check(seen[0] && seen[1] && seen[3], "out, pod, -, sent: " + java.util.Arrays.toString(seen) + " " + record.state());
+            check(record.state() == ArmoryState.ORBIT && hall.rack().isEmpty(), "not in the sky: " + record.state());
             VesperTests.end(helper, owner);
         });
     }

@@ -1,5 +1,7 @@
 package com.starkarmory.entity;
 
+import net.minecraft.core.GlobalPos;
+import com.starkarmory.recall.ShellHome;
 import com.starkarmory.config.CommonConfig;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -68,6 +70,8 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
     private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(MechEntity.class, EntityDataSerializers.BOOLEAN);
     private static final int BROKEN = 1;
     private static final int LAUNCHED = 4;
+    /** From this bit on, two for each arm: how worn it is. */
+    private static final int WEAR = 4;
     private static final double FLIGHT_SPEED = 0.6;
     public static final float SCALE = 1.5F;
     /** Blocks per second on plain ground for each unit of the speed attribute. */
@@ -88,6 +92,10 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
     private boolean digging;
     private int idle;
     private int nextStroke;
+    /** It has left the ground since the thrusters were lit. */
+    private boolean airborne;
+    private int rising;
+    private static final int RISE_TICKS = 50;
 
     public MechEntity(EntityType<? extends MechEntity> type, Level level) {
         super(type, level);
@@ -283,6 +291,7 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
         super.removePassenger(passenger);
         this.release();
         if (!this.level().isClientSide) {
+            this.landed();
             this.level().playSound(null, this.getX(), this.getEyeY(), this.getZ(), ModSounds.FACEPLATE_OPEN.get(), SoundSource.NEUTRAL, 0.9F, 0.7F);
         }
     }
@@ -389,6 +398,22 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
         return (this.entityData.get(ARMS) & (BROKEN | LAUNCHED) << arm) != 0;
     }
 
+    /** Shot off, not just away for a moment. */
+    public boolean armBroken(int arm) {
+        return (this.entityData.get(ARMS) & BROKEN << arm) != 0;
+    }
+
+    /** 0 = as new, 1 = gone. In quarters, for the picture of the pilot. */
+    public float armWear(int arm) {
+        return this.armBroken(arm) ? 1.0F : (this.entityData.get(ARMS) >> WEAR + 2 * arm & 3) / 4.0F;
+    }
+
+    private void showWear(int arm, float share) {
+        int shift = WEAR + 2 * arm;
+        int quarters = Mth.clamp((int)(share * 4.0F), 0, 3);
+        this.entityData.set(ARMS, (byte)(this.entityData.get(ARMS) & ~(3 << shift) | quarters << shift));
+    }
+
     /** An arm that can be used, or -1. */
     public int freeArm(boolean right) {
         int wanted = right ? 0 : 1;
@@ -409,9 +434,13 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
         this.mark(LAUNCHED << (right ? 0 : 1), launched);
     }
 
+    /** What brings the arm mends some of the rest too. */
     public void replaceArm(int arm) {
         this.armDamage[arm] = 0.0F;
         this.mark(BROKEN << arm, false);
+        this.showWear(arm, 0.0F);
+        this.setHealth(Math.min(this.getMaxHealth(), this.getHealth() + this.getMaxHealth() * CommonConfig.MECH_ARM_MENDS.get().floatValue()));
+        this.piecesFromHealth();
     }
 
     public Vec3 shoulder(boolean right) {
@@ -434,6 +463,7 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
         }
 
         this.armDamage[arm] += amount;
+        this.showWear(arm, this.armDamage[arm] / most);
         if (this.armDamage[arm] >= most) {
             this.mark(BROKEN << arm, true);
             if (this.freeArm(true) < 0) {
@@ -493,6 +523,36 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
                 .subtract(AbilityTargets.right(pilot.getYRot()).scale(Mth.clamp(pilot.xxa, -1.0F, 1.0F) * speed * 0.6));
             this.setDeltaMovement(this.getDeltaMovement().lerp(wanted, 0.12));
             this.move(MoverType.SELF, this.getDeltaMovement());
+        }
+    }
+
+    /** The thrusters go out: nobody finds them lit, and the machine hanging in the air, the next time. */
+    private void landed() {
+        AbilityToggles.set(this.reactor(), ModAbilities.MECH_FLIGHT.get(), false);
+        this.airborne = false;
+        this.setFlying(false);
+    }
+
+    /** No case for this one: it climbs until nobody sees it and waits up there. */
+    @Override
+    public void flyHome(@Nullable GlobalPos casePos, int ghostTicks) {
+        this.ejectPassengers();
+        this.rising = 0;
+        this.setMode(ShellMode.RETURNING);
+        this.level().playSound(null, this.getX(), this.getY(), this.getZ(), ModSounds.MISSILE_LAUNCH.get(), SoundSource.NEUTRAL, 2.0F, 0.5F);
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        if (this.mode() != ShellMode.RETURNING || this.leavingCase()) {
+            super.customServerAiStep();
+            return;
+        }
+
+        this.noPhysics = true;
+        this.setDeltaMovement(0.0, Math.min(1.8, 0.05 + this.rising * 0.06), 0.0);
+        if (++this.rising > RISE_TICKS || this.getY() > this.level().getMaxBuildHeight() + 16) {
+            ShellHome.arrive(this, null);
         }
     }
 
@@ -653,6 +713,13 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
                     if (pilot != null) {
                         // It is watertight: nobody drowns in there, so the bubbles must not run out either.
                         pilot.setAirSupply(pilot.getMaxAirSupply());
+                    }
+                }
+
+                if (this.flying()) {
+                    this.airborne |= !this.onGround();
+                    if (this.airborne && this.onGround()) {
+                        this.landed();
                     }
                 }
 

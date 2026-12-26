@@ -507,6 +507,10 @@ public final class AcheronBaseTests {
         return BlockPos.betweenClosedStream(at.offset(-1, 0, 0), at.offset(1, 2, 0)).allMatch(pos -> level.getBlockState(pos).getValue(AcheronDoorBlock.OPEN));
     }
 
+    private static boolean gone(ServerLevel level, BlockPos at) {
+        return BlockPos.betweenClosedStream(at.offset(-1, 0, 0), at.offset(1, 2, 0)).allMatch(pos -> level.getBlockState(pos).isAir());
+    }
+
     private static void press(ServerPlayer player, ServerLevel level, BlockPos at) {
         level.getBlockState(at).use(level, player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.SOUTH, at, false));
     }
@@ -539,12 +543,11 @@ public final class AcheronBaseTests {
                 level.getBlockState(at).attack(level, at, player[1]);
             }
 
-            check(open(level, at), "three blows did nothing");
+            check(gone(level, at), "three blows did nothing");
         }).thenIdle(115).thenExecute(() -> {
-            check(open(level, at), "a broken door closed");
             doorway(level, at);
             AcheronDoorBlock.blast(level, Vec3.atCenterOf(at).add(0.0, 0.0, 0.6), 0.8);
-            check(open(level, at), "an explosion did nothing");
+            check(gone(level, at), "an explosion did nothing");
             player[0].discard();
             player[1].discard();
         }).thenSucceed();

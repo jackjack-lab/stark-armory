@@ -26,7 +26,7 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /** Every suit is its own design: no shared geometry, no texture that is another one with new colours. The helmet is left out. */
-@GameTestHolder("starkarmory")
+@GameTestHolder("starkarmory_b")
 @PrefixGameTestTemplate(false)
 public final class ModelTests {
     @GameTest(template = "empty", timeoutTicks = 400)

@@ -1,5 +1,7 @@
 package com.starkarmory.data;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.ListTag;
 import java.util.LinkedHashSet;
@@ -42,6 +44,8 @@ public final class StarkPlayerData {
     private static final String FIRST_DEFAULT = "VESPER";
     /** Empty as long as the player has not chosen a name. */
     private String assistant = "";
+    /** What the player calls a model, by its id. */
+    private final Map<String, String> nicknames = new LinkedHashMap<>();
     private int feats;
     private boolean glassesTaught;
     @Nullable
@@ -127,6 +131,10 @@ public final class StarkPlayerData {
 
     public void setGlassesTicks(int v) {
         this.glassesTicks = v;
+    }
+
+    public Map<String, String> nicknames() {
+        return this.nicknames;
     }
 
     /** The name the player gave to the assistant. */
@@ -290,6 +298,8 @@ public final class StarkPlayerData {
         this.hiddenSuits.clear();
         this.hiddenSuits.addAll(other.hiddenSuits);
         this.assistant = other.assistant;
+        this.nicknames.clear();
+        this.nicknames.putAll(other.nicknames);
         this.feats = other.feats;
         this.glassesTaught = other.glassesTaught;
         this.flightGranted = !death && other.flightGranted;
@@ -307,6 +317,9 @@ public final class StarkPlayerData {
         tag.put("Cooldowns", this.abilities.save());
         tag.putBoolean("Implant", this.implant);
         tag.putString("AssistantName", this.assistant);
+        CompoundTag names = new CompoundTag();
+        this.nicknames.forEach(names::putString);
+        tag.put("Nicknames", names);
         tag.putInt("Feats", this.feats);
         tag.putBoolean("GlassesTaught", this.glassesTaught);
         ListTag hidden = new ListTag();
@@ -343,6 +356,9 @@ public final class StarkPlayerData {
             this.assistant = chosen ? old : "";
         }
 
+        this.nicknames.clear();
+        CompoundTag names = tag.getCompound("Nicknames");
+        names.getAllKeys().forEach(suit -> this.nicknames.put(suit, names.getString(suit)));
         this.feats = Feat.load(tag);
         this.glassesTaught = tag.getBoolean("GlassesTaught");
         this.hiddenSuits.clear();

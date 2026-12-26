@@ -45,6 +45,12 @@ minecraft {
             workingDirectory project.file('run-gametest')
             property 'forge.enabledGameTestNamespaces', 'starkarmory'
         }
+        // The other half of the tests: both run at the same time.
+        gameTestServerB {
+            parent runs.gameTestServer
+            workingDirectory project.file('run-gametest-b')
+            property 'forge.enabledGameTestNamespaces', 'starkarmory_b'
+        }
     }
 }
 
@@ -78,7 +84,7 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 jar {
     // I test restano nel progetto, non nella mod.
-    if (!project.hasProperty('withTests')) exclude 'com/starkarmory/gametest/**', 'data/starkarmory/structures/empty.nbt'
+    if (!project.hasProperty('withTests')) exclude 'com/starkarmory/gametest/**', 'data/starkarmory/structures/empty.nbt', 'data/starkarmory_b/**'
     manifest {
         attributes([
             'Specification-Title': 'starkarmory', 'Specification-Vendor': 'jackjack-lab', 'Specification-Version': '1',
@@ -98,3 +104,36 @@ tasks.register('recoveryPaths') {
 
 // Permette di scrivere comandi (es. "stop") al server avviato da Gradle.
 tasks.matching { it.name in ['runServer', 'runWorldServer'] }.configureEach { standardInput = System.in }
+
+// Both halves of the tests at once: tools/check_gametest.sh
+tasks.register('gameTestHalves') {
+    dependsOn 'classes', 'prepareRunGameTestServer', 'prepareRunGameTestServerB'
+    doLast {
+        def started = ['runGameTestServer': 'a', 'runGameTestServerB': 'b'].collect { name, half ->
+            def run = tasks.named(name).get()
+            // What the run task of Forge does right before its start.
+            def generator = net.minecraftforge.gradle.common.util.runs.RunConfigGenerator
+            def config = run.runConfig.get()
+            def tokens = generator.configureTokensLazy(project, config, generator.mapModClassesToGradle(project, config), run.minecraftArtifacts, run.runtimeClasspathArtifacts)
+            def fill = { config.replace(tokens, it.toString()) }
+            def paths = run.classpath.files + config.allSources.collectMany { it.runtimeClasspath.files }
+            def line = ['-Xmx2G'] + run.allJvmArgs + config.jvmArgs.collect(fill) + config.properties.collect { k, v -> "-D${k}=${fill(v)}" }
+            line += ['-cp', paths.unique().join(File.pathSeparator), run.mainClass.get()] + config.args.collect(fill)
+            def options = file("build/gametest_${half}.args")
+            options.text = line.collect { '"' + it.toString().replace('\\', '\\\\').replace('"', '\\"') + '"' }.join('\n')
+            def java = run.javaLauncher.get().executablePath.asFile.path
+            def builder = new ProcessBuilder(java, '@' + options.path).directory(file(config.workingDirectory))
+            config.environment.each { k, v -> builder.environment().put(k, fill(v)) }
+            builder.redirectErrorStream(true).redirectOutput(file("build/check_gametest_${half}.log")).start()
+        }
+        def end = System.currentTimeMillis() + 400000
+        def failed = 0
+        try {
+            failed = started.count { !it.waitFor(Math.max(1, end - System.currentTimeMillis()), java.util.concurrent.TimeUnit.MILLISECONDS) || it.exitValue() != 0 }
+        } finally {
+            started.each { it.destroyForcibly() }
+        }
+
+        if (failed > 0) throw new GradleException("$failed halves of the tests failed")
+    }
+}

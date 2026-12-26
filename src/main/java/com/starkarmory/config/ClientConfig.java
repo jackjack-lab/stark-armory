@@ -17,6 +17,9 @@ public final class ClientConfig {
     public static final BooleanValue SUIT_LIST_LEFT;
     public static final BooleanValue BLOCK_NOTE;
     public static final BooleanValue RADAR;
+    public static final BooleanValue VOICE;
+    public static final BooleanValue VOICE_FEMALE;
+    public static final DoubleValue VOICE_VOLUME;
     public static final BooleanValue UNIBEAM_MOVED;
 
     private ClientConfig() {
@@ -36,6 +39,11 @@ public final class ClientConfig {
         b.push("effects");
         REDUCED_PARTICLES = b.comment("Spawn fewer thruster and spark particles").define("reducedParticles", false);
         FLIGHT_VOLUME = b.comment("Volume of the engines, on top of the players volume").defineInRange("flightVolume", 1.0, 0.0, 1.0);
+        b.pop();
+        b.push("voice");
+        VOICE = b.comment("Whether the assistant speaks aloud, with the voices of Windows; elsewhere with the narrator of the game").define("enabled", true);
+        VOICE_FEMALE = b.comment("A female voice instead of a male one").define("female", false);
+        VOICE_VOLUME = b.comment("Volume of the assistant, on top of the master volume").defineInRange("volume", 0.8, 0.0, 1.0);
         b.pop();
         b.push("flight");
         CAMERA_BANK = b.comment("How much the camera leans in turns and barrel rolls: 1 = like the body, 0 turns it off").defineInRange("cameraBank", 1.0, 0.0, 1.5);

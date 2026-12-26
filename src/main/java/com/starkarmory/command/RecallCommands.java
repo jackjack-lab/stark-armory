@@ -51,7 +51,7 @@ final class RecallCommands {
 
     private static int list(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
-        List<ArmoryRecord> owned = ArmorySavedData.get(player.server).owned(player.getUUID());
+        List<ArmoryRecord> owned = com.starkarmory.armory.ArmorySync.listed(ArmorySavedData.get(player.server), player.getUUID());
         if (owned.isEmpty()) {
             ctx.getSource().sendFailure(Component.translatable("commands.starkarmory.armory.empty"));
             return 0;

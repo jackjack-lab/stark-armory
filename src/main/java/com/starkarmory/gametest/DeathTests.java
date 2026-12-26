@@ -42,7 +42,7 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /** Dying in a suit: every piece is somewhere, and only once. */
-@GameTestHolder("starkarmory")
+@GameTestHolder("starkarmory_b")
 @PrefixGameTestTemplate(false)
 public final class DeathTests {
     private static final int WORN_OUT = 7;
@@ -192,6 +192,8 @@ public final class DeathTests {
 
         check(!DepositTerminal.claim(stranger, entry.id(), false), "a stranger took the suit");
         check(!DepositTerminal.claim(player, entry.id(), true), "sent to a case that does not exist");
+        check(!DepositTerminal.claim(player, entry.id(), false), "taken at once, without the minutes it has to stay");
+        data.depositReady(entry.id(), 0L);
         check(DepositTerminal.claim(player, entry.id(), false), "the owner could not take the suit");
         check(!DepositTerminal.claim(player, entry.id(), false), "took the same suit twice");
         check(in(player.getInventory().items, second.id()) == 4 && count(player, second.id(), home, other, foreign) == 4, "wrong pieces after taking");
@@ -285,9 +287,9 @@ public final class DeathTests {
         done(helper, player);
     }
 
-    /** The mech goes to the big case even if a slim one is free; the big case feeds from any side and breaks as one. */
+    /** The mech goes up into the sky even if there are cases; the big case of older worlds still feeds from any side, breaks as one and gives back what was in it. */
     @GameTest(template = "empty")
-    public static void mechsLiveInTheBigCase(GameTestHelper helper) {
+    public static void mechsLiveInTheSky(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer player = pilot(helper);
         HallOfArmorBlockEntity slim = hall(level, spot(helper, 0), player);
@@ -314,7 +316,12 @@ public final class DeathTests {
         level.addFreshEntity(mech);
         die(player, false);
         check(slim.rack().isEmpty(), "the mech is in the slim case");
-        whole(big, record, "the big case");
+        check(big.rack().isEmpty() && record.state() == ArmoryState.ORBIT, "not in the sky: " + record.state());
+        for (EquipmentSlot slot : SuitRack.SLOTS) {
+            big.rack().set(slot, record.copySnapshot().get(SuitRack.index(slot)));
+        }
+
+        record.setHall(level.dimension(), base, big.rack().stacks());
 
         level.destroyBlock(base.offset(-1, 2, 1), true);
         for (BlockPos pos : BlockPos.betweenClosed(base.offset(-1, 0, -1), base.offset(1, 2, 1))) {

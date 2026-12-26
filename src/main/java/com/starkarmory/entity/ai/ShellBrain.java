@@ -157,7 +157,7 @@ public final class ShellBrain {
                     this.orbit = (this.orbit + 2.5F) % 360.0F;
                     double angle = this.orbit * (float) (Math.PI / 180.0);
                     Vec3 goal = foe.position().add(Math.cos(angle) * 7.0, 3.0 + this.shell.getBbHeight() / 2.0F, Math.sin(angle) * 7.0);
-                    this.shell.steerTo(goal, 0.8);
+                    this.shell.steerTo(AirPath.near(this.shell, foe.position().add(0.0, Math.max(foe.getBbHeight(), this.shell.getBbHeight() + 0.1) / 2.0, 0.0), goal), 0.8);
                     if (sees && this.basicCooldown <= 0 && ShellAttacks.repulsor(level, this.shell, foe)) {
                         this.basicCooldown = 18 + this.shell.getRandom().nextInt(8);
                     }

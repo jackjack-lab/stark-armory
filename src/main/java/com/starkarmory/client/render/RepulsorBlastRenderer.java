@@ -31,6 +31,13 @@ public class RepulsorBlastRenderer extends EntityRenderer<RepulsorBlastEntity> {
         float pulse = 1.0F + 0.12F * Mth.sin((blast.tickCount + partialTick) * 1.6F);
         float size = blast.size();
         poseStack.pushPose();
+        if (blast.held() && blast.getOwner() instanceof net.minecraft.world.entity.LivingEntity owner) {
+            // Glued to the hands: the entity itself is always a tick behind.
+            net.minecraft.world.phys.Vec3 at = RepulsorBlastEntity.between(owner, partialTick).subtract(blast.getPosition(partialTick));
+            poseStack.translate(at.x, at.y, at.z);
+            sparks(blast, partialTick, poseStack, buffers.getBuffer(GLOW), red, green, blue);
+        }
+
         poseStack.translate(0.0F, blast.getBbHeight() / 2.0F, 0.0F);
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
         VertexConsumer consumer = buffers.getBuffer(GLOW);
@@ -38,6 +45,21 @@ public class RepulsorBlastRenderer extends EntityRenderer<RepulsorBlastEntity> {
         billboard(poseStack, consumer, size * 1.2F, 1.0F, 1.0F, 1.0F);
         poseStack.popPose();
         super.render(blast, yaw, partialTick, poseStack, buffers, light);
+    }
+
+    /** Light drawn in from all around while it grows. */
+    private void sparks(RepulsorBlastEntity blast, float partialTick, PoseStack poseStack, VertexConsumer consumer, float red, float green, float blue) {
+        float age = blast.tickCount + partialTick;
+        for (int i = 0; i < 10; i++) {
+            float share = (age * 0.09F + i * 0.1F) % 1.0F;
+            float turn = i * 2.4F + age * 0.12F;
+            float far = (1.0F - share) * (0.45F + blast.size());
+            poseStack.pushPose();
+            poseStack.translate(Mth.cos(turn) * far, blast.getBbHeight() / 2.0F + Mth.sin(i * 1.7F + age * 0.05F) * far, Mth.sin(turn) * far);
+            poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
+            billboard(poseStack, consumer, 0.05F + 0.1F * share, red, green, blue);
+            poseStack.popPose();
+        }
     }
 
     private static void billboard(PoseStack poseStack, VertexConsumer consumer, float size, float r, float g, float b) {

@@ -39,12 +39,17 @@ public final class ArmorySync {
         ArmorySavedData data = ArmorySavedData.get(player.server);
         StarkPlayerData stark = StarkPlayerData.get(player).orElse(null);
         Map<UUID, SuitPlace> places = SuitPlace.of(data, player.getUUID());
-        List<ArmoryEntry> entries = data.owned(player.getUUID()).stream().map(record -> ArmoryEntry.of(
+        List<ArmoryEntry> entries = listed(data, player.getUUID()).stream().map(record -> ArmoryEntry.of(
             player.server, record, places.getOrDefault(record.id(), SuitPlace.NOWHERE), stark != null && stark.hiddenSuits().contains(record.id())
         )).toList();
         boolean implant = stark != null && stark.implant();
         UUID last = stark == null ? null : stark.lastSuit();
         ModNetwork.sendToPlayer(player, new SyncArmoryPacket(implant, last, stark == null ? Vesper.defaultName() : stark.assistant(), entries));
+    }
+
+    /** The suits their owner can still do something with. */
+    public static List<ArmoryRecord> listed(ArmorySavedData data, UUID owner) {
+        return data.owned(owner).stream().filter(record -> record.state() != ArmoryState.DESTROYED).toList();
     }
 
     public static void clear() {

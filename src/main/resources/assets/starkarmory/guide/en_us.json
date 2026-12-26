@@ -84,6 +84,8 @@
             "- **Clean Air**: Move on to the new element reactor.",
             "- **Good as New**: Build the repair station.",
             "- **Hand Luggage**: Build the suit in a suitcase.",
+            "- **Who Goes There**: Ask the assistant to scan the area with a suit on.",
+            "- **Parked Up High**: Have a mech waiting in orbit.",
             "- **Extra Large**: Climb into a mech.",
             "- **Full Throttle**: Use the boost in flight.",
             "- **Making an Entrance**: Land hard from high up.",
@@ -106,7 +108,7 @@
             "Every key can be changed under Options → Controls → Stark Solution. This page shows the ones you are using.",
             "# Weapons",
             "- {key:key.starkarmory.repulsor}: repulsor. Hold with both hands empty to aim the palms, click to fire: first the right, then the left, and each recharges by itself. The two bars under the crosshair are the charges, the line marks the one that fires next. With the shield up only the right one fires. In flight the hands do not push while they aim: you go at 70% of the speed. Some suits have another weapon here, such as the flamethrower or the mech's punch.",
-            "- {key:key.starkarmory.unibeam}: chest unibeam, hold to charge.",
+            "- {key:key.starkarmory.unibeam}: chest unibeam, hold to charge. It only works while **hovering**, that is still in the air.",
             "- {key:key.starkarmory.missiles}: missiles at the targets locked by the visor.",
             "- {key:key.starkarmory.ability_wheel}: hold it to open the ability wheel and pick one; tap it to use the one picked.",
             "# Suit",
@@ -117,7 +119,8 @@
             "- {key:key.starkarmory.details}: with the glasses on, hides or shows what they say of the block you look at. With the helmet closed, the mob radar.",
             "---",
             "# Recall",
-            "- {key:key.starkarmory.recall} tapped: brings the nanotech suit out of the reactor in your chest, or folds it back in.",
+            "- {key:key.starkarmory.recall} tapped: calls the **last suit** you used. With a nanotech reactor in your chest it brings that one out, or folds it back in.",
+            "- {key:key.starkarmory.recall} held: {entry:protocols/house_party|House Party}, every suit of the Legion.",
             "- {key:key.pickItem} with the glasses on: calls the suit chosen in the menu. The menu works with **CTRL + mouse wheel** and {key:key.starkarmory.glasses_orders}: see {entry:protocols/glasses|The glasses}.",
             "- {key:key.sneak} + {key:key.starkarmory.recall}: takes the nanotech reactor out. Held for 3 seconds: the Clean Slate protocol.",
             "- {key:key.starkarmory.leave_suit}: step out and leave the suit standing. It also gets you out of a mech, folds the briefcase and ends remote piloting.",
@@ -294,9 +297,9 @@
             "---",
             "# How to use it",
             "- Right-click to open it. Pick a project from the list: the hologram shows the suit.",
-            "- Put the materials in the bench's **grid**: research and fabrication take them from there.",
+            "- Leave the materials in your **inventory**: the bench takes the ones it needs by itself and puts them in the grid. If something is missing it takes nothing and tells you what and how many.",
             "- Press **Research**. The materials are used up at once, then the bench works on its own for the time shown.",
-            "- Once researched, click a piece to fabricate it. It comes out in the **output slot**, which must be emptied before the next one.",
+            "- Once researched, **click a piece**: the first click brings the materials to the bench, the second builds it. It comes out in the **output slot**, which must be emptied before the next one. What is missing is written in red.",
             "---",
             "# Good to know",
             "- A bench runs one research at a time, but you can build more than one.",
@@ -502,7 +505,8 @@
             },
             "It runs on energy: put it next to an Arc Reactor.",
             "- Put the piece in its slot and a material in the other.",
-            "- Materials buy integrity: an iron ingot a little, a titanium ingot more, an alloy plate more still, nanites most of all.",
+            "- Four materials work. Each one mends this much of a piece: **nanites** 50%, **alloy plate** 25%, **titanium** 15%, **iron** 8%.",
+            "- To the right of the screen, and in the tooltip of the broken piece, you read how many of each it takes. One kind is enough.",
             "- The energy turns that bought integrity into repairs, a bit at a time.",
             "A damaged piece can be worn again only once it is fully repaired."
           ]
@@ -534,15 +538,12 @@
             "- Right-click with an empty hand: you put on the suit on display.",
             "- Sneaking, empty-handed, at an empty case: you store the suit you are wearing.",
             "- Sneaking, empty-handed, with a complete suit in the case: you **register** it (implants needed).",
-            "- Mechs ({suit:mark_38}, {suit:mark_44}, {suit:mark_48} and {suit:iron_monger}) only fit the {item:starkarmory:mech_case}, 3x3x3 blocks big: it grows away from you and breaks as one.",
-            {
-              "recipe": "starkarmory:mech_case"
-            },
+            "- Mechs ({suit:mark_38}, {suit:mark_44}, {suit:mark_48} and {suit:iron_monger}) do not go in a case: they wait in orbit, see {entry:wearing/mechs|Mechs}.",
             "---",
             "Every case has an energy store that charges the chestplate on display. Side-by-side cases share their energy: one Arc Reactor next to one of them powers the whole gallery.",
             "A registered suit leaves its case when you call it and flies back there when you send it home. Before it leaves or enters it waits for the **glass** to go up; keep the space in front free.",
             "Place a {item:starkarmory:jarvis_core} against a case to oversee the whole gallery, see {entry:protocols/core|{assistant} Core}.",
-            "If you die, the suit you wear and every deployed one go back to your cases with the damage and energy they had, even from another dimension. With no free case they go to the **deposit**: take them back with the {item:starkarmory:armory_tablet} or from the {assistant} Core.",
+            "If you die, the suit you wear and every deployed one go back to your cases with the damage and energy they had, even from another dimension. With no free case they go to the {entry:deploy/deposit|deposit}.",
             {
               "recipe": "starkarmory:armory_tablet"
             }
@@ -693,14 +694,17 @@
           "icon": "starkarmory:mark_44_helmet",
           "content": [
             "The {suit:mark_44}, the {suit:mark_48}, the {suit:iron_monger} and the {suit:mark_38} are **mechs**: too big to wear, they are ridden like a mount.",
-            "- To climb in, put the four pieces on by hand, and they become the mech with you inside, or right-click one of your standing mechs.",
+            "- Once all four pieces are built the mech climbs to **orbit** by itself and waits there: no case needed.",
+            "- **Call it** like any other suit, from the glasses, the tablet, the chat or with {key:key.starkarmory.recall}: it comes down from the sky on a rocket. It needs **open sky** above you. Then right-click to climb in.",
+            "- **Go home** sends it back to orbit, where the minerals of the {entry:deploy/deposit|deposit} mend it.",
             "- Move with the movement keys; {key:key.jump} leaps, further if you hold it.",
-            "- {key:key.attack}: you dig with the hands of the mech, as strong as an iron tool, and punch whoever is in front; it takes a little energy. {key:key.use} works chests, doors and blocks as on foot.",
+            "- {key:key.attack}: you dig with the hands of the mech, as strong as an iron tool and **3x3 blocks** at a time, and punch whoever is in front; it takes a little energy. {key:key.use} works chests, doors and blocks as on foot.",
             "- {key:key.starkarmory.repulsor}: heavy punch. {key:key.starkarmory.unibeam}: grab, then press again to throw. {key:key.starkarmory.missiles}: ground slam.",
             "- Ground slam, rapid punches, rocket arm, micro missiles and nova **break the ground** and walls, up to deepslate. Chests, machines and harder blocks stay. A mech on guard by itself breaks nothing.",
             "---",
             "- {key:key.sneak} or {key:key.starkarmory.leave_suit}: climb out; the mech stays standing where you left it. To have it stand guard, use the {entry:protocols/orders|orders}.",
             "- Sneaking, right-click the mech with an empty hand: you take it apart and get the four pieces back.",
+            "- The mech has a HUD of its own: the outline shows the damage part by part and an alarm warns you when an arm is lost. The spare arm that arrives also mends a quarter of the mech.",
             "Inside the mech, blows hit the mech instead of you and wear down the pieces it is made of. You do not drown, but hunger and poison are still yours."
           ]
         }
@@ -720,7 +724,7 @@
               "recipe": "starkarmory:dressing_platform"
             },
             "The arms under the floor screw the suit onto you, from the boots to the helmet, in about three seconds, and take it off just as fast. You do not have to stand still: the arms follow you as long as you are on the platform.",
-            "The {suit:mark_1}, {suit:mark_2}, {suit:mark_3}, {suit:mark_4}, {suit:mark_6} and {suit:war_machine_mk1} go on and come off **only this way**. The others can use it if you like.",
+            "The {suit:mark_1}, {suit:mark_2}, {suit:mark_3}, {suit:mark_4}, {suit:mark_6} and {suit:war_machine_mk1} go on and come off **only this way**: their pieces cannot be pulled off from the inventory. The others can use it if you like.",
             "- It takes 3x3 blocks: dig a hole one block deep and put it in, level with the floor.",
             "- Right-click with the pieces in hand to load them, then step on.",
             "- To take a suit off, step onto an empty platform.",
@@ -730,6 +734,8 @@
             "With energy from a reactor nearby it works at full speed, without at half.",
             "One of these suits, once registered and called, flies to the nearest free platform.",
             "Right-click with an empty hand: the panel. There you name it, choose the suit to put on, change the one you wear or bring in the others.",
+            "- **Off, then home** takes off the suit you wear and sends it to its case or carousel. **⌂** next to a suit sends that one home.",
+            "- **If I don't choose**: with more suits under the floor you decide whether stepping on fits the first one put in or the last one left.",
             "---",
             "**In a row**: up to five platforms in line become one machine that shares energy and suits. The arms slide on rails and follow you as you walk, both ways. On a row the suit goes on and comes off in a second and a half, even just walking across.",
             "- If you run they slow down, if you leave they draw back and go on when you return.",
@@ -873,10 +879,28 @@
           "title": "Where Are My Suits",
           "icon": "starkarmory:hall_of_armor",
           "content": [
-            "Every registered suit has a state: in its case, worn, in flight, standing alone, stowed (nanotech), loose or destroyed.",
+            "Every registered suit has a state: in its case, worn, in flight, standing alone, stowed (nanotech), in the deposit, in orbit (mechs) or loose.",
             "- You see it in the glasses and in the **My suits** tab of the {assistant} terminal.",
             "- **Loose** means it is in an inventory or a chest. The deposit in the {item:starkarmory:armory_tablet} shows where the pieces put in a chest or taken by others are, and **Recall** brings them back.",
-            "- **Destroyed** means it was reduced to scrap: repair the pieces at the station and wear it again."
+            "- A suit that was **destroyed** or blown up leaves the list. Its blueprint stays: you can build it again."
+          ]
+        },
+        {
+          "id": "deposit",
+          "title": "The deposit",
+          "icon": "minecraft:ender_chest",
+          "content": [
+            "The **deposit** is a store outside the world. You do not build it and it stands nowhere: you already have it.",
+            "A suit goes there when it should go home but **no case or carousel place is free**, for example after you die. Nothing is lost in there.",
+            "# How to get it back",
+            "- Open the {item:starkarmory:armory_tablet} or the {item:starkarmory:holo_table}, **Deposit** page. In chat: *{assistant}, deposit*.",
+            "- A whole suit can leave after **5 minutes**, one in pieces after **10**: next to its name you see how long is left. Then you call it like any other.",
+            "- **To case** puts it in a free case, **Take** gives you the pieces.",
+            "# Mending from there",
+            "- **Load minerals** takes iron, gold, titanium, alloy plates or nanites from your inventory, only as many as needed. Suits in the deposit and mechs in orbit mend by themselves, a bit at a time, and charge up.",
+            "---",
+            "Want them to stop ending up there? Build more cases ({entry:energy/hall|Hall of Armor}) or a bigger carousel.",
+            "The **armoured store** of an Acheron outpost is something else: a room with chests."
           ]
         }
       ]
@@ -908,7 +932,8 @@
           "icon": "starkarmory:armory_tablet",
           "content": [
             "{assistant} greets you, comments and has your orders carried out. You choose the name: click it at the top left of the {item:starkarmory:armory_tablet}, or type /assistant name followed by the new one.",
-            "The tablet lists your registered suits with state, charge and position. Click the ones you want, even several, and drag the model to turn it.",
+            "**It also has a voice.** Next to the name, **♪** switches it on and off, **♂** and **♀** choose a male or a female one. The volume is in the options of the mod. It uses the voices of Windows, without internet; on other systems the narrator of the game speaks.",
+            "The tablet lists your registered suits with state, charge and position. **Click** chooses just one, **CTRL + click** adds or removes one, **SHIFT + click** takes all those in between. Drag the model to turn it.",
             "---",
             "# Orders",
             "- **Call**: just one, with the implants, assembles on your body; without implants it lands in front of you and opens. If you pick more, they land around you.",
@@ -950,7 +975,11 @@
           "icon": "minecraft:writable_book",
           "content": [
             "Whatever you ask from the tablet you can also write in the chat, without having it with you. Start the message with **{assistant}**.",
-            "- *{assistant}, call the mark 42*. Numbers, names and nicknames all work.",
+            "- *{assistant}, call the mark 42*. Numbers, names and nicknames all work, even with one wrong letter.",
+            "- *{assistant}, nickname mark 42 Lucky*: from then on it also answers to *Lucky*. *nicknames* lists them; the same order without a new name removes it.",
+            "- *{assistant}, scan the area*: with a complete suit on, a wave of light leaves it, and for 12 seconds you see through walls whoever is within 48 blocks. Red for enemies, blue for players, green for the rest.",
+            "- *{assistant}, diagnosis*: charge and state of every piece you wear. *what time is it*: hour, weather and position.",
+            "- *{assistant}, mute* switches the voice off, *speak* switches it on again.",
             "- *{assistant}, all go home*; *follow me*; *defend me*.",
             "- *{assistant}, the mark 42 goes back to carousel 2*. The name you gave the carousel works too. If you do not say where, it asks.",
             "- *{assistant}, house party*.",
@@ -1049,6 +1078,7 @@
             "- the suits must be in their cases or already out on their own.",
             "---",
             "# How to start it",
+            "- hold {key:key.starkarmory.recall};",
             "- with the glasses on choose **House Party**, the last line of the first menu, and then **Start House Party**;",
             "- with a suit on write *{assistant}, house party* in the chat;",
             "- or press **House Party** in the {assistant} terminal.",
@@ -1165,10 +1195,11 @@
           "icon": "starkarmory:acheron_valve",
           "content": [
             "Each has three phases and gets tougher for every further player. During the entrance nobody can hurt the other.",
-            "- **The Castellan** holds the outpost. The shield stops blows from the front: go around it, or strike while it raises the hammer. If its charge ends in a wall it is left open. It calls for help at every phase;",
-            "- **The Smelter** throws molten metal: get away from the rings of smoke. From the second phase the hall heats up and above 60% it burns: open the valves on the pillars. She also tips the vats: a quarter of the hall smokes, then floods. The two aisles in the middle stay dry. In the third, two jets of fire turn around her: jump over them or fly;",
-            "- **Flock** fights in the air. With at least three drones around it takes little damage: bring the swarm down first. The purple trail shows where it will dive, and after the dive it is exposed. From the second phase two pylons mend the drones and call them back: destroy them;",
-            "- **The Auditor** gives you back the last ability you used. Repeat the same one twice in a row and you do a quarter of the damage: keep changing. In the third phase it appears with two paper shades: one blow makes them vanish."
+            "From the second phase each has a **heavy blow**: an alarm sounds and a purple ring marks where it will land. Leave the ring, even if you fly. It breaks the weaker blocks of floor and walls, never chests or machines. The server can forbid it.",
+            "- **The Castellan** holds the outpost. The shield stops blows from the front: go around it, or strike while it raises the hammer. If its charge ends in a wall it breaks it and is left open. Heavy blow: it leaps and comes down hammer first. It calls for help at every phase;",
+            "- **The Smelter** throws molten metal: get away from the rings of smoke. Heavy blow: lumps of slag that leave a burning pool. From the second phase the hall heats up and above 60% it burns: open the valves on the pillars. She also tips the vats: a quarter of the hall smokes, then floods. The two aisles in the middle stay dry. In the third, two jets of fire turn around her: jump over them or fly;",
+            "- **Flock** fights in the air. With at least three drones around it takes little damage: bring the swarm down first. The purple trail shows where it will dive, and after the dive it is exposed. From the second phase two pylons mend the drones and call them back: destroy them. Heavy blow: a row of bombs, step aside;",
+            "- **The Auditor** gives you back the last ability you used. Repeat the same one twice in a row and you do a quarter of the damage: keep changing. Heavy blow: stamps from above, always where you are, so do not stop. In the third phase it appears with two paper shades: one blow makes them vanish."
           ]
         }
       ]
@@ -1276,13 +1307,17 @@
           "content": [
             "# The suit will not fly",
             "You need all four pieces of the same suit and some energy in the chestplate. The {suit:mark_1} and the mechs cannot fly.",
+            "# Where did my suit go?",
+            "If no case was free it is in the {entry:deploy/deposit|deposit}: open it from the {item:starkarmory:armory_tablet}. A mech is in orbit instead.",
+            "# The unibeam does not fire",
+            "Fly and stay still in the air: it does not charge on the ground or on the move. Repulsors also need hands that hold no weapon and are not away in flight.",
             "# The recall does nothing",
             "You need the implants and a registered suit that is in a case, standing on its own or folded into the reactor. In your inventory or a chest it is loose and will not answer.",
             "---",
             "# I cannot wear a piece",
-            "It is damaged: repair it fully at the repair station.",
+            "It is damaged: repair it fully at the {entry:energy/repair|repair station}. Hover it to read how many materials it takes.",
             "# The bench will not research",
-            "Check the materials in the grid, that the previous project is researched and that the bench is not already busy. The crude workbench only does the {suit:mark_1}.",
+            "The message says which materials are missing. Also check that the previous project is researched and that the bench is not already busy. The crude workbench only does the {suit:mark_1}.",
             "---",
             "# I am slow and losing health",
             "It is palladium poisoning: install the new element reactor.",

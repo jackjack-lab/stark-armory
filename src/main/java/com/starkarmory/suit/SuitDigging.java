@@ -2,7 +2,10 @@ package com.starkarmory.suit;
 
 import com.starkarmory.ability.AbilityToggles;
 import com.starkarmory.ability.ModAbilities;
+import com.starkarmory.ability.MechRubble;
+import com.starkarmory.config.CommonConfig;
 import com.starkarmory.energy.SuitEnergy;
+import com.starkarmory.entity.MechEntity;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -39,6 +42,12 @@ public final class SuitDigging {
         return AbilityToggles.isOn(player.getItemBySlot(EquipmentSlot.CHEST), ModAbilities.WIDE_DIG.get()) && SuitCapabilities.fullSuit(player) != null;
     }
 
+    /** The hands of a mech are as wide as that by nature. */
+    private static boolean machine(Player player) {
+        MechEntity mech = SuitAccess.drivenMech(player);
+        return mech != null && mech.digs() && CommonConfig.MECHS_DIG_WIDE.get() && !MechRubble.crushing();
+    }
+
     @SubscribeEvent
     public static void onHarvest(HarvestCheck event) {
         if (!event.canHarvest() && !event.getTargetBlock().is(BlockTags.NEEDS_DIAMOND_TOOL) && wide(event.getEntity())) {
@@ -55,7 +64,7 @@ public final class SuitDigging {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onBreak(BreakEvent event) {
-        if (event.getPlayer() instanceof ServerPlayer player && !player.isShiftKeyDown() && !DIGGING.contains(player.getUUID()) && wide(player)) {
+        if (event.getPlayer() instanceof ServerPlayer player && !player.isShiftKeyDown() && !DIGGING.contains(player.getUUID()) && (wide(player) || machine(player))) {
             DIGGING.add(player.getUUID());
             try {
                 around(player, event.getPos(), event.getState());
@@ -87,7 +96,8 @@ public final class SuitDigging {
                     continue;
                 }
 
-                if (!player.getAbilities().instabuild && SuitEnergy.extract(player, BLOCK_COST, false) < BLOCK_COST) {
+                // A mech pays for every block it breaks anyway.
+                if (!player.getAbilities().instabuild && !machine(player) && SuitEnergy.extract(player, BLOCK_COST, false) < BLOCK_COST) {
                     return;
                 }
 

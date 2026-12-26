@@ -1,5 +1,6 @@
 package com.starkarmory.mixin;
 
+import com.starkarmory.armory.LostPieces;
 import com.starkarmory.suit.NanoReactors;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,6 +31,8 @@ public abstract class ServerGamePacketMixin {
         if (slot >= 5 && slot <= 8 && NanoReactors.isPiece(this.player.inventoryMenu.getSlot(slot).getItem())) {
             this.player.inventoryMenu.sendAllDataToRemote();
             ci.cancel();
+        } else if (this.player.gameMode.isCreative() && slot >= 1 && slot < this.player.inventoryMenu.slots.size()) {
+            LostPieces.deleted(this.player, this.player.inventoryMenu.getSlot(slot).getItem());
         }
     }
 }

@@ -13,6 +13,8 @@ import com.starkarmory.suit.SuitCapabilities;
 import com.starkarmory.armory.ArmoryRecord;
 import com.starkarmory.armory.ArmorySavedData;
 import com.starkarmory.armory.ArmoryState;
+import com.starkarmory.armory.Depot;
+import com.starkarmory.armory.Orbit;
 import com.starkarmory.armory.SuitIds;
 import com.starkarmory.block.entity.HallOfArmorBlockEntity;
 import com.starkarmory.block.entity.SuitRack;
@@ -87,6 +89,11 @@ public final class RecallService {
                 call(player, last, null);
             }
         }
+    }
+
+    /** The call key, tapped. */
+    public static void callKey(ServerPlayer player) {
+        callLast(player);
     }
 
     /** Its pieces fly on their own and find the body without implants. */
@@ -171,7 +178,7 @@ public final class RecallService {
                 }
             }
             boolean bracelets = suit.deployType() == DeployType.AUTOCATCH && RecallBraceletsItem.carries(caller);
-            if (!RecallImplant.has(caller) && !bracelets && !(ally == null && inPieces(suit))) {
+            if (!RecallImplant.has(caller) && !bracelets && !(ally == null && (inPieces(suit) || suit.mech()))) {
                 RecallFx.say(caller, "message.starkarmory.implant_required");
             } else if (DeliveryManager.isBusy(recordId) || record.state() == ArmoryState.IN_FLIGHT || shellComing(caller, record)) {
                 RecallFx.say(caller, "message.starkarmory.suit_on_its_way");
@@ -182,6 +189,10 @@ public final class RecallService {
                         ? "message.starkarmory.suit_already_worn"
                         : "message.starkarmory.suit_unreachable_" + record.state().name().toLowerCase(Locale.ROOT)
                 );
+            } else if (Depot.waiting(caller.server, record) > 0) {
+                RecallFx.say(caller, "message.starkarmory.deposit_waiting", Component.translatable(suit.translationKey()), Depot.clock(Depot.waiting(caller.server, record)));
+            } else if (record.state() == ArmoryState.ORBIT && SpawnPoints.podLanding((ServerLevel)wearer.level(), wearer) == null) {
+                Orbit.refuse(caller);
             } else if (NanoReactors.worn(wearer)) {
                 RecallFx.say(caller, "message.starkarmory.nano_compress_first");
             } else if (record.state() == ArmoryState.STOWED && !record.heldBy(wearer.getUUID())) {
@@ -379,7 +390,8 @@ public final class RecallService {
             if (source == null) {
                 return false;
             } else if (source.shell() != null) {
-                source.shell().flyTo(wearer, false, 0);
+                // Up and down again: no machine of that size finds its way between houses and trees.
+                source.shell().climbForPod(wearer, landing);
                 RecallGesture.point(caller, source.shell().position().add(0.0, 1.0, 0.0));
                 return true;
             } else if (source.glass() != null) {
@@ -443,12 +455,10 @@ public final class RecallService {
         SuitDefinition suit = mech.suit();
         if (record == null || suit == null || !record.owner().equals(player.getUUID())) {
             RecallFx.say(player, "message.starkarmory.suit_not_registered");
-        } else if (record.home() == null) {
-            RecallFx.say(player, "message.starkarmory.suit_no_home");
         } else {
             player.stopRiding();
-            mech.flyHome(record.home());
-            RecallFx.say(player, "message.starkarmory.suit_sent_home", Component.translatable(suit.translationKey()));
+            mech.flyHome(null);
+            RecallFx.say(player, "message.starkarmory.mech_sent_up", Component.translatable(suit.translationKey()));
         }
     }
 

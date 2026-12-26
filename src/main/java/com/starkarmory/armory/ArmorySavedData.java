@@ -39,6 +39,8 @@ public final class ArmorySavedData extends SavedData {
     /** Grows with every new case: the older ones come first in the names of the places. */
     private long nextHall;
     private final Map<UUID, SuitDeposit> deposit = new LinkedHashMap<>();
+    /** What each owner has loaded to mend suits in the deposit and in the sky; see {@link Depot}. */
+    private final Map<UUID, Double> minerals = new HashMap<>();
     /** Suits from before the reactors that already became one: a piece of theirs found later cannot make a second. */
     private final Set<UUID> nano = new HashSet<>();
 
@@ -224,7 +226,9 @@ public final class ArmorySavedData extends SavedData {
 
     public void deposit(UUID owner, @Nullable UUID record, List<ItemStack> pieces) {
         UUID id = UUID.randomUUID();
-        this.deposit.put(id, new SuitDeposit(id, owner, record, pieces.stream().map(ItemStack::copy).toList()));
+        boolean whole = record != null && pieces.stream().filter(stack -> !stack.isEmpty()).count() == SuitRack.SLOTS.length;
+        long ready = whole ? Depot.now(net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer()) + Depot.stay(pieces) : 0L;
+        this.deposit.put(id, new SuitDeposit(id, owner, record, pieces.stream().map(ItemStack::copy).toList(), ready));
         this.setDirty();
     }
 
@@ -235,6 +239,25 @@ public final class ArmorySavedData extends SavedData {
 
     public List<SuitDeposit> depositOf(UUID owner) {
         return this.deposit.values().stream().filter(entry -> entry.owner().equals(owner)).toList();
+    }
+
+    /** From when on a suit may leave the deposit. */
+    public void depositReady(UUID id, long at) {
+        this.deposit.computeIfPresent(id, (key, entry) -> new SuitDeposit(id, entry.owner(), entry.record(), entry.pieces(), at));
+        this.setDirty();
+    }
+
+    public Collection<SuitDeposit> deposits() {
+        return this.deposit.values();
+    }
+
+    public double minerals(UUID owner) {
+        return this.minerals.getOrDefault(owner, 0.0);
+    }
+
+    public void addMinerals(UUID owner, double worth) {
+        this.minerals.put(owner, Math.max(0.0, this.minerals(owner) + worth));
+        this.setDirty();
     }
 
     public void withdraw(UUID id) {
@@ -304,6 +327,9 @@ public final class ArmorySavedData extends SavedData {
         ListTag kept = new ListTag();
         this.deposit.values().forEach(entry -> kept.add(entry.save()));
         tag.put("Deposit", kept);
+        CompoundTag minerals = new CompoundTag();
+        this.minerals.forEach((owner, worth) -> minerals.putDouble(owner.toString(), worth));
+        tag.put("Minerals", minerals);
         ListTag nano = new ListTag();
         this.nano.forEach(id -> nano.add(NbtUtils.createUUID(id)));
         tag.put("NanoReactors", nano);
@@ -356,6 +382,8 @@ public final class ArmorySavedData extends SavedData {
         for (Tag each : tag.getList("NanoReactors", 11)) {
             data.nano.add(NbtUtils.loadUUID(each));
         }
+        CompoundTag minerals = tag.getCompound("Minerals");
+        minerals.getAllKeys().forEach(owner -> data.minerals.put(UUID.fromString(owner), minerals.getDouble(owner)));
         for (Tag each : tag.getList("Deposit", 10)) {
             SuitDeposit entry = SuitDeposit.load((CompoundTag)each);
             if (entry != null) {

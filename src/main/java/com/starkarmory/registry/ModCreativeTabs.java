@@ -55,7 +55,8 @@ public final class ModCreativeTabs {
             .displayItems((params, output) -> {
                 output.accept(ModItems.STARK_MANUAL.get());
                 output.accept(ModItems.ARMORY_TABLET.get());
-                ModBlocks.creativeOrder().forEach(block -> output.accept(block.get()));
+                // Mechs wait in orbit now: the case is only there for the worlds that have one.
+                ModBlocks.creativeOrder().stream().filter(block -> block.get() != ModBlocks.MECH_CASE.get()).forEach(block -> output.accept(block.get()));
 
                 for (RegistryObject<Item> item : materials()) {
                     output.accept(item.get());
