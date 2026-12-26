@@ -7,7 +7,7 @@ A box is (x, y, z, w, h, d, material, {face: pattern}); faces are front, back, l
 import math, pathlib, random
 from png import mix, save
 
-JAVA = pathlib.Path(__file__).resolve().parent.parent / "src/main/java/com/starkarmory/client/render/acheron/AcheronLayers.java"
+JAVA = pathlib.Path(__file__).resolve().parent.parent / "src/main/java/com/starksolution/client/render/acheron/AcheronLayers.java"
 IRON, COPPER, BLACK, IVORY, RUST = (74, 78, 88), (74, 132, 118), (30, 31, 38), (206, 198, 182), (126, 72, 46)
 VIOLET, MOLTEN, PALE = (196, 92, 255), (255, 138, 32), (226, 196, 255)
 
@@ -408,7 +408,7 @@ def blocks():
 if __name__ == "__main__":
     blocks()
     JAVA.parent.mkdir(parents=True, exist_ok=True)
-    JAVA.write_text("""package com.starkarmory.client.render.acheron;
+    JAVA.write_text("""package com.starksolution.client.render.acheron;
 
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;

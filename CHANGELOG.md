@@ -1,5 +1,12 @@
 # Versioni
 
+## 3.2 (26/12/2026)
+
+**Nomi**
+- Cartelle e classi del codice usano il nome Stark Solution, e il file della mod si chiama `starksolution-3.2.jar`.
+- L'ID interno `starkarmory` resta uguale: mondi, impostazioni e comandi funzionano come prima.
+- Chi aggiorna a mano deve togliere il vecchio file `starkarmory-….jar` dalla cartella `mods`.
+
 ## 3.1 (26/12/2026)
 
 **Unibeam**

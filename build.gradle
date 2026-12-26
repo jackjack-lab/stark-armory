@@ -12,8 +12,8 @@ plugins {
 apply plugin: 'org.spongepowered.mixin'
 
 version = mod_version
-group = 'com.starkarmory'
-base { archivesName = 'starkarmory' }
+group = 'com.starksolution'
+base { archivesName = 'starksolution' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 minecraft {
@@ -61,9 +61,9 @@ minecraft {
 }
 
 mixin {
-    add sourceSets.main, 'starkarmory.refmap.json'
-    config 'starkarmory.mixins.json'
-    config 'starkarmory.client.mixins.json'
+    add sourceSets.main, 'starksolution.refmap.json'
+    config 'starksolution.mixins.json'
+    config 'starksolution.client.mixins.json'
 }
 
 repositories {
@@ -90,11 +90,11 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 jar {
     // I test restano nel progetto, non nella mod.
-    if (!project.hasProperty('withTests')) exclude 'com/starkarmory/gametest/**', 'data/starkarmory/structures/empty.nbt', 'data/starkarmory_b/**'
+    if (!project.hasProperty('withTests')) exclude 'com/starksolution/gametest/**', 'data/starkarmory/structures/empty.nbt', 'data/starkarmory_b/**'
     manifest {
         attributes([
-            'Specification-Title': 'starkarmory', 'Specification-Vendor': 'jackjack-lab', 'Specification-Version': '1',
-            'Implementation-Title': 'stark-armory', 'Implementation-Version': project.version, 'Implementation-Vendor': 'jackjack-lab'
+            'Specification-Title': 'Stark Solution', 'Specification-Vendor': 'jackjack-lab', 'Specification-Version': '1',
+            'Implementation-Title': 'Stark Solution', 'Implementation-Version': project.version, 'Implementation-Vendor': 'jackjack-lab'
         ])
     }
     finalizedBy 'reobfJar'

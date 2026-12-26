@@ -655,7 +655,7 @@ def share(suits):
             table[f"suit.starkarmory.{suit[0]}"] = suit[k].split('"')[1] if '"' in suit[k] else suit[k]  # in game only the name of the design
         path.write_text(json.dumps(table, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
-    path = ROOT / "src/main/java/com/starkarmory/suit/ModSuits.java"
+    path = ROOT / "src/main/java/com/starksolution/suit/ModSuits.java"
     code = path.read_text(encoding="utf-8")
     for id, _, _, _, colors in suits:
         at = code.index(f'builder("{id}")')

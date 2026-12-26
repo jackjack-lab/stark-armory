@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.starksolution.client.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "starksolution.refmap.json",
+  "mixins": [],
+  "client": [
+    "CreativeScreenMixin",
+    "EntityTurnMixin",
+    "HumanoidModelMixin",
+    "LevelRendererMixin",
+    "EntityMixin",
+    "MinecraftMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

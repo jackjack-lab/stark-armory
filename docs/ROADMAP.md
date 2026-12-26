@@ -151,3 +151,4 @@ Regole: niente attacchi a casa del giocatore, niente comparse fuori dalle basi, 
 - [x] 2.9 Piattaforma nuova, stazione sottomarina, premi, trofei, occhiali.
 - [x] 3.0 Controllo di tutta la mod, e una spiegazione per ogni cosa.
 - [x] 3.1 Unibeam da terra, visore nelle basi, voci rifatte. Mech sospeso: `SuitShellEntity.aroundPilot` (dalla 2.2) lo disegnava alla posizione del pilota, 1,1 blocchi sopra i piedi; la 2.8 aveva corretto solo i propulsori rimasti accesi.
+- [x] 3.2 Nomi vecchi tolti da cartelle, classi, testi e file della mod; ID `starkarmory` invariato. Provata su copie di due mondi veri con `tools/scan_world.py`: niente perso.

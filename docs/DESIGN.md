@@ -1,6 +1,6 @@
 # Stark Solution: note di progetto
 
-Fino alla 1.8 si chiamava Stark Armory. Cambia solo il nome mostrato: `starkarmory` resta l'ID di mod, blocchi, oggetti, file e repository, perche' i mondi e le configurazioni esistenti dipendono da lui. Logo: `python tools/logo/gen_logo.py`.
+Fino alla 1.8 si chiamava Stark Armory. Dalla 3.2 anche il codice usa il nome nuovo (`com.starksolution`, `StarkSolution`, `starksolution-N.jar`) e l'assistente sta in `assistant/`. `starkarmory` resta l'ID della mod, quindi anche il nome delle cartelle in `assets/` e `data/` e del file di config: Minecraft lo scrive nei mondi, e cambiarlo farebbe sparire tute e blocchi gia' costruiti.
 
 > Il progetto è stato ricostruito il 22/12/2026 decompilando `starkarmory-0.1.0.jar` (Vineflower, nomi ufficiali).
 > Il DESIGN.md originale non era nel jar: questo documento riparte dal codice.
@@ -195,28 +195,28 @@ Fino alla 1.8 si chiamava Stark Armory. Cambia solo il nome mostrato: `starkarmo
 - `ArcReactorBlockEntity.accepts` dice quali oggetti fanno qualcosa al reattore: tutto il resto, blocchi compresi, si comporta come sempre.
 - Per ricevere energia senza fili basta implementare `WirelessReceiver` e iscriversi a `WirelessGrid`.
 
-## JARVIS (`vesper/VesperOrders`, `vesper/VesperChat`, `recall/SuitOffers`, `recall/Lending`)
-- Tablet e tavolo mandano solo `VesperOrderPacket`. `VesperOrders.give` e' l'unico punto che decide: ricontrolla dispositivo, proprietario e stato di ogni tuta.
+## JARVIS (`assistant/AssistantOrders`, `assistant/AssistantChat`, `recall/SuitOffers`, `recall/Lending`)
+- Tablet e tavolo mandano solo `AssistantOrderPacket`. `AssistantOrders.give` e' l'unico punto che decide: ricontrolla dispositivo, proprietario e stato di ogni tuta.
 - `protocol/Deploy.near` porta fuori una tuta sulle sue gambe, da teca, copia o altra dimensione; lo usa anche la House Party.
 - `ArmoryRecord.lentTo` dice a chi e' prestata: la tuta segue lui (`leaderId`), ma resta alleata del proprietario. Tornare a casa, finire in deposito o distruggersi chiude il prestito.
 - `Lending` impedisce di tenersi una tuta prestata: pezzo tolto, buttato, morte e uscita la rimandano a casa. Chi esce la lascia prima del salvataggio, quindi nessuna tuta resta con un giocatore assente.
 - Autodistruzione: ARM alla pressione, DESTRUCT dopo 2 s; il tempo lo misura il server. Il registro si chiude subito, l'esplosione non passa da `Level.explode`.
-- Il nome mostrato e' JARVIS (`Vesper.DEFAULT_NAME`); classi, chiavi di lingua e `/vesper` tengono il nome vecchio. Chi aveva il nome predefinito "VESPER" passa a JARVIS al caricamento.
-- Chat (`VesperChat`): un messaggio che comincia con il nome scelto dal giocatore, "jarvis" o "vesper" viene annullato per gli altri e letto come ordine. Passa dagli stessi servizi del tablet; mentre risponde (`speaking`), `RecallFx`, `NanoReactors.say` e `Vesper.say` scrivono nella chat di chi ha parlato invece che nell'HUD. Il tablet non serve.
+- Il nome mostrato e' JARVIS (`Assistant.DEFAULT_NAME`). Chi aveva il nome predefinito "VESPER" passa a JARVIS al caricamento.
+- Chat (`AssistantChat`): un messaggio che comincia con il nome scelto dal giocatore, "jarvis" o "vesper" viene annullato per gli altri e letto come ordine. Passa dagli stessi servizi del tablet; mentre risponde (`speaking`), `RecallFx`, `NanoReactors.say` e `Assistant.say` scrivono nella chat di chi ha parlato invece che nell'HUD. Il tablet non serve.
 - `SuitNames` riconosce le tute per numero, numero romano, nome e soprannome nelle due lingue, letti dai file lingua del jar.
 - Autodistruzione e Clean Slate dalla chat chiedono conferma entro 15 s; ogni altro ordine chiude la domanda.
-- Le battute stanno solo nei file lingua (`vesper.starkarmory.*`); `Vesper.Line` dice quante ce ne sono.
+- Le battute stanno solo nei file lingua (`assistant.starkarmory.*`); `Assistant.Line` dice quante ce ne sono.
 - ID, NBT e ricetta del nucleo restano `jarvis_core` / `Jarvis`: servono ai mondi esistenti.
 - Tavolo: le tute proiettate sono quelle di chi guarda (`ClientArmory`), i reattori glieli racconta `WirelessReceiver.reactorNear`, la mappa la legge il client (`ZoneMap`).
 
 ### Il nome dell'assistente
-- `Vesper.defaultName()` e' l'unico punto che decide il nome iniziale: config `assistant.defaultName`, se vuota la chiave `assistant.starkarmory.default_name`. Nel codice e nei testi il nome non si scrive mai: `%s` nelle lingue, `{assistant}` nel manuale. Lo controlla `VesperTests.noTextSpellsTheName`.
+- `Assistant.defaultName()` e' l'unico punto che decide il nome iniziale: config `assistant.defaultName`, se vuota la chiave `assistant.starkarmory.default_name`. Nel codice e nei testi il nome non si scrive mai: `%s` nelle lingue, `{assistant}` nel manuale. Lo controlla `AssistantTests.noTextSpellsTheName`.
 - Si salva solo un nome scelto (`AssistantName`); chi non ha scelto segue il server.
-- `Vesper.shownName()` serve a oggetti e blocchi: sul client e' l'assistente di chi gioca. In chat risponde solo al nome attuale. Comando fisso `/assistant` (`/assistente`), piu' quello col nome iniziale.
+- `Assistant.shownName()` serve a oggetti e blocchi: sul client e' l'assistente di chi gioca. In chat risponde solo al nome attuale. Comando fisso `/assistant` (`/assistente`), piu' quello col nome iniziale.
 
 ## Occhiali (`gadget/Glasses`, `client/glasses/GlassesConsole`, `client/hud/GlassesHud`)
 - L'oggetto resta `scan_glasses`: quelli dei mondi vecchi sono gia' i nuovi, e `Glasses.convert` toglie dalla testa quelli ancora indossati come casco. Slot Curios `glasses`, definito nei dati.
-- Accesi valgono come un tablet (`Vesper.linked`): il client manda lo stesso `VesperOrderPacket` e decide sempre il server.
+- Accesi valgono come un tablet (`Assistant.linked`): il client manda lo stesso `AssistantOrderPacket` e decide sempre il server.
 - CTRL e' anche il tasto del boost: `BoostKey` lo annulla appena si muove la rotella, finche' non viene rilasciato.
 - X e' condiviso con la ruota dei naniti: tocco = occhiali, tenuto = ruota. Se i due tasti sono diversi funzionano separati.
 - `ArmoryEntry.integrity` porta lo stato dei quattro pezzi in un solo numero (`Integrity`).

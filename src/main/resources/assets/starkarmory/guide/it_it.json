@@ -945,7 +945,7 @@
           ]
         },
         {
-          "id": "vesper",
+          "id": "assistant",
           "title": "{assistant}, l'assistente",
           "icon": "starkarmory:armory_tablet",
           "content": [
