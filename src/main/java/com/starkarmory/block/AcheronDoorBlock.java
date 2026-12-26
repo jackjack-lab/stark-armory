@@ -177,7 +177,8 @@ public class AcheronDoorBlock extends Block {
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof AcheronDoorBlock door && !state.getValue(OPEN)) {
             group(level, pos).forEach(at -> level.setBlockAndUpdate(at, level.getBlockState(at).setValue(OPEN, true)));
-            level.scheduleTick(pos, door, OPEN_TICKS);
+            // Each piece on its own: the door has to close even if one of them is taken away meanwhile.
+            group(level, pos).forEach(at -> level.scheduleTick(at, door, OPEN_TICKS));
             level.playSound(null, pos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.8F, 0.6F);
         }
     }

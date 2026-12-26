@@ -46,7 +46,7 @@ public record PlatformActionPacket(BlockPos platform, Action action, String name
 
     public static void handle(PlatformActionPacket packet, Supplier<Context> context) {
         ServerPlayer player = context.get().getSender();
-        if (player == null || !player.isAlive() || player.isSpectator() || packet.platform.distToCenterSqr(player.position()) > REACH * REACH
+        if (!ModNetwork.acts(player) || packet.platform.distToCenterSqr(player.position()) > REACH * REACH
             || !player.level().isLoaded(packet.platform) || !(player.level().getBlockEntity(packet.platform) instanceof DressingPlatformBlockEntity platform)) {
             return;
         }

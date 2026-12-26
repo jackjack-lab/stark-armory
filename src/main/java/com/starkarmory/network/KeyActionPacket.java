@@ -17,7 +17,7 @@ public record KeyActionPacket(KeyAction action) {
 
     public static void handle(KeyActionPacket packet, Supplier<Context> context) {
         ServerPlayer sender = context.get().getSender();
-        if (sender != null) {
+        if (ModNetwork.acts(sender)) {
             SuitActions.handle(sender, packet.action);
         }
     }

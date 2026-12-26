@@ -16,11 +16,16 @@ import com.starkarmory.recall.SuitAssembly;
 import com.starkarmory.recall.SuitPiece;
 import com.starkarmory.suit.ModSuits;
 import com.starkarmory.suit.SuitDefinition;
+import java.lang.reflect.Field;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestInfo;
+import net.minecraft.gametest.framework.GameTestListener;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,6 +37,9 @@ import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.registries.ForgeRegistries;
 
 final class TestSuits {
+    /** How many running tests need each chunk. */
+    private static final Map<ChunkPos, Integer> HELD = new HashMap<>();
+
     private TestSuits() {
     }
 
@@ -69,12 +77,59 @@ final class TestSuits {
             // The saved world remembers forced chunks but the test server does not load them: only a fresh order counts.
             helper.getLevel().setChunkForced(pos.x, pos.z, false);
             helper.getLevel().setChunkForced(pos.x, pos.z, true);
+            HELD.merge(pos, 1, Integer::sum);
         });
+        whenPassed(helper, () -> ChunkPos.rangeClosed(middle, 4).forEach(pos -> {
+            // Tests may share a place: the last one lets it go, or the server fills up with places nobody needs.
+            if (HELD.merge(pos, -1, Integer::sum) <= 0) {
+                HELD.remove(pos);
+                helper.getLevel().setChunkForced(pos.x, pos.z, false);
+            }
+        }));
+    }
+
+    private static void whenPassed(GameTestHelper helper, Runnable action) {
+        try {
+            Field field = GameTestHelper.class.getDeclaredField("testInfo");
+            field.setAccessible(true);
+            ((GameTestInfo) field.get(helper)).addListener(new GameTestListener() {
+                @Override
+                public void testStructureLoaded(GameTestInfo test) {
+                }
+
+                @Override
+                public void testPassed(GameTestInfo test) {
+                    action.run();
+                }
+
+                @Override
+                public void testFailed(GameTestInfo test) {
+                }
+            });
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     static boolean areaTicking(GameTestHelper helper, Vec3 center) {
         ChunkPos middle = new ChunkPos(BlockPos.containing(center));
         return ChunkPos.rangeClosed(middle, 3).allMatch(pos -> helper.getLevel().isPositionEntityTicking(pos.getWorldPosition()));
+    }
+
+    /** Whether the light of everything placed until the first call is there; the engine does not count what still waits in its queue. */
+    static java.util.function.BooleanSupplier lit(GameTestHelper helper, Vec3... centers) {
+        java.util.List<java.util.concurrent.CompletableFuture<?>> waiting = new java.util.ArrayList<>();
+        return () -> {
+            if (waiting.isEmpty()) {
+                for (Vec3 center : centers) {
+                    ChunkPos.rangeClosed(new ChunkPos(BlockPos.containing(center)), 4)
+                        // For a chunk that already has its light this only comes back once its queue is done.
+                        .forEach(pos -> waiting.add(helper.getLevel().getChunkSource().getLightEngine().lightChunk(helper.getLevel().getChunk(pos.x, pos.z), true)));
+                }
+            }
+
+            return waiting.stream().allMatch(java.util.concurrent.CompletableFuture::isDone);
+        };
     }
 
     /** Fake players do not tick by themselves; the level only counts their age. */

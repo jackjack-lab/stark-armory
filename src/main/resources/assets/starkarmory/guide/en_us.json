@@ -16,6 +16,7 @@
             "Suits are not made at a crafting table. Each one is a **research project** at the {item:starkarmory:stark_workbench}: research it first, then the bench fabricates its four pieces.",
             "A suit only works when it is **complete**: wear the helmet, chestplate, leggings and boots of the same suit and you get flight, weapons and abilities. Every suit has a **signature power** no other suit has.",
             "Start with {entry:start/path|The Path in Short} and keep {entry:start/keys|The Keys} at hand.",
+            "You don't know what an item is for? Point at it: the grey line says it. The same goes for {entry:things/intro|What everything is for}.",
             "---",
             "# How to read this manual",
             "The **Suits**, **Abilities**, **Traits** and **Recipes** chapters fill themselves in from the mod's data: for every suit you find its signature power, weapons, traits, how it is put on and its research card with costs and prerequisites.",
@@ -709,6 +710,20 @@
             "- The mech has a HUD of its own: the outline shows the damage part by part and an alarm warns you when an arm is lost. The spare arm that arrives also mends a quarter of the mech.",
             "Inside the mech, blows hit the mech instead of you and wear down the pieces it is made of. You do not drown, but hunger and poison are still yours."
           ]
+        },
+        {
+          "id": "effects",
+          "title": "Effects",
+          "icon": "minecraft:potion",
+          "content": [
+            "The mod adds six effects. You see them in the inventory, next to your character.",
+            "- **Palladium Poisoning**: the palladium reactor is poisoning you: first slowness, then damage. A New Element reactor in the chest cures it for good.",
+            "- **Overdrive**: the suit runs beyond its limits: 30% faster in flight, and weapons recharge in half the time.",
+            "- **Full Boost**: all thrusters at full power: for a few seconds you fly and run much faster.",
+            "- **Stunned**: nailed to the spot: whoever has it cannot walk or attack.",
+            "- **Sonar**: the visor outlines every creature within 32 blocks, even behind walls.",
+            "- **Supercharged**: you have absorbed a lightning bolt: until it ends your blows are stronger."
+          ]
         }
       ]
     },
@@ -1290,6 +1305,17 @@
       "auto": "traits",
       "intro": [
         "Traits are passive effects: they work by themselves as long as you wear the complete suit. Some suits have several, others none."
+      ]
+    },
+    {
+      "id": "things",
+      "title": "What everything is for",
+      "icon": "starkarmory:hud_chip",
+      "auto": "things",
+      "intro": [
+        "Every item and block of the mod, in alphabetical order: what it is for and how to get it.",
+        "The same line is under the name of the item when you point at it in the inventory.",
+        "In this manual the underlined names of the items lead here."
       ]
     },
     {

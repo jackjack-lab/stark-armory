@@ -1,5 +1,22 @@
 # Versioni
 
+## 3.0 (26/12/2026)
+
+**Una spiegazione per ogni cosa**
+- Ogni oggetto e blocco dice in una riga a cosa serve, sotto il nome.
+- Capitolo nuovo nella guida, "A cosa serve ogni cosa": una pagina per ogni oggetto con spiegazione, come si ottiene e ricetta. I nomi degli oggetti nelle altre pagine portano lì.
+- Pagina nuova sugli effetti che si hanno addosso, tutti spiegati.
+- Ogni pulsante e ogni opzione dice cosa fa quando ci passi sopra col mouse.
+- I messaggi di errore dicono anche come rimediare.
+- Le descrizioni lunghe vanno a capo invece di uscire dallo schermo.
+
+**Bug corretti**
+- L'acqua portava via le griglie laser.
+- Una porta delle basi a cui veniva rotto un pezzo mentre era aperta non si chiudeva più.
+- Chi era morto poteva prendere una tuta dalla giostra, e chi era in modalità spettatore poteva comandare le armature: in quel modo le tute si potevano perdere.
+- Nelle pagine delle armature nanotech compariva una scritta tecnica al posto del testo.
+- Il nome della giostra diceva di comparire nella "ruota delle armature", che non c'è più: compare nel menù degli occhiali.
+
 ## 2.9 (26/12/2026)
 
 **Basi Acheron** (quelle ancora da scoprire: le basi già generate restano com'erano)

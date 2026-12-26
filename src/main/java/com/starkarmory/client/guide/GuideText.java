@@ -1,5 +1,6 @@
 package com.starkarmory.client.guide;
 
+import com.starkarmory.item.ItemNotes;
 import com.starkarmory.StarkArmory;
 import com.starkarmory.ability.Ability;
 import com.starkarmory.ability.ModAbilities;
@@ -128,7 +129,12 @@ final class GuideText {
         Item item = location == null ? null : ForgeRegistries.ITEMS.getValue(location);
         if (item != null && item != Items.AIR) {
             ItemStack stack = new ItemStack(item);
-            return stack.getHoverName().copy().withStyle(color(16757338).withHoverEvent(new HoverEvent(Action.SHOW_ITEM, new ItemStackInfo(stack))));
+            Style style = color(16757338).withHoverEvent(new HoverEvent(Action.SHOW_ITEM, new ItemStackInfo(stack)));
+            if (ItemNotes.known(item)) {
+                style = style.withUnderlined(true).withClickEvent(new ClickEvent(net.minecraft.network.chat.ClickEvent.Action.CHANGE_PAGE, "starkarmory:things/" + ItemNotes.path(item)));
+            }
+
+            return stack.getHoverName().copy().withStyle(style);
         } else {
             return Component.literal(id).withStyle(color(16757338));
         }

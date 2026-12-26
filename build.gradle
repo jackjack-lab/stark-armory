@@ -34,6 +34,12 @@ minecraft {
             workingDirectory project.file('run-world')
             args '--nogui'
         }
+        // A server for tools/check_together.sh: another player joins it with the visual check.
+        togetherServer {
+            parent runs.server
+            workingDirectory project.file('run-together')
+            args '--nogui'
+        }
         visualCheck {
             parent runs.client
             workingDirectory project.file('run-visual')
@@ -105,27 +111,30 @@ tasks.register('recoveryPaths') {
 // Permette di scrivere comandi (es. "stop") al server avviato da Gradle.
 tasks.matching { it.name in ['runServer', 'runWorldServer'] }.configureEach { standardInput = System.in }
 
+// Starts a run of Forge in a process of its own, as its task would, so that two can work at the same time.
+ext.launch = { String name, String log, String heap, Map<String, String> extra ->
+    def run = tasks.named(name).get()
+    def generator = net.minecraftforge.gradle.common.util.runs.RunConfigGenerator
+    def config = run.runConfig.get()
+    def tokens = generator.configureTokensLazy(project, config, generator.mapModClassesToGradle(project, config), run.minecraftArtifacts, run.runtimeClasspathArtifacts)
+    def fill = { config.replace(tokens, it.toString()) }
+    def paths = run.classpath.files + config.allSources.collectMany { it.runtimeClasspath.files }
+    def line = ['-Xmx' + heap] + (run.allJvmArgs + config.jvmArgs.collect(fill)).findAll { !it.startsWith('-Xmx') } + config.properties.collect { k, v -> "-D${k}=${fill(v)}" }
+    line += ['-cp', paths.unique().join(File.pathSeparator), run.mainClass.get()] + config.args.collect(fill)
+    def options = file("build/${log}.args")
+    options.text = line.collect { '"' + it.toString().replace('\\', '\\\\').replace('"', '\\"') + '"' }.join('\n')
+    def java = run.javaLauncher.get().executablePath.asFile.path
+    def builder = new ProcessBuilder(java, '@' + options.path).directory(file(config.workingDirectory))
+    config.environment.each { k, v -> builder.environment().put(k, fill(v)) }
+    builder.environment().putAll(extra)
+    builder.redirectErrorStream(true).redirectOutput(file("build/${log}.log")).start()
+}
+
 // Both halves of the tests at once: tools/check_gametest.sh
 tasks.register('gameTestHalves') {
     dependsOn 'classes', 'prepareRunGameTestServer', 'prepareRunGameTestServerB'
     doLast {
-        def started = ['runGameTestServer': 'a', 'runGameTestServerB': 'b'].collect { name, half ->
-            def run = tasks.named(name).get()
-            // What the run task of Forge does right before its start.
-            def generator = net.minecraftforge.gradle.common.util.runs.RunConfigGenerator
-            def config = run.runConfig.get()
-            def tokens = generator.configureTokensLazy(project, config, generator.mapModClassesToGradle(project, config), run.minecraftArtifacts, run.runtimeClasspathArtifacts)
-            def fill = { config.replace(tokens, it.toString()) }
-            def paths = run.classpath.files + config.allSources.collectMany { it.runtimeClasspath.files }
-            def line = ['-Xmx2G'] + run.allJvmArgs + config.jvmArgs.collect(fill) + config.properties.collect { k, v -> "-D${k}=${fill(v)}" }
-            line += ['-cp', paths.unique().join(File.pathSeparator), run.mainClass.get()] + config.args.collect(fill)
-            def options = file("build/gametest_${half}.args")
-            options.text = line.collect { '"' + it.toString().replace('\\', '\\\\').replace('"', '\\"') + '"' }.join('\n')
-            def java = run.javaLauncher.get().executablePath.asFile.path
-            def builder = new ProcessBuilder(java, '@' + options.path).directory(file(config.workingDirectory))
-            config.environment.each { k, v -> builder.environment().put(k, fill(v)) }
-            builder.redirectErrorStream(true).redirectOutput(file("build/check_gametest_${half}.log")).start()
-        }
+        def started = ['runGameTestServer': 'a', 'runGameTestServerB': 'b'].collect { name, half -> launch(name, "check_gametest_${half}", '2G', [:]) }
         def end = System.currentTimeMillis() + 400000
         def failed = 0
         try {
@@ -135,5 +144,28 @@ tasks.register('gameTestHalves') {
         }
 
         if (failed > 0) throw new GradleException("$failed halves of the tests failed")
+    }
+}
+
+// A real server and a real player who joins it: tools/check_together.sh
+tasks.register('together') {
+    dependsOn 'classes', 'prepareRunTogetherServer', 'prepareRunVisualCheck'
+    doLast {
+        def started = []
+        try {
+            started << launch('runTogetherServer', 'together_server', '1500M', [STARK_TOGETHER: '1'])
+            def log = file('build/together_server.log')
+            def end = System.currentTimeMillis() + 120000
+            while (!log.text.contains('Done (')) {
+                if (System.currentTimeMillis() > end || !started[0].alive) throw new GradleException('the server does not start')
+                sleep(1000)
+            }
+
+            started << launch('runVisualCheck', 'together_client', '2G', [STARK_GALLERY: 'together'])
+            if (!started[1].waitFor(150, java.util.concurrent.TimeUnit.SECONDS)) throw new GradleException('the player never leaves')
+            started[0].waitFor(20, java.util.concurrent.TimeUnit.SECONDS)
+        } finally {
+            started.each { it.destroyForcibly() }
+        }
     }
 }

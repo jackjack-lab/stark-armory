@@ -7,10 +7,16 @@ import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
+import org.jetbrains.annotations.Nullable;
 
 public final class ModNetwork {
     private static final String PROTOCOL_VERSION = "28";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(StarkArmory.id("main"), () -> PROTOCOL_VERSION, PROTOCOL_VERSION::equals, PROTOCOL_VERSION::equals);
+
+    /** Whoever is dead or only watching asks for nothing: a suit put on them would be lost with the next breath. */
+    static boolean acts(@Nullable ServerPlayer player) {
+        return player != null && player.isAlive() && !player.isSpectator();
+    }
 
     private ModNetwork() {
     }

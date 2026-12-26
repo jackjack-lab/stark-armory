@@ -1,5 +1,10 @@
 package com.starkarmory.client.guide;
 
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.client.resources.language.I18n;
+import java.util.stream.Collectors;
+import com.starkarmory.item.ItemNotes;
+import com.starkarmory.item.GadgetItem;
 import org.apache.commons.io.IOUtils;
 import com.starkarmory.client.armory.ClientArmory;
 import com.starkarmory.ability.AbilityTuning;
@@ -183,6 +188,15 @@ final class GuideBook {
                     );
                 }
                 break;
+            case "things":
+                List<Item> things = new ArrayList<>(ItemNotes.things());
+                things.sort(Comparator.comparing(item -> new ItemStack(item).getHoverName().getString()));
+
+                for (Item item : things) {
+                    ItemStack stack = new ItemStack(item);
+                    entries.add(new GuideBook.Entry(ItemNotes.path(item), stack.getHoverName(), stack, null, writer -> thingPage(writer, stack)));
+                }
+                break;
             case "recipes":
                 Minecraft minecraft = Minecraft.getInstance();
                 if (minecraft.level != null) {
@@ -207,6 +221,40 @@ final class GuideBook {
         }
 
         return entries;
+    }
+
+    /** What it is for, then every way to get it. */
+    private static void thingPage(GuideLayout.Writer writer, ItemStack stack) {
+        writer.items(List.of(() -> stack));
+        String key = ItemNotes.key(stack);
+        if (I18n.exists(key)) {
+            writer.paragraph(GuideText.colored(GuideText.tr(key), 14218495));
+        }
+
+        List<Component> notes = new ArrayList<>();
+        stack.getItem().appendHoverText(stack, Minecraft.getInstance().level, notes, TooltipFlag.NORMAL);
+        notes.forEach(note -> writer.paragraph(GuideText.colored(note, 9416895)));
+        for (ResearchProject project : ResearchProjects.all()) {
+            if (project.fabrications().stream().anyMatch(made -> made.create().is(stack.getItem()))) {
+                Component name = project.suit() != null ? GuideText.suit(project.suit()) : GuideText.colored(project.name(), 16777215);
+                writer.paragraph(GuideText.colored(GuideText.tr("guide.starkarmory.things.research", name), 14218495));
+            }
+        }
+
+        if (stack.getItem() instanceof GadgetItem) {
+            writer.paragraph(GuideText.colored(GuideText.tr("guide.starkarmory.things.gadget"), 14218495));
+        }
+
+        if (Minecraft.getInstance().level != null) {
+            List<Recipe<?>> recipes = Minecraft.getInstance().level.getRecipeManager().getRecipes().stream()
+                .filter(recipe -> recipe.getId().getNamespace().equals("starkarmory") && result(recipe).is(stack.getItem()))
+                .sorted(Comparator.comparing(recipe -> recipe.getId().getPath()))
+                .collect(Collectors.toList());
+            if (!recipes.isEmpty()) {
+                writer.heading(GuideText.tr("guide.starkarmory.things.recipe"));
+                recipes.forEach(writer::recipe);
+            }
+        }
     }
 
     private static ItemStack result(Recipe<?> recipe) {

@@ -70,7 +70,7 @@ public class DepositScreen extends Screen {
 
     private Button button(String key, SuitDeposit.Line line, boolean toCase, int x, int y) {
         return this.addRenderableWidget(
-            Button.builder(Component.translatable(key), button -> ModNetwork.sendToServer(new DepositActionPacket(line.id(), toCase))).bounds(x, y, 50, 18).build()
+            Button.builder(Component.translatable(key), button -> ModNetwork.sendToServer(new DepositActionPacket(line.id(), toCase))).bounds(x, y, 50, 18).tooltip(Tooltip.create(Component.translatable(key + ".tooltip"))).build()
         );
     }
 

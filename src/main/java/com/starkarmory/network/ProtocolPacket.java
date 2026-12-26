@@ -18,7 +18,7 @@ public record ProtocolPacket(ProtocolPacket.Protocol protocol) {
 
     public static void handle(ProtocolPacket packet, Supplier<Context> context) {
         ServerPlayer player = context.get().getSender();
-        if (player != null && player.isAlive()) {
+        if (ModNetwork.acts(player)) {
             switch (packet.protocol) {
                 case HOUSE_PARTY:
                     HouseParty.start(player);

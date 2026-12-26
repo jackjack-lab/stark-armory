@@ -58,6 +58,19 @@ public final class CarouselTests {
         }
     }
 
+    /** The body of a dead player is thrown away: a suit put on it would go with it. */
+    @GameTest(template = "empty")
+    public static void theDeadTakeNoSuit(GameTestHelper helper) {
+        CarouselBlockEntity carousel = carousel(helper);
+        ServerPlayer player = TestSuits.player(helper);
+        player.setPos(carousel.feet(0, 1.0F).add(0.0, 0.0, -2.0));
+        insert(carousel, player, TestSuits.items(TestSuits.suit("mark_3")));
+        player.setHealth(0.0F);
+        CarouselPacket.apply(player, new CarouselPacket(carousel.getBlockPos(), CarouselPacket.Action.WEAR, 0));
+        check(carousel.seat(0).rack().isComplete(), "a dead player took the suit");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", timeoutTicks = 300)
     public static void turnsByHandByWireAndByChoice(GameTestHelper helper) {
         CarouselBlockEntity carousel = carousel(helper);

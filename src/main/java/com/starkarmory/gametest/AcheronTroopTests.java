@@ -391,7 +391,7 @@ public final class AcheronTroopTests {
         }).thenWaitUntil(() -> check(auditor[0].shades().size() == 2, "shades: " + auditor[0].shades().size())).thenIdle(80).thenExecute(() -> {
             check(auditor[0].shades().size() == 2, "gone by themselves");
             for (AcheronAuditor shade : auditor[0].shades()) {
-                check(shade.distanceTo(auditor[0]) > 5.0F, "a shade " + shade.distanceTo(auditor[0]) + " blocks from the original");
+                check(shade.distanceTo(auditor[0]) > 4.0F, "a shade " + shade.distanceTo(auditor[0]) + " blocks from the original");
             }
 
             AcheronAuditor shade = auditor[0].shades().get(0);

@@ -45,7 +45,7 @@ public record CarouselPacket(BlockPos core, Action action, int seat, String name
     }
 
     public static void apply(ServerPlayer player, CarouselPacket packet) {
-        if (packet.seat < 0 || player.isSpectator()
+        if (packet.seat < 0 || !ModNetwork.acts(player)
             || !player.level().isLoaded(packet.core)
             || !(player.level().getBlockEntity(packet.core) instanceof CarouselBlockEntity carousel) || packet.seat >= carousel.seats()
             || carousel.shape().box().distanceToSqr(player.position()) > REACH * REACH) {

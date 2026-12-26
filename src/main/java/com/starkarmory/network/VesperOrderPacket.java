@@ -29,7 +29,7 @@ public record VesperOrderPacket(@Nullable VesperOrders.Order order, List<UUID> s
 
     public static void handle(VesperOrderPacket packet, Supplier<Context> context) {
         ServerPlayer player = context.get().getSender();
-        if (player != null && player.isAlive() && !player.isSpectator() && packet.order != null) {
+        if (ModNetwork.acts(player) && packet.order != null) {
             VesperOrders.give(player, packet.order, packet.suits, packet.friend, packet.platform);
         }
     }

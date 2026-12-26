@@ -22,7 +22,7 @@ public record WorkbenchActionPacket(int containerId, ResourceLocation project, i
 
     public static void handle(WorkbenchActionPacket packet, Supplier<Context> context) {
         ServerPlayer player = context.get().getSender();
-        if (player != null && !player.isSpectator()) {
+        if (ModNetwork.acts(player)) {
             if (player.containerMenu instanceof StarkWorkbenchMenu menu && menu.containerId == packet.containerId && menu.stillValid(player)) {
                 ResearchProject project = ResearchProjects.get(packet.project);
                 if (project != null) {

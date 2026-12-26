@@ -16,6 +16,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -60,6 +61,7 @@ public class StarkWorkbenchScreen extends AbstractContainerScreen<StarkWorkbench
         this.researchButton = this.addRenderableWidget(
             Button.builder(Component.translatable("screen.starkarmory.workbench.research"), b -> this.send(1))
                 .bounds(this.leftPos + 116 + 162 - 58, this.topPos + 18 + 45, 56, 16)
+                .tooltip(Tooltip.create(Component.translatable("screen.starkarmory.workbench.research.tooltip")))
                 .build()
         );
         if (this.selected == null) {

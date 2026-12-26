@@ -1,5 +1,16 @@
 package com.starkarmory.client;
 
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.client.gui.Font;
+import java.util.Optional;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.client.resources.language.I18n;
+import net.minecraft.ChatFormatting;
+import java.util.List;
+import java.util.ArrayList;
+import com.starkarmory.item.ItemNotes;
 import com.starkarmory.client.screen.OptionsScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.gui.components.Button;
@@ -57,7 +68,44 @@ import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 
 @EventBusSubscriber(modid = "starkarmory", value = Dist.CLIENT)
 public final class ClientEvents {
+    private static final int NOTE_WIDTH = 220;
     private ClientEvents() {
+    }
+
+    /** Right under the name of everything the mod has: what it is for. No line runs across the screen. */
+    @SubscribeEvent
+    public static void onTooltip(ItemTooltipEvent event) {
+        String key = ItemNotes.key(event.getItemStack());
+        if (key == null || event.getToolTip().isEmpty()) {
+            return;
+        }
+
+        List<Component> lines = new ArrayList<>(event.getToolTip().subList(1, event.getToolTip().size()));
+        if (I18n.exists(key)) {
+            lines.add(0, Component.translatable(key).withStyle(ChatFormatting.GRAY));
+        }
+
+        event.getToolTip().subList(1, event.getToolTip().size()).clear();
+        lines.forEach(line -> event.getToolTip().addAll(wrapped(line)));
+    }
+
+    private static List<Component> wrapped(Component line) {
+        Font font = Minecraft.getInstance().font;
+        if (font.width(line) <= NOTE_WIDTH) {
+            return List.of(line);
+        }
+
+        List<Component> rows = new ArrayList<>();
+        for (FormattedText row : font.getSplitter().splitLines(line, NOTE_WIDTH, Style.EMPTY)) {
+            MutableComponent text = Component.empty();
+            row.visit((style, part) -> {
+                text.append(Component.literal(part).withStyle(style));
+                return Optional.empty();
+            }, Style.EMPTY);
+            rows.add(text);
+        }
+
+        return rows;
     }
 
     @SubscribeEvent

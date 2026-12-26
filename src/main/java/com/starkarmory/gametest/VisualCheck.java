@@ -60,8 +60,17 @@ public final class VisualCheck {
             return;
         }
 
-        if (!opened && MC.screen instanceof TitleScreen) {
+        if (TogetherSeen.ON && opened && MC.player == null) {
+            TogetherSeen.waiting();
+        }
+
+        if (!opened && MC.screen instanceof TitleScreen && !(TogetherSeen.ON && MC.getOverlay() != null)) {
             opened = true;
+            if (TogetherSeen.ON) {
+                TogetherSeen.connect();
+                return;
+            }
+
             if (SHOW) {
                 show();
                 return;
@@ -78,12 +87,12 @@ public final class VisualCheck {
                     new WorldOptions(land ? 2026L : 1L, land, false),
                     access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(land ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions()
                 );
-        } else if (MC.player != null && MC.level != null && MC.getSingleplayerServer() != null) {
+        } else if (MC.player != null && MC.level != null && (MC.getSingleplayerServer() != null || TogetherSeen.ON)) {
             if (SCRIPT.isEmpty()) {
                 script();
             }
 
-            if (!("note28".equals(System.getenv("STARK_GALLERY")) || MC.screen instanceof net.minecraftforge.client.gui.ModListScreen || MC.screen instanceof net.minecraft.client.gui.screens.advancements.AdvancementsScreen || MC.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen || MC.screen instanceof com.starkarmory.client.screen.CarouselScreen || MC.screen instanceof com.starkarmory.client.screen.PickScreen)) {
+            if (!(TogetherSeen.ON || "note28".equals(System.getenv("STARK_GALLERY")) || MC.screen instanceof net.minecraftforge.client.gui.ModListScreen || MC.screen instanceof net.minecraft.client.gui.screens.advancements.AdvancementsScreen || MC.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen || MC.screen instanceof com.starkarmory.client.screen.CarouselScreen || MC.screen instanceof com.starkarmory.client.screen.PickScreen)) {
                 MC.setScreen(null);
             }
 
@@ -1498,6 +1507,26 @@ public final class VisualCheck {
     }
 
     /** The pages of the manual about the carousel, in both languages. STARK_GALLERY=guide. */
+    private static void everything() {
+        String before = MC.getLanguageManager().getSelected();
+        at(20, () -> EverythingSeen.texts("en_us"));
+        at(24, () -> EverythingSeen.pages("en_us"));
+        at(28, () -> EverythingSeen.texts("it_it"));
+        at(32, () -> EverythingSeen.pages("it_it"));
+        at(36, EverythingSeen::looks);
+        at(40, EverythingSeen::report);
+        String[] pages = {"things/arc_reactor", "things/recall_implant", "wearing/effects", "start/welcome"};
+        for (int i = 0; i < pages.length; i++) {
+            String page = pages[i];
+            at(44 + i * 8, () -> {
+                com.starkarmory.client.guide.GuideScreen.open(page, 0);
+                shot = "everything_" + page.replace('/', '_');
+            });
+        }
+
+        at(80, () -> EverythingSeen.language(before));
+    }
+
     private static void guide() {
         String before = MC.getLanguageManager().getSelected();
         for (int language = 0; language < 2; language++) {
@@ -2640,6 +2669,11 @@ public final class VisualCheck {
 
     private static void script() {
         String wanted = System.getenv("STARK_GALLERY");
+        if (TogetherSeen.ON) {
+            TogetherSeen.script();
+            return;
+        }
+
         if (SHOW) {
             Showreel.script(wanted);
             return;
@@ -2796,6 +2830,11 @@ public final class VisualCheck {
 
         if ("menu".equals(wanted)) {
             menu();
+            return;
+        }
+
+        if ("everything".equals(wanted)) {
+            everything();
             return;
         }
 

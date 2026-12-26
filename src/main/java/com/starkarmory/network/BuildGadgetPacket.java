@@ -20,7 +20,7 @@ public record BuildGadgetPacket(BlockPos bench, Gadget gadget) {
 
     public static void handle(BuildGadgetPacket packet, Supplier<Context> context) {
         ServerPlayer player = context.get().getSender();
-        if (player != null && player.isAlive()) {
+        if (ModNetwork.acts(player)) {
             GadgetTrials.build(player, packet.bench, packet.gadget);
         }
     }

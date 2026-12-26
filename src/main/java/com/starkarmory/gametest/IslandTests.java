@@ -292,6 +292,7 @@ public final class IslandTests {
         ServerLevel level = helper.getLevel();
         Vec3[] centers = {TestSuits.remote(helper, 136), TestSuits.remote(helper, 137), TestSuits.remote(helper, 138), TestSuits.remote(helper, 139)};
         BaseBuilder[] builders = new BaseBuilder[centers.length];
+        java.util.function.BooleanSupplier lit = TestSuits.lit(helper, centers);
         helper.startSequence().thenWaitUntil(() -> {
             for (Vec3 center : centers) {
                 check(TestSuits.areaTicking(helper, center), "chunks");
@@ -302,7 +303,7 @@ public final class IslandTests {
                 builders[i] = new BaseBuilder(level, BlockPos.containing(centers[i]), null, level.random, BaseKind.PLATFORM);
                 BasePlan.fresh(i * 991L + 5L, BaseLook.values()[i]).build(builders[i], BaseKind.PLATFORM, 0);
             }
-        }).thenIdle(60).thenWaitUntil(() -> check(!level.getChunkSource().getLightEngine().hasLightWork(), "the light is still on its way")).thenIdle(5).thenExecute(() -> {
+        }).thenIdle(60).thenWaitUntil(() -> check(lit.getAsBoolean(), "the light is still on its way")).thenIdle(5).thenExecute(() -> {
             StringBuilder wrong = new StringBuilder();
             for (int i = 0; i < centers.length; i++) {
                 wrong.append(i).append(": ");
@@ -357,6 +358,7 @@ public final class IslandTests {
         ServerLevel level = helper.getLevel();
         Vec3[] centers = {TestSuits.remote(helper, 140), TestSuits.remote(helper, 141)};
         BaseBuilder[] builders = new BaseBuilder[centers.length];
+        java.util.function.BooleanSupplier lit = TestSuits.lit(helper, centers);
         List<Set<BlockPos>> dry = new ArrayList<>();
         helper.startSequence().thenWaitUntil(() -> {
             for (Vec3 center : centers) {
@@ -382,7 +384,7 @@ public final class IslandTests {
 
                 dry.add(air);
             }
-        }).thenIdle(120).thenWaitUntil(() -> check(!level.getChunkSource().getLightEngine().hasLightWork(), "the light is still on its way")).thenIdle(5).thenExecute(() -> {
+        }).thenIdle(120).thenWaitUntil(() -> check(lit.getAsBoolean(), "the light is still on its way")).thenIdle(5).thenExecute(() -> {
             StringBuilder wrong = new StringBuilder();
             for (int i = 0; i < centers.length; i++) {
                 wrong.append(i).append(": ");

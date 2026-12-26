@@ -101,11 +101,12 @@ public class CarouselScreen extends Screen {
     }
 
     private void button(Action action, int seat, int x, int y) {
+        String key = "screen.starkarmory.carousel." + action.name().toLowerCase(java.util.Locale.ROOT);
         this.addRenderableWidget(
-            Button.builder(Component.translatable("screen.starkarmory.carousel." + action.name().toLowerCase(java.util.Locale.ROOT)), pressed -> {
+            Button.builder(Component.translatable(key), pressed -> {
                 ModNetwork.sendToServer(new CarouselPacket(this.middle, action, seat));
                 this.onClose();
-            }).bounds(x, y, 51, 18).build()
+            }).bounds(x, y, 51, 18).tooltip(Tooltip.create(Component.translatable(key + ".tooltip"))).build()
         );
     }
 

@@ -27,8 +27,11 @@ public record RecallActionPacket(RecallActionPacket.Action action, @Nullable UUI
     }
 
     public static void handle(RecallActionPacket packet, Supplier<Context> context) {
-        ServerPlayer player = context.get().getSender();
-        if (player != null && player.isAlive()) {
+        apply(context.get().getSender(), packet);
+    }
+
+    public static void apply(@Nullable ServerPlayer player, RecallActionPacket packet) {
+        if (packet.action == Action.STOP_PILOT ? player != null : ModNetwork.acts(player)) {
             switch (packet.action) {
                 case NANO:
                     RecallService.callKey(player);

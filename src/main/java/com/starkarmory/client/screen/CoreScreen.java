@@ -60,6 +60,7 @@ public class CoreScreen extends Screen {
         this.addRenderableWidget(
             Button.builder(Component.translatable("screen.starkarmory.deposit"), button -> ModNetwork.sendToServer(new DepositActionPacket(null, false)))
                 .bounds(this.left + 260 - 6 - 70, this.top + 17, 70, 14)
+                .tooltip(Tooltip.create(Component.translatable("screen.starkarmory.deposit.tooltip")))
                 .build()
         );
     }

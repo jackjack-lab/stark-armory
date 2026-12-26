@@ -13,6 +13,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -47,6 +48,7 @@ public class PrototypeBenchScreen extends Screen {
         this.build = this.addRenderableWidget(
             Button.builder(Component.translatable("screen.starkarmory.bench.build"), button -> ModNetwork.sendToServer(new BuildGadgetPacket(this.bench, this.chosen)))
                 .bounds(this.left + 208, this.top + 136, 80, 20)
+                .tooltip(Tooltip.create(Component.translatable("screen.starkarmory.bench.build.tooltip")))
                 .build()
         );
     }

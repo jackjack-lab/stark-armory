@@ -16,6 +16,7 @@
             "Le armature non si fanno al tavolo da lavoro. Ognuna è un **progetto di ricerca** del {item:starkarmory:stark_workbench}: prima la ricerchi, poi il banco ne fabbrica i quattro pezzi.",
             "Un'armatura funziona solo **completa**: con casco, corazza, gambali e stivali della stessa armatura addosso hai volo, armi e abilità. Ognuna ha un **potere firma** che nessun'altra ha.",
             "Comincia da {entry:start/path|Il percorso in breve} e tieni a portata di mano {entry:start/keys|I tasti}.",
+            "Non sai a cosa serve un oggetto? Passaci sopra il mouse: lo dice la riga grigia. Li trovi tutti in {entry:things/intro|A cosa serve ogni cosa}.",
             "---",
             "# Come leggere il manuale",
             "I capitoli **Armature**, **Abilità**, **Tratti** e **Ricette** si compilano da soli con i dati della mod: per ogni armatura trovi il potere firma, le armi, i tratti, come si indossa e la scheda di ricerca con costi e prerequisiti.",
@@ -69,7 +70,7 @@
             "- **La prima Hall**: Metti un'armatura registrata in una teca.",
             "- **A me!**: Chiama un'armatura da lontano.",
             "- **Bracci al lavoro**: Fatti vestire dalla piattaforma.",
-            "- **Gira la giostra**: Costruisci un carosello per le armature.",
+            "- **Gira la giostra**: Costruisci una giostra per le armature.",
             "- **Fuori dalla tavola**: Crea il nuovo elemento.",
             "- **Sotto pelle**: Installa gli impianti sottocutanei.",
             "- **Tutto in un reattore**: Porta nel petto un reattore nanotech.",
@@ -709,6 +710,20 @@
             "- Il mech ha un suo HUD: la sagoma mostra i danni parte per parte e un allarme avvisa quando perdi un braccio. Il braccio di ricambio che arriva ripara anche un quarto del mech.",
             "Dentro il mech i colpi li prende lui, non tu, e si consumano i pezzi di cui è fatto. Non affoghi, ma fame e veleno restano tuoi."
           ]
+        },
+        {
+          "id": "effects",
+          "title": "Gli effetti",
+          "icon": "minecraft:potion",
+          "content": [
+            "La mod aggiunge sei effetti. Li vedi nell'inventario, accanto al personaggio.",
+            "- **Avvelenamento da Palladio**: il reattore al palladio ti sta avvelenando: prima lentezza, poi danni. Lo cura per sempre un reattore al Nuovo elemento nel petto.",
+            "- **Sovralimentazione**: l'armatura va oltre i limiti: 30% più veloce in volo e armi che si ricaricano in metà tempo.",
+            "- **Propulsori al massimo**: tutti i propulsori al massimo: per pochi secondi voli e corri molto più veloce.",
+            "- **Stordimento**: inchiodato sul posto: chi ce l'ha non cammina e non attacca.",
+            "- **Sonar**: il visore mostra il contorno di ogni creatura entro 32 blocchi, anche dietro i muri.",
+            "- **Sovraccarico**: hai assorbito un fulmine: finché dura i tuoi colpi sono più forti."
+          ]
         }
       ]
     },
@@ -1290,6 +1305,17 @@
       "auto": "traits",
       "intro": [
         "I tratti sono effetti passivi: funzionano da soli finché indossi l'armatura completa. Alcune armature ne hanno più d'uno, altre nessuno."
+      ]
+    },
+    {
+      "id": "things",
+      "title": "A cosa serve ogni cosa",
+      "icon": "starkarmory:hud_chip",
+      "auto": "things",
+      "intro": [
+        "Tutti gli oggetti e i blocchi della mod, in ordine alfabetico: a cosa servono e come si ottengono.",
+        "La stessa riga compare sotto il nome dell'oggetto quando ci passi sopra il mouse nell'inventario.",
+        "In questo manuale i nomi sottolineati degli oggetti portano qui."
       ]
     },
     {
