@@ -131,6 +131,44 @@ public final class NoteBenchTests {
         VesperTests.end(helper, player);
     }
 
+    /** Also where one voice has to do for both. */
+    @GameTest(template = "empty")
+    public static void maleAndFemaleSoundDifferent(GameTestHelper helper) {
+        Voices.Voice zira = new Voices.Voice("Zira", "409", true);
+        Voices.Voice elsa = new Voices.Voice("Elsa", "410", true);
+        Voices.Voice cosimo = new Voices.Voice("Cosimo", "410", false);
+        // Heights of the voices themselves, measured: 190, 250 and 158.
+        for (double[] pair : new double[][]{{190.0 * Voices.manner(zira, false).height(), 190.0 * Voices.manner(zira, true).height()}, {158.0 * Voices.manner(cosimo, false).height(), 250.0 * Voices.manner(elsa, true).height()}, {158.0 * Voices.manner(cosimo, false).height(), 158.0 * Voices.manner(cosimo, true).height()}}) {
+            check(pair[1] / pair[0] > 1.4, "too much alike: " + pair[0] + " and " + pair[1]);
+            check(pair[0] > 90.0 && pair[0] < 150.0, "no male voice: " + pair[0]);
+            check(pair[1] > 170.0 && pair[1] < 240.0, "no female voice: " + pair[1]);
+        }
+
+        // A throat of another size, not only another note: the same voice comes out longer or shorter.
+        float[] tone = new float[22050];
+        for (int i = 0; i < tone.length; i++) {
+            tone[i] = 0.5F * (float)Math.sin(2.0 * Math.PI * 200.0 * i / 22050.0);
+        }
+
+        for (boolean female : new boolean[]{false, true}) {
+            float[] said = com.starkarmory.client.voice.VoiceShape.shape(tone, 22050, 0.8, female);
+            int turns = 0;
+            float loudest = 0.0F;
+            for (int i = 2; i < said.length; i += 2) {
+                loudest = Math.max(loudest, Math.abs(said[i]));
+                if (i >= 10000 && i < 10000 + 2 * 11025 && said[i] >= 0.0F && said[i - 2] < 0.0F) {
+                    turns++;
+                }
+            }
+
+            check(Math.abs(turns - 80) <= 2, "200 became " + turns * 2);
+            check(loudest > 0.5F && loudest <= 1.0F, "loudness " + loudest);
+        }
+
+        check(com.starkarmory.client.voice.VoiceShape.shape(new float[0], 22050, 1.0, true).length == 0, "sound out of silence");
+        helper.succeed();
+    }
+
     /** The right language first, then the right sex; lists and signs are not read aloud. */
     @GameTest(template = "empty")
     public static void theVoiceFitsTheLanguage(GameTestHelper helper) {

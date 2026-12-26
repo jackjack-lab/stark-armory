@@ -1,5 +1,24 @@
 # Versioni
 
+## 3.1 (26/12/2026)
+
+**Unibeam**
+- Parte anche da terra, dove il raggio è spesso il doppio. In aria parte da fermo; in corsa e in caduta no. Lo spessore si regola nelle impostazioni.
+
+**Visore delle armature e dei mech**
+- Vicino a una base mostra quello che mostrano gli occhiali: truppe attraverso i muri, allarme, difensori rimasti e punto debole. Il tasto del radar nasconde sagome e punto debole.
+
+**Assistente**
+- Voce maschile e femminile rifatte: più calde, con volume uniforme e un leggero effetto sala.
+- Se il computer ha una voce sola per la lingua scelta, l'altra viene ricavata cambiando timbro e non solo altezza.
+- Spegnere la voce la interrompe subito.
+
+**Bug corretti**
+- Il mech con il pilota a bordo era disegnato un blocco sopra il terreno, e la telecamera finiva dentro il corpo.
+- Guardando in basso dal mech si vedevano parti nere delle braccia.
+- In inglese, senza una voce maschile installata, le due voci erano quasi uguali.
+- La spiegazione degli occhiali ricominciava se si usciva prima della fine: ora si sente una volta sola.
+
 ## 3.0 (26/12/2026)
 
 **Una spiegazione per ogni cosa**

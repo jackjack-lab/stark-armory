@@ -111,7 +111,7 @@
             "Tutti i tasti si cambiano in Opzioni → Controlli → Stark Solution. Qui vedi quelli che stai usando.",
             "# Armi",
             "- {key:key.starkarmory.repulsor}: repulsore. Tieni premuto con entrambe le mani vuote per puntare i palmi, clicca per sparare: prima la destra, poi la sinistra, e ognuna si ricarica per conto suo. Le due barre sotto il mirino sono le cariche, la linea indica chi spara dopo. Con lo scudo alzato spara solo la destra. In volo, mentre miri, le mani non spingono: vai al 70% della velocità. Alcune armature qui hanno un'altra arma, come il lanciafiamme o il pugno del mech.",
-            "- {key:key.starkarmory.unibeam}: unibeam dal petto, tieni premuto per caricare. Funziona solo in **hovering**, cioè fermo in volo.",
+            "- {key:key.starkarmory.unibeam}: unibeam dal petto, tieni premuto per caricare. Parte **da terra**, dove il raggio è spesso il doppio, oppure in **hovering**, cioè fermo in aria. In corsa e in caduta no.",
             "- {key:key.starkarmory.missiles}: missili sui bersagli agganciati dal visore.",
             "- {key:key.starkarmory.ability_wheel}: tienilo premuto per aprire la ruota delle abilità e sceglierne una; toccalo per usare quella scelta.",
             "# Armatura",
@@ -660,6 +660,7 @@
             "Con il casco chiuso, in prima persona, il visore mostra quota, velocità, energia, integrità dei pezzi, bussola e i messaggi di {assistant}, il tuo assistente.",
             "- {key:key.starkarmory.toggle_hud} lo nasconde o lo mostra.",
             "- {key:key.starkarmory.details} toglie o rimette il **radar dei mob**, cioè i riquadri con nome, salute e distanza. Il tasto è scritto in alto a sinistra nel visore. A radar nascosto i missili agganciano lo stesso.",
+            "- Vicino a una base Acheron il visore mostra quello che mostrano gli occhiali: le truppe **attraverso i muri** (viola se tranquille, rosse in allarme), se c'è l'**allarme**, quanti difensori restano e il **punto debole** di quello che hai davanti. Vale anche per i mech. Il tasto del radar nasconde sagome e punto debole.",
             "- {key:key.starkarmory.faceplate} apre la visiera, che si alza in avanti e scopre il viso. A visiera aperta il visore è spento. Le nanotech ritirano tutto il casco.",
             "- Dalla {suit:mark_6} in poi la tuta chiusa è stagna. Sott'acqua, se apri la visiera o perdi un pezzo, l'acqua entra e l'aria cala; se la richiudi, l'aria torna.",
             "- {key:key.starkarmory.night_vision} accende la visione notturna; la {suit:mark_1} non ce l'ha.",
@@ -949,7 +950,7 @@
           "icon": "starkarmory:armory_tablet",
           "content": [
             "{assistant} ti accoglie, commenta e fa eseguire gli ordini. Il nome lo decidi tu: cliccalo in alto a sinistra nel {item:starkarmory:armory_tablet}, oppure scrivi /assistant name seguito dal nuovo nome.",
-            "**Ha anche una voce.** Accanto al nome, **♪** la accende e la spegne, **♂** e **♀** scelgono se è maschile o femminile. Il volume è nelle opzioni della mod. Usa le voci di Windows, senza internet; su altri sistemi parla il narratore del gioco.",
+            "**Ha anche una voce.** Accanto al nome, **♪** la accende e la spegne, **♂** e **♀** scelgono se è maschile o femminile. Il volume è nelle opzioni della mod. Usa le voci di Windows, senza internet; su altri sistemi parla il narratore del gioco. Se per la tua lingua Windows ha una voce sola, l'altra viene ricavata da quella: per averne due vere aggiungi una voce dalle impostazioni di Windows, **Data/ora e lingua**, **Voce**.",
             "Il tablet elenca le tue armature registrate con stato, carica e posizione. **Clic** ne sceglie una sola, **CTRL + clic** ne aggiunge o toglie una, **SHIFT + clic** prende tutte quelle in mezzo. Trascina il modello per girarlo.",
             "---",
             "# Gli ordini",
@@ -968,7 +969,7 @@
           "icon": "starkarmory:scan_glasses",
           "content": [
             "I {item:starkarmory:scan_glasses} si costruiscono al {item:starkarmory:prototype_bench} e si indossano nello slot **occhiali** (tasto destro con gli occhiali in mano). Quando indossi un'armatura si spengono e non si riaccendono finché non la togli. Con una nanotech basta togliere il casco.",
-            "La prima volta che li accendi **{assistant}** ti spiega in chat come si usano. Per risentirlo scrivi *{assistant}, spiegami gli occhiali*.",
+            "La prima volta che li accendi, e solo quella, **{assistant}** ti spiega in chat come si usano. Per risentirlo scrivi *{assistant}, spiegami gli occhiali*.",
             "{key:key.starkarmory.glasses} li accende e li spegne. Se indossi una nanotech con la ruota sullo stesso tasto: **tocca** per gli occhiali, **tieni premuto** per la ruota.",
             "---",
             "Accesi mostrano il reattore, le tue armature e quella scelta come ologramma a colori, con stato, distanza, posizione, carica e integrità dei pezzi. Descrivono anche quello che guardi.",
@@ -1211,7 +1212,7 @@
             "- **Tecnico**: non combatte, ma dà l'allarme, ripara gli altri, riaccende le macchine spente e ricostruisce fino a due torrette. Comincia da lui;",
             "- **Ricognitore**: vede solo quello che illumina. La luce è viola quando è tranquillo e rossa in allarme;",
             "- **Torretta**: chiusa nella base finché non scatta l'allarme, e lì subisce metà dei danni. Poi tre colpi e si raffredda. Una granata a impulsi la spegne, come i ricognitori.",
-            "Quasi tutti hanno un punto debole: colpiti **alle spalle** subiscono metà danni in più. Gli occhiali lo dicono per ognuno."
+            "Quasi tutti hanno un punto debole: colpiti **alle spalle** subiscono metà danni in più. Gli occhiali e il visore delle armature lo dicono per ognuno."
           ]
         },
         {
@@ -1393,7 +1394,7 @@
             "# Dov'è finita la mia armatura?",
             "Se non c'era una teca libera è nel {entry:deploy/deposit|deposito}: aprilo dal {item:starkarmory:armory_tablet}. Un mech invece è in orbita.",
             "# L'unibeam non parte",
-            "Vola e resta fermo in aria: da terra o in corsa non si carica. Serve anche che le mani non tengano un'arma, se vuoi usare i repulsori.",
+            "In volo veloce e in caduta non si carica: fermati in aria o torna a terra. Se riparti mentre carichi, si annulla. Serve anche che le mani non tengano un'arma, se vuoi usare i repulsori.",
             "# Il richiamo non fa niente",
             "Servono gli impianti e un'armatura registrata che sia in una teca, in piedi da sola o riposta nel reattore. Se è nell'inventario o in una cassa è sparsa e non risponde.",
             "---",

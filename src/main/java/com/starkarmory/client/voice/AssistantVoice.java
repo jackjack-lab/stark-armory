@@ -88,7 +88,7 @@ public final class AssistantVoice {
             try {
                 Line line = LINES.take();
                 if (voice != null && !voice.voices().isEmpty()) {
-                    voice.say(line.text, line.language, line.female, line.volume);
+                    voice.say(line.text, line.language, line.female, line.volume, ClientConfig.VOICE::get);
                 } else {
                     com.mojang.text2speech.Narrator.getNarrator().say(line.text, false);
                 }

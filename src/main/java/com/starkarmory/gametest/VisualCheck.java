@@ -1252,6 +1252,61 @@ public final class VisualCheck {
         at(136, () -> says("the key puts the frames back", com.starkarmory.client.hud.TargetTracker.shown().stream().anyMatch(e -> e.getType() == net.minecraft.world.entity.EntityType.HUSK)));
     }
 
+    /** A visor knows of a base what the glasses know, and the key of the radar hides whoever is behind the walls. Then the beam, on foot and in the air. */
+    private static void visorBase() {
+        var look = com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(73);
+        java.util.function.Supplier<java.util.List<com.starkarmory.acheron.AcheronMob>> troops = () -> MC.level.getEntitiesOfClass(com.starkarmory.acheron.AcheronMob.class, MC.player.getBoundingBox().inflate(40.0));
+        server(1, p -> {
+            strip(p);
+            p.server.setDifficulty(Difficulty.NORMAL, true);
+            p.serverLevel().setDayTime(6000L);
+            TestSuits.wear(p, TestSuits.suit("mark_7"), com.starkarmory.recall.SuitPiece.BODY.toArray(new com.starkarmory.recall.SuitPiece[0]));
+            var ahead = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, p.getYRot());
+            var side = ahead.yRot((float)Math.PI / 2.0F);
+            for (int i = -4; i <= 4; i++) {
+                for (int h = 0; h < 4; h++) {
+                    p.serverLevel().setBlockAndUpdate(net.minecraft.core.BlockPos.containing(p.position().add(ahead.scale(8.0)).add(side.scale(i)).add(0.0, h, 0.0)), net.minecraft.world.level.block.Blocks.DEEPSLATE_BRICKS.defaultBlockState());
+                }
+            }
+
+            for (int i = -1; i <= 1; i++) {
+                var troop = com.starkarmory.registry.ModEntities.ACHERON_SOLDIER.get().create(p.serverLevel());
+                troop.setNoAi(true);
+                troop.setPos(p.position().add(ahead.scale(11.0)).add(side.scale(i * 2.0)));
+                p.serverLevel().addFreshEntity(troop);
+            }
+        });
+        view(4, CameraType.FIRST_PERSON, 0.0F);
+        at(40, () -> {
+            says("there are troops behind the wall", troops.get().size() == 3);
+            says("the visor sees them through the wall", troops.get().stream().allMatch(com.starkarmory.client.hud.TroopMarks::marked));
+            says("their outline shows", troops.get().stream().allMatch(com.starkarmory.client.ability.SuitSenses::highlighted));
+        });
+        shoot(42, "visor_base_on");
+        at(44, () -> net.minecraft.client.KeyMapping.click(look));
+        at(48, () -> says("the key of the radar hides them", troops.get().stream().noneMatch(com.starkarmory.client.hud.TroopMarks::marked)));
+        shoot(50, "visor_base_off");
+        at(52, () -> net.minecraft.client.KeyMapping.click(look));
+        view(54, CameraType.THIRD_PERSON_BACK, 0.0F);
+        at(58, () -> says("from outside nothing shows", troops.get().stream().noneMatch(com.starkarmory.client.hud.TroopMarks::marked)));
+        view(60, CameraType.FIRST_PERSON, 0.0F);
+        server(61, p -> {
+            var troop = com.starkarmory.registry.ModEntities.ACHERON_SOLDIER.get().create(p.serverLevel());
+            troop.setNoAi(true);
+            troop.setPos(p.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, p.getYRot()).scale(4.0)));
+            p.serverLevel().addFreshEntity(troop);
+        });
+        at(74, () -> says("the visor tells where to strike", com.starkarmory.client.hud.TargetTracker.shown().stream().anyMatch(e -> com.starkarmory.client.hud.TargetTracker.weakness(e) != null)));
+        shoot(75, "visor_base_weak");
+        at(80, () -> com.starkarmory.client.input.SuitKeys.UNIBEAM.setDown(true));
+        at(130, () -> com.starkarmory.client.input.SuitKeys.UNIBEAM.setDown(false));
+        shoot(136, "beam_ground_first");
+        view(230, CameraType.THIRD_PERSON_BACK, 0.0F);
+        at(320, () -> com.starkarmory.client.input.SuitKeys.UNIBEAM.setDown(true));
+        at(370, () -> com.starkarmory.client.input.SuitKeys.UNIBEAM.setDown(false));
+        shoot(376, "beam_ground_third");
+    }
+
     private static void vesper() {
         net.minecraft.core.BlockPos main = new net.minecraft.core.BlockPos(0, -60, 0);
         String[] suits = {"mark_7", "mark_42", "war_machine_mk1", "mark_50", "mark_17", "mark_5", "mark_3", "mark_85", "mark_1"};
@@ -2390,7 +2445,7 @@ public final class VisualCheck {
             p.getInventory().clearContent();
             p.serverLevel().setDayTime(6000L);
             p.teleportTo(p.serverLevel(), 0.5, -60.0, 240.5, 0.0F, 0.0F);
-            SuitDefinition suit = TestSuits.suit("mark_44");
+            SuitDefinition suit = TestSuits.suit(System.getenv().getOrDefault("STARK_MECH", "mark_44"));
             com.starkarmory.entity.MechEntity mech = com.starkarmory.entity.MechEntity.create(p.serverLevel(), suit, TestSuits.items(suit), p.position().add(0.0, 0.0, 4.0), 180.0F, null, p.getUUID());
             com.starkarmory.energy.SuitEnergy.receive(mech.reactor(), 1000000, false);
             p.serverLevel().addFreshEntity(mech);
@@ -2399,6 +2454,11 @@ public final class VisualCheck {
         shoot(24, "mv_0_before");
         server(26, p -> p.serverLevel().getEntitiesOfClass(com.starkarmory.entity.MechEntity.class, p.getBoundingBox().inflate(9.0)).forEach(mech -> mech.enter(p)));
         mechWhere(40, "in");
+        for (int t : new int[]{41, 70, 90, 134, 190}) {
+            // Whoever sits inside never lifts the picture of the machine off its own feet.
+            at(t, () -> says("the machine is drawn where it stands", MC.player.getVehicle() instanceof com.starkarmory.entity.MechEntity mech && mech.aroundPilot(1.0F).length() < 0.01));
+        }
+
         shoot(42, "mv_1_first");
         view(44, CameraType.FIRST_PERSON, 60.0F);
         shoot(50, "mv_2_down");
@@ -2805,6 +2865,11 @@ public final class VisualCheck {
 
         if ("wash".equals(wanted)) {
             wash();
+            return;
+        }
+
+        if ("visor_base".equals(wanted)) {
+            visorBase();
             return;
         }
 

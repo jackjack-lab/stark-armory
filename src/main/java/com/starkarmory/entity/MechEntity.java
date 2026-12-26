@@ -146,6 +146,12 @@ public class MechEntity extends SuitShellEntity implements PlayerRideableJumping
         return this.getControllingPassenger() instanceof Player player ? player : null;
     }
 
+    /** The pilot sits inside, over a block above its feet: it is drawn where it stands, not where they are. */
+    @Override
+    public Vec3 aroundPilot(float partialTick) {
+        return Vec3.ZERO;
+    }
+
     /** The eyes of the pilot are inside the machine: without this every click of theirs would land on it, and never on what is in front. */
     @Override
     public boolean isPickable() {

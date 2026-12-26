@@ -34,6 +34,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.Ravager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
@@ -99,24 +100,57 @@ public final class NoteTests {
         });
     }
 
-    /** Only while hovering: not on the ground, not at speed; leaving the hover calls off a charge. */
+    /** On foot or hovering: not at speed, nor falling; leaving either calls off a charge. */
     @GameTest(template = "empty")
-    public static void theBeamNeedsAHover(GameTestHelper helper) {
+    public static void theBeamNeedsASteadyBody(GameTestHelper helper) {
         ServerPlayer player = TestSuits.duelist(helper, "mark_3", 1.0);
-        for (FlightState state : new FlightState[]{FlightState.NONE, FlightState.FLY, FlightState.BOOST, FlightState.FALL}) {
+        for (FlightState state : new FlightState[]{FlightState.FLY, FlightState.BOOST, FlightState.BRAKE, FlightState.SLAM, FlightState.FALL}) {
             data(player).setLastFlightState(state);
             unibeam(player, true);
             check(data(player).abilities().charging() == null, "charging in " + state);
         }
 
-        data(player).setLastFlightState(FlightState.HOVER);
-        unibeam(player, true);
-        check(data(player).abilities().charging() == ModAbilities.UNIBEAM.get(), "not even in a hover");
-        data(player).setLastFlightState(FlightState.BOOST);
-        AbilityManager.tick(player, data(player));
-        check(data(player).abilities().charging() == null, "the charge goes on at full speed");
+        for (FlightState state : new FlightState[]{FlightState.HOVER, FlightState.LANDING, FlightState.NONE, FlightState.TOUCHDOWN}) {
+            data(player).setLastFlightState(state);
+            unibeam(player, true);
+            check(data(player).abilities().charging() == ModAbilities.UNIBEAM.get(), "it does not charge in " + state);
+            data(player).setLastFlightState(FlightState.BOOST);
+            AbilityManager.tick(player, data(player));
+            check(data(player).abilities().charging() == null, "the charge goes on at full speed after " + state);
+        }
+
         player.discard();
         helper.succeed();
+    }
+
+    /** What the same full charge does to somebody a little off the line. */
+    private static void beside(GameTestHelper helper, FlightState state, Consumer<Float> then) {
+        ServerPlayer player = TestSuits.duelist(helper, "mark_3", 1.0);
+        data(player).setLastFlightState(state);
+        Ravager target = TestSuits.target(player, 5.0, 2.5);
+        unibeam(player, true);
+        helper.runAfterDelay(45, () -> {
+            data(player).setLastFlightState(state);
+            unibeam(player, false);
+            for (int i = 0; i < 16; i++) {
+                AbilityManager.tick(player, data(player));
+            }
+
+            float lost = TestSuits.lost(target);
+            target.discard();
+            player.discard();
+            then.accept(lost);
+        });
+    }
+
+    /** With both feet down all the power goes into the beam: twice as thick as in the air. */
+    @GameTest(template = "empty")
+    public static void onTheGroundTheBeamIsThick(GameTestHelper helper) {
+        beside(helper, FlightState.HOVER, thin -> beside(helper, FlightState.NONE, thick -> {
+            check(thin == 0.0F, "in the air it is thick too: " + thin);
+            check(thick > 0.0F, "on the ground it passes by");
+            helper.succeed();
+        }));
     }
 
     private static String hands(ServerPlayer player) {

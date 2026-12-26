@@ -42,6 +42,7 @@ public final class CommonConfig {
     public static final IntValue PALLADIUM_STAGE2_TICKS;
     public static final DoubleValue ABILITY_DAMAGE_MULTIPLIER;
     public static final DoubleValue ABILITY_COOLDOWN_MULTIPLIER;
+    public static final DoubleValue GROUND_BEAM_WIDTH;
     public static final BooleanValue EXPLOSIONS_BREAK_BLOCKS;
     public static final DoubleValue RESEARCH_TIME_MULTIPLIER;
     /** By level of the block, from palladium to nanites. */
@@ -249,6 +250,7 @@ public final class CommonConfig {
         b.push("abilities");
         ABILITY_DAMAGE_MULTIPLIER = b.comment("Multiplier on the damage of every suit weapon").defineInRange("damageMultiplier", 1.0, 0.0, 10.0);
         ABILITY_COOLDOWN_MULTIPLIER = b.comment("Multiplier on every ability cooldown (0 = no cooldowns)").defineInRange("cooldownMultiplier", 1.0, 0.0, 10.0);
+        GROUND_BEAM_WIDTH = b.comment("How many times thicker the unibeam is when fired on foot instead of hovering").defineInRange("groundBeamWidth", 2.0, 1.0, 4.0);
         EXPLOSIONS_BREAK_BLOCKS = b.comment("Whether missile and charged repulsor explosions break blocks").define("explosionsBreakBlocks", false);
         b.pop();
         b.push("repulsor");

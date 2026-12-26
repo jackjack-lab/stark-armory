@@ -7,6 +7,7 @@ import com.starkarmory.ability.AbilitySlot;
 import com.starkarmory.ability.AbilityTargets;
 import com.starkarmory.ability.ActionPose;
 import com.starkarmory.ability.InputType;
+import com.starkarmory.config.CommonConfig;
 import com.starkarmory.data.StarkPlayerData;
 import com.starkarmory.flight.FlightState;
 import com.starkarmory.registry.ModDamageTypes;
@@ -69,14 +70,28 @@ public final class UnibeamAbility extends Ability {
         player.serverLevel().getChunkSource().broadcast(player, hush);
     }
 
-    /** All the thrust has to hold the suit still. A model that cannot fly, or a mech, stands on its feet. */
+    /** Both feet down, or as good as: nothing of the power goes into staying up. */
+    private static boolean onFoot(FlightState state) {
+        return state == FlightState.NONE || state == FlightState.TOUCHDOWN;
+    }
+
+    private static FlightState flight(Player player) {
+        return StarkPlayerData.get(player).map(StarkPlayerData::lastFlightState).orElse(FlightState.NONE);
+    }
+
+    /** How much thicker the beam is now: on foot all the power goes into it. */
+    private static float thickness(Player player) {
+        return onFoot(flight(player)) ? CommonConfig.GROUND_BEAM_WIDTH.get().floatValue() : 1.0F;
+    }
+
+    /** The body has to be steady: on foot, or still in the air. A model that cannot fly, or a mech, always is. */
     @Override
     @Nullable
     public Component obstacle(Player player) {
         SuitDefinition suit = SuitAccess.active(player);
         boolean flies = suit != null && suit.stats().canFly() && SuitAccess.drivenMech(player) == null;
-        FlightState state = StarkPlayerData.get(player).map(StarkPlayerData::lastFlightState).orElse(FlightState.NONE);
-        return !flies || state == FlightState.HOVER ? null : Component.translatable("hud.starkarmory.ability.needs_hover");
+        FlightState state = flight(player);
+        return !flies || onFoot(state) || state == FlightState.HOVER || state == FlightState.LANDING ? null : Component.translatable("hud.starkarmory.ability.needs_hover");
     }
 
     @Override
@@ -87,7 +102,7 @@ public final class UnibeamAbility extends Ability {
         }
 
         ctx.state().startChannel(this, 14, ctx.charge());
-        showFx(player, AbilityFx.UNIBEAM_BEAM, 14, ctx.charge() * this.scale);
+        showFx(player, AbilityFx.UNIBEAM_BEAM, 14, AbilityFx.beamPower(AbilityFx.beamWidth(ctx.charge() * this.scale) * thickness(player)));
         showPose(player, ActionPose.UNIBEAM, 14, false);
         playSound(player, ModSounds.UNIBEAM.get(), 1.5F, 1.05F - 0.05F * ctx.charge());
         return true;
@@ -104,7 +119,7 @@ public final class UnibeamAbility extends Ability {
             com.starkarmory.block.AcheronDoorBlock.blast(ctx.level(), end, 0.4);
             DamageSource source = ModDamageTypes.source(ctx.level(), ModDamageTypes.UNIBEAM, player, player);
             float damage = (1.5F + 3.5F * charge) * this.scale * ctx.value(this, "power", 1.0F) * ctx.damageScale() * ctx.unibeamPower();
-            double radius = (0.5 + 0.5 * charge) * this.scale * this.scale;
+            double radius = (0.5 + 0.5 * charge) * this.scale * this.scale * thickness(player);
 
             for (LivingEntity target : AbilityTargets.alongBeam(ctx.level(), player, start, end, radius)) {
                 AbilityTargets.hurtRapid(target, source, damage);

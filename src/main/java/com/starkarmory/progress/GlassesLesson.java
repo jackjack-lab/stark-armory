@@ -27,7 +27,9 @@ public final class GlassesLesson {
 
     public static void first(ServerPlayer player) {
         boolean taught = StarkPlayerData.get(player).map(StarkPlayerData::glassesTaught).orElse(true);
-        if (!taught && CommonConfig.VESPER_REMARKS.get() && !RUNNING.containsKey(player.getUUID())) {
+        if (!taught && CommonConfig.VESPER_REMARKS.get()) {
+            // Once and for all from the first line on, even for whoever leaves before the last.
+            StarkPlayerData.get(player).ifPresent(data -> data.setGlassesTaught(true));
             start(player);
         }
     }
@@ -47,7 +49,6 @@ public final class GlassesLesson {
                 say(player, line);
                 if (line == LINES) {
                     RUNNING.remove(player.getUUID());
-                    StarkPlayerData.get(player).ifPresent(data -> data.setGlassesTaught(true));
                 }
             }
         }

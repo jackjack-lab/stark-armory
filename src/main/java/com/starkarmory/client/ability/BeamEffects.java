@@ -86,7 +86,7 @@ public final class BeamEffects {
                             Vec3 start = origin(entity, beam.type, partialTick);
                             Vec3 end = AbilityTargets.beamEnd(level, entity, start, entity.getViewVector(partialTick), beam.range());
                             if (beam.type == AbilityFx.UNIBEAM_BEAM) {
-                                float width = 0.35F + 0.45F * beam.power;
+                                float width = AbilityFx.beamWidth(beam.power);
                                 ribbon(poseStack, consumer, camera, start, end, width * 2.4F, 0.3F, 0.7F, 1.0F, 0.35F * fade);
                                 ribbon(poseStack, consumer, camera, start, end, width, 0.7F, 0.92F, 1.0F, 0.8F * fade);
                                 ribbon(poseStack, consumer, camera, start, end, width * 0.35F, 1.0F, 1.0F, 1.0F, fade);

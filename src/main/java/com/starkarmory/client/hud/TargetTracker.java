@@ -1,5 +1,6 @@
 package com.starkarmory.client.hud;
 
+import com.starkarmory.acheron.AcheronMob;
 import com.starkarmory.config.ClientConfig;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -16,6 +17,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent.Stage;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
@@ -38,6 +40,13 @@ public final class TargetTracker {
     /** Those with a frame around them: the missiles know of all of them all the same. */
     public static List<LivingEntity> shown() {
         return ClientConfig.RADAR.get() ? targets() : List.of();
+    }
+
+    /** Where to strike the one nearest to the crosshair, if it is of the Consortium. */
+    @Nullable
+    public static Component weakness(LivingEntity target) {
+        List<LivingEntity> shown = shown();
+        return !shown.isEmpty() && shown.get(0) == target && target instanceof AcheronMob troop ? TroopMarks.weakness(troop.kind()) : null;
     }
 
     public static void tick(Minecraft mc) {
@@ -102,6 +111,10 @@ public final class TargetTracker {
                         String health = Mth.ceil(target.getHealth()) + "/" + Mth.ceil(target.getMaxHealth());
                         String distance = Math.round(player.distanceTo(target)) + " m";
                         graphics.drawString(font, Component.translatable("hud.starkarmory.target", health, distance), x1, y2 + 2, argb, true);
+                        Component weak = weakness(target);
+                        if (weak != null) {
+                            graphics.drawString(font, weak, x1, y2 + 12, 0xFFFFD75E, true);
+                        }
                     }
                 }
             }

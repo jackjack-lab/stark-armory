@@ -11,11 +11,19 @@ import com.sun.jna.platform.win32.Variant.VARIANT;
 import com.sun.jna.platform.win32.WinDef;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
+import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.LineUnavailableException;
+import javax.sound.sampled.SourceDataLine;
 
 /** The voices that come with Windows. They work without a network and nothing said leaves the computer. Everything here runs on one thread. */
 final class WindowsVoice {
     private static final String MORE_VOICES = "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Speech_OneCore\\Voices";
     private static final int XML = 8;
+    static final int RATE = 22050;
+    /** 22 kHz, 16 bit, one channel. */
+    private static final int FORMAT = 22;
     private static final WinDef.LCID LOCALE = new WinDef.LCID(0x0400);
     private final Com speaker = new Com("SAPI.SpVoice");
     private final List<Com> tokens = new ArrayList<>();
@@ -36,6 +44,10 @@ final class WindowsVoice {
 
         private int number(String name) {
             return this.getIntProperty(name);
+        }
+
+        private IDispatch object(String name) {
+            return this.getAutomationProperty(name);
         }
 
         private void put(String name, int value) {
@@ -83,19 +95,64 @@ final class WindowsVoice {
         return this.voices;
     }
 
-    /** Returns when the last word has been said. */
-    void say(String text, String language, boolean female, float volume) {
+    /** Returns when the last word has been said, or as soon as nobody wants to hear it any more. */
+    void say(String text, String language, boolean female, float volume, BooleanSupplier wanted) throws LineUnavailableException {
         int pick = Voices.pick(this.voices, language, female);
-        if (pick < 0) {
-            return;
+        if (pick >= 0) {
+            play(VoiceShape.shape(this.read(text, pick, female), RATE, Voices.manner(this.voices.get(pick), female).size(), female), volume, wanted);
+        }
+    }
+
+    /** What Windows makes of it, not yet heard by anybody. */
+    float[] read(String text, int pick, boolean female) {
+        Voices.Manner manner = Voices.manner(this.voices.get(pick), female);
+        Com memory = new Com("SAPI.SpMemoryStream");
+        new Com(memory.object("Format")).put("Type", FORMAT);
+        this.speaker.link("AudioOutputStream", memory);
+        this.speaker.link("Voice", this.tokens.get(pick));
+        this.speaker.put("Volume", 100);
+        this.speaker.put("Rate", manner.rate());
+        String safe = text.replace("&", "&amp;").replace("<", " ").replace(">", " ");
+        this.speaker.call("Speak", new VARIANT("<pitch absmiddle=\"" + manner.pitch() + "\">" + safe + "</pitch>"), new VARIANT(XML));
+        VARIANT data = memory.call("GetData");
+        if (!(data.getValue() instanceof OaIdl.SAFEARRAY bytes)) {
+            return new float[0];
         }
 
-        this.speaker.link("Voice", this.tokens.get(pick));
-        this.speaker.put("Volume", Math.round(volume * 100.0F));
-        this.speaker.put("Rate", 1);
-        String safe = text.replace("&", "&amp;").replace("<", " ").replace(">", " ");
-        // Without a voice of the right sex the other one is lowered or raised.
-        int pitch = this.voices.get(pick).female() == female ? 0 : female ? 6 : -8;
-        this.speaker.call("Speak", new VARIANT("<pitch absmiddle=\"" + pitch + "\">" + safe + "</pitch>"), new VARIANT(XML));
+        try {
+            int count = (bytes.getUBound(0) - bytes.getLBound(0) + 1) / 2;
+            short[] samples = bytes.accessData().getShortArray(0L, count);
+            bytes.unaccessData();
+            float[] said = new float[count];
+            for (int i = 0; i < count; i++) {
+                said[i] = samples[i] / 32768.0F;
+            }
+
+            return said;
+        } finally {
+            OleAuto.INSTANCE.VariantClear(data);
+        }
+    }
+
+    private static void play(float[] sound, float volume, BooleanSupplier wanted) throws LineUnavailableException {
+        byte[] bytes = new byte[sound.length * 2];
+        for (int i = 0; i < sound.length; i++) {
+            int value = Math.round(sound[i] * volume * 32767.0F);
+            bytes[2 * i] = (byte)value;
+            bytes[2 * i + 1] = (byte)(value >> 8);
+        }
+
+        try (SourceDataLine line = AudioSystem.getSourceDataLine(new AudioFormat(RATE, 16, 2, true, false))) {
+            line.open();
+            line.start();
+            int step = RATE / 10 * 4;
+            for (int at = 0; at < bytes.length && wanted.getAsBoolean(); at += step) {
+                line.write(bytes, at, Math.min(step, bytes.length - at));
+            }
+
+            if (wanted.getAsBoolean()) {
+                line.drain();
+            }
+        }
     }
 }

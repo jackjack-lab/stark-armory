@@ -111,7 +111,7 @@
             "Every key can be changed under Options → Controls → Stark Solution. This page shows the ones you are using.",
             "# Weapons",
             "- {key:key.starkarmory.repulsor}: repulsor. Hold with both hands empty to aim the palms, click to fire: first the right, then the left, and each recharges by itself. The two bars under the crosshair are the charges, the line marks the one that fires next. With the shield up only the right one fires. In flight the hands do not push while they aim: you go at 70% of the speed. Some suits have another weapon here, such as the flamethrower or the mech's punch.",
-            "- {key:key.starkarmory.unibeam}: chest unibeam, hold to charge. It only works while **hovering**, that is still in the air.",
+            "- {key:key.starkarmory.unibeam}: chest unibeam, hold to charge. It fires **on the ground**, where the beam is twice as thick, or while **hovering**, that is still in the air. Not at speed, nor while falling.",
             "- {key:key.starkarmory.missiles}: missiles at the targets locked by the visor.",
             "- {key:key.starkarmory.ability_wheel}: hold it to open the ability wheel and pick one; tap it to use the one picked.",
             "# Suit",
@@ -660,6 +660,7 @@
             "With the helmet closed, in first person, the visor shows altitude, speed, energy, piece integrity, a compass and the messages of {assistant}, your assistant.",
             "- {key:key.starkarmory.toggle_hud} hides or shows it.",
             "- {key:key.starkarmory.details} takes away or puts back the **mob radar**, the frames with name, health and distance. The key is written at the top left of the visor. With the radar hidden the missiles still lock on.",
+            "- Near an Acheron base the visor shows what the glasses show: the troops **through the walls** (violet when quiet, red in an alarm), whether there is an **alarm**, how many defenders are left and the **weak point** of the one in front of you. Mechs too. The key of the radar hides outlines and weak point.",
             "- {key:key.starkarmory.faceplate} opens the faceplate, which lifts forward and bares the face. With it open the visor is off. Nanotech suits pull back the whole helmet.",
             "- From the {suit:mark_6} on, a closed suit is watertight. Underwater, opening the faceplate or losing a piece lets the water in and your air runs out; close it and the air comes back.",
             "- {key:key.starkarmory.night_vision} turns on night vision; the {suit:mark_1} does not have it.",
@@ -949,7 +950,7 @@
           "icon": "starkarmory:armory_tablet",
           "content": [
             "{assistant} greets you, comments and has your orders carried out. You choose the name: click it at the top left of the {item:starkarmory:armory_tablet}, or type /assistant name followed by the new one.",
-            "**It also has a voice.** Next to the name, **♪** switches it on and off, **♂** and **♀** choose a male or a female one. The volume is in the options of the mod. It uses the voices of Windows, without internet; on other systems the narrator of the game speaks.",
+            "**It also has a voice.** Next to the name, **♪** switches it on and off, **♂** and **♀** choose a male or a female one. The volume is in the options of the mod. It uses the voices of Windows, without internet; on other systems the narrator of the game speaks. If Windows has a single voice for your language, the other is made from it: for two real ones add a voice in the settings of Windows, **Time & language**, **Speech**.",
             "The tablet lists your registered suits with state, charge and position. **Click** chooses just one, **CTRL + click** adds or removes one, **SHIFT + click** takes all those in between. Drag the model to turn it.",
             "---",
             "# Orders",
@@ -968,7 +969,7 @@
           "icon": "starkarmory:scan_glasses",
           "content": [
             "The {item:starkarmory:scan_glasses} are built at the {item:starkarmory:prototype_bench} and worn in the **glasses** slot (right click with them in hand). When you wear a suit they go out and do not light again until you take it off. With nanotech, taking off the helmet is enough.",
-            "The first time you turn them on **{assistant}** explains in the chat how they work. To hear it again write *{assistant}, explain the glasses*.",
+            "The first time you turn them on, and only then, **{assistant}** explains in the chat how they work. To hear it again write *{assistant}, explain the glasses*.",
             "{key:key.starkarmory.glasses} switches them on and off. With a nanotech suit whose wheel is on the same key: **tap** for the glasses, **hold** for the wheel.",
             "---",
             "Lit, they show the reactor, your suits and the chosen one as a hologram in colour, with state, distance, position, charge and how whole its pieces are. They also describe what you look at.",
@@ -1211,7 +1212,7 @@
             "- **Technician**: does not fight, but gives the alarm, mends the others, restarts machines and rebuilds up to two turrets. Start here;",
             "- **Scout**: sees only what it lights. The light is purple when all is quiet and red on the alert;",
             "- **Turret**: folded into its base until the alarm, and it takes half the damage there. Then three shots, and it cools down. A pulse grenade switches it off, and scouts too.",
-            "Almost all have a weak point: struck **from behind** they take half as much damage again. The glasses tell it for each."
+            "Almost all have a weak point: struck **from behind** they take half as much damage again. The glasses and the visor of the suits tell it for each."
           ]
         },
         {
@@ -1393,7 +1394,7 @@
             "# Where did my suit go?",
             "If no case was free it is in the {entry:deploy/deposit|deposit}: open it from the {item:starkarmory:armory_tablet}. A mech is in orbit instead.",
             "# The unibeam does not fire",
-            "Fly and stay still in the air: it does not charge on the ground or on the move. Repulsors also need hands that hold no weapon and are not away in flight.",
+            "It does not charge in fast flight or while falling: stop in the air or go back to the ground. Speeding up while it charges calls it off. Repulsors also need hands that hold no weapon and are not away in flight.",
             "# The recall does nothing",
             "You need the implants and a registered suit that is in a case, standing on its own or folded into the reactor. In your inventory or a chest it is loose and will not answer.",
             "---",

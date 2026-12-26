@@ -72,6 +72,8 @@ public final class SuitHudOverlay {
             if (!minimal) {
                 HudWidgets.compass(graphics, font, cx, 8, player.getViewYRot(partialTick), color);
                 drawStatus(graphics, font, player, cx, 34, color);
+                // Under the state of the flight and the palladium.
+                TroopMarks.base(graphics, font, player, w, 58, 1.0F);
                 drawFlightData(graphics, font, player, cy, color);
                 drawIntegrity(graphics, font, player, h, color);
                 if (suit != null) {

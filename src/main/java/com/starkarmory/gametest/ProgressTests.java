@@ -175,6 +175,21 @@ public final class ProgressTests {
         helper.succeed();
     }
 
+    /** Whoever leaves halfway through has had it all the same. */
+    @GameTest(template = "empty")
+    public static void theGlassesAreExplainedOnlyOnce(GameTestHelper helper) {
+        ChatTests.Listener player = ChatTests.listener(helper, "Glasses2");
+        check(Glasses.wear(player, Gadget.SCAN_GLASSES.result()), "cannot wear them");
+        Glasses.toggle(player);
+        check(player.count("vesper.starkarmory.glasses.1'") == 1, "does not explain them at all");
+        GlassesLesson.onLogout(new net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent(player));
+        Glasses.toggle(player);
+        Glasses.toggle(player);
+        check(player.count("vesper.starkarmory.glasses.1'") == 1, "starts all over again");
+        player.discard();
+        helper.succeed();
+    }
+
     /** Ironheart is gone: who had it finds a Mark 2 in its place, with its research. */
     @GameTest(template = "empty")
     public static void theSuitThatIsGoneBecomesAnother(GameTestHelper helper) {
