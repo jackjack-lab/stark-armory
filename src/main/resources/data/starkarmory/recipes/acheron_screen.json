@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "G": {
+      "tag": "forge:glass_panes"
+    },
+    "R": {
+      "tag": "forge:dusts/redstone"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "P": {
+      "item": "starkarmory:acheron_plating"
+    }
+  },
+  "pattern": [
+    "GGG",
+    "RAR",
+    "PPP"
+  ],
+  "result": {
+    "count": 2,
+    "item": "starkarmory:acheron_screen"
+  },
+  "show_notification": true
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:prismarine_crystals"
+    },
+    "P": {
+      "item": "starkarmory:acheron_plating"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    }
+  },
+  "pattern": [
+    "CPC",
+    "CAC",
+    "CPC"
+  ],
+  "result": {
+    "count": 6,
+    "item": "starkarmory:acheron_membrane"
+  },
+  "show_notification": true
+}

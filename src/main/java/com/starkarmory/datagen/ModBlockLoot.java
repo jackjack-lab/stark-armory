@@ -57,6 +57,14 @@ public final class ModBlockLoot extends BlockLootSubProvider {
             ModBlocks.ACHERON_DOOR.get(),
             ModBlocks.ACHERON_LASER.get(),
             ModBlocks.ACHERON_SWITCH.get(),
+            ModBlocks.ACHERON_ENGINE.get(),
+            ModBlocks.ACHERON_MEMBRANE.get(),
+            ModBlocks.ACHERON_VAULT.get(),
+            ModBlocks.ACHERON_VAULT_DOOR.get(),
+            ModBlocks.trophy(com.starkarmory.acheron.AcheronKind.SMELTER),
+            ModBlocks.trophy(com.starkarmory.acheron.AcheronKind.CASTELLAN),
+            ModBlocks.trophy(com.starkarmory.acheron.AcheronKind.FLOCK),
+            ModBlocks.trophy(com.starkarmory.acheron.AcheronKind.AUDITOR),
             ModBlocks.VESPER_CORE.get()
         }) {
             this.dropSelf(block);

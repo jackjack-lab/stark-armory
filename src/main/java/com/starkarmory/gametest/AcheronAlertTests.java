@@ -12,6 +12,8 @@ import com.starkarmory.acheron.AcheronTurret;
 import com.starkarmory.acheron.base.AcheronBases;
 import com.starkarmory.acheron.base.BaseBuilder;
 import com.starkarmory.acheron.base.BaseKind;
+import com.starkarmory.acheron.base.BaseLook;
+import com.starkarmory.acheron.base.BasePlan;
 import com.starkarmory.block.entity.AcheronConsoleBlockEntity;
 import com.starkarmory.data.StarkPlayerData;
 import com.starkarmory.registry.ModEntities;
@@ -137,18 +139,34 @@ public final class AcheronAlertTests {
     @GameTest(template = "empty", timeoutTicks = 300)
     public static void theRoundsOfTheBasesCanBeWalked(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        Vec3[] centers = {TestSuits.remote(helper, 74), TestSuits.remote(helper, 75), TestSuits.remote(helper, 76)};
+        // The first drawings of three of them, then all four as they are built now.
+        BaseKind[] kinds = {BaseKind.OUTPOST, BaseKind.FACTORY, BaseKind.PLATFORM, BaseKind.OUTPOST, BaseKind.FACTORY, BaseKind.PLATFORM, BaseKind.STATION};
+        Vec3[] centers = new Vec3[kinds.length];
+        for (int i = 0; i < kinds.length; i++) {
+            centers[i] = TestSuits.remote(helper, i < 3 ? 74 + i : 144 + i);
+        }
+
         helper.startSequence().thenWaitUntil(() -> {
             for (Vec3 center : centers) {
                 check(TestSuits.areaTicking(helper, center), "chunks");
             }
         }).thenExecute(() -> {
-            for (BaseKind kind : BaseKind.values()) {
-                AcheronBases.build(new BaseBuilder(level, BlockPos.containing(centers[kind.ordinal()]), null, level.random, kind), kind, 20);
+            for (int i = 0; i < kinds.length; i++) {
+                BaseBuilder b = new BaseBuilder(level, BlockPos.containing(centers[i]), null, level.random, kinds[i]);
+                if (i < 3) {
+                    AcheronBases.build(b, kinds[i], 20);
+                } else {
+                    BasePlan.fresh(i * 77L, kinds[i] == BaseKind.STATION ? BaseLook.SEA : BaseLook.PLAIN).build(b, kinds[i], 36);
+                }
             }
         }).thenIdle(3).thenExecute(() -> {
-            for (BaseKind kind : BaseKind.values()) {
-                Vec3 center = centers[kind.ordinal()];
+            for (int i = 0; i < kinds.length; i++) {
+                BaseKind kind = kinds[i];
+                Vec3 center = centers[i];
+                for (AcheronMob mob : level.getEntitiesOfClass(AcheronMob.class, new AABB(center, center).inflate(66.0, 40.0, 66.0))) {
+                    check(level.noCollision(mob, mob.getBoundingBox().deflate(0.05)), kind + ": " + mob.kind() + " in a wall at " + mob.position().subtract(center));
+                }
+
                 List<AcheronMob> walkers = level.getEntitiesOfClass(AcheronMob.class, new AABB(center, center).inflate(40.0), mob -> !mob.round().isEmpty());
                 check(walkers.size() >= 2, kind + ": " + walkers.size() + " guards on a round");
                 for (AcheronMob mob : walkers) {

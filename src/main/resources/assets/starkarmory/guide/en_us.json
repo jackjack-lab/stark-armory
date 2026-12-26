@@ -91,6 +91,8 @@
             "- **Making an Entrance**: Land hard from high up.",
             "- **A Helping Hand**: Build the helper drone.",
             "- **Uninvited Guests**: Take an outpost of the Acheron Consortium.",
+            "- **Safe-Cracking**: Open a chest in the vault of a base: beat its boss first.",
+            "- **Under Pressure**: Reach an Acheron station at the bottom of the deep ocean.",
             "- **Put Out the Furnace**: Defeat the Smelter.",
             "- **Against the Flock**: Defeat the Flock.",
             "- **Accounts Closed**: Defeat the Auditor.",
@@ -956,6 +958,7 @@
             "---",
             "Lit, they show the reactor, your suits and the chosen one as a hologram in colour, with state, distance, position, charge and how whole its pieces are. They also describe what you look at.",
             "- {key:key.starkarmory.details}: hides or shows what they say of the block you look at. Creatures are still described. The key is also written in the HUD of the glasses.",
+            "- Near an Acheron base they show the troops **through the walls** (violet when quiet, red in an alarm), how many defenders are left and, if you look at one, its **weak point**. The small yellow light behind it marks where blows hurt most.",
             "# The menu",
             "- **CTRL + mouse wheel**: scroll. Half a name above or below means it goes on. In flight it cancels the countdown of the boost; during a boost the list stands still.",
             "- {key:key.starkarmory.glasses_orders}, or **CTRL + wheel click**: opens the marked line, or confirms it.",
@@ -1110,7 +1113,8 @@
             "They appear only in parts of the world nobody has explored yet.",
             "- **Outpost**: walls with a walk, four towers, a keep with the console and a cellar. Walls, roofs, rooms and colours change from one to the next, and follow the biome;",
             "- **Factory**: underground. On the surface you see its smoking chimneys, and a wide ramp goes down to the hall;",
-            "- **Platform**: hanging in the sky. You get there by flying.",
+            "- **Platform**: three islands hanging in the sky. You get there by flying;",
+            "- **Station**: at the bottom of deep oceans.",
             "The console answers only when the defenders around it are down: technicians and scouts do not count. Then it wakes the boss of the base; after a victory it rests for 20 minutes.",
             "The first time you beat a boss you get blueprints, materials and gadgets, you and whoever is close by."
           ]
@@ -1124,8 +1128,9 @@
             "- **Armoured doors**: they open with the {item:starkarmory:acheron_badge}, left by the squad leader. Or break them: an explosion, the unibeam, a charged repulsor, a powered punch or three blows by hand in a whole suit;",
             "- **Laser grids**: they burn and raise the alarm. The {item:starkarmory:acheron_switch} in the same area turns them off;",
             "- **Lamps**: violet when all is quiet, red for as long as somebody is looking for you;",
-            "- **Duct**: outside the walls there is a grate in the ground. Break it: the ladder leads to the store without going through the gate;",
-            "- **Towers**: the stairs inside lead to the wall walk and then to the top.",
+            "- **Duct**: outside the walls there is a grate in the ground. Break it: the ladder leads to the room before the vault without going through the gate;",
+            "- **Towers**: the stairs inside lead to the wall walk and then to the top;",
+            "- **Vault**: at the end of the cellar. It opens when the Castellan falls.",
             "This is for outposts still to be found: those already generated stay as they were."
           ]
         },
@@ -1138,9 +1143,48 @@
             "- **Assembly line** (west): two belts of suits, each with one missing piece less than the one before;",
             "- **Stores and laboratory** (east): on the two sides of the corridor;",
             "- **Walks**: two rounds along the walls, one above the other, and two bridges over the channels. When the Smelter floods the floor, up there the metal cannot reach you;",
-            "- **Control room** (north): you enter it from the lower walk. The {item:starkarmory:acheron_switch} turns off the laser grid of the vault, right below;",
-            "- **Vault**: an armoured door beside the console. It is the room with the most chests.",
+            "- **Control room** (north): you enter it from the lower walk. The {item:starkarmory:acheron_switch} turns off the laser grid of the store, right below;",
+            "- **Vault**: at the end of the store beside the console. It opens when the Smelter falls.",
             "This is for factories still to be found: those already generated stay as they were."
+          ]
+        },
+        {
+          "id": "islands",
+          "title": "The three islands",
+          "icon": "starkarmory:acheron_engine",
+          "content": [
+            "The platform in the sky is three islands joined by two bridges. Engines hold them up: their violet jet is seen from far away, and it **burns** whoever passes under it.",
+            "- **Middle island**: the command hall with the console and, behind it, the vault. The fight is on the deck;",
+            "- **Control tower**: a ramp goes up to the glass cabin, where a marksman stands;",
+            "- **Laboratory** (west): its floor is glass, with nothing underneath;",
+            "- **Drone dock** (east): the scouts start from their cradles in the hangar.",
+            "This is for platforms still to be found: those already generated stay as they were."
+          ]
+        },
+        {
+          "id": "station",
+          "title": "The underwater station",
+          "icon": "starkarmory:acheron_membrane",
+          "content": [
+            "It stands at the bottom of **deep oceans**. Look for the lights and the glass dome. To get there you need a watertight suit, or a lot of breath.",
+            "- **Entrance** (south): a lit path leads to two {item:starkarmory:acheron_membrane}. You walk through them: they stop the water, not you, and give you your breath back;",
+            "- **Main hall**: under the dome, with the console;",
+            "- **West wing**: flooded. Laboratory and pumps are under water, with a hole in the wall towards the sea: it is a hidden way in, too;",
+            "- **East wing**: four dry rooms;",
+            "- **Vault** (north): it opens when the boss falls.",
+            "Break a wall towards the sea and the water really comes in."
+          ]
+        },
+        {
+          "id": "vaults",
+          "title": "Chests and vaults",
+          "icon": "starkarmory:acheron_vault_door",
+          "content": [
+            "Every room has a chest with things of its own: food in the mess, ammunition in the armoury, parts in the workshop, cores and nanites in the laboratory.",
+            "The **vault** has the best chests. Its door and walls are sealed: their light is red and neither explosions nor hands can break them.",
+            "- Beat the boss of the base: the light goes out and the door opens by itself;",
+            "- in Peaceful it is enough to use the console of an outpost.",
+            "This is for bases still to be found: those already generated stay as they were."
           ]
         },
         {
@@ -1151,7 +1195,8 @@
             "- **Trooper**: two shots, then it reloads behind cover. Up close it strikes with its plate. In pairs, one keeps you busy and the other goes around you. Charge a weapon at it and it may jump aside;",
             "- **Technician**: does not fight, but gives the alarm, mends the others, restarts machines and rebuilds up to two turrets. Start here;",
             "- **Scout**: sees only what it lights. The light is purple when all is quiet and red on the alert;",
-            "- **Turret**: folded into its base until the alarm, and it takes half the damage there. Then three shots, and it cools down. A pulse grenade switches it off, and scouts too."
+            "- **Turret**: folded into its base until the alarm, and it takes half the damage there. Then three shots, and it cools down. A pulse grenade switches it off, and scouts too.",
+            "Almost all have a weak point: struck **from behind** they take half as much damage again. The glasses tell it for each."
           ]
         },
         {
@@ -1200,6 +1245,18 @@
             "- **The Smelter** throws molten metal: get away from the rings of smoke. Heavy blow: lumps of slag that leave a burning pool. From the second phase the hall heats up and above 60% it burns: open the valves on the pillars. She also tips the vats: a quarter of the hall smokes, then floods. The two aisles in the middle stay dry. In the third, two jets of fire turn around her: jump over them or fly;",
             "- **Flock** fights in the air. With at least three drones around it takes little damage: bring the swarm down first. The purple trail shows where it will dive, and after the dive it is exposed. From the second phase two pylons mend the drones and call them back: destroy them. Heavy blow: a row of bombs, step aside;",
             "- **The Auditor** gives you back the last ability you used. Repeat the same one twice in a row and you do a quarter of the damage: keep changing. Heavy blow: stamps from above, always where you are, so do not stop. In the third phase it appears with two paper shades: one blow makes them vanish."
+          ]
+        },
+        {
+          "id": "building",
+          "title": "Trophies and blocks for you",
+          "icon": "starkarmory:trophy_castellan",
+          "content": [
+            "Every boss leaves a **trophy**: its head on a stand, with its lights on. Put it wherever you like.",
+            "All the blocks of the bases can be crafted, except the console. Start from the {item:starkarmory:acheron_plating}: 6 cobbled deepslate and 2 iron ingots make 16. The other recipes are in the recipe book of the game.",
+            "- {item:starkarmory:acheron_engine}: the fire comes out below. Nine engines in a 3x3 square make a single big jet. A redstone signal turns them off;",
+            "- {item:starkarmory:acheron_membrane}: keeps the water out and lets you through;",
+            "- {item:starkarmory:acheron_vault} and {item:starkarmory:acheron_vault_door}: explosions do nothing to them. Those you craft are not sealed. To take them back you need a diamond pickaxe."
           ]
         }
       ]

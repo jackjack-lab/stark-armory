@@ -208,6 +208,11 @@ public class AcheronDoorBlock extends Block {
     }
 
     private static Set<BlockPos> group(ServerLevel level, BlockPos start) {
+        return group(level, start, AXIS);
+    }
+
+    /** All the blocks of the door this one belongs to. */
+    static Set<BlockPos> group(ServerLevel level, BlockPos start, EnumProperty<Direction.Axis> axis) {
         BlockState state = level.getBlockState(start);
         Set<BlockPos> group = new LinkedHashSet<>();
         Deque<BlockPos> open = new ArrayDeque<>();
@@ -215,7 +220,7 @@ public class AcheronDoorBlock extends Block {
         while (!open.isEmpty() && group.size() < MOST) {
             BlockPos pos = open.poll();
             BlockState here = level.getBlockState(pos);
-            if (here.is(state.getBlock()) && here.getValue(AXIS) == state.getValue(AXIS) && group.add(pos)) {
+            if (here.is(state.getBlock()) && here.getValue(axis) == state.getValue(axis) && group.add(pos)) {
                 for (Direction side : Direction.values()) {
                     open.add(pos.relative(side));
                 }

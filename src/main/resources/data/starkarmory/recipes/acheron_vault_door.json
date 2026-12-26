@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "V": {
+      "item": "starkarmory:acheron_vault"
+    }
+  },
+  "pattern": [
+    "VV",
+    "VV",
+    "VV"
+  ],
+  "result": {
+    "count": 3,
+    "item": "starkarmory:acheron_vault_door"
+  },
+  "show_notification": true
+}

@@ -63,6 +63,10 @@ public final class ModBlockEntities {
         "acheron_console", () -> Builder.of(AcheronConsoleBlockEntity::new, ModBlocks.ACHERON_CONSOLE.get()).build(null)
     );
 
+    public static final RegistryObject<BlockEntityType<com.starkarmory.block.entity.AcheronEngineBlockEntity>> ACHERON_ENGINE = BLOCK_ENTITIES.register(
+        "acheron_engine", () -> Builder.of(com.starkarmory.block.entity.AcheronEngineBlockEntity::new, ModBlocks.ACHERON_ENGINE.get()).build(null)
+    );
+
     private ModBlockEntities() {
     }
 

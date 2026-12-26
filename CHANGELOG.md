@@ -1,5 +1,28 @@
 # Versioni
 
+## 2.9 (26/12/2026)
+
+**Basi Acheron** (quelle ancora da scoprire: le basi già generate restano com'erano)
+- Piattaforma nuova: tre isole in cielo unite da ponti, con motori accesi e getti che bruciano chi ci passa sotto. Torre di controllo in cui si sale, sala comando, laboratorio col pavimento di vetro, molo dei droni con hangar.
+- Quarta base: la stazione sottomarina, sul fondo degli oceani profondi. Cupola di vetro, ingresso con membrane che fermano l'acqua, un'ala allagata, quattro stanze asciutte.
+- Ogni stanza ha una cassa con cose sue.
+- Il caveau ha le casse migliori e si apre quando cade il boss della base. Porta e pareti sigillate non si rompono.
+
+**Trofei e blocchi**
+- Ogni boss lascia un trofeo da esporre.
+- Tutti i blocchi delle basi si possono costruire, tranne la console. Nuovi: motore, membrana, corazza e porta da caveau.
+
+**Occhiali**
+- Vicino a una base mostrano le truppe attraverso i muri, se c'è l'allarme e quanti difensori restano.
+- Di ogni nemico dicono il punto debole.
+
+**Truppe**
+- Quasi tutte subiscono metà danni in più se colpite alle spalle. Si regola nelle impostazioni.
+
+**Guida e progressi**
+- Quattro pagine nuove: le tre isole, la stazione, casse e caveau, trofei e blocchi.
+- Due progressi nuovi: "Scassinatori" e "Sotto pressione".
+
 ## 2.8 (26/12/2026)
 
 **Assistente**

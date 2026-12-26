@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "starkarmory:block/acheron_membrane"
+    },
+    "axis=z": {
+      "model": "starkarmory:block/acheron_membrane",
+      "y": 90
+    }
+  }
+}

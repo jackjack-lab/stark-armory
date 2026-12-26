@@ -95,6 +95,10 @@ public final class ClientGadgets {
             lines.add(scrambled ? nonsense(target.getId()) : target.getDisplayName());
             lines.add(Component.translatable("hud.starkarmory.scan.health", Mth.ceil(target.getHealth()), Mth.ceil(target.getMaxHealth())));
             lines.add(Component.translatable("hud.starkarmory.scan.armor", target.getArmorValue(), Math.round(player.distanceTo(target))));
+            if (target instanceof com.starkarmory.acheron.AcheronMob troop && !scrambled) {
+                lines.add(TroopMarks.weakness(troop.kind()));
+            }
+
             if (!target.getMainHandItem().isEmpty()) {
                 lines.add(Component.translatable("hud.starkarmory.scan.holds", target.getMainHandItem().getHoverName()));
             }

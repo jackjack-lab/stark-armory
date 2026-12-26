@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": {
+      "item": "starkarmory:acheron_plating"
+    },
+    "B": {
+      "tag": "forge:dyes/black"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "PBP",
+    "PPP"
+  ],
+  "result": {
+    "count": 8,
+    "item": "starkarmory:acheron_dark_plating"
+  },
+  "show_notification": true
+}

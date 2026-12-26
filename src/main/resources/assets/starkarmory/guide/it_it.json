@@ -91,6 +91,8 @@
             "- **Entrata in scena**: Atterra pesantemente da grande altezza.",
             "- **Una mano in più**: Costruisci il drone aiutante.",
             "- **Ospiti non invitati**: Conquista un avamposto del Consorzio Acheron.",
+            "- **Scassinatori**: Apri una cassa nel caveau di una base: prima batti il boss.",
+            "- **Sotto pressione**: Raggiungi una stazione Acheron sul fondo dell'oceano profondo.",
             "- **Spegnere il forno**: Sconfiggi il Fonditore.",
             "- **Contro lo stormo**: Sconfiggi lo Stormo.",
             "- **Conti chiusi**: Sconfiggi il Revisore.",
@@ -956,6 +958,7 @@
             "---",
             "Accesi mostrano il reattore, le tue armature e quella scelta come ologramma a colori, con stato, distanza, posizione, carica e integrità dei pezzi. Descrivono anche quello che guardi.",
             "- {key:key.starkarmory.details}: nasconde o mostra le informazioni sul blocco che guardi. Quelle sulle creature restano. Il tasto è scritto anche nell'HUD degli occhiali.",
+            "- Vicino a una base Acheron mostrano le truppe **attraverso i muri** (viola se tranquille, rosse in allarme), quanti difensori restano e, se ne guardi uno, il suo **punto debole**. La lucina gialla sulla schiena segna dove i colpi fanno più male.",
             "# Il menu",
             "- **CTRL + rotella**: scorri. Un nome a metà sopra o sotto vuol dire che continua. In volo annulla il conto alla rovescia del boost; a boost attivo l'elenco sta fermo.",
             "- {key:key.starkarmory.glasses_orders}, oppure **CTRL + rotella premuta**: apre la voce scelta, o la conferma.",
@@ -1110,7 +1113,8 @@
             "Compaiono solo nelle zone del mondo ancora da esplorare.",
             "- **Avamposto**: mura con camminamento, quattro torri, mastio con la console e sotterraneo. Muri, tetti, stanze e colori cambiano da uno all'altro, e seguono il bioma;",
             "- **Fabbrica**: sotto terra. In superficie si vedono le ciminiere che fumano, e una rampa larga scende fino alla sala;",
-            "- **Piattaforma**: sospesa in cielo. Ci si arriva volando.",
+            "- **Piattaforma**: tre isole sospese in cielo. Ci si arriva volando;",
+            "- **Stazione**: sul fondo degli oceani profondi.",
             "La console risponde solo quando i difensori lì attorno sono a terra: tecnici e ricognitori non contano. Allora sveglia il boss della base; dopo una vittoria riposa per 20 minuti.",
             "La prima volta che batti un boss ricevi progetti, materiali e gadget, tu e chi ti sta vicino."
           ]
@@ -1124,8 +1128,9 @@
             "- **Porte blindate**: si aprono con il {item:starkarmory:acheron_badge}, che lascia il caposquadra. Oppure sfondale: un'esplosione, l'unibeam, un repulsore carico, un pugno potenziato o tre colpi a mano con l'armatura completa;",
             "- **Griglie laser**: bruciano e danno l'allarme. Il {item:starkarmory:acheron_switch} nella stessa zona le spegne;",
             "- **Lampade**: viola quando è tutto tranquillo, rosse finché qualcuno ti cerca;",
-            "- **Condotto**: fuori dalle mura c'è una grata a terra. Rompila: la scala porta fino al deposito, senza passare dal cancello;",
-            "- **Torri**: la scala interna porta al camminamento e poi in cima.",
+            "- **Condotto**: fuori dalle mura c'è una grata a terra. Rompila: la scala porta fino all'anticamera del caveau, senza passare dal cancello;",
+            "- **Torri**: la scala interna porta al camminamento e poi in cima;",
+            "- **Caveau**: in fondo al sotterraneo. Si apre quando cade il Castellano.",
             "Vale per gli avamposti ancora da scoprire: quelli già generati restano com'erano."
           ]
         },
@@ -1138,9 +1143,48 @@
             "- **Catena di montaggio** (a ovest): due nastri con armature a cui manca ogni volta un pezzo in meno;",
             "- **Magazzino e laboratorio** (a est): ai due lati del corridoio;",
             "- **Passerelle**: due giri lungo i muri, uno sopra l'altro, e due ponti sopra i canali. Quando la Fonditrice allaga il pavimento, lassù sei al sicuro dal metallo;",
-            "- **Sala controllo** (a nord): ci si entra dalla passerella bassa. Il {item:starkarmory:acheron_switch} spegne la griglia laser del caveau, che sta proprio sotto;",
-            "- **Caveau**: porta blindata accanto alla console. È la stanza con più casse.",
+            "- **Sala controllo** (a nord): ci si entra dalla passerella bassa. Il {item:starkarmory:acheron_switch} spegne la griglia laser del deposito, che sta proprio sotto;",
+            "- **Caveau**: in fondo al deposito accanto alla console. Si apre quando cade la Fonditrice.",
             "Vale per le fabbriche ancora da scoprire: quelle già generate restano com'erano."
+          ]
+        },
+        {
+          "id": "islands",
+          "title": "Le tre isole",
+          "icon": "starkarmory:acheron_engine",
+          "content": [
+            "La piattaforma in cielo sono tre isole unite da due ponti. Le tengono su dei motori: il getto viola si vede da lontano, e **brucia** chi ci passa sotto.",
+            "- **Isola centrale**: la sala comando con la console e, dietro, il caveau. Sul ponte si combatte;",
+            "- **Torre di controllo**: una rampa sale fino alla cabina di vetro, dove sta un tiratore;",
+            "- **Laboratorio** (a ovest): il pavimento è di vetro, sotto c'è il vuoto;",
+            "- **Molo dei droni** (a est): i ricognitori partono dai loro supporti nell'hangar.",
+            "Vale per le piattaforme ancora da scoprire: quelle già generate restano com'erano."
+          ]
+        },
+        {
+          "id": "station",
+          "title": "La stazione sottomarina",
+          "icon": "starkarmory:acheron_membrane",
+          "content": [
+            "Sta sul fondo degli **oceani profondi**. Cerca le luci e la cupola di vetro. Per arrivarci serve una tuta stagna, o molto fiato.",
+            "- **Ingresso** (a sud): un vialetto illuminato porta a due {item:starkarmory:acheron_membrane}. Si attraversano camminando: fermano l'acqua, non te, e ti ridanno il fiato;",
+            "- **Sala centrale**: sotto la cupola, con la console;",
+            "- **Ala ovest**: allagata. Laboratorio e pompe sono sott'acqua, con uno squarcio nel muro verso il mare: è anche un ingresso nascosto;",
+            "- **Ala est**: quattro stanze asciutte;",
+            "- **Caveau** (a nord): si apre quando cade il boss.",
+            "Se rompi una parete verso il mare l'acqua entra davvero."
+          ]
+        },
+        {
+          "id": "vaults",
+          "title": "Casse e caveau",
+          "icon": "starkarmory:acheron_vault_door",
+          "content": [
+            "Ogni stanza ha una cassa con cose sue: cibo in mensa, munizioni in armeria, pezzi in officina, nuclei e naniti in laboratorio.",
+            "Il **caveau** ha le casse migliori. Porta e pareti sono sigillate: la luce è rossa e non si rompono né con le esplosioni né a mano.",
+            "- Batti il boss della base: la luce si spegne e la porta si apre da sola;",
+            "- in modalità Pacifica basta usare la console di un avamposto.",
+            "Vale per le basi ancora da scoprire: quelle già generate restano com'erano."
           ]
         },
         {
@@ -1151,7 +1195,8 @@
             "- **Corazzato**: due colpi, poi ricarica al riparo. Da vicino colpisce con la piastra. In coppia, uno ti tiene occupato e l'altro ti aggira. Se carichi un'arma contro di lui può scartare di lato;",
             "- **Tecnico**: non combatte, ma dà l'allarme, ripara gli altri, riaccende le macchine spente e ricostruisce fino a due torrette. Comincia da lui;",
             "- **Ricognitore**: vede solo quello che illumina. La luce è viola quando è tranquillo e rossa in allarme;",
-            "- **Torretta**: chiusa nella base finché non scatta l'allarme, e lì subisce metà dei danni. Poi tre colpi e si raffredda. Una granata a impulsi la spegne, come i ricognitori."
+            "- **Torretta**: chiusa nella base finché non scatta l'allarme, e lì subisce metà dei danni. Poi tre colpi e si raffredda. Una granata a impulsi la spegne, come i ricognitori.",
+            "Quasi tutti hanno un punto debole: colpiti **alle spalle** subiscono metà danni in più. Gli occhiali lo dicono per ognuno."
           ]
         },
         {
@@ -1200,6 +1245,18 @@
             "- **La Fonditrice** lancia metallo fuso: allontanati dai cerchi di fumo. Colpo pesante: massi di scoria che lasciano una pozza rovente. Dalla seconda fase la sala si scalda e oltre il 60% brucia: apri le valvole sui pilastri. Rovescia anche le vasche: un quarto della sala fuma, poi si allaga. I due corridoi al centro restano asciutti. Nella terza due getti di fuoco girano attorno a lei: saltali o vola;",
             "- **Stormo** combatte in volo. Con almeno tre droni attorno subisce pochi danni: abbatti prima lo sciame. La scia viola mostra dove si tufferà, e dopo il tuffo resta scoperto. Dalla seconda fase due piloni riparano e richiamano i droni: distruggili. Colpo pesante: una fila di bombe, spostati di lato;",
             "- **Il Revisore** ti restituisce l'ultima abilità usata. Se ripeti la stessa due volte di fila gli fai un quarto dei danni: cambia sempre. Colpo pesante: timbri dall'alto, sempre dove sei, quindi non fermarti. Nella terza fase appare con due ombre di carta: basta un colpo per farle sparire."
+          ]
+        },
+        {
+          "id": "building",
+          "title": "Trofei e blocchi per te",
+          "icon": "starkarmory:trophy_castellan",
+          "content": [
+            "Ogni boss lascia un **trofeo**: la sua testa su un piedistallo, con le luci accese. Appoggialo dove vuoi.",
+            "Tutti i blocchi delle basi si possono costruire, tranne la console. Si comincia dalla {item:starkarmory:acheron_plating}: 6 ardesie profonde grezze e 2 lingotti di ferro ne danno 16. Le altre ricette sono nel libro delle ricette del gioco.",
+            "- {item:starkarmory:acheron_engine}: il fuoco esce da sotto. Nove motori in un quadrato 3x3 fanno un solo getto grande. Un segnale di redstone li spegne;",
+            "- {item:starkarmory:acheron_membrane}: tiene fuori l'acqua e lascia passare te;",
+            "- {item:starkarmory:acheron_vault} e {item:starkarmory:acheron_vault_door}: resistono alle esplosioni. Quelle costruite da te non sono sigillate. Per riprenderle serve un piccone di diamante."
           ]
         }
       ]

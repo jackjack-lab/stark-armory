@@ -108,6 +108,15 @@
           ]
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "starkarmory:trophy_auditor"
+        }
+      ]
     }
   ]
 }

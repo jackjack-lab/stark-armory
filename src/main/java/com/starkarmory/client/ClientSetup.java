@@ -155,6 +155,7 @@ public final class ClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.HOLO_TABLE.get(), HoloTableRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CAROUSEL.get(), CarouselRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.ARC_REACTOR.get(), ArcReactorRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.ACHERON_ENGINE.get(), com.starkarmory.client.render.block.AcheronEngineRenderer::new);
     }
 
     @SubscribeEvent

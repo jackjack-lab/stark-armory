@@ -1,0 +1,8 @@
+{
+  "type": "starkarmory:acheron_base",
+  "base": "station",
+  "biomes": "#starkarmory:has_structure/acheron_station",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_thin"
+}

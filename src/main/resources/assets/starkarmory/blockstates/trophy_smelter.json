@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "starkarmory:block/trophy_smelter"
+    },
+    "facing=east": {
+      "model": "starkarmory:block/trophy_smelter",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "starkarmory:block/trophy_smelter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starkarmory:block/trophy_smelter",
+      "y": 270
+    }
+  }
+}

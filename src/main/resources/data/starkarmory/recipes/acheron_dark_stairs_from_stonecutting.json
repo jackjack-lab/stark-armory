@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 1,
+  "ingredient": {
+    "item": "starkarmory:acheron_dark_plating"
+  },
+  "result": "starkarmory:acheron_dark_stairs"
+}

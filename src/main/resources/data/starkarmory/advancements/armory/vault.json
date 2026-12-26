@@ -1,0 +1,22 @@
+{
+  "parent": "starkarmory:armory/outpost",
+  "display": {
+    "icon": {
+      "item": "starkarmory:acheron_vault_door"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.vault"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.vault.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:player_generates_container_loot",
+      "conditions": {
+        "loot_table": "starkarmory:chests/acheron_vault"
+      }
+    }
+  }
+}

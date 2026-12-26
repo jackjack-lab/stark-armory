@@ -1,0 +1,32 @@
+{
+  "variants": {
+    "axis=x,open=true,sealed=true": {
+      "model": "starkarmory:block/acheron_vault_door_open"
+    },
+    "axis=x,open=true,sealed=false": {
+      "model": "starkarmory:block/acheron_vault_door_open"
+    },
+    "axis=x,open=false,sealed=true": {
+      "model": "starkarmory:block/acheron_vault_door"
+    },
+    "axis=x,open=false,sealed=false": {
+      "model": "starkarmory:block/acheron_vault_door_unsealed"
+    },
+    "axis=z,open=true,sealed=true": {
+      "model": "starkarmory:block/acheron_vault_door_open",
+      "y": 90
+    },
+    "axis=z,open=true,sealed=false": {
+      "model": "starkarmory:block/acheron_vault_door_open",
+      "y": 90
+    },
+    "axis=z,open=false,sealed=true": {
+      "model": "starkarmory:block/acheron_vault_door",
+      "y": 90
+    },
+    "axis=z,open=false,sealed=false": {
+      "model": "starkarmory:block/acheron_vault_door_unsealed",
+      "y": 90
+    }
+  }
+}

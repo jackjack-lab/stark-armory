@@ -46,11 +46,13 @@ final class FactoryPlan {
     private final WallPattern house;
     private final RoofPattern roof;
     private final List<Rooms> quarters;
+    private final boolean vaulted;
 
     private FactoryPlan(BaseBuilder b, BasePlan plan, int shaft) {
         this.b = b;
         this.p = BasePalette.of(plan.look());
         this.up = shaft;
+        this.vaulted = plan.version() >= 4;
         RandomSource random = RandomSource.create(plan.seed());
         WallPattern[] walls = WallPattern.values();
         int wall = random.nextInt(walls.length);
@@ -83,7 +85,7 @@ final class FactoryPlan {
         return Blocks.AIR.defaultBlockState();
     }
 
-    private static BlockState door(Direction.Axis axis) {
+    static BlockState door(Direction.Axis axis) {
         return ModBlocks.ACHERON_DOOR.get().defaultBlockState().setValue(AcheronDoorBlock.AXIS, axis);
     }
 
@@ -322,7 +324,7 @@ final class FactoryPlan {
             this.b.box(x, 1, 13, x + 1, 1 + this.b.pick(x, 1, 13, 2), 13, this.p.crate());
         }
 
-        this.b.chest(-37, 1, 0, Direction.EAST);
+        this.b.room(Rooms.WORKSHOP, -37, 1, 0, Direction.EAST);
         this.b.mark("ASSEMBLY", -29, 1, 0);
     }
 
@@ -344,8 +346,8 @@ final class FactoryPlan {
             }
         }
 
-        this.b.chest(37, 1, 9, Direction.WEST);
-        this.b.chest(37, 1, 12, Direction.WEST);
+        this.b.room(Rooms.STORAGE, 37, 1, 9, Direction.WEST);
+        this.b.room(Rooms.STORAGE, 37, 1, 12, Direction.WEST);
         this.b.mark("STORAGE", 27, 1, 5);
         // Laboratory: glass columns with something in them, benches, screens.
         for (int x = 22; x <= 34; x += 6) {
@@ -371,7 +373,7 @@ final class FactoryPlan {
             }
         }
 
-        this.b.chest(37, 1, -9, Direction.WEST);
+        this.b.room(Rooms.LABORATORY, 37, 1, -9, Direction.WEST);
         this.b.mark("LABORATORY", 27, 1, -5);
     }
 
@@ -380,16 +382,32 @@ final class FactoryPlan {
         this.chamber(-9, -29, 9, -HALL, 0, 5, this.rooms, false);
         this.chamber(-9, -29, 9, -HALL, 5, 11, this.hall, true);
         for (int side = -1; side <= 1; side += 2) {
-            this.b.box(side * 3, 1, -28, side * 3, 4, -23, this.p.dark());
-            this.b.box(side * 3, 1, -25, side * 3, 2, -25, air());
+            if (!this.vaulted) {
+                this.b.box(side * 3, 1, -28, side * 3, 4, -23, this.p.dark());
+                this.b.box(side * 3, 1, -25, side * 3, 2, -25, air());
+            }
+
             this.b.chest(side * 8, 1, -27, side < 0 ? Direction.EAST : Direction.WEST);
-            this.b.chest(side * 2, 1, -28, Direction.SOUTH);
+            if (!this.vaulted) {
+                this.b.chest(side * 2, 1, -28, Direction.SOUTH);
+            }
+
             this.b.box(side * 7, 1, -28, side * 5, 1 + this.b.pick(side, 1, -28, 2), -28, this.p.crate());
             this.b.box(Math.min(side * 5, side * 7), 1, -28, Math.max(side * 5, side * 7), 1, -28, this.p.crate());
         }
 
         this.b.box(-8, 1, -21, 8, 3, -21, ModBlocks.ACHERON_LASER.get().defaultBlockState().setValue(AcheronLaserBlock.AXIS, Direction.Axis.X));
         this.b.box(-8, 4, -21, 8, 4, -21, this.p.dark());
+        if (this.vaulted) {
+            this.b.vault(-3, 0, -29, 3, 5, -23);
+            this.b.vaultDoor(0, 1, -23, 1, 3, -23, Direction.Axis.X);
+            this.b.set(-1, 4, -26, this.p.lamp());
+            this.b.set(1, 4, -26, this.p.lamp());
+            this.b.chest(-2, 1, -28, Direction.SOUTH, BaseBuilder.VAULT_LOOT);
+            this.b.chest(0, 1, -28, Direction.SOUTH, BaseBuilder.VAULT_LOOT);
+            this.b.chest(2, 1, -28, Direction.SOUTH, BaseBuilder.VAULT_LOOT);
+        }
+
         this.b.mark("VAULT", 0, 1, -25);
         for (int x = -5; x <= 5; x++) {
             this.b.set(x, 6, -28, this.p.dark());
@@ -404,7 +422,7 @@ final class FactoryPlan {
         this.b.set(0, 6, -26, this.p.stairs(Direction.SOUTH, net.minecraft.world.level.block.state.properties.Half.BOTTOM));
         this.b.box(-1, 6, -24, 1, 6, -23, this.p.panel());
         this.b.set(8, 7, -24, facing(ModBlocks.ACHERON_SWITCH.get(), Direction.WEST));
-        this.b.chest(-8, 6, -26, Direction.EAST);
+        this.b.room(Rooms.RADIO, -8, 6, -26, Direction.EAST);
         this.b.mark("CONTROL", 4, 6, -23);
     }
 

@@ -13,7 +13,8 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 public enum BaseKind implements StringRepresentable {
     OUTPOST(13, -8, 18),
     FACTORY(27, -3, 15),
-    PLATFORM(23, -9, 16);
+    PLATFORM(23, -9, 16),
+    STATION(42, -12, 18);
 
     public static final Codec<BaseKind> CODEC = StringRepresentable.fromEnum(BaseKind::values);
     private final int radius;
@@ -45,6 +46,11 @@ public enum BaseKind implements StringRepresentable {
 
     public int high() {
         return this.high;
+    }
+
+    /** Blocks from the console to the farthest guard or lamp of the largest plan. */
+    public int guarded() {
+        return this == PLATFORM ? 62 : 44;
     }
 
     public TagKey<Structure> tag() {

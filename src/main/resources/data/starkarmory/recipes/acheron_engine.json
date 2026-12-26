@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "D": {
+      "item": "starkarmory:acheron_dark_plating"
+    },
+    "B": {
+      "item": "minecraft:blaze_powder"
+    },
+    "T": {
+      "item": "starkarmory:thruster"
+    }
+  },
+  "pattern": [
+    "DBD",
+    "BTB",
+    "DDD"
+  ],
+  "result": {
+    "count": 3,
+    "item": "starkarmory:acheron_engine"
+  },
+  "show_notification": true
+}

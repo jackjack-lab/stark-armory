@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "count": 2,
+  "ingredient": {
+    "item": "starkarmory:acheron_plating"
+  },
+  "result": "starkarmory:acheron_plating_slab"
+}

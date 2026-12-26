@@ -36,7 +36,7 @@ public final class SuitSenses {
     }
 
     public static boolean highlighted(Entity entity) {
-        if (ScanWave.marked(entity)) {
+        if (ScanWave.marked(entity) || com.starkarmory.client.hud.TroopMarks.marked(entity)) {
             return true;
         }
 

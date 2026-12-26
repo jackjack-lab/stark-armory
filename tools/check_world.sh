@@ -1,5 +1,5 @@
 #!/bin/sh
-# Un mondo normale, nuovo ogni volta: le tre basi Acheron si trovano, si generano e hanno i loro difensori.
+# Un mondo normale, nuovo ogni volta: le quattro basi Acheron si trovano, si generano e hanno i loro difensori.
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p run-world build
 echo "eula=true" > run-world/eula.txt
@@ -10,16 +10,16 @@ wait_for() { i=0; while [ $i -lt "$2" ] && [ "$(grep -cE "$1" "$LOG")" -lt "${3:
 (
   wait_for "Done \\(|FAILED" 90
   n=0
-  for base in outpost factory platform; do
+  for base in outpost factory platform station; do
     n=$((n+1))
     echo "locate structure starkarmory:acheron_$base"
     wait_for 'nearest starkarmory|Could not find' 40 $n
     at=$(grep -E "nearest starkarmory:acheron_$base" "$LOG" | sed -E 's/.*\[(-?[0-9]+), [^,]*, (-?[0-9]+)\].*/\1 \2/')
     x=${at% *}; z=${at#* }
-    [ -n "$x" ] && echo "forceload add $((x-32)) $((z-32)) $((x+47)) $((z+47))"
+    [ -n "$x" ] && echo "forceload add $((x-64)) $((z-48)) $((x+79)) $((z+63))"
   done
-  sleep 15
-  for kind in soldier technician scout turret; do echo "execute if entity @e[type=starkarmory:acheron_$kind]"; done
+  sleep 30
+  for kind in soldier technician scout turret sniper hound captain jammer; do echo "execute if entity @e[type=starkarmory:acheron_$kind]"; done
   sleep 2
   echo stop
 ) | ./gradlew runWorldServer --console=plain >> "$LOG" 2>&1

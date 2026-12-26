@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "D": {
+      "item": "starkarmory:acheron_dark_plating"
+    }
+  },
+  "pattern": [
+    "ODO",
+    "D D",
+    "ODO"
+  ],
+  "result": {
+    "count": 4,
+    "item": "starkarmory:acheron_vault"
+  },
+  "show_notification": true
+}

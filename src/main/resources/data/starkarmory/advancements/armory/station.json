@@ -1,0 +1,32 @@
+{
+  "parent": "starkarmory:armory/outpost",
+  "display": {
+    "icon": {
+      "item": "starkarmory:acheron_membrane"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.station"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.station.desc"
+    }
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "location": {
+                "structure": "starkarmory:acheron_station"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

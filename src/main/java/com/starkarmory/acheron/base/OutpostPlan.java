@@ -31,6 +31,7 @@ final class OutpostPlan {
     private static final int[][] SPIRAL = {{-1, -1}, {0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}};
     private final BaseBuilder b;
     private final BasePalette p;
+    private final boolean vaulted;
     private final WallPattern curtain;
     private final WallPattern keep;
     private final WallPattern cabin;
@@ -42,6 +43,7 @@ final class OutpostPlan {
     private OutpostPlan(BaseBuilder b, BasePlan plan) {
         this.b = b;
         this.p = BasePalette.of(plan.look());
+        this.vaulted = plan.version() >= 4;
         RandomSource random = RandomSource.create(plan.seed());
         WallPattern[] walls = WallPattern.values();
         RoofPattern[] roofs = RoofPattern.values();
@@ -362,7 +364,17 @@ final class OutpostPlan {
         this.b.set(-24, 0, -12, this.p.grate());
         this.b.mark("GUARDROOM", 8, -5, -15);
         this.b.mark("CELLS", -2, -5, -12);
-        this.b.mark("VAULT", -10, -5, -12);
+        if (this.vaulted) {
+            // The duct ends in the antechamber; the armour is one step further.
+            this.b.vault(-12, -6, -19, -8, -1, -14);
+            this.b.vaultDoor(-10, -5, -14, -10, -4, -14, Direction.Axis.X);
+            this.b.set(-10, -2, -17, this.p.lamp());
+            this.b.chest(-11, -5, -18, Direction.SOUTH, BaseBuilder.VAULT_LOOT);
+            this.b.chest(-9, -5, -18, Direction.SOUTH, BaseBuilder.VAULT_LOOT);
+            this.b.chest(-11, -5, -9, Direction.EAST, Rooms.ARMOURY.loot());
+        }
+
+        this.b.mark("VAULT", -10, -5, this.vaulted ? -16 : -12);
     }
 
     /** Wide open toward the pad, with a craft still on its frame. */

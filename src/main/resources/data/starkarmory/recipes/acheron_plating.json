@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "D": {
+      "item": "minecraft:cobbled_deepslate"
+    },
+    "I": {
+      "tag": "forge:ingots/iron"
+    }
+  },
+  "pattern": [
+    "DID",
+    "I I",
+    "DID"
+  ],
+  "result": {
+    "count": 16,
+    "item": "starkarmory:acheron_plating"
+  },
+  "show_notification": true
+}

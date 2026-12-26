@@ -9,6 +9,7 @@ import com.starkarmory.acheron.AcheronMob;
 import com.starkarmory.acheron.AcheronBoss;
 import com.starkarmory.acheron.AcheronScout;
 import com.starkarmory.acheron.AcheronSniper;
+import com.starkarmory.client.hud.TroopMarks;
 import java.util.function.Supplier;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
@@ -78,6 +79,10 @@ public class AcheronRenderer<T extends AcheronMob> extends MobRenderer<T, Achero
     @Override
     public void render(T mob, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         super.render(mob, yaw, partialTick, pose, buffers, light);
+        if (this.kind.softBack() && mob.isAlive() && TroopMarks.marked(mob)) {
+            this.weakPoint(mob, partialTick, pose, buffers.getBuffer(RenderType.lightning()));
+        }
+
         if (mob instanceof AcheronScout scout && scout.lit() && scout.isAlive()) {
             pose.pushPose();
             pose.translate(0.0F, scout.getEyeHeight(), 0.0F);
@@ -88,6 +93,32 @@ public class AcheronRenderer<T extends AcheronMob> extends MobRenderer<T, Achero
             Vec3 from = new Vec3(0.0, sniper.getBbHeight() * 0.7, 0.0);
             ray(pose, buffers.getBuffer(RenderType.lightning()), from, new Vec3(sniper.line()).subtract(at));
         }
+    }
+
+    /** A small light that turns behind its back. */
+    private void weakPoint(T mob, float partialTick, PoseStack pose, VertexConsumer buffer) {
+        float scale = this.kind.scale();
+        pose.pushPose();
+        pose.mulPose(Axis.YP.rotationDegrees(180.0F - net.minecraft.util.Mth.rotLerp(partialTick, mob.yBodyRotO, mob.yBodyRot)));
+        pose.translate(0.0F, 1.15F * scale, 0.62F * scale);
+        pose.mulPose(Axis.YP.rotationDegrees((mob.tickCount + partialTick) * 6.0F));
+        Matrix4f matrix = pose.last().pose();
+        float size = 0.13F + 0.02F * net.minecraft.util.Mth.sin((mob.tickCount + partialTick) * 0.3F);
+        for (int i = 0; i < 4; i++) {
+            double a = Math.PI / 2.0 * i;
+            double b = a + Math.PI / 2.0;
+            for (int up = -1; up <= 1; up += 2) {
+                float ax = (float)Math.cos(up > 0 ? a : b) * size;
+                float az = (float)Math.sin(up > 0 ? a : b) * size;
+                float bx = (float)Math.cos(up > 0 ? b : a) * size;
+                float bz = (float)Math.sin(up > 0 ? b : a) * size;
+                for (float[] at : new float[][]{{ax, 0.0F, az}, {0.0F, up * size * 1.6F, 0.0F}, {0.0F, up * size * 1.6F, 0.0F}, {bx, 0.0F, bz}}) {
+                    buffer.vertex(matrix, at[0], at[1], at[2]).color(255, 190, 40, 230).endVertex();
+                }
+            }
+        }
+
+        pose.popPose();
     }
 
     @Override

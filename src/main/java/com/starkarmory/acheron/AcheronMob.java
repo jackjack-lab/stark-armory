@@ -445,12 +445,27 @@ public abstract class AcheronMob extends Monster {
             return false;
         }
 
+        if (!this.level().isClientSide && this.kind().softBack() && this.behind(source)) {
+            amount *= CommonConfig.ACHERON_WEAK_POINT.get().floatValue();
+            this.playSound(net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT, 0.8F, 0.7F);
+        }
+
         boolean hurt = super.hurt(source, this.led() ? amount * 0.8F : amount);
         if (hurt && this.isAlive() && source.getEntity() instanceof LivingEntity enemy && this.canAttack(enemy)) {
             this.alarm(enemy);
         }
 
         return hurt;
+    }
+
+    private boolean behind(DamageSource source) {
+        Vec3 from = source.getSourcePosition();
+        if (from == null || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return false;
+        }
+
+        Vec3 way = from.subtract(this.position()).multiply(1.0, 0.0, 1.0);
+        return way.lengthSqr() > 0.01 && way.normalize().dot(Vec3.directionFromRotation(0.0F, this.yBodyRot)) < -0.4;
     }
 
     protected float power(float base) {

@@ -78,6 +78,7 @@ public final class GlassesHud {
         graphics.pose().scale(scale, scale, 1.0F);
         self(graphics, mc.font, player, color, open, ClientConfig.SUIT_LIST_LEFT.get() ? w : 0);
 
+        TroopMarks.base(graphics, mc.font, player, w, open);
         boolean left = ClientConfig.SUIT_LIST_LEFT.get();
         boolean effects = !left && player.getActiveEffects().stream().anyMatch(MobEffectInstance::showIcon);
         SuitMenu menu = GlassesConsole.menu();

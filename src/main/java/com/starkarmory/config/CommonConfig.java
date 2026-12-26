@@ -83,6 +83,8 @@ public final class CommonConfig {
     public static final IntValue ACHERON_FLYER_SIGHT;
     public static final BooleanValue ACHERON_REBUILD;
     public static final BooleanValue ACHERON_BOSSES_BREAK;
+    public static final DoubleValue ENGINE_JET_DAMAGE;
+    public static final DoubleValue ACHERON_WEAK_POINT;
     public static final BooleanValue ACHERON_CHALLENGE;
     public static final DoubleValue ACHERON_JAMMER_DRAIN;
     public static final IntValue COOP_RANGE;
@@ -436,6 +438,8 @@ public final class CommonConfig {
         ACHERON_SIGHT = b.comment("Blocks at which a quiet guard sees somebody on the ground").defineInRange("sight", 24, 4, 48);
         ACHERON_FLYER_SIGHT = b.comment("Blocks at which guards see somebody who flies").defineInRange("flyerSight", 48, 4, 48);
         ACHERON_BOSSES_BREAK = b.comment("Whether the heavy attacks of the bosses break weak blocks around them; also needs the game rule mobGriefing. Chests, machines and the last layer of a floor are always safe").define("bossesBreakBlocks", true);
+        ENGINE_JET_DAMAGE = b.comment("Damage every half second to whoever is under a lit Acheron engine, 0 for none").defineInRange("engineJetDamage", 4.0, 0.0, 100.0);
+        ACHERON_WEAK_POINT = b.comment("How many times stronger a blow on the back is against the troops that have their weak point there").defineInRange("weakPoint", 1.5, 1.0, 10.0);
         ACHERON_REBUILD = b.comment("Whether technicians put up again the turrets that were destroyed").define("rebuildTurrets", true);
         ACHERON_CHALLENGE = b.comment("Whether troops have more health against players who have beaten bosses (15% each) or come together (25% each)").define("challenge", true);
         ACHERON_JAMMER_DRAIN = b.comment("Percent of its full charge a suit loses every second near a jammer").defineInRange("jammerDrain", 0.8, 0.0, 100.0);

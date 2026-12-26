@@ -25,6 +25,11 @@ public enum Rooms {
     MESS,
     LABORATORY;
 
+    /** What is in the chest of every room of this kind. */
+    public net.minecraft.resources.ResourceLocation loot() {
+        return com.starkarmory.StarkArmory.id("chests/acheron_room_" + this.name().toLowerCase(java.util.Locale.ROOT));
+    }
+
     /** The first three are always there, the others come as the seed wants. */
     public static List<Rooms> pick(RandomSource random, int count) {
         List<Rooms> others = new ArrayList<>(List.of(STORAGE, OFFICE, WORKSHOP, MESS, LABORATORY));
@@ -57,11 +62,32 @@ public enum Rooms {
             }
         }
 
+        if (b.furnished()) {
+            this.stow(b, x0, z0, x1, y, doors);
+        }
+
         for (int x = x0 + 1; x < x1; x += Math.max(2, (x1 - x0 - 2) / 2)) {
             b.set(x, y + 3, (z0 + z1) / 2, p.lamp());
         }
 
         b.mark(this.name(), (x0 + x1) / 2, y, (z0 + z1) / 2);
+    }
+
+    /** Its chest, against the first wall, as near as possible to the fourth block from the corner. */
+    private void stow(BaseBuilder b, int x0, int z0, int x1, int y, int[]... doors) {
+        for (int i = 0; i <= x1 - x0; i++) {
+            int x = x0 + (3 + i) % (x1 - x0 + 1);
+            boolean free = this != DORMITORY || (x - x0) % 2 == 1;
+            for (int[] door : doors) {
+                free &= Math.abs(door[0] - x) > 1 || Math.abs(door[1] - z0) > 1;
+            }
+
+            if (free) {
+                b.set(x, y + 1, z0, air());
+                b.room(this, x, y, z0, Direction.SOUTH);
+                return;
+            }
+        }
     }
 
     private void piece(BaseBuilder b, BasePalette p, int x, int y, int z, int i, int side, Direction front, boolean more) {
@@ -82,8 +108,8 @@ public enum Rooms {
                     b.set(x, y + 1, z, i % 3 == 0 ? p.panel() : p.crate());
                 }
 
-                if (i == 3 && side == 0) {
-                    b.chest(x, y, z, front);
+                if (i == 3 && side == 0 && !b.furnished()) {
+                    b.room(this, x, y, z, front);
                 }
             }
             case RADIO -> {

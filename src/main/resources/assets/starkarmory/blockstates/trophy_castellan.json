@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "starkarmory:block/trophy_castellan"
+    },
+    "facing=east": {
+      "model": "starkarmory:block/trophy_castellan",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "starkarmory:block/trophy_castellan",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "starkarmory:block/trophy_castellan",
+      "y": 270
+    }
+  }
+}

@@ -41,6 +41,14 @@
     "starkarmory:acheron_screen",
     "starkarmory:acheron_door",
     "starkarmory:acheron_laser",
-    "starkarmory:acheron_switch"
+    "starkarmory:acheron_switch",
+    "starkarmory:acheron_engine",
+    "starkarmory:acheron_membrane",
+    "starkarmory:acheron_vault",
+    "starkarmory:acheron_vault_door",
+    "starkarmory:trophy_smelter",
+    "starkarmory:trophy_castellan",
+    "starkarmory:trophy_flock",
+    "starkarmory:trophy_auditor"
   ]
 }

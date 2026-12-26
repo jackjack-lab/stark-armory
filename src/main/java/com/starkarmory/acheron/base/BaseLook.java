@@ -10,9 +10,15 @@ public enum BaseLook {
     PLAIN,
     SAND,
     SNOW,
-    MOSS;
+    MOSS,
+    /** Prismarine and old copper, on the bottom of the sea. */
+    SEA;
 
     public static BaseLook of(Holder<Biome> biome) {
+        if (biome.is(BiomeTags.IS_OCEAN)) {
+            return SEA;
+        }
+
         if (biome.is(Tags.Biomes.IS_SANDY) || biome.is(BiomeTags.IS_BADLANDS) || biome.is(BiomeTags.IS_SAVANNA)) {
             return SAND;
         }

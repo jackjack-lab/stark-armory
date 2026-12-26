@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": {
+      "item": "starkarmory:acheron_plating"
+    },
+    "G": {
+      "tag": "forge:dusts/glowstone"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    }
+  },
+  "pattern": [
+    "PGP",
+    "PAP"
+  ],
+  "result": {
+    "count": 4,
+    "item": "starkarmory:acheron_panel"
+  },
+  "show_notification": true
+}

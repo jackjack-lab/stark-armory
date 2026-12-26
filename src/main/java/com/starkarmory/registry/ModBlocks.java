@@ -10,12 +10,16 @@ import com.starkarmory.block.CarouselModuleBlock;
 import com.starkarmory.item.NamedBlockItem;
 import com.starkarmory.block.AcheronConsoleBlock;
 import com.starkarmory.block.AcheronDoorBlock;
+import com.starkarmory.block.AcheronEngineBlock;
 import com.starkarmory.block.AcheronLampBlock;
 import com.starkarmory.block.AcheronLaserBlock;
+import com.starkarmory.block.AcheronMembraneBlock;
 import com.starkarmory.block.AcheronPipeBlock;
 import com.starkarmory.block.AcheronScreenBlock;
 import com.starkarmory.block.AcheronSwitchBlock;
 import com.starkarmory.block.AcheronValveBlock;
+import com.starkarmory.block.AcheronVaultBlock;
+import com.starkarmory.block.AcheronVaultDoorBlock;
 import com.starkarmory.block.HoloTableBlock;
 import com.starkarmory.block.CarouselBlock;
 import com.starkarmory.block.DressingPlatformBlock;
@@ -31,6 +35,7 @@ import com.starkarmory.block.MechCaseBlock;
 import com.starkarmory.block.CoreBlock;
 import com.starkarmory.block.RepairStationBlock;
 import com.starkarmory.block.StarkWorkbenchBlock;
+import com.starkarmory.block.TrophyBlock;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -136,6 +141,12 @@ public final class ModBlocks {
     public static final RegistryObject<AcheronLaserBlock> ACHERON_LASER = block("acheron_laser", () -> new AcheronLaserBlock(machine().noCollission().noOcclusion().lightLevel(s -> s.getValue(AcheronLaserBlock.LIT) ? 6 : 0)));
     public static final RegistryObject<AcheronSwitchBlock> ACHERON_SWITCH = block("acheron_switch", () -> new AcheronSwitchBlock(machine().lightLevel(s -> 5)));
     public static final RegistryObject<AcheronValveBlock> ACHERON_VALVE = block("acheron_valve", () -> new AcheronValveBlock(machine()));
+    public static final RegistryObject<AcheronEngineBlock> ACHERON_ENGINE = block("acheron_engine", () -> new AcheronEngineBlock(machine().strength(5.0F, 12.0F).lightLevel(s -> s.getValue(AcheronEngineBlock.LIT) ? 15 : 0)));
+    public static final RegistryObject<AcheronMembraneBlock> ACHERON_MEMBRANE = block("acheron_membrane", () -> new AcheronMembraneBlock(machine().noCollission().strength(1.0F, 6.0F).sound(SoundType.GLASS).noOcclusion().lightLevel(s -> 7)));
+    /** Harder than obsidian even when nothing seals it any more. */
+    public static final RegistryObject<AcheronVaultBlock> ACHERON_VAULT = block("acheron_vault", () -> new AcheronVaultBlock(vault()));
+    public static final RegistryObject<AcheronVaultDoorBlock> ACHERON_VAULT_DOOR = block("acheron_vault_door", () -> new AcheronVaultDoorBlock(vault().noOcclusion()));
+    private static final java.util.Map<com.starkarmory.acheron.AcheronKind, RegistryObject<? extends Block>> TROPHIES = trophies();
     /** Nobody can take it away: other players need it too. */
     public static final RegistryObject<AcheronConsoleBlock> ACHERON_CONSOLE = block(
         "acheron_console", () -> new AcheronConsoleBlock(machine().strength(-1.0F, 3600000.0F).noLootTable().lightLevel(s -> 7).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK))
@@ -145,6 +156,26 @@ public final class ModBlocks {
     );
 
     private ModBlocks() {
+    }
+
+    private static Properties vault() {
+        return machine().strength(60.0F, 1200.0F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK);
+    }
+
+    private static java.util.Map<com.starkarmory.acheron.AcheronKind, RegistryObject<? extends Block>> trophies() {
+        java.util.Map<com.starkarmory.acheron.AcheronKind, RegistryObject<? extends Block>> trophies = new java.util.EnumMap<>(com.starkarmory.acheron.AcheronKind.class);
+        for (com.starkarmory.acheron.AcheronKind kind : com.starkarmory.acheron.AcheronKind.values()) {
+            if (kind.boss()) {
+                trophies.put(kind, block("trophy_" + kind.id(), () -> new TrophyBlock(kind, machine().strength(2.0F, 1200.0F).noOcclusion().lightLevel(s -> 5))));
+            }
+        }
+
+        return trophies;
+    }
+
+    /** What the boss of this kind leaves behind. */
+    public static Block trophy(com.starkarmory.acheron.AcheronKind kind) {
+        return TROPHIES.get(kind).get();
     }
 
     private static Properties machine() {

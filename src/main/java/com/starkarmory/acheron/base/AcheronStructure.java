@@ -77,6 +77,14 @@ public class AcheronStructure extends Structure {
                     return Optional.empty();
                 }
             }
+            case STATION -> {
+                int floor = bed(context, x, z);
+                if (floor < 0) {
+                    return Optional.empty();
+                }
+
+                y = floor;
+            }
             default -> y = Math.min(Math.max(ground + ALTITUDE, 150), context.heightAccessor().getMaxBuildHeight() - 30);
         }
 
@@ -98,6 +106,20 @@ public class AcheronStructure extends Structure {
         }
 
         return most - least > SLOPE || least < context.chunkGenerator().getSeaLevel() ? -1 : (least + most) / 2;
+    }
+
+    /** The bottom of the sea, where it is flat enough and deep enough for the whole station; -1 elsewhere. */
+    private static int bed(GenerationContext context, int x, int z) {
+        int least = Integer.MAX_VALUE;
+        int most = Integer.MIN_VALUE;
+        for (int i = 0; i < 9; i++) {
+            int bed = context.chunkGenerator().getFirstOccupiedHeight(x + (i % 3 - 1) * 28, z + 11 + (i / 3 - 1) * 24, Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState());
+            least = Math.min(least, bed);
+            most = Math.max(most, bed);
+        }
+
+        int floor = (least + most) / 2;
+        return most - least > SLOPE || floor > context.chunkGenerator().getSeaLevel() - StationPlan.DEEP ? -1 : floor;
     }
 
     private static int height(GenerationContext context, int x, int z) {
@@ -164,7 +186,7 @@ public class AcheronStructure extends Structure {
 
         @Override
         public TerrainAdjustment getTerrainAdjustment() {
-            return this.kind == BaseKind.OUTPOST || this.plan.redrawn(this.kind) ? TerrainAdjustment.BEARD_THIN : TerrainAdjustment.NONE;
+            return this.kind == BaseKind.OUTPOST || this.kind != BaseKind.PLATFORM && this.plan.redrawn(this.kind) ? TerrainAdjustment.BEARD_THIN : TerrainAdjustment.NONE;
         }
 
         @Override

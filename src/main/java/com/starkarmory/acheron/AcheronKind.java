@@ -41,6 +41,18 @@ public enum AcheronKind {
         return kind.health;
     }
 
+    public boolean boss() {
+        return this == SMELTER || this == FLOCK || this == AUDITOR || this == CASTELLAN;
+    }
+
+    /** Whether what it carries on its back is its weak point. */
+    public boolean softBack() {
+        return switch (this) {
+            case SOLDIER, TECHNICIAN, SHIELD, SNIPER, RAIDER, MORTAR, CAPTAIN -> true;
+            default -> false;
+        };
+    }
+
     public String id() {
         return this.name().toLowerCase(Locale.ROOT);
     }

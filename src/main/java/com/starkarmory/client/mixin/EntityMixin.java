@@ -1,13 +1,14 @@
 package com.starkarmory.client.mixin;
 
 import com.starkarmory.client.ability.ScanWave;
+import com.starkarmory.client.hud.TroopMarks;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** The outline of whoever a scan has found says what it is. */
+/** The outline of whoever a scan or the glasses have found says what it is. */
 @Mixin(Entity.class)
 public abstract class EntityMixin {
     @Inject(method = "getTeamColor", at = @At("HEAD"), cancellable = true)
@@ -15,6 +16,8 @@ public abstract class EntityMixin {
         Entity entity = (Entity)(Object)this;
         if (entity.level().isClientSide && ScanWave.marked(entity)) {
             cir.setReturnValue(ScanWave.color(entity));
+        } else if (entity.level().isClientSide && TroopMarks.marked(entity)) {
+            cir.setReturnValue(TroopMarks.color(entity));
         }
     }
 }

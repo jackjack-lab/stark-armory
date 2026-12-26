@@ -376,7 +376,7 @@ public final class AcheronBaseTests {
                 }
 
                 BlockPos.betweenClosed(center.offset(-40, 0, -32), center.offset(40, 16, 46)).forEach(pos -> {
-                    if (level.getBlockState(pos).getBlock() instanceof AcheronDoorBlock) {
+                    if (level.getBlockState(pos).getBlock() instanceof AcheronDoorBlock || level.getBlockState(pos).getBlock() instanceof com.starkarmory.block.AcheronVaultDoorBlock) {
                         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
                     }
                 });
@@ -473,7 +473,7 @@ public final class AcheronBaseTests {
                 }
 
                 BlockPos.betweenClosed(center.offset(-25, -8, -25), center.offset(25, 24, 25)).forEach(pos -> {
-                    if (level.getBlockState(pos).getBlock() instanceof AcheronDoorBlock) {
+                    if (level.getBlockState(pos).getBlock() instanceof AcheronDoorBlock || level.getBlockState(pos).getBlock() instanceof com.starkarmory.block.AcheronVaultDoorBlock) {
                         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
                     }
                 });

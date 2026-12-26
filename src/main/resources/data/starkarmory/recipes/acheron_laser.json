@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": {
+      "item": "starkarmory:acheron_plating"
+    },
+    "R": {
+      "tag": "forge:dusts/redstone"
+    },
+    "G": {
+      "tag": "forge:glass_panes"
+    },
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    }
+  },
+  "pattern": [
+    "PRP",
+    "GAG",
+    "PRP"
+  ],
+  "result": {
+    "count": 4,
+    "item": "starkarmory:acheron_laser"
+  },
+  "show_notification": true
+}

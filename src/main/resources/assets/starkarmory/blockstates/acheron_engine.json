@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=true": {
+      "model": "starkarmory:block/acheron_engine"
+    },
+    "lit=false": {
+      "model": "starkarmory:block/acheron_engine_off"
+    }
+  }
+}

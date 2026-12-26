@@ -16,13 +16,17 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.ServerLevelAccessor;
+import com.starkarmory.block.AcheronVaultBlock;
+import com.starkarmory.block.AcheronVaultDoorBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
@@ -30,6 +34,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 public final class BaseBuilder {
     /** As a world does it while it is made: nothing looks at its neighbours, every shape is the drawn one. */
     private static final int FLAGS = 2 | 16;
+    public static final net.minecraft.resources.ResourceLocation VAULT_LOOT = com.starkarmory.StarkArmory.id("chests/acheron_vault");
     private final ServerLevelAccessor level;
     private final BlockPos center;
     @Nullable
@@ -41,6 +46,8 @@ public final class BaseBuilder {
     private Map<Block, Block[]> mixes = Map.of();
     private long seed;
     private boolean flip;
+    private int version;
+    private boolean sea;
     @Nullable
     private BoundingBox reach;
 
@@ -48,6 +55,22 @@ public final class BaseBuilder {
     public void vary(long seed, boolean flip) {
         this.seed = seed;
         this.flip = flip;
+    }
+
+    /** Which drawing this is: older ones do not get what came later. */
+    public void version(int version) {
+        this.version = version;
+    }
+
+    /** From here on every empty block is a block of water. */
+    public void sea(boolean sea) {
+        this.sea = sea;
+    }
+
+    /** Whether there is water and nothing else; false outside this slice. */
+    public boolean wet(int x, int y, int z) {
+        BlockPos pos = this.at(x, y, z);
+        return pos != null && this.level.getBlockState(pos).is(Blocks.WATER);
     }
 
     /** From here on the blocks of this palette are mixed with others like them. */
@@ -155,6 +178,13 @@ public final class BaseBuilder {
         BlockPos pos = this.at(x, y, z);
         if (pos != null) {
             state = this.mixed(x, y, z, state);
+            if (this.sea && state.isAir()) {
+                state = Blocks.WATER.defaultBlockState();
+            } else if (this.kind == BaseKind.STATION && state.hasProperty(BlockStateProperties.WATERLOGGED) && this.level.getFluidState(pos).isSource()) {
+                // No bubbles of air around what stands in the sea.
+                state = state.setValue(BlockStateProperties.WATERLOGGED, true);
+            }
+
             this.level.setBlock(pos, this.flip ? state.mirror(Mirror.FRONT_BACK) : state, FLAGS);
         }
     }
@@ -198,10 +228,38 @@ public final class BaseBuilder {
     }
 
     public void chest(int x, int y, int z, Direction facing) {
+        this.chest(x, y, z, facing, this.kind.loot());
+    }
+
+    /** In the older drawings every chest of a base is like the others. */
+    public void room(Rooms room, int x, int y, int z, Direction facing) {
+        this.chest(x, y, z, facing, this.version >= 4 ? room.loot() : this.kind.loot());
+    }
+
+    public boolean furnished() {
+        return this.version >= 4;
+    }
+
+    /** Armour all around, nothing inside. */
+    public void vault(int x0, int y0, int z0, int x1, int y1, int z1) {
+        this.room(x0, y0, z0, x1, y1, z1, ModBlocks.ACHERON_VAULT.get().defaultBlockState().setValue(AcheronVaultBlock.SEALED, true));
+    }
+
+    public void vaultDoor(int x0, int y0, int z0, int x1, int y1, int z1, Direction.Axis axis) {
+        this.box(x0, y0, z0, x1, y1, z1, ModBlocks.ACHERON_VAULT_DOOR.get().defaultBlockState().setValue(AcheronVaultBlock.SEALED, true).setValue(AcheronVaultDoorBlock.AXIS, axis));
+    }
+
+    public BlockState screen(Direction front) {
+        return ModBlocks.ACHERON_SCREEN.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, front);
+    }
+
+    public void chest(int x, int y, int z, Direction facing, net.minecraft.resources.ResourceLocation loot) {
         BlockPos pos = this.at(x, y, z);
         if (pos != null) {
-            this.level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, this.flip && facing.getAxis() == Direction.Axis.X ? facing.getOpposite() : facing), FLAGS);
-            RandomizableContainerBlockEntity.setLootTable(this.level, this.random, pos, this.kind.loot());
+            boolean wet = this.kind == BaseKind.STATION && this.level.getFluidState(pos).isSource();
+            BlockState chest = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.WATERLOGGED, wet);
+            this.level.setBlock(pos, chest.setValue(ChestBlock.FACING, this.flip && facing.getAxis() == Direction.Axis.X ? facing.getOpposite() : facing), FLAGS);
+            RandomizableContainerBlockEntity.setLootTable(this.level, this.random, pos, loot);
         }
     }
 

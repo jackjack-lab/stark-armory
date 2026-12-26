@@ -31,6 +31,7 @@ public record BasePalette(
                 state(Blocks.WAXED_EXPOSED_CUT_COPPER), Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS, Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB
             );
             case SNOW -> new BasePalette(look, field, dark, state(Blocks.POLISHED_DIORITE), state(Blocks.WAXED_OXIDIZED_CUT_COPPER), state(Blocks.POLISHED_DEEPSLATE), state(Blocks.STONE_BRICKS), dark, stairs, slab);
+            case SEA -> new BasePalette(look, field, dark, state(Blocks.PRISMARINE_BRICKS), state(Blocks.WAXED_OXIDIZED_CUT_COPPER), state(Blocks.DEEPSLATE_TILES), state(Blocks.DARK_PRISMARINE), dark, stairs, slab);
             case MOSS -> new BasePalette(
                 look, field, dark, state(Blocks.MOSSY_STONE_BRICKS), state(Blocks.WAXED_WEATHERED_CUT_COPPER), state(Blocks.DEEPSLATE_BRICKS), state(Blocks.MOSSY_COBBLESTONE),
                 state(Blocks.WAXED_WEATHERED_CUT_COPPER), Blocks.WAXED_WEATHERED_CUT_COPPER_STAIRS, Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB
@@ -76,6 +77,12 @@ public record BasePalette(
                 mixes.put(Blocks.STONE_BRICKS, new Block[]{Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.ANDESITE});
                 mixes.put(oxidized, new Block[]{oxidized, oxidized, oxidized, weathered});
             }
+            case SEA -> {
+                mixes.put(Blocks.PRISMARINE_BRICKS, new Block[]{Blocks.PRISMARINE_BRICKS, Blocks.PRISMARINE_BRICKS, Blocks.DARK_PRISMARINE, Blocks.PRISMARINE, Blocks.POLISHED_DEEPSLATE});
+                mixes.put(Blocks.DARK_PRISMARINE, new Block[]{Blocks.DARK_PRISMARINE, Blocks.DARK_PRISMARINE, Blocks.PRISMARINE_BRICKS, Blocks.DEEPSLATE_BRICKS});
+                mixes.put(Blocks.DEEPSLATE_TILES, new Block[]{Blocks.DEEPSLATE_TILES, Blocks.DEEPSLATE_TILES, Blocks.DEEPSLATE_TILES, Blocks.CRACKED_DEEPSLATE_TILES, Blocks.DARK_PRISMARINE});
+                mixes.put(oxidized, new Block[]{oxidized, oxidized, oxidized, weathered});
+            }
             case MOSS -> {
                 mixes.put(Blocks.MOSSY_STONE_BRICKS, new Block[]{Blocks.MOSSY_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_COBBLESTONE});
                 mixes.put(Blocks.DEEPSLATE_BRICKS, new Block[]{Blocks.DEEPSLATE_BRICKS, Blocks.DEEPSLATE_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS, Blocks.MOSSY_STONE_BRICKS});
@@ -93,6 +100,7 @@ public record BasePalette(
         return state(switch (this.look) {
             case PLAIN -> Blocks.POLISHED_DEEPSLATE_WALL;
             case SAND -> Blocks.SANDSTONE_WALL;
+            case SEA -> Blocks.PRISMARINE_WALL;
             case SNOW -> Blocks.STONE_BRICK_WALL;
             case MOSS -> Blocks.MOSSY_STONE_BRICK_WALL;
         });

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "starkarmory:block/acheron_dark_plating",
+    "bottom": "starkarmory:block/acheron_engine",
+    "side": "starkarmory:block/acheron_engine_side"
+  }
+}

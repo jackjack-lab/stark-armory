@@ -854,6 +854,65 @@ public final class VisualCheck {
         }
     }
 
+    /** The three islands in the sky, the station in its sea, the vault, the trophies. */
+    private static void islands() {
+        int up = 10;
+        int deep = -48;
+        at(1, () -> MC.options.hideGui = true);
+        server(5, p -> {
+            p.setGameMode(GameType.SPECTATOR);
+            p.serverLevel().setDayTime(3000L);
+            p.server.setDifficulty(net.minecraft.world.Difficulty.NORMAL, true);
+            p.teleportTo(p.serverLevel(), 60.5, up + 14, 66.5, 145.0F, 14.0F);
+            com.starkarmory.acheron.base.BasePlan.fresh(11L, com.starkarmory.acheron.base.BaseLook.PLAIN)
+                .build(new com.starkarmory.acheron.base.BaseBuilder(p.serverLevel(), new net.minecraft.core.BlockPos(0, up, 0), null, p.serverLevel().random, com.starkarmory.acheron.base.BaseKind.PLATFORM), com.starkarmory.acheron.base.BaseKind.PLATFORM, 0);
+        });
+        server(8, p -> {
+            net.minecraft.core.BlockPos.betweenClosed(355, deep - 11, -45, 445, deep + 24, 65).forEach(pos -> p.serverLevel().setBlock(pos, (pos.getY() < deep - 1 ? net.minecraft.world.level.block.Blocks.SAND : net.minecraft.world.level.block.Blocks.WATER).defaultBlockState(), 2 | 16));
+            com.starkarmory.acheron.base.BasePlan.fresh(12L, com.starkarmory.acheron.base.BaseLook.SEA)
+                .build(new com.starkarmory.acheron.base.BaseBuilder(p.serverLevel(), new net.minecraft.core.BlockPos(400, deep, 0), null, p.serverLevel().random, com.starkarmory.acheron.base.BaseKind.STATION), com.starkarmory.acheron.base.BaseKind.STATION, 0);
+            int i = 0;
+            for (String boss : new String[]{"SMELTER", "CASTELLAN", "FLOCK", "AUDITOR"}) {
+                var at = new net.minecraft.core.BlockPos(-3 + i++ * 2, up + 1, 1);
+                p.serverLevel().setBlockAndUpdate(at, com.starkarmory.registry.ModBlocks.trophy(com.starkarmory.acheron.AcheronKind.valueOf(boss)).defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, net.minecraft.core.Direction.SOUTH));
+            }
+            p.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 100000, 0, false, false));
+        });
+        Object[][] eyes = {
+            {"above", 60.5, up + 14.0, 66.5, 145.0F, 14.0F}, {"below", 30.5, up - 32.0, 52.5, 150.0F, -28.0F}, {"deck", 0.5, up + 5.0, 18.5, 180.0F, 5.0F},
+            {"cabin", 13.5, up + 15.0, -4.5, 180.0F, 5.0F}, {"tower", 13.5, up + 2.0, -5.5, 120.0F, -10.0F}, {"laboratory", -40.5, up + 3.0, 5.5, 115.0F, 20.0F},
+            {"dock", 52.5, up + 6.0, 12.5, 150.0F, 15.0F}, {"trophies", 0.5, up + 1.6, 5.5, 180.0F, 12.0F}, {"vault", 4.5, up + 2.2, -11.0, 180.0F, 0.0F},
+            {"gate", 401.5, deep + 3.0, 44.5, 175.0F, 0.0F}, {"station", 419.5, deep + 13.0, 32.5, 145.0F, 28.0F}, {"hall", 400.5, deep + 3.0, 11.5, 180.0F, -12.0F},
+            {"flooded", 377.5, deep + 4.0, 7.5, 135.0F, 15.0F}, {"quarters", 422.5, deep + 2.6, 0.5, 270.0F, 0.0F}
+        };
+        for (int i = 0; i < eyes.length; i++) {
+            Object[] eye = eyes[i];
+            int t = i == 0 ? 20 : i < 9 ? 120 + i * 30 : 330 + i * 40;
+            server(t, p -> p.teleportTo(p.serverLevel(), (double)eye[1], (double)eye[2], (double)eye[3], (float)eye[4], (float)eye[5]));
+            shoot(i == 0 ? 130 : t + (i < 9 ? 24 : i == 9 ? 38 : 34), "i_" + eye[0]);
+        }
+
+        // The glasses: outlines through the wall, the state of the base, the weak point of whoever is looked at.
+        server(900, p -> {
+            p.removeAllEffects();
+            p.setGameMode(GameType.CREATIVE);
+            com.starkarmory.gadget.Glasses.wear(p, new ItemStack(com.starkarmory.gadget.Gadget.SCAN_GLASSES.item()));
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.teleportTo(p.serverLevel(), -0.5, up + 2.0, -1.5, 180.0F, 5.0F);
+            com.starkarmory.gadget.Glasses.toggle(p);
+        });
+        at(930, () -> {
+            MC.options.hideGui = false;
+            MC.level.entitiesForRendering().forEach(entity -> {
+                if (entity instanceof com.starkarmory.acheron.AcheronMob mob && mob.kind() == com.starkarmory.acheron.AcheronKind.CAPTAIN) {
+                    MC.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, entity.getEyePosition());
+                }
+            });
+        });
+        shoot(938, "i_glasses");
+    }
+
     /** The floors of an outpost, cell by cell, read from what stands there: for the drawing of its plan. */
     private static void plan() {
         server(5, p -> {
@@ -881,6 +940,51 @@ public final class VisualCheck {
                 java.nio.file.Files.writeString(java.nio.file.Path.of("plan.txt"), out);
             } catch (java.io.IOException e) {
                 throw new java.io.UncheckedIOException(e);
+            }
+        });
+        shoot(30, "plan");
+    }
+
+    /** The other three bases for tools/DrawFloors.java: every cell of the floors that matter, and the names of the rooms. */
+    private static void plans() {
+        server(5, p -> {
+            var level = p.serverLevel();
+            Object[][] all = {
+                {com.starkarmory.acheron.base.BaseKind.FACTORY, new int[]{1, 6}, -40, -31, 40, 48}, {com.starkarmory.acheron.base.BaseKind.PLATFORM, new int[]{1, 14}, -61, -24, 61, 24},
+                {com.starkarmory.acheron.base.BaseKind.STATION, new int[]{1}, -40, -21, 40, 43}
+            };
+            for (int i = 0; i < all.length; i++) {
+                var kind = (com.starkarmory.acheron.base.BaseKind)all[i][0];
+                var center = new net.minecraft.core.BlockPos(300 * i, -20, 0);
+                var b = new com.starkarmory.acheron.base.BaseBuilder(level, center, null, level.random, kind);
+                if (i == 2) {
+                    net.minecraft.core.BlockPos.betweenClosed(center.offset(-42, -2, -23), center.offset(42, 20, 45)).forEach(pos -> level.setBlock(pos, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2 | 16));
+                }
+
+                com.starkarmory.acheron.base.BasePlan.fresh(12L, i == 2 ? com.starkarmory.acheron.base.BaseLook.SEA : com.starkarmory.acheron.base.BaseLook.PLAIN).build(b, kind, 36);
+                String east = i == 0 ? "ASSEMBLY" : i == 1 ? "LABORATORY" : "PUMPS";
+                int turn = b.marks().containsKey(east) && b.marks().get(east).getX() > center.getX() ? -1 : 1;
+                StringBuilder out = new StringBuilder("size " + all[i][2] + " " + all[i][3] + " " + all[i][4] + " " + all[i][5] + "\n");
+                b.marks().forEach((name, at) -> out.append("mark ").append(name).append(' ').append((at.getX() - center.getX()) * turn).append(' ').append(at.getY() - center.getY()).append(' ').append(at.getZ() - center.getZ()).append('\n'));
+                for (int y : (int[])all[i][1]) {
+                    for (int z = (int)all[i][3]; z <= (int)all[i][5]; z++) {
+                        out.append("row ").append(y).append(' ').append(z).append(' ');
+                        for (int x = (int)all[i][2]; x <= (int)all[i][4]; x++) {
+                            var pos = center.offset(x * turn, y, z);
+                            var state = level.getBlockState(pos);
+                            char c = cell(level, pos);
+                            out.append(state.getBlock() instanceof com.starkarmory.block.AcheronVaultDoorBlock ? 'V' : state.getBlock() instanceof com.starkarmory.block.AcheronMembraneBlock ? 'M' : "f# ".indexOf(c) < 0 && c != '.' ? c : c != '#' && c != 'f' && !level.getFluidState(pos).isEmpty() ? 'w' : c == ' ' && !level.canSeeSky(pos) ? '.' : c);
+                        }
+
+                        out.append('\n');
+                    }
+                }
+
+                try {
+                    java.nio.file.Files.writeString(java.nio.file.Path.of("plan_" + kind.id() + ".txt"), out);
+                } catch (java.io.IOException e) {
+                    throw new java.io.UncheckedIOException(e);
+                }
             }
         });
         shoot(30, "plan");
@@ -2637,6 +2741,16 @@ public final class VisualCheck {
 
         if ("factory".equals(wanted)) {
             factory();
+            return;
+        }
+
+        if ("plans".equals(wanted)) {
+            plans();
+            return;
+        }
+
+        if ("islands".equals(wanted)) {
+            islands();
             return;
         }
 
