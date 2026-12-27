@@ -95,6 +95,11 @@ public final class ClientSetup {
     }
 
     @SubscribeEvent
+    public static void addPacks(net.minecraftforge.event.AddPackFindersEvent event) {
+        com.starksolution.client.render.WetTextures.addPack(event);
+    }
+
+    @SubscribeEvent
     public static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ModParticles.THRUSTER_FLAME.get(), sprites -> {
             ThrusterFlame.look(sprites);
@@ -104,6 +109,20 @@ public final class ClientSetup {
         event.registerSpriteSet(ModParticles.REPULSOR_SPARK.get(), sprites -> new GlowParticle.Provider(sprites, 8, 0.06F, 1.0F));
         event.registerSpriteSet(ModParticles.WATER_MIST.get(), sprites -> new WaterSpray.Provider(sprites, true));
         event.registerSpriteSet(ModParticles.WATER_DROP.get(), sprites -> new WaterSpray.Provider(sprites, false));
+        event.registerSpriteSet(ModParticles.VAPOR.get(), sprites -> {
+            com.starksolution.client.particle.Vapor.look(sprites);
+            return new com.starksolution.client.particle.Vapor.Provider(sprites);
+        });
+        event.registerSpriteSet(ModParticles.FLASH.get(), sprites -> {
+            com.starksolution.client.particle.Flash.look(sprites);
+            return new com.starksolution.client.particle.Flash.Provider(sprites);
+        });
+        event.registerSpriteSet(ModParticles.SMOKE.get(), com.starksolution.client.particle.Vapor.SmokeProvider::new);
+        event.registerSpecial(ModParticles.BLAST.get(), new com.starksolution.client.particle.Flash.BlastProvider());
+        event.registerSpriteSet(ModParticles.SCORCH.get(), sprites -> {
+            com.starksolution.client.particle.Scorch.look(sprites);
+            return new com.starksolution.client.particle.Scorch.Provider(sprites);
+        });
     }
 
     @SubscribeEvent

@@ -13,6 +13,12 @@ public final class ModParticles {
     public static final RegistryObject<SimpleParticleType> REPULSOR_SPARK = PARTICLES.register("repulsor_spark", () -> new SimpleParticleType(false));
     public static final RegistryObject<SimpleParticleType> WATER_MIST = PARTICLES.register("water_mist", () -> new SimpleParticleType(false));
     public static final RegistryObject<SimpleParticleType> WATER_DROP = PARTICLES.register("water_drop", () -> new SimpleParticleType(false));
+    public static final RegistryObject<SimpleParticleType> VAPOR = PARTICLES.register("vapor", () -> new SimpleParticleType(false));
+    public static final RegistryObject<SimpleParticleType> FLASH = PARTICLES.register("flash", () -> new SimpleParticleType(true));
+    /** A blast of the suits: the client makes the flash and the smoke, if its settings want them. */
+    public static final RegistryObject<SimpleParticleType> BLAST = PARTICLES.register("blast", () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> SMOKE = PARTICLES.register("smoke", () -> new SimpleParticleType(false));
+    public static final RegistryObject<SimpleParticleType> SCORCH = PARTICLES.register("scorch", () -> new SimpleParticleType(false));
 
     private ModParticles() {
     }

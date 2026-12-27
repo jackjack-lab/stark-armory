@@ -77,7 +77,7 @@ public final class SuitHudOverlay {
                 drawFlightData(graphics, font, player, cy, color);
                 drawIntegrity(graphics, font, player, h, color);
                 if (suit != null) {
-                    graphics.drawString(
+                    HudText.draw(graphics,
                         font,
                         Component.literal(ClientArmory.assistant()),
                         10,
@@ -85,7 +85,7 @@ public final class SuitHudOverlay {
                         HudWidgets.argb(color, 255),
                         true
                     );
-                    graphics.drawString(font, Component.translatable(suit.translationKey()), 10, 19, HudWidgets.argb(color, 176), true);
+                    HudText.draw(graphics, font, Component.translatable(suit.translationKey()), 10, 19, HudWidgets.argb(color, 176), true);
                 }
 
                 Component radar = Component.translatable(ClientConfig.RADAR.get() ? "hud.starkarmory.radar_off" : "hud.starkarmory.radar_on", SuitKeys.DETAILS.getTranslatedKeyMessage());
@@ -111,7 +111,7 @@ public final class SuitHudOverlay {
         }
 
         Component label = source(player, ratio);
-        graphics.drawString(font, label, w - 8 - font.width(label), barY - 12, HudWidgets.argb(rgb, 255), true);
+        HudText.draw(graphics, font, label, w - 8 - font.width(label), barY - 12, HudWidgets.argb(rgb, 255), true);
         if (SuitEnergy.source(player) == SuitEnergy.Source.REACTOR && HudWidgets.selfCharging(player)) {
             HudWidgets.selfCharge(graphics, w - 18 - font.width(label), barY - 12, rgb, ratio, player.tickCount);
         }
@@ -133,8 +133,8 @@ public final class SuitHudOverlay {
         double dz = player.getZ() - player.zo;
         double speed = Math.sqrt(dx * dx + dy * dy + dz * dz) * 20.0;
         int argb = HudWidgets.argb(color, 255);
-        graphics.drawString(font, Component.translatable("hud.starkarmory.altitude", Mth.floor(player.getY())), 10, cy - 12, argb, true);
-        graphics.drawString(font, Component.translatable("hud.starkarmory.speed", String.format(Locale.ROOT, "%.1f", speed)), 10, cy + 2, argb, true);
+        HudText.draw(graphics, font, Component.translatable("hud.starkarmory.altitude", Mth.floor(player.getY())), 10, cy - 12, argb, true);
+        HudText.draw(graphics, font, Component.translatable("hud.starkarmory.speed", String.format(Locale.ROOT, "%.1f", speed)), 10, cy + 2, argb, true);
     }
 
     private static void drawStatus(GuiGraphics graphics, Font font, LocalPlayer player, int cx, int y, int color) {
@@ -164,12 +164,12 @@ public final class SuitHudOverlay {
 
     private static void drawIntegrity(GuiGraphics graphics, Font font, LocalPlayer player, int h, int color) {
         int y = h - 64;
-        graphics.drawString(font, Component.translatable("hud.starkarmory.integrity"), 10, y - 11, HudWidgets.argb(color, 192), true);
+        HudText.draw(graphics, font, Component.translatable("hud.starkarmory.integrity"), 10, y - 11, HudWidgets.argb(color, 192), true);
         HudWidgets.silhouette(graphics, 12, y, player);
         MechEntity mech = SuitAccess.drivenMech(player);
         if (mech != null) {
             float ratio = mech.getHealth() / mech.getMaxHealth();
-            graphics.drawString(font, Component.literal(Math.round(ratio * 100.0F) + "%"), 52, y + 8, HudWidgets.argb(HudWidgets.levelColor(ratio, color), 255), true);
+            HudText.draw(graphics, font, Component.literal(Math.round(ratio * 100.0F) + "%"), 52, y + 8, HudWidgets.argb(HudWidgets.levelColor(ratio, color), 255), true);
         }
 
         SuitDefinition suit = SuitCapabilities.fullSuit(player);
@@ -177,7 +177,7 @@ public final class SuitHudOverlay {
         if (most > 0) {
             int free = NaniteReserve.free(suit, player.getItemBySlot(EquipmentSlot.CHEST));
             Component nanites = Component.translatable("hud.starkarmory.nanites", free, most);
-            graphics.drawString(font, nanites, 34, y + 10, HudWidgets.argb(HudWidgets.levelColor((float)free / most, color), 255), true);
+            HudText.draw(graphics, font, nanites, 34, y + 10, HudWidgets.argb(HudWidgets.levelColor((float)free / most, color), 255), true);
         }
     }
 }

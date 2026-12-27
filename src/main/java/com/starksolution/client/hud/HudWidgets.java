@@ -34,7 +34,7 @@ public final class HudWidgets {
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, 0.0F);
         graphics.pose().scale(0.75F, 0.75F, 1.0F);
-        graphics.drawString(font, text, 0, 0, argb(rgb, alpha), true);
+        HudText.draw(graphics, font, text, 0, 0, argb(rgb, alpha), true);
         graphics.pose().popPose();
     }
 

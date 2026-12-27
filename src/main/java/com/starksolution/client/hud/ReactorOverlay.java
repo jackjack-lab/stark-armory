@@ -46,7 +46,7 @@ public final class ReactorOverlay {
                     HudWidgets.selfCharge(graphics, width / 2 - 108 - mc.font.width(text), height - 12, color, reactor.ratio(), player.tickCount);
                 }
 
-                graphics.drawString(mc.font, text, width / 2 - 98 - mc.font.width(text), height - 12, HudWidgets.argb(color, 210), true);
+                HudText.draw(graphics, mc.font, text, width / 2 - 98 - mc.font.width(text), height - 12, HudWidgets.argb(color, 210), true);
             }
         }
     }

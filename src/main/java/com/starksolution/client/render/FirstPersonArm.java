@@ -18,6 +18,21 @@ public final class FirstPersonArm {
     private FirstPersonArm() {
     }
 
+    /** A palm charging lights its own hand and arm, more the fuller the charge. */
+    private static int palmLit(AbstractClientPlayer player, boolean right, int light) {
+        if (!com.starksolution.config.ClientConfig.SUIT_SHINE.get()) {
+            return light;
+        }
+
+        float charge = com.starksolution.client.ability.ActionPoses.aiming(player, !right) ? com.starksolution.client.ability.ActionPoses.charge(player, !right, Minecraft.getInstance().getFrameTime()) : 0.0F;
+        if (charge <= 0.0F) {
+            return light;
+        }
+
+        int block = Math.max(net.minecraft.client.renderer.LightTexture.block(light), Math.round(7.0F + 8.0F * charge));
+        return net.minecraft.client.renderer.LightTexture.pack(Math.min(15, block), net.minecraft.client.renderer.LightTexture.sky(light));
+    }
+
     public static void render(RenderArmEvent event) {
         AbstractClientPlayer player = event.getPlayer();
         ItemStack stack = player.getItemBySlot(EquipmentSlot.CHEST);
@@ -34,12 +49,13 @@ public final class FirstPersonArm {
             (right ? body.rightArm : body.leftArm).xRot = 0.0F;
             HumanoidModel<?> armor = IClientItemExtensions.of(stack).getHumanoidArmorModel(player, stack, EquipmentSlot.CHEST, body);
             PoseStack poseStack = event.getPoseStack();
+            int light = palmLit(player, right, event.getPackedLight());
             if (armor instanceof SuitArmorRenderer suit) {
-                suit.renderArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), right);
+                suit.renderArm(poseStack, event.getMultiBufferSource(), light, right);
             }
 
-            NanoWeaponLayer.renderInHand(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, body, right);
-            NanoShapesLayer.renderInHand(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, body, right);
+            NanoWeaponLayer.renderInHand(poseStack, event.getMultiBufferSource(), light, player, body, right);
+            NanoShapesLayer.renderInHand(poseStack, event.getMultiBufferSource(), light, player, body, right);
         }
     }
 }

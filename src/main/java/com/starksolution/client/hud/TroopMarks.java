@@ -59,6 +59,6 @@ public final class TroopMarks {
             graphics.fill(x - 6, y - 3, x + font.width(text) + 6, y + 11, HudWidgets.argb(ALARM, Math.round(70.0F * open)));
         }
 
-        graphics.drawString(font, text, x, y, HudWidgets.argb(alarm ? ALARM : QUIET, alpha), true);
+        HudText.draw(graphics, font, text, x, y, HudWidgets.argb(alarm ? ALARM : QUIET, alpha), true);
     }
 }

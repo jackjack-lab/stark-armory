@@ -4,6 +4,10 @@ import com.starksolution.client.ability.ActionPoses;
 import com.starksolution.flight.FlightModifiers;
 import com.starksolution.client.particle.ThrusterFlame;
 import com.starksolution.flight.Jet;
+import com.starksolution.flight.BodyFrame;
+import com.starksolution.client.fx.Fx;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.client.ParticleStatus;
 import com.starksolution.suit.SuitPoints;
 import com.starksolution.entity.SuitShellEntity;
@@ -34,8 +38,9 @@ public final class ThrusterEffects {
         ClientLevel level = mc.level;
         Player viewer = mc.player;
         if (level != null && viewer != null) {
-            boolean reduced = ClientConfig.REDUCED_PARTICLES.get();
+            boolean reduced = Fx.reduced();
             FlightVisuals.forEach(level, (playerx, entry) -> {
+                ThrusterDetails.watch(level, playerx, entry);
                 if (entry.state().thrusting() && !(playerx.distanceToSqr(viewer) > 9216.0)) {
                     if (!playerx.isInvisible()) {
                         boolean far = playerx instanceof SuitShellEntity && playerx.distanceToSqr(viewer) > 256.0;
@@ -44,6 +49,8 @@ public final class ThrusterEffects {
                 }
             });
             FlightSoundController.tick(mc, level, viewer);
+            ThrusterDetails.tick(level);
+            SuitWater.tick(level, viewer);
 
             for (Player player : level.players()) {
                 if (player.distanceToSqr(viewer) <= 1024.0 && !player.isInvisible()) {
@@ -55,6 +62,8 @@ public final class ThrusterEffects {
 
     public static void clear() {
         FlightSoundController.clear();
+        ThrusterDetails.clear();
+        SuitWater.clear();
     }
 
     /** One flame per nozzle, renewed every tick: a tick without it would be a flicker. */
@@ -63,8 +72,8 @@ public final class ThrusterEffects {
             return;
         }
 
-        WaterWash.tick(level, player, reduced);
         FlightState state = entry.state();
+        WaterWash.tick(level, player, reduced || Fx.reduced(), state == FlightState.BOOST);
         boolean braking = state == FlightState.BRAKE;
         // The brake burns harder than anything else.
         float push = braking ? 1.5F : state == FlightState.BOOST ? 1.0F : 0.35F + 0.65F * entry.charge(1.0F);
@@ -74,6 +83,11 @@ public final class ThrusterEffects {
         if (braking) {
             BrakeEffects.dust(level, player, level.random);
         }
+
+        ThrusterDetails.thrust(level, player, state, push);
+        boolean details = ClientConfig.THRUSTER_DETAILS.get();
+        float heat = details && state == FlightState.BOOST ? 1.0F : 0.0F;
+        BodyFrame body = FlightVisuals.frame(player, 1.0F);
 
         for (Jet jet : Jet.of(SuitPoints.of(player), ActionPoses.burning(player), single, entry.stretch(1.0F), brake)) {
             float length;
@@ -93,8 +107,40 @@ public final class ThrusterEffects {
                 }
             }
 
-            Minecraft.getInstance().particleEngine.add(new ThrusterFlame(level, player, jet, length, radius, reduced ? 0.12F : 0.035F));
+            if (underWater(level, body, jet, length)) {
+                continue;
+            }
+
+            Minecraft.getInstance().particleEngine.add(new ThrusterFlame(level, player, jet, length, radius, reduced ? 0.12F : 0.035F, heat, details));
         }
+    }
+
+    /** Under water the jets make bubbles and boil it instead of burning. */
+    private static boolean underWater(ClientLevel level, BodyFrame body, Jet jet, float length) {
+        if (!ClientConfig.WATER_DETAILS.get()) {
+            return false;
+        }
+
+        Vec3 from = body.point(jet.at());
+        if (!level.getFluidState(BlockPos.containing(from)).is(FluidTags.WATER)) {
+            return false;
+        }
+
+        Vec3 way = body.direction(jet.out());
+        RandomSource random = level.random;
+        int count = Fx.reduced() ? 1 : 3;
+        for (int i = 0; i < count; i++) {
+            double along = random.nextDouble() * length;
+            Vec3 at = from.add(way.scale(along));
+            Vec3 speed = way.scale(0.12 + random.nextDouble() * 0.1);
+            level.addParticle(ParticleTypes.BUBBLE, at.x, at.y, at.z, speed.x, speed.y + 0.04, speed.z);
+        }
+
+        if (random.nextInt(Fx.reduced() ? 8 : 3) == 0) {
+            level.addParticle(ParticleTypes.BUBBLE_COLUMN_UP, from.x, from.y, from.z, 0.0, 0.05, 0.0);
+        }
+
+        return true;
     }
 
     /** What the game asks before showing a particle: the settings, and the distance. */

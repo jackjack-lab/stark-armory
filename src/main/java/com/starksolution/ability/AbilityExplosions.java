@@ -26,6 +26,7 @@ public final class AbilityExplosions {
         if (projectile.level() instanceof ServerLevel level) {
             ExplosionInteraction blocks = CommonConfig.EXPLOSIONS_BREAK_BLOCKS.get() ? ExplosionInteraction.TNT : ExplosionInteraction.NONE;
             level.explode(projectile, pos.x, pos.y, pos.z, radius, blocks);
+            level.sendParticles(com.starksolution.registry.ModParticles.BLAST.get(), pos.x, pos.y, pos.z, 0, radius, 0.0, 0.0, 1.0);
             if (CommonConfig.LIGHTS_EXPLOSIONS.get()) {
                 com.starksolution.suit.SuitLights.flash(level, pos, com.starksolution.suit.SuitLights.EXPLOSION, 6);
             }

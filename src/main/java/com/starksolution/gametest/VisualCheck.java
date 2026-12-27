@@ -2830,8 +2830,118 @@ public final class VisualCheck {
         shoot(t + 30, "9_after_first");
     }
 
+    /** The effects of 3.4 at night: take-off, dust, marks and light on the ground, water, a blast, rain, frost, a dive. STARK_GALLERY=fx. */
+    private static void effects() {
+        server(1, p -> {
+            p.getInventory().clearContent();
+            net.minecraft.server.level.ServerLevel level = p.serverLevel();
+            level.setDayTime(18000L);
+            level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, p.getServer());
+            level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, p.getServer());
+            level.setWeatherParameters(6000, 0, false, false);
+            // Stone to burn, and a pool beyond it.
+            net.minecraft.core.BlockPos.betweenClosed(-12, -61, 296, 12, -61, 345).forEach(pos -> level.setBlock(pos, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2 | 16));
+            net.minecraft.core.BlockPos.betweenClosed(-12, -63, 346, 12, -61, 420).forEach(pos -> level.setBlock(pos, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(), 2 | 16));
+            p.teleportTo(level, 0.5, -60.0, 300.5, 0.0F, 0.0F);
+            TestSuits.wear(p, TestSuits.suit("mark_42"), com.starksolution.recall.SuitPiece.BODY.toArray(new com.starksolution.recall.SuitPiece[0]));
+            p.getAbilities().mayfly = true;
+            p.onUpdateAbilities();
+        });
+        java.util.function.Consumer<String> lights = name -> com.mojang.logging.LogUtils.getLogger().info("FX {} lights near the suit: {}", name,
+            net.minecraft.core.BlockPos.betweenClosedStream(MC.player.blockPosition().offset(-3, -3, -3), MC.player.blockPosition().offset(3, 3, 3))
+                .filter(pos -> MC.level.getBlockState(pos).is(com.starksolution.registry.ModBlocks.SUIT_LIGHT.get())).count());
+        view(10, CameraType.THIRD_PERSON_FRONT, 15.0F);
+        server(20, p -> {
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.setDeltaMovement(0.0, 0.25, 0.0);
+            p.hurtMarked = true;
+        });
+        shoot(22, "01_takeoff");
+        at(24, () -> lights.accept("takeoff"));
+        view(30, CameraType.THIRD_PERSON_BACK, 25.0F);
+        shoot(50, "02_hover_back");
+        view(51, CameraType.THIRD_PERSON_FRONT, 20.0F);
+        shoot(60, "03_hover_front");
+        at(61, () -> lights.accept("hover"));
+        view(62, CameraType.THIRD_PERSON_BACK, 20.0F);
+        hold(63, MC.options.keyUp, true);
+        shoot(80, "04_low_forward");
+        hold(81, MC.options.keySprint, true);
+        shoot(95, "05_boost");
+        hold(100, MC.options.keySprint, false);
+        hold(100, MC.options.keyUp, false);
+        server(105, p -> p.teleportTo(p.serverLevel(), 0.5, -58.6, 372.5, 0.0F, 0.0F));
+        view(106, CameraType.THIRD_PERSON_BACK, 25.0F);
+        shoot(130, "06_water_hover");
+        // Level, or forward would take it under the water.
+        view(131, CameraType.THIRD_PERSON_BACK, -4.0F);
+        hold(131, MC.options.keyUp, true);
+        hold(140, MC.options.keySprint, true);
+        shoot(152, "07_water_boost");
+        view(153, CameraType.FIRST_PERSON, 50.0F);
+        shoot(158, "08_water_boost_first");
+        hold(159, MC.options.keySprint, false);
+        hold(159, MC.options.keyUp, false);
+        server(162, p -> {
+            p.teleportTo(p.serverLevel(), 0.5, -59.0, 310.5, 0.0F, 0.0F);
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+        });
+        view(163, CameraType.THIRD_PERSON_FRONT, 15.0F);
+        shoot(178, "09_landed_steam");
+        server(185, p -> com.starksolution.ability.AbilityExplosions.detonate(p, p, new net.minecraft.world.phys.Vec3(0.5, -59.0, 322.5), 3.0F, 0.0F));
+        view(184, CameraType.THIRD_PERSON_BACK, 10.0F);
+        shoot(187, "10_blast");
+        shoot(210, "11_blast_smoke");
+        server(215, p -> {
+            p.serverLevel().setWeatherParameters(0, 6000, true, false);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.teleportTo(p.serverLevel(), 0.5, -57.0, 305.5, 0.0F, 0.0F);
+        });
+        view(216, CameraType.FIRST_PERSON, 0.0F);
+        shoot(300, "12_rain_visor");
+        view(301, CameraType.THIRD_PERSON_FRONT, 10.0F);
+        shoot(310, "13_rain_steam");
+        server(315, p -> {
+            p.serverLevel().setWeatherParameters(6000, 0, false, false);
+            p.teleportTo(p.serverLevel(), 0.5, 300.0, 305.5, 0.0F, 0.0F);
+        });
+        view(316, CameraType.FIRST_PERSON, 0.0F);
+        shoot(470, "14_frost");
+        server(475, p -> {
+            p.teleportTo(p.serverLevel(), 0.5, -54.0, 380.5, 0.0F, 30.0F);
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            p.setDeltaMovement(0.0, -1.2, 0.0);
+            p.hurtMarked = true;
+        });
+        view(476, CameraType.THIRD_PERSON_BACK, 30.0F);
+        shoot(481, "15_splash");
+        server(490, p -> {
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        });
+        hold(492, MC.options.keyUp, true);
+        shoot(505, "16_underwater_bubbles");
+        hold(506, MC.options.keyUp, false);
+        hold(507, MC.options.keyJump, true);
+        view(508, CameraType.FIRST_PERSON, 0.0F);
+        at(509, () -> com.mojang.logging.LogUtils.getLogger().info("FX dive y {} inWater {}", MC.player.getY(), MC.player.isInWater()));
+        hold(535, MC.options.keyJump, false);
+        shoot(538, "17_out_visor");
+        view(545, CameraType.THIRD_PERSON_FRONT, 10.0F);
+        shoot(552, "18_drips");
+    }
+
     private static void script() {
         String wanted = System.getenv("STARK_GALLERY");
+        if ("fx".equals(wanted)) {
+            effects();
+            return;
+        }
+
         if (TogetherSeen.ON) {
             TogetherSeen.script();
             return;

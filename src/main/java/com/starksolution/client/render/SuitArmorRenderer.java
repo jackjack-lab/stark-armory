@@ -67,8 +67,17 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
             public void render(
                 PoseStack pose, SuitArmorItem item, BakedGeoModel model, RenderType type, MultiBufferSource buffers, VertexConsumer buffer, float partialTick, int light, int overlay
             ) {
-                if (SuitBlackout.lit(SuitArmorRenderer.this.getCurrentEntity())) {
-                    super.render(pose, item, model, type, buffers, buffer, partialTick, light, overlay);
+                Entity entity = SuitArmorRenderer.this.getCurrentEntity();
+                if (!SuitBlackout.lit(entity) || SuitShine.blinkedOff(entity)) {
+                    return;
+                }
+
+                super.render(pose, item, model, type, buffers, buffer, partialTick, light, overlay);
+                // In the dark the lights shine stronger: the same glow once more, added on top.
+                float night = SuitShine.night(entity, light);
+                if (night > 0.02F) {
+                    RenderType glow = this.getRenderType(item);
+                    this.getRenderer().reRender(model, pose, buffers, item, glow, buffers.getBuffer(glow), partialTick, 15728640, overlay, night, night, night, 1.0F);
                 }
             }
         });
@@ -233,7 +242,16 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
     }
 
     public RenderType getRenderType(SuitArmorItem animatable, ResourceLocation texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
-        return hologram != 0 ? RenderType.entityTranslucentEmissive(HOLOGRAM_TEXTURE) : super.getRenderType(animatable, texture, bufferSource, partialTick);
+        if (hologram != 0) {
+            return RenderType.entityTranslucentEmissive(HOLOGRAM_TEXTURE);
+        }
+
+        // Wet plates have a texture of their own only for the shaders, which read from it how much they shine.
+        if (SuitShine.wet(this.getCurrentEntity()) && texture.equals(this.getTextureLocation(animatable))) {
+            return super.getRenderType(animatable, WetTextures.wet(texture), bufferSource, partialTick);
+        }
+
+        return super.getRenderType(animatable, texture, bufferSource, partialTick);
     }
 
     public Color getRenderColor(SuitArmorItem animatable, float partialTick, int packedLight) {

@@ -1,7 +1,8 @@
 {
   "textures": [
-    "minecraft:generic_7",
-    "minecraft:generic_6",
-    "minecraft:generic_5"
+    "starkarmory:vapor_0",
+    "starkarmory:vapor_1",
+    "starkarmory:vapor_2",
+    "starkarmory:vapor_3"
   ]
 }

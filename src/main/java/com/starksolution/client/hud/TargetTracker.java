@@ -107,13 +107,13 @@ public final class TargetTracker {
                     if (x2 >= 0 && y2 >= 0 && x1 <= width && y1 <= height) {
                         drawBrackets(graphics, x1, y1, x2, y2, argb);
                         Component name = target.getDisplayName();
-                        graphics.drawString(font, name, x1, y1 - 10, argb, true);
+                        HudText.draw(graphics, font, name, x1, y1 - 10, argb, true);
                         String health = Mth.ceil(target.getHealth()) + "/" + Mth.ceil(target.getMaxHealth());
                         String distance = Math.round(player.distanceTo(target)) + " m";
-                        graphics.drawString(font, Component.translatable("hud.starkarmory.target", health, distance), x1, y2 + 2, argb, true);
+                        HudText.draw(graphics, font, Component.translatable("hud.starkarmory.target", health, distance), x1, y2 + 2, argb, true);
                         Component weak = weakness(target);
                         if (weak != null) {
-                            graphics.drawString(font, weak, x1, y2 + 12, 0xFFFFD75E, true);
+                            HudText.draw(graphics, font, weak, x1, y2 + 12, 0xFFFFD75E, true);
                         }
                     }
                 }

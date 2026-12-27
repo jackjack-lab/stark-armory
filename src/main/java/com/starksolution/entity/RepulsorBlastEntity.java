@@ -113,6 +113,12 @@ public class RepulsorBlastEntity extends Projectile implements StarkProjectile {
         }
 
         Vec3 motion = this.getDeltaMovement();
+        if (this.level().isClientSide && this.tickCount == 1 && com.starksolution.config.ClientConfig.SHOT_DETAILS.get()) {
+            // The flash of the shot where it leaves.
+            int rgb = this.color() & 0xFFFFFF;
+            this.level().addParticle(com.starksolution.registry.ModParticles.FLASH.get(), this.getX(), this.getY(), this.getZ(), 1.1, 3.0, rgb == 0 ? 0xE0F4FF : rgb);
+        }
+
         if (!this.level().isClientSide) {
             if (com.starksolution.config.CommonConfig.LIGHTS_SHOTS.get() && this.level() instanceof ServerLevel server) {
                 com.starksolution.suit.SuitLights.near(server, this.position(), com.starksolution.suit.SuitLights.SHOT, 2);

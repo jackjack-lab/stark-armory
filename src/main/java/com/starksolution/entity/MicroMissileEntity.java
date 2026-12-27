@@ -138,7 +138,16 @@ public class MicroMissileEntity extends Projectile implements StarkProjectile {
             }
 
             this.level().addParticle(ParticleTypes.SMALL_FLAME, tail.x, tail.y + 0.1, tail.z, 0.0, 0.0, 0.0);
-            this.level().addParticle(ParticleTypes.SMOKE, tail.x, tail.y + 0.1, tail.z, 0.0, 0.01, 0.0);
+            if (com.starksolution.config.ClientConfig.SHOT_DETAILS.get()) {
+                // A glowing tail and a trail of smoke that stays a while.
+                this.level().addParticle(com.starksolution.registry.ModParticles.FLASH.get(), tail.x, tail.y + 0.1, tail.z, 0.35, 2.0, 0xFFC27A);
+                for (int i = 0; i < 2; i++) {
+                    Vec3 at = tail.subtract(back.scale(i * 0.5));
+                    this.level().addParticle(com.starksolution.registry.ModParticles.SMOKE.get(), at.x, at.y + 0.1, at.z, 0.0, 0.008, 0.0);
+                }
+            } else {
+                this.level().addParticle(ParticleTypes.SMOKE, tail.x, tail.y + 0.1, tail.z, 0.0, 0.01, 0.0);
+            }
         }
     }
 
