@@ -551,7 +551,7 @@
   "ability.starkarmory.ap_missiles.desc": "4 missili a ricerca il cui danno ignora l'armatura del bersaglio.",
   "ability.starkarmory.containment_cage.desc": "Chiude il mob che guardi in una gabbia di sbarre di ferro per 10 secondi. La gabbia non si può smontare per prendere il ferro.",
   "ability.starkarmory.combat_analysis.desc": "Interruttore. Dopo 5 colpi dallo stesso nemico il tuo assistente ne ha capito lo stile: per 8 secondi hai il 40% di probabilità di pararlo.",
-  "ability.starkarmory.weld_drones.desc": "I droni ricostruiscono i blocchi distrutti dalle esplosioni negli ultimi 5 minuti entro 20 blocchi (non minerali né blocchi con contenuto).",
+  "ability.starkarmory.weld_drones.desc": "I droni ricostruiscono i blocchi distrutti dalle esplosioni negli ultimi 5 minuti entro 20 blocchi (non minerali né blocchi con contenuto). Fuori dalla creativa ogni blocco consuma il suo oggetto, raccolto da terra o preso dall'inventario.",
   "ability.starkarmory.repulsor_nova.desc": "Una scarica di repulsori rossi a 360° da tutto il corpo del mech. Dove tocca il terreno vicino, lo spacca.",
   "ability.starkarmory.zero_g.desc": "I mob ostili entro 10 blocchi fluttuano in aria per 3 secondi e poi ricadono; tu scendi lento.",
   "trait.starkarmory.freeze_immune": "Antigelo",

@@ -1459,7 +1459,7 @@
     "mark_44": "A colossal mech that comes down from the sky in a pod. Besides punching and grabbing, it can shut an enemy inside a cage of bars.",
     "mark_45": "The first with {assistant} in the helmet. Its threat scan makes every hostile nearby glow, even through walls.",
     "mark_46": "Made for duels: {assistant} studies whoever attacks you and after a few blows shows you how to beat them. It also carries a wrist shield.",
-    "mark_47": "It can be piloted from afar like the {suit:mark_42}. Its welding drones rebuild blocks destroyed by explosions.",
+    "mark_47": "It can be piloted from afar like the {suit:mark_42}. Its welding drones rebuild blocks destroyed by explosions, using the blocks that fell or the ones you carry.",
     "mark_48": "The little sister of the {suit:mark_44}: nimbler, with a reactor array that recharges by itself. From its whole body it fires a 360° repulsor nova.",
     "mark_49": "A rescue suit: rather than fight, it protects. Its dome heals allies and stops projectiles.",
     "mark_50": "It lives inside the reactor on your chest and forms from nanites in a moment. Its nanite blades cut deeper than any fist, with shield and cannon a tap away.",

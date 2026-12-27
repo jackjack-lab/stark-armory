@@ -2727,6 +2727,109 @@ public final class VisualCheck {
         shoot(590, "progress_tree_3");
     }
 
+    /** A deep pool: hovering, going up, forward and in a boost under water, seen from inside and outside. STARK_GALLERY=swim. */
+    private static void swim() {
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.serverLevel().setDayTime(6000L);
+            p.serverLevel().getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, p.getServer());
+            // The flat world ends at -64: the pool stands on the grass, with glass walls.
+            net.minecraft.core.BlockPos.betweenClosed(-13, -60, 289, 13, -44, 441).forEach(pos -> {
+                boolean wall = Math.abs(pos.getX()) == 13 || pos.getZ() == 289 || pos.getZ() == 441;
+                p.serverLevel().setBlock(pos, (wall ? net.minecraft.world.level.block.Blocks.GLASS : net.minecraft.world.level.block.Blocks.WATER).defaultBlockState(), 2 | 16);
+            });
+            p.teleportTo(p.serverLevel(), 0.5, -55.0, 300.5, 0.0F, 0.0F);
+            TestSuits.wear(p, TestSuits.suit("mark_3"), com.starksolution.recall.SuitPiece.BODY.toArray(new com.starksolution.recall.SuitPiece[0]));
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        });
+        for (int t = 30; t <= 280; t += 10) {
+            int now = t;
+            at(t, () -> com.mojang.logging.LogUtils.getLogger().info("SWIM {} y {} speed {} flying {} inWater {} particles {}", now,
+                String.format(java.util.Locale.ROOT, "%.2f", MC.player.getY()),
+                String.format(java.util.Locale.ROOT, "%.2f", MC.player.position().distanceTo(new net.minecraft.world.phys.Vec3(MC.player.xo, MC.player.yo, MC.player.zo))),
+                MC.player.getAbilities().flying, MC.player.isInWater(), MC.particleEngine.countParticles()));
+        }
+
+        view(12, CameraType.THIRD_PERSON_BACK, 20.0F);
+        shoot(40, "1_hover_back");
+        view(41, CameraType.THIRD_PERSON_FRONT, 0.0F);
+        shoot(50, "2_hover_front");
+        view(51, CameraType.FIRST_PERSON, 60.0F);
+        shoot(60, "3_hover_feet");
+        view(61, CameraType.THIRD_PERSON_BACK, 0.0F);
+        hold(62, MC.options.keyJump, true);
+        shoot(75, "4_up_back");
+        hold(80, MC.options.keyJump, false);
+        hold(81, MC.options.keyUp, true);
+        shoot(105, "5_forward_back");
+        view(106, CameraType.FIRST_PERSON, 0.0F);
+        shoot(115, "6_forward_first");
+        hold(116, MC.options.keySprint, true);
+        view(117, CameraType.THIRD_PERSON_BACK, 0.0F);
+        shoot(140, "7_boost_back");
+        view(141, CameraType.THIRD_PERSON_FRONT, 0.0F);
+        shoot(150, "8_boost_front");
+        view(151, CameraType.FIRST_PERSON, 0.0F);
+        shoot(160, "9_boost_first");
+        hold(161, MC.options.keySprint, false);
+        hold(161, MC.options.keyUp, false);
+        // Up through the surface and out.
+        hold(170, MC.options.keyJump, true);
+        view(171, CameraType.THIRD_PERSON_BACK, 10.0F);
+        shoot(215, "10_rising_back");
+        shoot(250, "11_out_back");
+        hold(260, MC.options.keyJump, false);
+        shoot(280, "12_out_hover");
+    }
+
+    /** Repulsor shots under water: what the water looks like around them, and whether any water is gone. STARK_GALLERY=swimshot. */
+    private static void swimShot() {
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.serverLevel().setDayTime(6000L);
+            p.serverLevel().getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, p.getServer());
+            net.minecraft.core.BlockPos.betweenClosed(-13, -60, 289, 13, -44, 341).forEach(pos -> {
+                boolean wall = Math.abs(pos.getX()) == 13 || pos.getZ() == 289 || pos.getZ() == 341;
+                p.serverLevel().setBlock(pos, (wall ? net.minecraft.world.level.block.Blocks.GLASS : net.minecraft.world.level.block.Blocks.WATER).defaultBlockState(), 2 | 16);
+            });
+            p.teleportTo(p.serverLevel(), 0.5, -55.0, 295.5, 0.0F, 0.0F);
+            TestSuits.wear(p, TestSuits.suit("mark_3"), com.starksolution.recall.SuitPiece.BODY.toArray(new com.starksolution.recall.SuitPiece[0]));
+        });
+        for (int t : new int[]{20, 200}) {
+            server(t, p -> {
+                int[] count = {0};
+                net.minecraft.core.BlockPos.betweenClosed(-12, -60, 290, 12, -44, 340).forEach(pos -> {
+                    if (p.serverLevel().getFluidState(pos).isSource()) {
+                        count[0]++;
+                    }
+                });
+                com.mojang.logging.LogUtils.getLogger().info("SWIMSHOT water sources at {}: {}", p.serverLevel().getGameTime(), count[0]);
+            });
+        }
+
+        view(10, CameraType.FIRST_PERSON, 0.0F);
+        shoot(25, "1_before_first");
+        at(30, () -> com.starksolution.client.input.SuitKeys.REPULSOR.setDown(true));
+        shoot(50, "2_aiming_first");
+        int t = 55;
+        for (CameraType camera : new CameraType[]{CameraType.FIRST_PERSON, CameraType.THIRD_PERSON_BACK}) {
+            view(t, camera, 0.0F);
+            String name = (3 + camera.ordinal()) + "_" + camera.name().toLowerCase(java.util.Locale.ROOT);
+            for (int i = 0; i < 3; i++) {
+                at(t + 15 + 10 * i, () -> net.minecraft.client.KeyMapping.click(MC.options.keyAttack.getKey()));
+                shoot(t + 17 + 10 * i, name + "_shot" + (i + 1) + "_a");
+                shoot(t + 21 + 10 * i, name + "_shot" + (i + 1) + "_b");
+            }
+
+            t += 55;
+        }
+
+        at(t, () -> com.starksolution.client.input.SuitKeys.REPULSOR.setDown(false));
+        view(t + 2, CameraType.FIRST_PERSON, 0.0F);
+        shoot(t + 30, "9_after_first");
+    }
+
     private static void script() {
         String wanted = System.getenv("STARK_GALLERY");
         if (TogetherSeen.ON) {
@@ -2741,6 +2844,16 @@ public final class VisualCheck {
 
         if ("aimfly".equals(wanted)) {
             aimFly();
+            return;
+        }
+
+        if ("swimshot".equals(wanted)) {
+            swimShot();
+            return;
+        }
+
+        if ("swim".equals(wanted)) {
+            swim();
             return;
         }
 

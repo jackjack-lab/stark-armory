@@ -124,6 +124,12 @@ public final class AreaPulseAbility extends Ability {
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-5, -2, -5), center.offset(5, 3, 5))) {
             if (!(pos.distSqr(center) > radius * radius) && level.mayInteract(player, pos)) {
                 BlockState state = level.getBlockState(pos);
+                boolean melts = state.is(Blocks.SNOW) || state.is(Blocks.POWDER_SNOW) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.ICE) || state.is(Blocks.FROSTED_ICE);
+                // Protection mods answer to the break event: a place they guard keeps its snow and ice.
+                if (!melts || net.minecraftforge.common.ForgeHooks.onBlockBreakEvent(level, player.gameMode.getGameModeForPlayer(), player, pos.immutable()) == -1) {
+                    continue;
+                }
+
                 if (state.is(Blocks.SNOW) || state.is(Blocks.POWDER_SNOW) || state.is(Blocks.SNOW_BLOCK)) {
                     level.removeBlock(pos, false);
                 } else if (state.is(Blocks.ICE) || state.is(Blocks.FROSTED_ICE)) {

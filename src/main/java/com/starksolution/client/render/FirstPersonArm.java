@@ -35,7 +35,7 @@ public final class FirstPersonArm {
             HumanoidModel<?> armor = IClientItemExtensions.of(stack).getHumanoidArmorModel(player, stack, EquipmentSlot.CHEST, body);
             PoseStack poseStack = event.getPoseStack();
             if (armor instanceof SuitArmorRenderer suit) {
-                suit.renderArm(poseStack, event.getPackedLight(), right);
+                suit.renderArm(poseStack, event.getMultiBufferSource(), event.getPackedLight(), right);
             }
 
             NanoWeaponLayer.renderInHand(poseStack, event.getMultiBufferSource(), event.getPackedLight(), player, body, right);

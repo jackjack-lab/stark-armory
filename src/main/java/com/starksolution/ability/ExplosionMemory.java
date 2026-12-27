@@ -12,6 +12,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraftforge.common.Tags.Blocks;
 import net.minecraftforge.common.util.BlockSnapshot;
@@ -21,6 +27,8 @@ import net.minecraftforge.event.level.ExplosionEvent.Detonate;
 public final class ExplosionMemory {
     public static final int MEMORY_TICKS = 6000;
     private static final int MAX_ENTRIES = 8192;
+    /** Blocks around a rebuilt place where its dropped item is looked for. */
+    private static final double MATERIAL_REACH = 12.0;
     private static final Map<ResourceKey<Level>, LinkedHashMap<BlockPos, ExplosionMemory.Entry>> DESTROYED = new HashMap<>();
 
     private ExplosionMemory() {
@@ -66,6 +74,45 @@ public final class ExplosionMemory {
         }
     }
 
+    /** The explosion may have dropped the block as an item: outside creative, rebuilding uses up that item, from the ground or else from the inventory. */
+    private static boolean takeMaterial(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
+        if (player.getAbilities().instabuild) {
+            return true;
+        }
+
+        Item item = state.getBlock().asItem();
+        if (item == Items.AIR) {
+            return false;
+        }
+
+        for (ItemEntity dropped : level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(MATERIAL_REACH), e -> e.isAlive() && e.getItem().is(item))) {
+            dropped.getItem().shrink(1);
+            if (dropped.getItem().isEmpty()) {
+                dropped.discard();
+            }
+
+            return true;
+        }
+
+        Inventory inventory = player.getInventory();
+        int slot = inventory.findSlotMatchingItem(new ItemStack(item));
+        if (slot < 0) {
+            return false;
+        }
+
+        inventory.removeItem(slot, 1);
+        return true;
+    }
+
+    private static void giveBack(ServerPlayer player, BlockState state) {
+        if (!player.getAbilities().instabuild) {
+            ItemStack stack = new ItemStack(state.getBlock().asItem());
+            if (!player.getInventory().add(stack)) {
+                player.drop(stack, false);
+            }
+        }
+    }
+
     public static int rebuild(ServerPlayer player, double radius, int max) {
         ServerLevel level = player.serverLevel();
         LinkedHashMap<BlockPos, ExplosionMemory.Entry> destroyed = DESTROYED.get(level.dimension());
@@ -85,11 +132,14 @@ public final class ExplosionMemory {
                         it.remove();
                     } else {
                         BlockState state = next.getValue().state();
-                        if (state.canSurvive(level, pos) && level.isUnobstructed(state, pos, CollisionContext.empty())) {
+                        if (level.mayInteract(player, pos) && !player.blockActionRestricted(level, pos, player.gameMode.getGameModeForPlayer())
+                            && state.canSurvive(level, pos) && level.isUnobstructed(state, pos, CollisionContext.empty())
+                            && takeMaterial(player, level, pos, state)) {
                             BlockSnapshot snapshot = BlockSnapshot.create(level.dimension(), level, pos);
                             level.setBlock(pos, state, 3);
                             if (ForgeEventFactory.onBlockPlace(player, snapshot, Direction.UP)) {
                                 snapshot.restore(true, false);
+                                giveBack(player, state);
                             } else {
                                 it.remove();
                                 if (++rebuilt <= 48) {

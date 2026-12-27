@@ -110,7 +110,8 @@ public final class WorkshopAbility extends Ability {
 
     private static boolean dig(ServerPlayer player, ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        if (!state.isAir() && !state.hasBlockEntity() && state.getFluidState().isEmpty()) {
+        if (!state.isAir() && !state.hasBlockEntity() && state.getFluidState().isEmpty()
+            && level.mayInteract(player, pos) && !player.blockActionRestricted(level, pos, player.gameMode.getGameModeForPlayer())) {
             float hardness = state.getDestroySpeed(level, pos);
             if (!(hardness < 0.0F) && !(hardness > 50.0F)) {
                 return ForgeHooks.onBlockBreakEvent(level, player.gameMode.getGameModeForPlayer(), player, pos) == -1

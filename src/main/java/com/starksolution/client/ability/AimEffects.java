@@ -13,6 +13,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
@@ -26,6 +28,7 @@ import org.joml.Vector3f;
 
 /** Glow in the palm and rising hum of a hand that is aiming, for every wearer in sight. */
 public final class AimEffects {
+    private static final RenderType HAND_GLOW = RenderType.eyes(com.starksolution.StarkSolution.id("textures/misc/palm_glow.png"));
     private static final int RAYS = 10;
 
     private AimEffects() {
@@ -65,10 +68,33 @@ public final class AimEffects {
 
     /** The same light on the first-person hand, which is drawn in the space of the camera. */
     public static void inHand(MultiBufferSource buffers, LivingEntity entity, boolean left, Vector3f palm, float partialTick) {
-        glow(
-            new Matrix4f(), buffers.getBuffer(RenderType.lightning()), palm, new Vector3f(0.0F, 1.0F, 0.0F), new Vector3f(-1.0F, 0.0F, 0.0F),
-            color(entity), ActionPoses.charge(entity, left, partialTick), ActionPoses.raised(entity, left, partialTick)
-        );
+        // Shaders draw the hand on its own and leave out untextured light there: a glowing texture is drawn by every pipeline.
+        VertexConsumer consumer = buffers.getBuffer(HAND_GLOW);
+        float charge = ActionPoses.charge(entity, left, partialTick);
+        float raised = ActionPoses.raised(entity, left, partialTick);
+        float size = 0.05F + 0.13F * charge;
+        sprite(consumer, palm, size * 3.8F, color(entity), raised * (0.12F + 0.3F * charge));
+        sprite(consumer, palm, size * 1.4F, 0xFFFFFF, raised * (0.35F + 0.6F * charge));
+    }
+
+    /** A square facing the eyes, brighter in the middle; added to what is behind, so dark means transparent. */
+    private static void sprite(VertexConsumer consumer, Vector3f at, float half, int rgb, float strength) {
+        float r = (rgb >> 16 & 0xFF) / 255.0F * strength;
+        float g = (rgb >> 8 & 0xFF) / 255.0F * strength;
+        float b = (rgb & 0xFF) / 255.0F * strength;
+        float[][] corners = {{-1, -1, 0, 1}, {1, -1, 1, 1}, {1, 1, 1, 0}, {-1, 1, 0, 0}};
+        for (int face = 0; face < 2; face++) {
+            for (int i = 0; i < 4; i++) {
+                float[] c = corners[face == 0 ? i : 3 - i];
+                consumer.vertex(at.x + c[0] * half, at.y + c[1] * half, at.z)
+                    .color(r, g, b, 1.0F)
+                    .uv(c[2], c[3])
+                    .overlayCoords(OverlayTexture.NO_OVERLAY)
+                    .uv2(LightTexture.FULL_BRIGHT)
+                    .normal(0.0F, 0.0F, 1.0F)
+                    .endVertex();
+            }
+        }
     }
 
     private static int color(LivingEntity entity) {

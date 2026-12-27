@@ -2,7 +2,6 @@ package com.starksolution.client.render;
 
 import com.starksolution.client.render.block.ClippedBuffers;
 import com.starksolution.client.hud.SuitBlackout;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import com.starksolution.recall.SuitPiece;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -12,6 +11,7 @@ import com.starksolution.item.SuitArmorItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -201,13 +201,26 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
     }
 
     /** One arm alone, in the space of the first-person hand. */
-    public void renderArm(PoseStack poseStack, int light, boolean right) {
+    public void renderArm(PoseStack poseStack, MultiBufferSource buffers, int light, boolean right) {
+        Entity entity = this.getCurrentEntity();
+        boolean camouflaged = hologram == 0 && entity != null && SuitSenses.camouflaged(entity);
         this.onlyArm = right ? "armorRightArm" : "armorLeftArm";
+        if (camouflaged) {
+            hologram = 805306368 | this.animatable.definition().palette().glow() & 16777215;
+        }
 
         try {
-            this.renderToBuffer(poseStack, null, light, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
+            // GeckoLib would take the buffers of the world: with shaders the hand has buffers of its own, and an arm drawn in the others came out white and misplaced.
+            float partialTick = Minecraft.getInstance().getFrameTime();
+            RenderType type = this.getRenderType(this.animatable, this.getTextureLocation(this.animatable), buffers, partialTick);
+            ItemStack stack = this.getCurrentStack();
+            VertexConsumer buffer = ItemRenderer.getArmorFoilBuffer(buffers, type, false, stack != null && stack.hasFoil());
+            this.defaultRender(poseStack, this.animatable, buffers, type, buffer, 0.0F, partialTick, light);
         } finally {
             this.onlyArm = null;
+            if (camouflaged) {
+                hologram = 0;
+            }
         }
     }
 

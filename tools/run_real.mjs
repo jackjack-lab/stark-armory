@@ -1,6 +1,6 @@
 // Avvia il gioco vero (Forge installato da CurseForge) con le mod in run-real/mods, senza account: prova il jar pubblicato.
 import fs from 'fs'; import path from 'path'; import {spawnSync} from 'child_process';
-const I = path.join(process.env.USERPROFILE, 'curseforge/minecraft/Install'), id = 'forge-47.4.32', game = path.resolve('run-real');
+const I = path.join(process.env.USERPROFILE, 'curseforge/minecraft/Install'), id = process.env.STARK_FORGE || ['forge-47.4.32', 'forge-47.4.28'].find(v => fs.existsSync(`${I}/versions/${v}/${v}.json`)), game = path.resolve('run-real');
 const read = v => JSON.parse(fs.readFileSync(`${I}/versions/${v}/${v}.json`, 'utf8'));
 const forge = read(id), base = read(forge.inheritsFrom || '1.20.1'), libs = new Map();
 const ok = x => !x.rules || x.rules.reduce((a, r) => (!r.features && (!r.os || (r.os.name ?? 'windows') === 'windows' && (!r.os.arch || r.os.arch === 'x86_64'))) ? r.action === 'allow' : a, false);

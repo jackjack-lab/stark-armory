@@ -551,7 +551,7 @@
   "ability.starkarmory.ap_missiles.desc": "4 homing missiles whose damage ignores the target's armor.",
   "ability.starkarmory.containment_cage.desc": "Locks the mob you look at in a cage of iron bars for 10 seconds. The cage cannot be broken down for its iron.",
   "ability.starkarmory.combat_analysis.desc": "Toggle. After 5 hits from the same enemy your assistant knows its style: for 8 seconds you have a 40% chance to parry it.",
-  "ability.starkarmory.weld_drones.desc": "The drones rebuild blocks destroyed by explosions in the last 5 minutes within 20 blocks (no ores or containers).",
+  "ability.starkarmory.weld_drones.desc": "The drones rebuild blocks destroyed by explosions in the last 5 minutes within 20 blocks (no ores or containers). Outside creative each block uses its item, picked up from the ground or from your inventory.",
   "ability.starkarmory.repulsor_nova.desc": "A 360° burst of red repulsor fire from the mech's whole body. Where it meets the ground nearby, it breaks it.",
   "ability.starkarmory.zero_g.desc": "Hostile mobs within 10 blocks float up for 3 seconds and then drop; you fall slowly.",
   "trait.starkarmory.freeze_immune": "Frost-Proof",

@@ -1,5 +1,14 @@
 # Versioni
 
+## 3.3 (27/12/2026)
+
+**Bug corretti**
+- Con le shader (Oculus) il braccio della tuta in prima persona era bianco e fuori posto: ora ha i suoi colori.
+- Con le shader la luce nel palmo, mentre si carica il repulsore, non si vedeva.
+- Con le shader, sott'acqua, i colpi dei repulsori e la luce del palmo aprivano un riquadro in cui l'acqua spariva.
+- I droni saldatori ricostruivano anche i blocchi che l'esplosione aveva già fatto cadere come oggetti, duplicandoli. Fuori dalla creativa ora ogni blocco consuma il suo oggetto, raccolto da terra o preso dall'inventario.
+- In multiplayer il braccio idraulico, i droni saldatori e lo sfiato termico ora rispettano le zone protette da altre mod e la protezione dello spawn.
+
 ## 3.2 (26/12/2026)
 
 **Nomi**

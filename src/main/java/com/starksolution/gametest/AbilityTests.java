@@ -1073,6 +1073,38 @@ public final class AbilityTests {
         });
     }
 
+    /** Blocks that an explosion turned into items come back only by using those items: welding never makes new ones. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void weldingMakesNoNewBlocks(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.player(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos corner = helper.absolutePos(new BlockPos(2, 2, 2));
+        BlockPos.betweenClosed(corner, corner.offset(2, 2, 2)).forEach(pos -> helper.getLevel().setBlockAndUpdate(pos, Blocks.OAK_PLANKS.defaultBlockState()));
+        player.setPos(Vec3.atCenterOf(corner.offset(1, 4, 1)));
+        int[] dropped = {0};
+        int[] broken = {0};
+        run(helper, player, age -> {
+            if (age == 2) {
+                Vec3 middle = Vec3.atCenterOf(corner.offset(1, 1, 1));
+                helper.getLevel().explode(null, middle.x, middle.y, middle.z, 2.5F, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+            } else if (age == 4) {
+                broken[0] = 27 - (int)BlockPos.betweenClosedStream(corner, corner.offset(2, 2, 2)).filter(pos -> helper.getLevel().getBlockState(pos).is(Blocks.OAK_PLANKS)).count();
+                dropped[0] = planksAround(helper, corner);
+                check(broken[0] > 0, "the explosion broke nothing");
+            } else if (age == 6) {
+                int rebuilt = com.starksolution.ability.ExplosionMemory.rebuild(player, 8.0, 512);
+                int left = planksAround(helper, corner) + player.getInventory().countItem(Items.OAK_PLANKS);
+                check(rebuilt + left == dropped[0], "broken " + broken[0] + ", dropped " + dropped[0] + ", rebuilt " + rebuilt + ", items left " + left);
+                done(helper, player);
+            }
+        });
+    }
+
+    private static int planksAround(GameTestHelper helper, BlockPos corner) {
+        return helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(corner).inflate(12.0))
+            .stream().filter(item -> item.getItem().is(Items.OAK_PLANKS)).mapToInt(item -> item.getItem().getCount()).sum();
+    }
+
     @GameTest(template = "empty")
     public static void mark49Heals(GameTestHelper helper) {
         ServerPlayer player = TestSuits.duelist(helper, "mark_49", 1580);
