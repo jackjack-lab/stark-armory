@@ -834,6 +834,7 @@
   "tooltip.starkarmory.arc_reactor": "I blocchi vicini dello stesso livello si fondono, fino a 5x5x5",
   "block.starkarmory.energy_repeater": "Ripetitore di energia",
   "block.starkarmory.prototype_bench": "Banco prototipi",
+  "block.starkarmory.suit_light": "Luce della tuta",
   "block.starkarmory.drone_light": "Luce del drone",
   "message.starkarmory.repeater_on": "Collegato a un reattore. Raggio: %s blocchi",
   "message.starkarmory.repeater_off": "Nessun reattore arriva fin qui: avvicinalo a un Reattore Arc o a un altro ripetitore",

@@ -834,6 +834,7 @@
   "tooltip.starkarmory.arc_reactor": "Touching blocks of the same level merge, up to 5x5x5",
   "block.starkarmory.energy_repeater": "Energy Repeater",
   "block.starkarmory.prototype_bench": "Prototype Bench",
+  "block.starkarmory.suit_light": "Suit Light",
   "block.starkarmory.drone_light": "Drone Light",
   "message.starkarmory.repeater_on": "Linked to a reactor. Range: %s blocks",
   "message.starkarmory.repeater_off": "No reactor reaches this far: move it closer to an Arc Reactor or to another repeater",

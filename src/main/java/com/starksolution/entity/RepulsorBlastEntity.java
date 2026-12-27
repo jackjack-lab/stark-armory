@@ -114,6 +114,10 @@ public class RepulsorBlastEntity extends Projectile implements StarkProjectile {
 
         Vec3 motion = this.getDeltaMovement();
         if (!this.level().isClientSide) {
+            if (com.starksolution.config.CommonConfig.LIGHTS_SHOTS.get() && this.level() instanceof ServerLevel server) {
+                com.starksolution.suit.SuitLights.near(server, this.position(), com.starksolution.suit.SuitLights.SHOT, 2);
+            }
+
             HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
             if (hit.getType() != Type.MISS && !ForgeEventFactory.onProjectileImpact(this, hit)) {
                 this.onHit(hit);

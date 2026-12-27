@@ -74,7 +74,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 public final class EverythingTests {
     private static final String[] LANGUAGES = {"en_us", "it_it"};
     /** Blocks that are part of a machine or only remain in old worlds: nobody ever holds them. */
-    private static final Set<String> PARTS = Set.of("carousel", "carousel_core", "carousel_large", "carousel_space", "carousel_space_seat", "carousel_seat", "drone_light", "containment_bars", "nano_housing", "gantry", "mech_case");
+    private static final Set<String> PARTS = Set.of("carousel", "carousel_core", "carousel_large", "carousel_space", "carousel_space_seat", "carousel_seat", "drone_light", "suit_light", "containment_bars", "nano_housing", "gantry", "mech_case");
 
     private static JsonObject read(String path) {
         try (var in = new InputStreamReader(EverythingTests.class.getResourceAsStream("/assets/starkarmory/" + path + ".json"), StandardCharsets.UTF_8)) {

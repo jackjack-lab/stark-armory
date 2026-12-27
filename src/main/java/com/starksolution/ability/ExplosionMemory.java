@@ -54,6 +54,8 @@ public final class ExplosionMemory {
 
     private static boolean remembered(ServerLevel level, BlockPos pos, BlockState state) {
         return !state.isAir()
+            && !state.is(com.starksolution.registry.ModBlocks.SUIT_LIGHT.get())
+            && !state.is(com.starksolution.registry.ModBlocks.DRONE_LIGHT.get())
             && !state.hasBlockEntity()
             && !state.is(Blocks.ORES)
             && !state.is(net.minecraft.world.level.block.Blocks.TNT)

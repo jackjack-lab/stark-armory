@@ -93,6 +93,9 @@ public final class ModBlocks {
     public static final RegistryObject<DroneLightBlock> DRONE_LIGHT = BLOCKS.register(
         "drone_light", () -> new DroneLightBlock(Properties.of().replaceable().noCollission().noOcclusion().noLootTable().instabreak().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).lightLevel(s -> 14))
     );
+    public static final RegistryObject<com.starksolution.block.SuitLightBlock> SUIT_LIGHT = BLOCKS.register(
+        "suit_light", () -> new com.starksolution.block.SuitLightBlock(Properties.of().replaceable().noCollission().noOcclusion().noLootTable().instabreak().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY).lightLevel(s -> s.getValue(com.starksolution.block.SuitLightBlock.LEVEL)))
+    );
     public static final RegistryObject<RepairStationBlock> REPAIR_STATION = block("repair_station", () -> new RepairStationBlock(machine().noOcclusion()));
     /** The old platform of one block: no longer made or shown, but it still works where somebody has put it down. */
     public static final RegistryObject<GantryBlock> GANTRY = retired("gantry", () -> new GantryBlock(machine().noOcclusion()));

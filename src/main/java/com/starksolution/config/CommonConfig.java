@@ -44,6 +44,12 @@ public final class CommonConfig {
     public static final DoubleValue ABILITY_COOLDOWN_MULTIPLIER;
     public static final DoubleValue GROUND_BEAM_WIDTH;
     public static final BooleanValue EXPLOSIONS_BREAK_BLOCKS;
+    public static final BooleanValue LIGHTS;
+    public static final BooleanValue LIGHTS_FLIGHT;
+    public static final BooleanValue LIGHTS_REPULSORS;
+    public static final BooleanValue LIGHTS_REACTOR;
+    public static final BooleanValue LIGHTS_SHOTS;
+    public static final BooleanValue LIGHTS_EXPLOSIONS;
     public static final DoubleValue RESEARCH_TIME_MULTIPLIER;
     /** By level of the block, from palladium to nanites. */
     public static final IntValue[] ARC_REACTOR_OUTPUT = new IntValue[4];
@@ -252,6 +258,14 @@ public final class CommonConfig {
         ABILITY_COOLDOWN_MULTIPLIER = b.comment("Multiplier on every ability cooldown (0 = no cooldowns)").defineInRange("cooldownMultiplier", 1.0, 0.0, 10.0);
         GROUND_BEAM_WIDTH = b.comment("How many times thicker the unibeam is when fired on foot instead of hovering").defineInRange("groundBeamWidth", 2.0, 1.0, 4.0);
         EXPLOSIONS_BREAK_BLOCKS = b.comment("Whether missile and charged repulsor explosions break blocks").define("explosionsBreakBlocks", false);
+        b.pop();
+        b.push("lights");
+        LIGHTS = b.comment("Light that moves with suits, shots and explosions, seen by everybody with or without shaders. Off, nothing of it is placed").define("enabled", true);
+        LIGHTS_FLIGHT = b.comment("The thrusters light the ground below a suit in flight").define("thrusters", true);
+        LIGHTS_REPULSORS = b.comment("A charging palm lights what is in front of it").define("repulsors", true);
+        LIGHTS_REACTOR = b.comment("In the dark the chest reactor lights what is in front of the suit; almost empty, it blinks").define("reactor", true);
+        LIGHTS_SHOTS = b.comment("Repulsor shots, missiles and the unibeam light what they go by").define("shots", true);
+        LIGHTS_EXPLOSIONS = b.comment("Explosions of the suits flash").define("explosions", true);
         b.pop();
         b.push("repulsor");
         REPULSOR_CHARGE_TICKS = b.comment("Ticks each hand needs to reach full power, counted from its own last shot").defineInRange("handChargeTicks", 16, 1, 400);

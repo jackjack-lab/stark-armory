@@ -75,6 +75,10 @@ public class MicroMissileEntity extends Projectile implements StarkProjectile {
             this.exhaust();
         } else {
             this.steer();
+            if (com.starksolution.config.CommonConfig.LIGHTS_SHOTS.get() && this.level() instanceof net.minecraft.server.level.ServerLevel server) {
+                com.starksolution.suit.SuitLights.near(server, this.position(), com.starksolution.suit.SuitLights.SHOT - 2, 2);
+            }
+
             HitResult hit = ProjectileUtil.getHitResultOnMoveVector(this, this::canHitEntity);
             if (hit.getType() != Type.MISS && !ForgeEventFactory.onProjectileImpact(this, hit)) {
                 this.onHit(hit);

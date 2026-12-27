@@ -117,6 +117,12 @@ public final class UnibeamAbility extends Ability {
             Vec3 dir = player.getLookAngle();
             Vec3 end = AbilityTargets.beamEnd(ctx.level(), player, start, dir, AbilityFx.UNIBEAM_BEAM.beamRange());
             com.starksolution.block.AcheronDoorBlock.blast(ctx.level(), end, 0.4);
+            if (com.starksolution.config.CommonConfig.LIGHTS_SHOTS.get()) {
+                // A few places along the beam, and where it hits.
+                for (int i = 1; i <= 4; i++) {
+                    com.starksolution.suit.SuitLights.near(ctx.level(), start.lerp(end, i / 4.0), com.starksolution.suit.SuitLights.SHOT + 2, 4);
+                }
+            }
             DamageSource source = ModDamageTypes.source(ctx.level(), ModDamageTypes.UNIBEAM, player, player);
             float damage = (1.5F + 3.5F * charge) * this.scale * ctx.value(this, "power", 1.0F) * ctx.damageScale() * ctx.unibeamPower();
             double radius = (0.5 + 0.5 * charge) * this.scale * this.scale * thickness(player);
