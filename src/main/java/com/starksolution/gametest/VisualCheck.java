@@ -45,6 +45,9 @@ public final class VisualCheck {
     private static final Minecraft MC = Minecraft.getInstance();
     private static final TreeMap<Integer, Runnable> SCRIPT = new TreeMap<>();
     private static final boolean SHOW = String.valueOf(System.getenv("STARK_GALLERY")).startsWith("show");
+    /** STARK_STAY=1: when the scene is over the game stays open and is left to whoever sits in front of it. */
+    private static final boolean STAY = System.getenv("STARK_STAY") != null;
+    private static boolean free;
     private static boolean opened;
     private static int clock = -60;
     private static String shot;
@@ -87,6 +90,8 @@ public final class VisualCheck {
                     new WorldOptions(land ? 2026L : 1L, land, false),
                     access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(land ? WorldPresets.NORMAL : WorldPresets.FLAT).value().createWorldDimensions()
                 );
+        } else if (free) {
+            return;
         } else if (MC.player != null && MC.level != null && (MC.getSingleplayerServer() != null || TogetherSeen.ON)) {
             if (SCRIPT.isEmpty()) {
                 script();
@@ -102,7 +107,11 @@ public final class VisualCheck {
             }
 
             if (clock > last + 10) {
-                MC.stop();
+                if (STAY) {
+                    free = true;
+                } else {
+                    MC.stop();
+                }
             }
         }
     }
@@ -2937,6 +2946,11 @@ public final class VisualCheck {
 
     private static void script() {
         String wanted = System.getenv("STARK_GALLERY");
+        if ("demo".equals(wanted)) {
+            Demo.script();
+            return;
+        }
+
         if ("fx".equals(wanted)) {
             effects();
             return;

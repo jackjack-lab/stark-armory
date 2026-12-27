@@ -13,7 +13,7 @@ const vars = {library_directory: `${I}/libraries`, classpath_separator: ';', ver
   classpath: [...libs.values(), `${I}/versions/${main}/${main}.jar`].join(';'), auth_player_name: 'Dev', game_directory: game, assets_root: `${I}/assets`, assets_index_name: base.assetIndex.id,
   auth_uuid: '0'.repeat(32), auth_access_token: '0', clientid: '0', auth_xuid: '0', user_type: 'legacy', version_type: 'release'};
 const flat = list => list.flatMap(x => typeof x === 'string' ? [x] : ok(x) ? [x.value].flat() : []).map(s => s.replace(/\$\{(\w+)\}/g, (m, k) => vars[k] ?? m));
-const args = [...flat([...base.arguments.jvm, ...forge.arguments.jvm]), '-Xmx3G', '-Dstarkarmory.visual=true', forge.mainClass, ...flat([...base.arguments.game, ...forge.arguments.game])];
+const args = [...flat([...base.arguments.jvm, ...forge.arguments.jvm]), '-Xmx3G', '-Dstarkarmory.visual=true', forge.mainClass, ...flat([...base.arguments.game, ...forge.arguments.game]), ...(process.env.STARK_STAY ? ['--width', '1600', '--height', '900'] : [])];
 for (const old of ['saves/visual', 'screenshots']) fs.rmSync(path.join(game, old), {recursive: true, force: true}); // mondo nuovo: ricariche e tute vecchie falsano le prove
-const r = spawnSync(`${process.env.JAVA_HOME}/bin/java.exe`, args, {cwd: game, timeout: 200000, encoding: 'utf8', maxBuffer: 1 << 28});
+const r = spawnSync(`${process.env.JAVA_HOME}/bin/java.exe`, args, {cwd: game, timeout: process.env.STARK_STAY ? undefined : 200000, encoding: 'utf8', maxBuffer: 1 << 28});
 fs.writeFileSync('build/run_real.log', r.stdout + r.stderr); console.log('exit', r.status, r.signal);

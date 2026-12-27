@@ -1366,9 +1366,10 @@
             "- **workshop**: durata delle ricerche, produzione del reattore Arc, riparazione con i naniti;",
             "- **recall**: distanze, conferma dell'alleato, impianti dopo la morte, caduta che fa scattare i bracciali;",
             "- **protocols**: minimo e massimo della Legione, rottami, raggio della sentinella e del pilotaggio remoto;",
-            "- **suits**: Guanto Nano attivo o no, fame dell'Extremis, salvataggio dal vuoto.",
+            "- **suits**: Guanto Nano attivo o no, fame dell'Extremis, salvataggio dal vuoto;",
+            "- **lights**: la luce che le tute, i colpi e le esplosioni portano con sé, tutta o una fonte alla volta.",
             "---",
-            "La grafica sta in **starkarmory-client.toml**: dimensione e colore dell'HUD, HUD minimo e meno particelle.",
+            "La grafica sta in **starkarmory-client.toml**: dimensione e colore dell'HUD, HUD minimo e meno particelle, e ogni gruppo di {entry:extra/suit_lights|effetti} acceso o spento.",
             "Le statistiche di ogni armatura (corazza, velocità, energia, integrità, quota massima e così via) si cambiano con un datapack, in data/starkarmory/suit_stats/<armatura>.json."
           ]
         },
@@ -1381,7 +1382,37 @@
             "Ogni armatura ha anche le mappe **labPBR**. Nei pacchetti che le supportano attiva quel formato: il metallo riflette, le placche hanno i bordi in rilievo e le luci illuminano il pezzo.",
             "- Complementary: Materiali → Formato materiali: labPBR.",
             "- BSL: Materiali avanzati.",
-            "Senza labPBR l'armatura si vede come senza shader, con le luci accese."
+            "Senza labPBR l'armatura si vede come senza shader, con le luci accese.",
+            "---",
+            "Con labPBR il metallo nudo è lucido, la vernice brilla e le parti scure restano opache. Le tute nanotech riflettono come un liquido.",
+            "Le crepe di una tuta molto danneggiata mostrano il metallo sotto la vernice, che riflette in un altro modo, e i punti ancora caldi brillano.",
+            "Uscendo dall'acqua o sotto la pioggia le placche restano bagnate e lucide per qualche secondo."
+          ]
+        },
+        {
+          "id": "suit_lights",
+          "title": "Luci ed effetti",
+          "icon": "minecraft:blaze_powder",
+          "content": [
+            "Le tute portano con sé la loro luce, che tutti vedono, con o senza shader:",
+            "- i propulsori illuminano il terreno sotto di te in volo, di più in turbo;",
+            "- un palmo che carica illumina quello che ha davanti, e in prima persona anche la mano e il braccio;",
+            "- al buio il reattore illumina davanti al petto, e quando è quasi scarico lampeggia;",
+            "- i colpi, i missili e l'unibeam illuminano dove passano, le esplosioni fanno un lampo.",
+            "La luce si spegne da sola appena passi e non tocca mai i blocchi.",
+            "---",
+            "# Propulsori",
+            "Un lampo quando si accendono, un alone attorno all'ugello e, in turbo, un getto più bianco con una fila di anelli luminosi. Vicino al suolo sollevano la polvere del suo colore, sciolgono la neve e lasciano segni di bruciato che spariscono in pochi secondi. Dopo l'atterraggio gli stivali fumano ancora un po'.",
+            "# Acqua",
+            "Sopra l'acqua la scia è più lunga, i cerchi più grandi e il getto la fa bollire; in turbo si alzano due muri di spruzzi. Sott'acqua i propulsori fanno bolle invece della fiamma. Entrando veloce fai uno splash, uscendo la tuta gocciola.",
+            "---",
+            "# Meteo e visore",
+            "In volo la pioggia evapora sulla tuta calda. Sul visore scendono le gocce della pioggia e dell'acqua da cui sei appena uscito, e ad alta quota la brina copre i bordi del vetro. Il testo dell'HUD ha un contorno scuro, per leggerlo su ogni sfondo.",
+            "# Colpi",
+            "Ogni colpo parte con un lampo, i missili lasciano una scia di fumo e le esplosioni una nuvola scura che sale piano.",
+            "Al buio le luci della tuta brillano più forte.",
+            "---",
+            "Ogni gruppo di effetti si spegne in **starkarmory-client.toml**. C'è anche **reduceInMultiplayer**: se lo attivi, sui server con altri giocatori le particelle sono meno."
           ]
         },
         {

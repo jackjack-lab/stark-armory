@@ -318,6 +318,10 @@ public final class Showreel {
             glass();
         } else if ("show_fall".equals(wanted)) {
             fall();
+        } else if ("show_coast".equals(wanted)) {
+            coast();
+        } else if ("show_villa".equals(wanted)) {
+            villa();
         }
 
         // Far mountains drawn before their light arrived stay black.
@@ -986,6 +990,84 @@ public final class Showreel {
         still(410, "set_above", v(-60, 45, -45), v(0, 0, 0), 60);
         still(430, "set_platform", v(4, 2.4, 4), v(9, 0.3, 0), 60);
         VisualCheck.at(446, () -> { });
+    }
+
+    /** The villa on the cliff, built and seen from around, and its floors written for tools/DrawFloors.java. */
+    private static void villa() {
+        BlockPos o = Villa.ORIGIN;
+        java.util.function.Function<Float, Vec3> home = partial -> new Vec3(o.getX() + 0.5, o.getY(), o.getZ() + 0.5);
+        VisualCheck.server(5, p -> {
+            p.serverLevel().setDayTime(6000L);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.teleportTo(p.serverLevel(), o.getX() + 20.5, o.getY() + 20.0, o.getZ() + 0.5, 90.0F, 30.0F);
+        });
+        VisualCheck.server(160, p -> {
+            long start = System.currentTimeMillis();
+            Villa villa = Villa.build(p.serverLevel());
+            com.starksolution.StarkSolution.LOGGER.info("VILLA built in {} ms", System.currentTimeMillis() - start);
+            try {
+                java.nio.file.Files.writeString(java.nio.file.Path.of("plan_villa.txt"), villa.plan());
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+
+            p.teleportTo(p.serverLevel(), o.getX() + 30.5, o.getY() + 40.0, o.getZ() + 0.5, 90.0F, 30.0F);
+        });
+        VisualCheck.at(230, () -> MC.levelRenderer.allChanged());
+        // Seen from the sea, from above, from the terrace, the gallery, the laboratory.
+        stillAt(300, home, "villa_sea", new Vec3(-48, 4, 22), new Vec3(4, 0, -2), 60);
+        stillAt(320, home, "villa_sea_low", new Vec3(-34, -14, -18), new Vec3(0, -4, 0), 65);
+        stillAt(340, home, "villa_above", new Vec3(-30, 40, 34), new Vec3(4, -4, -2), 60);
+        stillAt(360, home, "villa_back", new Vec3(42, 14, -30), new Vec3(0, 0, 0), 60);
+        stillAt(380, home, "villa_terrace", new Vec3(-10.5, 1.7, 14.5), new Vec3(-2, 0.5, -8), 70);
+        stillAt(400, home, "villa_gallery", new Vec3(0.5, 1.7, -12.5), new Vec3(10, 0.8, 0), 70);
+        stillAt(420, home, "villa_lab", new Vec3(-3.5, -7.4, 8.5), new Vec3(8, -8.5, -6), 75);
+        stillAt(440, home, "villa_bay", new Vec3(-14, -6, 6), new Vec3(2, -7.5, 0), 65);
+        VisualCheck.at(456, () -> { });
+    }
+
+    private static void stillAt(int tick, java.util.function.Function<Float, Vec3> anchor, String name, Vec3 eye, Vec3 look, double fov) {
+        cam(tick, tick + 14, anchor, eye, eye, anchor, look, look, fov, fov);
+        VisualCheck.shoot(tick + 10, name);
+    }
+
+    /** Coasts with a drop to the sea, written as maps in the log: digits are tens of blocks above the sea, ~ is water. */
+    private static void coast() {
+        String[] biomes = {"stony_shore", "stony_shore", "windswept_hills", "beach"};
+        BlockPos[] from = {new BlockPos(0, 64, 0), new BlockPos(2500, 64, -2500), new BlockPos(0, 64, 0), new BlockPos(-2500, 64, 2500)};
+        for (int i = 0; i < biomes.length; i++) {
+            String biome = biomes[i];
+            BlockPos start = from[i];
+            int index = i;
+            VisualCheck.server(10 + i * 60, p -> {
+                ServerLevel level = p.serverLevel();
+                var found = level.findClosestBiome3d(holder -> holder.is(ResourceKey.create(Registries.BIOME, new ResourceLocation(biome))), start, 6000, 32, 64);
+                if (found == null) {
+                    com.starksolution.StarkSolution.LOGGER.info("COAST {} {} not found", index, biome);
+                    return;
+                }
+
+                BlockPos at = found.getFirst();
+                StringBuilder map = new StringBuilder();
+                int sea = level.getSeaLevel();
+                for (int dz = -48; dz < 48; dz += 2) {
+                    map.append('\n');
+                    for (int dx = -48; dx < 48; dx += 2) {
+                        int x = at.getX() + dx;
+                        int z = at.getZ() + dz;
+                        level.getChunk(x >> 4, z >> 4);
+                        int top = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
+                        boolean water = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) > top && level.getFluidState(new BlockPos(x, top, z)).isEmpty() && !level.getFluidState(new BlockPos(x, top + 1, z)).isEmpty() || top < sea;
+                        map.append(water ? '~' : (char)('0' + Mth.clamp((top - sea) / 10, 0, 9)));
+                    }
+                }
+
+                com.starksolution.StarkSolution.LOGGER.info("COAST {} {} at {} {} {} (rows north to south, columns west to east, 2 blocks each){}", index, biome, at.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX(), at.getZ()), at.getZ(), map);
+            });
+        }
+
+        VisualCheck.at(300, () -> { });
     }
 
     /** Where would it look good? */

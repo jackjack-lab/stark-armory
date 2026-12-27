@@ -1366,9 +1366,10 @@
             "- **workshop**: research time, Arc Reactor output, nanite repairs;",
             "- **recall**: distances, ally confirmation, implants after death, the fall that triggers the bracelets;",
             "- **protocols**: Legion minimum and maximum, scrap, sentry and remote-pilot range;",
-            "- **suits**: Nano Gauntlet on or off, Extremis food cost, void rescue.",
+            "- **suits**: Nano Gauntlet on or off, Extremis food cost, void rescue;",
+            "- **lights**: the light suits, shots and explosions carry with them, all of it or one source at a time.",
             "---",
-            "Graphics live in **starkarmory-client.toml**: HUD size and colour, minimal HUD and fewer particles.",
+            "Graphics live in **starkarmory-client.toml**: HUD size and colour, minimal HUD and fewer particles, and every group of {entry:extra/suit_lights|effects} on or off.",
             "Every suit's stats (armor, speed, energy, integrity, ceiling and so on) can be changed with a datapack, in data/starkarmory/suit_stats/<suit>.json."
           ]
         },
@@ -1381,7 +1382,37 @@
             "Every suit also has **labPBR** maps. In packs that support them, switch to that format: the metal reflects, the plates get raised edges and the lights light up the piece.",
             "- Complementary: Materials → Material format: labPBR.",
             "- BSL: Advanced Materials.",
-            "Without labPBR the suit looks as it does without shaders, with its lights on."
+            "Without labPBR the suit looks as it does without shaders, with its lights on.",
+            "---",
+            "With labPBR bare metal is shiny, paint gleams and the dark parts stay matte. Nanotech suits reflect like a liquid.",
+            "The cracks of a badly damaged suit show the metal under the paint, which reflects differently, and the spots still hot glow.",
+            "Coming out of the water or in the rain the plates stay wet and shiny for a few seconds."
+          ]
+        },
+        {
+          "id": "suit_lights",
+          "title": "Lights and effects",
+          "icon": "minecraft:blaze_powder",
+          "content": [
+            "Suits carry their light with them, and everybody sees it, with or without shaders:",
+            "- in flight the thrusters light up the ground below you, more in turbo;",
+            "- a charging palm lights what is in front of it, and in first person your hand and arm too;",
+            "- in the dark the reactor lights what is in front of the chest, and when it is almost empty it blinks;",
+            "- shots, missiles and the unibeam light up where they go, explosions flash.",
+            "The light goes out by itself as soon as you have passed, and never touches the blocks.",
+            "---",
+            "# Thrusters",
+            "A flash when they light up, a halo around the nozzle and, in turbo, a whiter jet with a row of bright rings. Close to the ground they raise dust of its colour, melt the snow and leave burn marks that fade in a few seconds. After landing the boots keep steaming a little.",
+            "# Water",
+            "Over water the wake is longer, the rings wider and the jet makes the water boil; in turbo two walls of spray rise up. Under water the thrusters make bubbles instead of flame. Going in fast makes a splash, coming out the suit drips.",
+            "---",
+            "# Weather and visor",
+            "In flight the rain steams off the hot suit. Rain and the water you have just left run down the visor, and high up frost covers the edges of the glass. The HUD text has a dark outline, to read it over anything.",
+            "# Shots",
+            "Every shot leaves with a flash, missiles leave a trail of smoke and explosions a dark cloud that rises slowly.",
+            "In the dark the lights of the suit shine brighter.",
+            "---",
+            "Every group of effects can be turned off in **starkarmory-client.toml**. There is also **reduceInMultiplayer**: turn it on for fewer particles on servers with other players."
           ]
         },
         {

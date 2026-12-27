@@ -38,7 +38,8 @@ public final class VisorGlass {
         }
 
         double now = mc.level.getGameTime() + partialTick;
-        float step = lastTime < 0.0 ? 0.0F : (float)Mth.clamp(now - lastTime, 0.0, 5.0);
+        // Drawn only in first person: the time spent looking from outside counts too, or the water would stay on the glass.
+        float step = lastTime < 0.0 ? 0.0F : (float)Mth.clamp(now - lastTime, 0.0, 1200.0);
         lastTime = now;
         update(mc, step);
         RenderSystem.enableBlend();

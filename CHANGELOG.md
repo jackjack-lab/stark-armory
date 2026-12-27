@@ -1,5 +1,42 @@
 # Versioni
 
+## 3.4 (in preparazione)
+
+**Luci**
+- Le tute portano con sé la luce, visibile a tutti con o senza shader: i propulsori illuminano il terreno in volo (di più in turbo), un palmo che carica illumina davanti, al buio il reattore illumina davanti al petto e lampeggia quando è quasi scarico.
+- Colpi dei repulsori, missili e unibeam illuminano dove passano; le esplosioni fanno un lampo.
+- La luce si spegne da sola e non sostituisce mai un blocco; sott'acqua restituisce l'acqua. Si regola nella sezione `lights` di `starkarmory-common.toml`.
+
+**Propulsori**
+- Alone attorno all'ugello; in turbo getto più bianco con una fila di anelli luminosi.
+- Lampo e scintille al decollo, vapore dagli stivali dopo l'atterraggio.
+- Vicino al suolo sollevano polvere del colore del terreno, sciolgono la neve e lasciano segni di bruciato che spariscono (i blocchi non cambiano).
+
+**Acqua**
+- Scia più lunga e fitta a bassa quota, cerchi più grandi in hover, vapore dove il getto tocca l'acqua, spruzzi alti in turbo.
+- Sott'acqua i propulsori fanno bolle invece della fiamma.
+- Splash entrando veloce, gocce dalla tuta uscendo.
+- Foschia dell'acqua più morbida.
+
+**Colpi**
+- Lampo a ogni colpo dei repulsori, scie luminose e di fumo dei missili, esplosioni con un lampo e una nuvola di fumo denso.
+
+**Meteo e visore**
+- In volo la pioggia evapora sulla tuta; i propulsori sciolgono la neve.
+- Sul visore: riflesso del vetro ai bordi, gocce di pioggia e d'acqua uscendo, brina ad alta quota.
+- Testo dell'HUD con un contorno scuro, più leggibile.
+- In prima persona la luce del palmo che carica illumina la mano e il braccio.
+
+**Shader (labPBR)**
+- Metallo nudo più lucido, vernice più brillante, parti scure opache, tute nanotech lucide come un liquido.
+- Le crepe di una tuta danneggiata mostrano metallo che riflette, e i punti caldi brillano.
+- Le placche bagnate (acqua, pioggia) restano lucide per qualche secondo.
+- Al buio le luci della tuta brillano più forte.
+
+**Impostazioni**
+- Nelle opzioni della mod c'è il nuovo pulsante "Effetti...": un interruttore per ogni gruppo di effetti (anche in `starkarmory-client.toml`: `thrusterDetails`, `scorchMarks`, `waterDetails`, `weatherDetails`, `shotDetails`, `visorDetails`, `suitShine`).
+- Nuova opzione `reduceInMultiplayer` (spenta di serie): meno particelle sui server con altri giocatori.
+
 ## 3.3 (27/12/2026)
 
 **Bug corretti**

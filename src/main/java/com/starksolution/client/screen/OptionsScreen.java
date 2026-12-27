@@ -53,7 +53,13 @@ public final class OptionsScreen extends Screen {
                 .create(x + WIDTH / 2 + 2, y + 130, WIDTH / 2 - 2, 20, Component.translatable("option.starkarmory.voice.kind"), (button, female) -> com.starksolution.client.voice.AssistantVoice.setFemale(female))
         );
         this.slider(x, y + 156, "voice_volume", 0, 100, ClientConfig.VOICE_VOLUME.get(), ClientConfig.VOICE_VOLUME::set);
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).bounds(x, y + 180, WIDTH, 20).build());
+        this.addRenderableWidget(
+            Button.builder(Component.translatable("option.starkarmory.effects"), button -> this.minecraft.setScreen(new EffectsScreen(this)))
+                .tooltip(tip("effects"))
+                .bounds(x, y + 180, WIDTH / 2 - 2, 20)
+                .build()
+        );
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).bounds(x + WIDTH / 2 + 2, y + 180, WIDTH / 2 - 2, 20).build());
     }
 
     private void slider(int x, int y, String name, int least, int most, double value, DoubleConsumer change) {
