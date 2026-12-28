@@ -234,6 +234,15 @@
     ],
     "subtitle": "subtitles.starkarmory.boost_run"
   },
+  "sonic_boom": {
+    "sounds": [
+      {
+        "name": "starkarmory:sonic_boom",
+        "attenuation_distance": 96
+      }
+    ],
+    "subtitle": "subtitles.starkarmory.sonic_boom"
+  },
   "sonic_wave": {
     "sounds": [
       {

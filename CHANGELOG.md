@@ -15,6 +15,10 @@
 - Lampo e scintille al decollo, vapore dagli stivali dopo l'atterraggio.
 - Vicino al suolo sollevano polvere del colore del terreno, sciolgono la neve e lasciano segni di bruciato che spariscono (i blocchi non cambiano).
 
+**Boom sonico**
+- Oltre i 50 blocchi al secondo (di solito in turbo) la tuta rompe il muro del suono: un doppio colpo che si sente lontano, un anello e poi un cono di vapore attorno alla tuta, una scossa per chi è vicino. Uno solo per passaggio: il prossimo dopo aver rallentato.
+- Si regola con `sonicBoomSpeed` in `starkarmory-common.toml` (0 = mai).
+
 **Acqua**
 - Scia più lunga e fitta a bassa quota, cerchi più grandi in hover, vapore dove il getto tocca l'acqua, spruzzi alti in turbo.
 - Splash entrando veloce, gocce dalla tuta uscendo.
@@ -35,7 +39,7 @@
 - Le crepe di una tuta danneggiata mostrano metallo che riflette, e i punti caldi brillano.
 - Le placche bagnate (acqua, pioggia) restano lucide per qualche secondo.
 - Al buio le luci della tuta brillano più forte.
-- Con Oculus le tute contano come metallo lucido: con le impostazioni di serie di Complementary brillano tenendo i loro colori.
+- Con Oculus le tute contano come metallo lucido: con le impostazioni di serie di Complementary brillano tenendo i loro colori; con Photon sono lucide come vernice, con il loro colore e un riflesso sopra. Per il metallo che riflette davvero, in Photon accendi Materiali > Specular mapping.
 
 **Nomi**
 - Le Mark hanno di nuovo il numero, in cifre: Mark 42 "Mosaico". JARVIS capisce il numero, il nome intero o solo il soprannome.
@@ -43,6 +47,7 @@
 **Correzioni**
 - Con le braccia o le gambe aperte (hover) la pelle del giocatore non spunta più dall'armatura.
 - Il lampo di un proprio colpo in prima persona non copre più mezzo schermo.
+- Con le shader il vetro delle teche non si disegna: con alcuni shaderpack (Photon) diventava opaco e l'armatura dentro spariva.
 
 **Impostazioni**
 - Nelle opzioni della mod c'è il nuovo pulsante "Effetti...": un interruttore per ogni gruppo di effetti (anche in `starkarmory-client.toml`: `thrusterDetails`, `scorchMarks`, `waterDetails`, `weatherDetails`, `shotDetails`, `visorDetails`, `suitShine`).

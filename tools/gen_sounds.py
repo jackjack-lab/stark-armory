@@ -540,8 +540,30 @@ def molten_splash(buf, rng):
         click(buf, rng, 0.05 + 0.7 * rng.random(), 0.25)
 
 
+def sonic_boom(buf, rng):
+    """The shock wave going by: an N wave (a sharp rise, a slide down, a sharp rise back), the same off the ground a moment later,
+    then the low rumble of the air settling."""
+    def n_wave(at, length, gain):
+        start, n = int(at * RATE), int(length * RATE)
+        smooth = 0.0
+        for i in range(-40, n + 400):
+            q = i / n
+            v = 0.0 if i < 0 or i > n else 1.0 - 2.0 * q
+            smooth += (v - smooth) * 0.35  # air rounds the edges a little
+            if 0 <= start + i < len(buf):
+                buf[start + i] += gain * smooth
+
+    n_wave(0.03, 0.11, 1.0)
+    click(buf, rng, 0.03, 0.5)
+    click(buf, rng, 0.03 + 0.11, 0.45)
+    n_wave(0.37, 0.13, 0.38)
+    pulse(buf, 0.03, 70, 28, 0.9, 0.55)
+    hiss(buf, rng, 0.05, 2.5, 0.9, 90, 35)
+    hiss(buf, rng, 0.03, 0.7, 0.18, 900, 160)
+
+
 SINGLE = ((nano_helmet_open, 0.62), (nano_helmet_close, 0.66), (acheron_shot, 0.35), (acheron_alarm, 1.3), (boss_phase, 1.6), (molten_splash, 1.0), (shield_hit, 0.6), (shield_break, 1.1), (carousel_turn, 1.25), (platform_open, 0.8), (platform_screw, 0.8), (suit_power_down, 1.6), (suit_power_up, 2.2), (flight_ignite, 0.8), (flight_shutdown, 1.0), (boost_charge, 3.0), (boost_launch, 1.2), (emergency_brake, 1.25), (glasses_on, 0.5), (glasses_off, 0.35), (cloak, 0.85), (uncloak, 0.6), (dash_burst, 0.45), (heavy_punch, 0.4), (claw_slash, 0.45), (boost_run, 1.4), (sonic_wave, 1.0),
-          (sonar, 1.4), (torpedo, 0.95), (energy_blade, 0.75), (grapple, 0.6), (capture, 0.95), (drone_link, 0.95), (split, 0.7))
+          (sonar, 1.4), (sonic_boom, 2.6), (torpedo, 0.95), (energy_blade, 0.75), (grapple, 0.6), (capture, 0.95), (drone_link, 0.95), (split, 0.7))
 JOBS = [(name, make, length, i) for name, make, length in (("nano_dress", dress, 1.75), ("nano_undress", undress, 1.1), ("nano_weapon", weapon, 0.7))
         for i in (1, 2, 3)] + [(make.__name__, make, length, 0) for make, length in SINGLE] + [
     (name + inside, make, LOOP, 0) for name, make in (("thruster_loop", thrust), ("flight_turbine", turbine), ("flight_wind", wind))
@@ -567,8 +589,14 @@ def build(job):
     top = max(map(abs, buf))
     data = array.array("h", (round(32767 * PEAK * v / top) for v in buf)).tobytes()
     path = OUT / (f"{name}_{variant}.ogg" if variant else f"{name}.ogg")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "-", "-map_metadata", "-1",
-                    "-c:a", "libvorbis", "-q:a", "10" if length == LOOP else "5", str(path)], input=data, check=True)
+    try:
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", "-", "-map_metadata", "-1",
+                        "-c:a", "libvorbis", "-q:a", "10" if length == LOOP else "5", str(path)], input=data, check=True)
+    except FileNotFoundError:
+        # No ffmpeg on this computer: the same ogg through libsndfile.
+        import numpy, soundfile
+        samples = numpy.frombuffer(data, dtype=numpy.int16)
+        soundfile.write(str(path), samples, RATE, format="OGG", subtype="VORBIS")
     return path.name
 
 

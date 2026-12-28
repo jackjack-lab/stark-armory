@@ -1018,6 +1018,16 @@ public final class Showreel {
             long start = System.currentTimeMillis();
             Villa villa = Villa.build(p.serverLevel());
             com.starksolution.StarkSolution.LOGGER.info("VILLA built in {} ms", System.currentTimeMillis() - start);
+            // Built again over the villa of the last run: the suits of the old cases fell on the floor.
+            p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(o).inflate(48)).forEach(net.minecraft.world.entity.Entity::discard);
+            // The chunks were already sent: they go again whole, with what is in the cases and on the platform.
+            ServerLevel built = p.serverLevel();
+            for (int cx = -3; cx <= 3; cx++) {
+                for (int cz = -3; cz <= 3; cz++) {
+                    var chunk = built.getChunk((o.getX() >> 4) + cx, (o.getZ() >> 4) + cz);
+                    p.connection.send(new net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket(chunk, built.getLightEngine(), null, null));
+                }
+            }
             try {
                 java.nio.file.Files.writeString(java.nio.file.Path.of("plan_villa.txt"), villa.plan());
             } catch (IOException e) {
@@ -1036,7 +1046,9 @@ public final class Showreel {
         stillAt(400, home, "villa_gallery", new Vec3(0.5, 1.7, -12.5), new Vec3(10, 0.8, 0), 70);
         stillAt(420, home, "villa_lab", new Vec3(-3.5, -7.4, 8.5), new Vec3(8, -8.5, -6), 75);
         stillAt(440, home, "villa_bay", new Vec3(-14, -6, 6), new Vec3(2, -7.5, 0), 65);
-        VisualCheck.at(456, () -> { });
+        stillAt(460, home, "villa_case", new Vec3(6.5, 1.6, -9.5), new Vec3(10.5, 1.0, -9.5), 60);
+        stillAt(480, home, "villa_platform", new Vec3(-2.5, -6.6, 3.5), new Vec3(2.5, -7.6, 0.5), 65);
+        VisualCheck.at(496, () -> { });
     }
 
     private static void stillAt(int tick, java.util.function.Function<Float, Vec3> anchor, String name, Vec3 eye, Vec3 look, double fov) {

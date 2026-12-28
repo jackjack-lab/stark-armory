@@ -1,0 +1,23 @@
+{
+  "parent": "starkarmory:armory/boost",
+  "display": {
+    "icon": {
+      "item": "starkarmory:thruster"
+    },
+    "title": {
+      "translate": "advancement.starkarmory.sound_barrier"
+    },
+    "description": {
+      "translate": "advancement.starkarmory.sound_barrier.desc"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "starkarmory:milestone",
+      "conditions": {
+        "milestone": "sound_barrier"
+      }
+    }
+  }
+}

@@ -255,3 +255,8 @@ Fino alla 1.8 si chiamava Stark Armory. Dalla 3.2 anche il codice usa il nome nu
 - Valori in `assets/starkarmory/plumes/<stato>.json` (`PlumeParams`, si ricaricano con F3+T). In sviluppo `/starkarmory plume [stato]` apre `PlumeScreen` con i cursori, la telecamera che gira e "Salva nel JSON" (scrive in `-Dstarkarmory.plumeSource`, altrimenti `config/starkarmory/plumes`).
 - Distanza: oltre 48 blocchi solo pennacchio e ugello, oltre 96 un solo bagliore allungato. Opzioni client `jetIntensity`, `jetQuality`, `jetPlumeAdded`.
 - Prova: `STARK_GALLERY=plume` (tutti gli stati, giorno e notte, prima persona, shader spente e riaccese).
+
+## Boom sonico (`flight/SonicBoom`, `client/flight/VapourCone`, 3.4)
+- Lo decide il server con la velocita' misurata da `MotionTracker` (posizioni, non quella dichiarata dal client): oltre `sonicBoomSpeed` blocchi al secondo, un boom per passaggio (`Barrier`): si riarma sotto l'80% e mai entro 40 tick dal precedente. 0 lo spegne.
+- Suono `sonic_boom` (onda a N, la stessa riflessa dal suolo, rombo; `tools/gen_sounds.py`, volume 6 = sentito a ~96 blocchi) e `AbilityFx.SONIC_BOOM` ai vicini: anello e cono di vapore (`Vapor.shock`), scossa della telecamera. Traguardo `sound_barrier`.
+- Teche: con le shader il vetro (`CaseGlass.sheet`) non si disegna, Photon lo rendeva opaco. Tute con Photon: `ShaderLook` usa l'id del blocco di diamante (materiale "gemma": colore + riflesso) prima di quello del ferro.

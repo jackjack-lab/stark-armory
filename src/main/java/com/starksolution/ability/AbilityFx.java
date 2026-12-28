@@ -7,7 +7,8 @@ public enum AbilityFx {
     NANO_FORM,
     PIECE_LOCK,
     NANO_WAVE,
-    SHOCKWAVE;
+    SHOCKWAVE,
+    SONIC_BOOM;
 
     private static final AbilityFx[] VALUES = values();
 

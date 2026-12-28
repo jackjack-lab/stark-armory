@@ -48,7 +48,8 @@ public enum Milestone {
     OUTPOST(player -> Feat.has(player, Feat.OUTPOST)),
     SMELTER(player -> Feat.has(player, Feat.SMELTER)),
     FLOCK(player -> Feat.has(player, Feat.FLOCK)),
-    AUDITOR(player -> Feat.has(player, Feat.AUDITOR));
+    AUDITOR(player -> Feat.has(player, Feat.AUDITOR)),
+    SOUND_BARRIER;
 
     /** Something that lasts and can be looked at; null for what is over as soon as it happens. */
     @Nullable

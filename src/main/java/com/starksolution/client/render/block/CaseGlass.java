@@ -69,6 +69,11 @@ final class CaseGlass {
     }
 
     private static void sheet(PoseStack pose, MultiBufferSource buffers, float from0, float to0, float edge, float bottom, float top, float z, int light) {
+        if (com.starksolution.client.fx.Fx.shaders()) {
+            // Some packs (Photon) make see-through things on block entities opaque: the suit would vanish behind its glass.
+            return;
+        }
+
         TextureAtlasSprite glass = sprite(GLASS);
         VertexConsumer buffer = buffers.getBuffer(Sheets.translucentCullBlockSheet());
         // One texture per block, counted from the lower edge: the picture travels with the glass.

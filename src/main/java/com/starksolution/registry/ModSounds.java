@@ -62,6 +62,7 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> CLAW_SLASH = register("claw_slash");
     public static final RegistryObject<SoundEvent> BOOST_RUN = register("boost_run");
     public static final RegistryObject<SoundEvent> SONIC_WAVE = register("sonic_wave");
+    public static final RegistryObject<SoundEvent> SONIC_BOOM = register("sonic_boom");
     public static final RegistryObject<SoundEvent> SONAR = register("sonar");
     public static final RegistryObject<SoundEvent> TORPEDO = register("torpedo");
     public static final RegistryObject<SoundEvent> ENERGY_BLADE = register("energy_blade");

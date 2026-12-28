@@ -155,6 +155,20 @@ public final class VisualCheck {
         at(tick, () -> shot = name);
     }
 
+    /** One picture, at the first tick between from and to when the condition holds. */
+    static void shootWhen(int from, int to, String name, java.util.function.BooleanSupplier when) {
+        boolean[] taken = {false};
+        for (int tick = from; tick <= to; tick++) {
+            at(tick, () -> {
+                if (!taken[0] && when.getAsBoolean()) {
+                    taken[0] = true;
+                    MC.getToasts().clear();
+                    shot = name;
+                }
+            });
+        }
+    }
+
     static void server(int tick, Consumer<ServerPlayer> action) {
         at(tick, () -> MC.getSingleplayerServer().execute(() -> action.accept(MC.getSingleplayerServer().getPlayerList().getPlayers().get(0))));
     }

@@ -52,6 +52,9 @@ public final class AbilityFxClient {
                     PieceLockEffects.nanoWave(level, entity, SuitPiece.byId(duration), power > 0.5F);
                 }
                 break;
+            case SONIC_BOOM:
+                com.starksolution.client.flight.VapourCone.start(level, entityId, duration);
+                break;
             case SHOCKWAVE:
                 Entity source = level.getEntity(entityId);
                 Entity me = Minecraft.getInstance().getCameraEntity();
@@ -66,6 +69,7 @@ public final class AbilityFxClient {
     }
 
     public static void tick(ClientLevel level) {
+        com.starksolution.client.flight.VapourCone.tick(level);
         Iterator<Entry<Integer, int[]>> it = FLARES.entrySet().iterator();
 
         while (it.hasNext()) {
@@ -83,6 +87,7 @@ public final class AbilityFxClient {
 
     public static void clear() {
         FLARES.clear();
+        com.starksolution.client.flight.VapourCone.clear();
     }
 
     private static void flares(ClientLevel level, Entity entity, int count) {

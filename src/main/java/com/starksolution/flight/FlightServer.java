@@ -63,6 +63,7 @@ public final class FlightServer {
         DiveSlam.tick(player, data, caps, suitFlying);
         suitFlying = suitFlying && player.getAbilities().flying;
         data.flight().tick(player, caps, suitFlying, motion.velocity());
+        SonicBoom.tick(player, suitFlying, motion.velocity());
 
         if (motion.wasSuitFlying() && !suitFlying && player.onGround() && data.landingTicks() <= 0) {
             data.setTouchdownTicks(5);

@@ -898,6 +898,36 @@ public final class FlightTests {
         helper.succeed();
     }
 
+    /** Past the speed of sound: one boom, not one a tick; only slowing down well under it arms the next, and never a moment later. */
+    @GameTest(template = "empty")
+    public static void theSoundBarrierBoomsOnce(GameTestHelper helper) {
+        com.starksolution.flight.SonicBoom.Barrier barrier = new com.starksolution.flight.SonicBoom.Barrier();
+        double limit = 50.0;
+        long now = 0L;
+        check(!barrier.passes(30.0, now++, limit), "a boom under the speed of sound");
+        check(barrier.passes(55.0, now++, limit), "no boom going past it");
+        for (int i = 0; i < 100; i++) {
+            check(!barrier.passes(70.0, now++, limit), "a boom every tick above it");
+        }
+
+        check(!barrier.passes(45.0, now++, limit), "a boom just under it");
+        check(!barrier.passes(52.0, now++, limit), "a boom dipping just under it and back");
+        check(!barrier.passes(30.0, now++, limit), "a boom slowing down");
+        check(barrier.passes(60.0, now++, limit), "no boom the second time past it");
+        check(!barrier.passes(30.0, now++, limit), "a boom slowing down again");
+        check(!barrier.passes(60.0, now++, limit), "two booms a moment apart");
+        check(!barrier.passes(500.0, now++, 0.0), "a boom with the boom turned off");
+        // A pilot really flying that fast, told by the flight.
+        ServerPlayer player = TestSuits.player(helper);
+        com.starksolution.flight.SonicBoom.tick(player, true, new Vec3(0.0, 0.0, 3.5));
+        com.starksolution.flight.SonicBoom.tick(player, true, new Vec3(0.0, 0.0, 3.5));
+        check(com.starksolution.flight.SonicBoom.booms(player) == 1, "booms of a pilot at 70 blocks a second: " + com.starksolution.flight.SonicBoom.booms(player));
+        com.starksolution.flight.SonicBoom.tick(player, false, new Vec3(0.0, 0.0, 3.5));
+        check(com.starksolution.flight.SonicBoom.booms(player) == 1, "a boom walking");
+        player.discard();
+        helper.succeed();
+    }
+
     private FlightTests() {
     }
 }

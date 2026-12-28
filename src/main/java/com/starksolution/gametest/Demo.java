@@ -232,8 +232,11 @@ final class Demo {
         VisualCheck.server(150, p -> p.serverLevel().setDayTime(6000L));
         Showreel.cam(150, 200, Showreel.ME, new Vec3(2.4, -0.6, 0.2), new Vec3(2.4, -0.6, 0.2), Showreel.ME, new Vec3(0.0, -1.1, 0.0), new Vec3(0.0, -1.1, 0.0), 60, 60);
         VisualCheck.shoot(175, "plume_4_side_day");
-        Showreel.cam(200, 240, Showreel.ME, new Vec3(2.0, -2.2, 1.8), new Vec3(2.0, -2.2, 1.8), Showreel.ME, new Vec3(0.0, -1.0, 0.0), new Vec3(0.0, -1.0, 0.0), 60, 60);
+        Showreel.cam(200, 217, Showreel.ME, new Vec3(2.0, -2.2, 1.8), new Vec3(2.0, -2.2, 1.8), Showreel.ME, new Vec3(0.0, -1.0, 0.0), new Vec3(0.0, -1.0, 0.0), 60, 60);
         VisualCheck.shoot(215, "plume_5_quarter_day");
+        // The plates in the sun, close: how much they shine.
+        Showreel.cam(218, 229, Showreel.ME, new Vec3(1.7, 1.5, 1.5), new Vec3(1.7, 1.5, 1.5), Showreel.ME, new Vec3(0.0, 1.0, 0.0), new Vec3(0.0, 1.0, 0.0), 50, 50);
+        VisualCheck.shoot(227, "plume_6_shine_day");
         // The other states, held.
         Showreel.cam(230, 300, Showreel.ME, new Vec3(3.0, -0.8, 0.6), new Vec3(3.0, -0.8, 0.6), Showreel.ME, new Vec3(0.0, -1.0, 0.0), new Vec3(0.0, -1.0, 0.0), 60, 60);
         VisualCheck.at(230, () -> com.starksolution.client.plume.PlumeTuner.hold("hover"));
@@ -252,6 +255,9 @@ final class Demo {
         VisualCheck.hold(385, MC.options.keySprint, true);
         VisualCheck.shoot(420, "plume_12_charge_dusk");
         VisualCheck.shoot(470, "plume_13_turbo_dusk");
+        // The sound barrier: the ring of vapour just after the boom, then the cone a moment later.
+        VisualCheck.shootWhen(400, 520, "plume_boom_1", () -> com.starksolution.client.flight.VapourCone.left() == 15);
+        VisualCheck.shootWhen(400, 520, "plume_boom_2", () -> com.starksolution.client.flight.VapourCone.left() == 9);
         Showreel.cam(472, 520, Showreel.ME, new Vec3(0.4, 4.0, -1.6), new Vec3(0.4, 4.0, -1.6), Showreel.ME, new Vec3(0.0, 0.0, -1.4), new Vec3(0.0, 0.0, -1.4), 60, 60);
         VisualCheck.shoot(478, "plume_14_turbo_above");
         VisualCheck.hold(482, MC.options.keySprint, false);

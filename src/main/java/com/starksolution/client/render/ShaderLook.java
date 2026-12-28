@@ -89,9 +89,11 @@ public final class ShaderLook {
             int item = items == null ? -1 : items.getInt(name.invoke("minecraft", metal));
             int entity = entityBefore;
             if (item <= 0) {
-                // No trims in this pack: a dropped block of iron, if the pack knows both.
+                // No trims in this pack: a dropped block, if the pack knows both. A gem first: it keeps the colour of the paint and
+                // adds a clear shine on top (a metal takes its reflection from the colour, and dark red plates came out dull); iron otherwise.
                 int dropped = entities == null ? -1 : entities.getInt(name.invoke("minecraft", "item"));
-                int iron = blocks == null || !blocks.containsKey(Blocks.IRON_BLOCK.defaultBlockState()) ? -1 : blocks.getInt(Blocks.IRON_BLOCK.defaultBlockState());
+                int shine = blockId(blocks, Blocks.DIAMOND_BLOCK);
+                int iron = shine > 0 ? shine : blockId(blocks, Blocks.IRON_BLOCK);
                 if (dropped <= 0 || iron <= 0) {
                     return NONE;
                 }
@@ -113,6 +115,10 @@ public final class ShaderLook {
             LogUtils.getLogger().info("Suits keep their own look with shaders: {}", e.toString());
             return NONE;
         }
+    }
+
+    private static int blockId(Object2IntMap<BlockState> blocks, net.minecraft.world.level.block.Block block) {
+        return blocks == null || !blocks.containsKey(block.defaultBlockState()) ? -1 : blocks.getInt(block.defaultBlockState());
     }
 
     public static void giveBack(long before) {

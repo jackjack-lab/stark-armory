@@ -52,6 +52,13 @@ public final class Vapor extends TextureSheetParticle {
         return steam;
     }
 
+    /** The vapour of the sound barrier: white and thin, carried along with the suit, gone in a moment. */
+    public static Vapor shock(ClientLevel level, double x, double y, double z, double vx, double vy, double vz, float size, int lifetime) {
+        Vapor vapour = new Vapor(level, x, y, z, vx, vy, vz, look, 0xF4F8FC, size, 0.42F, lifetime, 0.0F);
+        vapour.friction = 0.97F;
+        return vapour;
+    }
+
     /** Dust of that colour, that settles slowly. */
     public static Vapor dust(ClientLevel level, double x, double y, double z, double vx, double vy, double vz, int rgb) {
         return new Vapor(level, x, y, z, vx, vy, vz, look, rgb, 0.45F, 0.55F, 30, -0.004F);

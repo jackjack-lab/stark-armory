@@ -579,6 +579,18 @@ final class Villa {
             this.level.setBlock(pos, ModBlocks.ARC_REACTOR.get().defaultBlockState(), 3);
         }
 
+        // The first suits, in cases along the wall at the back, each lit from the floor.
+        String[] early = {"mark_1", "mark_4", "mark_6"};
+        int[] at = {-10, -7, -4};
+        for (int i = 0; i < early.length; i++) {
+            BlockPos lower = this.at(x1 - 1, LAB + 1, at[i]);
+            BlockState hall = ModBlocks.HALL_OF_ARMOR.get().defaultBlockState().setValue(com.starksolution.block.HallOfArmorBlock.FACING, Direction.WEST);
+            this.level.setBlock(lower, hall, 2);
+            this.level.setBlock(lower.above(), hall.setValue(com.starksolution.block.HallOfArmorBlock.HALF, DoubleBlockHalf.UPPER), 3);
+            VisualCheck.fill(this.level, lower, TestSuits.suit(early[i]));
+            this.put(x1 - 2, LAB, at[i], Blocks.SEA_LANTERN);
+        }
+
         this.level.setBlock(this.at(x1 - 1, LAB + 1, 2), facing(ModBlocks.ASSISTANT_CORE.get(), Direction.WEST), 3);
         this.put(x1 - 1, LAB + 2, 2, Blocks.SEA_LANTERN);
         // Tools on the walls, a desk with screens.
