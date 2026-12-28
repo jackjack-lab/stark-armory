@@ -97,7 +97,7 @@ public final class VisualCheck {
                 script();
             }
 
-            if (!(TogetherSeen.ON || "note28".equals(System.getenv("STARK_GALLERY")) || MC.screen instanceof net.minecraftforge.client.gui.ModListScreen || MC.screen instanceof net.minecraft.client.gui.screens.advancements.AdvancementsScreen || MC.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen || MC.screen instanceof com.starksolution.client.screen.CarouselScreen || MC.screen instanceof com.starksolution.client.screen.PickScreen)) {
+            if (!(TogetherSeen.ON || "note28".equals(System.getenv("STARK_GALLERY")) || "repairfour".equals(System.getenv("STARK_GALLERY")) || MC.screen instanceof net.minecraftforge.client.gui.ModListScreen || MC.screen instanceof net.minecraft.client.gui.screens.advancements.AdvancementsScreen || MC.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen || MC.screen instanceof com.starksolution.client.screen.CarouselScreen || MC.screen instanceof com.starksolution.client.screen.PickScreen)) {
                 MC.setScreen(null);
             }
 
@@ -1019,6 +1019,85 @@ public final class VisualCheck {
 
         at(625, () -> com.starksolution.client.glasses.GlassesConsole.tap(MC.player));
         shoot(640, "suitlist_5_closed");
+    }
+
+    /** House Party from an own carousel filled by hand, a suit on, all from the chat; every suit must stay one. STARK_GALLERY=partyhome. */
+    private static void partyHome() {
+        String[] legion = {"mark_19", "mark_24", "mark_35", "mark_36", "mark_39", "mark_41"};
+        UUID[] ids = new UUID[legion.length];
+        java.util.List<net.minecraft.core.BlockPos> seats = new java.util.ArrayList<>();
+        server(1, p -> {
+            p.getInventory().clearContent();
+            strip(p);
+            p.setGameMode(GameType.SURVIVAL);
+            p.serverLevel().setDayTime(6000L);
+            p.serverLevel().getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, p.getServer());
+            var data = com.starksolution.armory.ArmorySavedData.get(p.server);
+            var origin = p.blockPosition().offset(-3, 0, 6);
+            com.starksolution.carousel.CarouselAssembly.build(p.serverLevel(), new com.starksolution.carousel.CarouselShape(origin, 7, 7, 4, net.minecraft.core.Direction.NORTH), p.getUUID());
+            var carousel = com.starksolution.carousel.CarouselAssembly.at(p.serverLevel(), origin.offset(3, 0, 3));
+            seats.addAll(carousel.seatBlocks());
+            for (int i = 0; i < legion.length; i++) {
+                var pieces = TestSuits.items(TestSuits.suit(legion[i]));
+                var record = data.create(UUID.randomUUID(), p.getUUID(), TestSuits.suit(legion[i]));
+                for (ItemStack stack : pieces) {
+                    com.starksolution.armory.SuitIds.stamp(stack, record.id());
+                    p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+                    carousel.use(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+                }
+
+                ids[i] = record.id();
+            }
+
+            var worn = data.create(UUID.randomUUID(), p.getUUID(), TestSuits.suit("mark_47"));
+            var items = TestSuits.items(TestSuits.suit("mark_47"));
+            for (EquipmentSlot slot : com.starksolution.block.entity.SuitRack.SLOTS) {
+                ItemStack stack = items.get(com.starksolution.block.entity.SuitRack.index(slot));
+                com.starksolution.armory.SuitIds.stamp(stack, worn.id());
+                p.setItemSlot(slot, stack);
+            }
+
+            worn.setWorn(p.getUUID(), p.level().dimension(), p.blockPosition());
+        });
+        view(5, CameraType.THIRD_PERSON_BACK, 10.0F);
+        java.util.function.Consumer<String> log = text -> com.starksolution.StarkSolution.LOGGER.info("PARTYHOME {}", text);
+        java.util.function.BiConsumer<Integer, ServerPlayer> report = (tick, p) -> {
+            var data = com.starksolution.armory.ArmorySavedData.get(p.server);
+            StringBuilder text = new StringBuilder("at " + tick + " seats");
+            for (var seat : seats) {
+                var hall = p.serverLevel().getBlockEntity(seat) instanceof com.starksolution.block.entity.HallOfArmorBlockEntity h ? h : null;
+                UUID in = hall == null ? null : com.starksolution.armory.SuitIds.any(hall.rack().stacks());
+                text.append(' ').append(hall == null ? "X" : in == null ? "-" : data.get(in) == null ? "?" : data.get(in).suitId());
+            }
+
+            for (UUID id : ids) {
+                var r = data.get(id);
+                var shell = r.holder() == null ? null : p.serverLevel().getEntity(r.holder());
+                long copies = data.depositOf(p.getUUID()).stream().filter(e -> id.equals(e.record())).count();
+                text.append(" | ").append(r.suitId()).append(' ').append(r.state()).append(" home ").append(r.home() == null ? "none" : seats.indexOf(r.home().pos()))
+                    .append(" shell ").append(shell instanceof com.starksolution.entity.SuitShellEntity s ? s.mode() : "-").append(" dep ").append(copies);
+            }
+
+            text.append(" | shells ").append(p.serverLevel().getEntitiesOfClass(com.starksolution.entity.SuitShellEntity.class, p.getBoundingBox().inflate(300.0)).size());
+            log.accept(text.toString());
+        };
+        for (int t = 20; t <= 1400; t += 40) {
+            int tick = t;
+            server(t, p -> report.accept(tick, p));
+        }
+
+        at(40, () -> MC.player.connection.sendChat("jarvis house party"));
+        shoot(80, "partyhome_1_out");
+        // Far enough for the carousel and some of the Legion to be left in chunks that are not loaded, as in a flight in creative.
+        int far = Integer.parseInt(System.getenv().getOrDefault("STARK_PARTY_FAR", "40"));
+        server(150, p -> p.setGameMode(GameType.CREATIVE));
+        server(200, p -> p.teleportTo(p.serverLevel(), p.getX() + far / 2.0, p.getY() + 20.0, p.getZ(), 0.0F, 0.0F));
+        server(260, p -> p.teleportTo(p.serverLevel(), p.getX() + far / 2.0, p.getY(), p.getZ(), 0.0F, 0.0F));
+        shoot(300, "partyhome_2_follow");
+        at(400, () -> MC.player.connection.sendChat("jarvis send them all home"));
+        shoot(420, "partyhome_3_home");
+        server(600, p -> p.teleportTo(p.serverLevel(), p.getX() - far, p.getY() - 20.0, p.getZ(), 0.0F, 0.0F));
+        shoot(1000, "partyhome_4_back");
     }
 
     /** The fire under a floating base, by day and at dusk, from below and from the side: with any pack it is fire, never a solid cone. STARK_GALLERY=engines. */
@@ -2511,6 +2590,32 @@ public final class VisualCheck {
     }
 
     /** What version 2.8 adds: the screens, the pulse, the scan and the heavy blows. STARK_GALLERY=note28. */
+    /** The station with a whole suit in it, mending all four pieces together. */
+    private static void repairFour() {
+        net.minecraft.core.BlockPos station = new net.minecraft.core.BlockPos(10, -60, 0);
+        server(1, p -> {
+            p.getInventory().clearContent();
+            strip(p);
+            ServerLevel level = p.serverLevel();
+            level.setDayTime(6000L);
+            level.setBlock(station, com.starksolution.registry.ModBlocks.REPAIR_STATION.get().defaultBlockState(), 3);
+            var be = (com.starksolution.block.entity.RepairStationBlockEntity)level.getBlockEntity(station);
+            var pieces = TestSuits.items(TestSuits.suit("mark_7"));
+            int[] fifths = {1, 3, 2, 4};
+            for (int i = 0; i < 4; i++) {
+                ItemStack piece = pieces.get(i).copy();
+                com.starksolution.suit.SuitIntegrity.set(piece, com.starksolution.suit.SuitIntegrity.max(piece) * fifths[i] / 5);
+                be.items().setStackInSlot(i, piece);
+            }
+
+            be.items().setStackInSlot(com.starksolution.block.entity.RepairStationBlockEntity.MATERIAL, new ItemStack(net.minecraft.world.item.Items.IRON_INGOT, 40));
+            be.receiveWireless(100000);
+        });
+        use(30, station);
+        shoot(70, "repair_four");
+        at(72, () -> MC.player.closeContainer());
+    }
+
     private static void note28() {
         net.minecraft.core.BlockPos bench = new net.minecraft.core.BlockPos(0, -60, 0);
         net.minecraft.core.BlockPos station = new net.minecraft.core.BlockPos(10, -60, 0);
@@ -3204,6 +3309,11 @@ public final class VisualCheck {
             return;
         }
 
+        if ("repairfour".equals(wanted)) {
+            repairFour();
+            return;
+        }
+
         if ("note28".equals(wanted)) {
             note28();
             return;
@@ -3276,6 +3386,11 @@ public final class VisualCheck {
 
         if ("engines".equals(wanted)) {
             engines();
+            return;
+        }
+
+        if ("partyhome".equals(wanted)) {
+            partyHome();
             return;
         }
 

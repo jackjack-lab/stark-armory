@@ -56,6 +56,8 @@ public final class AssistantTests {
     static ArmoryRecord stored(GameTestHelper helper, ServerPlayer owner, String suit, BlockPos spot) {
         BlockPos pos = helper.absolutePos(spot);
         helper.getLevel().setBlock(pos, ModBlocks.HALL_OF_ARMOR.get().defaultBlockState(), 3);
+        // Both halves, as a player places it: a lone lower half breaks when anything is set in the air above it.
+        ModBlocks.HALL_OF_ARMOR.get().setPlacedBy(helper.getLevel(), pos, helper.getLevel().getBlockState(pos), null, ItemStack.EMPTY);
         HallOfArmorBlockEntity hall = (HallOfArmorBlockEntity)helper.getLevel().getBlockEntity(pos);
         ArmorySavedData data = ArmorySavedData.get(owner.server);
         data.hallOwner(GlobalPos.of(helper.getLevel().dimension(), pos), owner.getUUID(), false);

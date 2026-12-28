@@ -94,7 +94,9 @@ public final class LightTests {
                 player.getAbilities().mayfly = false;
                 player.onUpdateAbilities();
             } else if (age == 40) {
-                check(!near(level, player), "still lit after the flight");
+                // In the dark the reactor still lights what is in front of the chest, more faintly: only the light of the flight goes out.
+                check(BlockPos.betweenClosedStream(player.blockPosition().offset(-2, -2, -2), player.blockPosition().offset(2, 3, 2))
+                    .noneMatch(pos -> lit(level, pos) && level.getBlockState(pos).getValue(com.starksolution.block.SuitLightBlock.LEVEL) >= com.starksolution.suit.SuitLights.FLIGHT), "still lit after the flight");
                 AbilityTests.done(helper, player);
             }
         });

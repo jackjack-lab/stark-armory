@@ -182,6 +182,14 @@ public final class AssistantOrders {
             return 0;
         }
 
+        if ((order == Order.HOME || order == Order.OWN_HOME) && suits.size() > 1) {
+            // All of them home: the one on the pilot stays on.
+            suits.removeIf(record -> record.state() == ArmoryState.WORN && record.heldBy(player.getUUID()));
+            if (suits.isEmpty()) {
+                return 0;
+            }
+        }
+
         switch (order) {
             case PLATFORM:
                 return toPlatform(player, data, suits, platform);

@@ -68,6 +68,7 @@ public final class CommonConfig {
     public static final IntValue NANITE_REPAIR_PER_ITEM;
     public static final DoubleValue NANO_REBUILT_AT;
     public static final IntValue RECALL_FAR_DISTANCE;
+    public static final IntValue HOME_OUT_OF_SIGHT;
     public static final IntValue RECALL_SPAWN_DISTANCE;
     public static final IntValue OFFER_SECONDS;
     public static final ForgeConfigSpec.ConfigValue<String> ASSISTANT_NAME;
@@ -378,6 +379,11 @@ public final class CommonConfig {
                 "does not leave its case visibly: its pieces appear already flying at the edge of view"
             )
             .defineInRange("farDistance", 256, 16, 100000);
+        HOME_OUT_OF_SIGHT = b.comment(
+                "Beyond this distance from its case (or when the case's chunk is not loaded) a suit sent home",
+                "does not fly all the way: it climbs out of sight and then stands in its case"
+            )
+            .defineInRange("homeOutOfSight", 128, 16, 100000);
         RECALL_SPAWN_DISTANCE = b.comment("How far away pieces of a distant suit appear (capped by the server view distance)")
             .defineInRange("spawnDistance", 64, 16, 256);
         DEPOSIT_MINUTES = b.comment("Minutes a whole suit has to stay in the deposit before it can be called again").defineInRange("depositMinutes", 5, 0, 240);

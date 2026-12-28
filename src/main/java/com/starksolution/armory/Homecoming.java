@@ -33,6 +33,7 @@ public final class Homecoming {
         }
 
         items.forEach(SuitAssembly::markComplete);
+        forgetCopies(server, record);
         if (toCase(server, record, items)) {
             return true;
         }
@@ -42,6 +43,17 @@ public final class Homecoming {
         record.setDeposit(items);
         data.changed(record);
         return false;
+    }
+
+    /** This is the suit: an older copy of it at home or in the deposit is gone, and its place is free for it. */
+    private static void forgetCopies(MinecraftServer server, ArmoryRecord record) {
+        ArmorySavedData.get(server).withdrawSuit(record.id());
+        GlobalPos home = record.home();
+        ServerLevel level = home == null ? null : server.getLevel(home.dimension());
+        if (level != null && level.isLoaded(home.pos()) && level.getBlockEntity(home.pos()) instanceof HallOfArmorBlockEntity hall
+            && record.id().equals(SuitIds.any(hall.rack().stacks()))) {
+            hall.rack().takeAll();
+        }
     }
 
     /** Own case first, then any other free one. The mechs have the sky. */

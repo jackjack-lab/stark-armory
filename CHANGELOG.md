@@ -1,5 +1,17 @@
 # Versioni
 
+## 3.8 (28/12/2026)
+
+**Novità**
+- La stazione di riparazione ha 4 slot per i pezzi: metti dentro un'armatura intera e i pezzi si riparano tutti insieme. Sotto ogni pezzo c'è la sua barra, e a destra il materiale che serve per tutti.
+- Le armature si consumano meno: un colpo toglie due terzi della corazza di prima, e anche gli schianti.
+- Con **Rimandale tutte a casa** (occhiali o chat) la tuta che indossi resta addosso.
+- Una tuta mandata a casa da lontano (oltre 128 blocchi, regolabile con `homeOutOfSight`) o verso una teca in un posto non caricato sale fuori dalla vista e poi si ritrova nella sua teca.
+
+**Correzioni**
+- Dopo House Party e "mandale tutte a casa" le armature potevano duplicarsi: una copia restava nel carosello o nella teca e quella che tornava finiva nel deposito. Ora ogni tuta esiste una volta sola: tornando a casa toglie la copia che trova al suo posto, una tuta rimasta in giro quando è già a casa sparisce, e il deposito non tiene due volte la stessa tuta. I doppioni già nel deposito spariscono all'apertura del mondo: resta la copia meno danneggiata.
+- "Mandale tutte a casa" con una tuta senza casa dava un errore e non mandava a casa le altre.
+
 ## 3.7 (28/12/2026)
 
 **Novità**

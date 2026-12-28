@@ -41,26 +41,42 @@ public class RepairStationScreen extends AbstractContainerScreen<RepairStationMe
         int x = this.leftPos;
         int y = this.topPos;
         HoloStyle.window(graphics, x, y, this.imageWidth, this.imageHeight);
-        HoloStyle.slot(graphics, x + 56, y + 32);
-        HoloStyle.slot(graphics, x + 104, y + 32);
+        for (int i = 0; i < RepairStationBlockEntity.PIECES; i++) {
+            int slotX = x + RepairStationMenu.PIECE_X + i * 18;
+            HoloStyle.slot(graphics, slotX, y + RepairStationMenu.PIECE_Y);
+            // Under each piece, how whole it is.
+            int integrity = this.menu.integrity(i);
+            if (integrity >= 0) {
+                HoloStyle.bar(graphics, slotX, y + RepairStationMenu.PIECE_Y + 19, 16, 2, integrity / 1000.0F, -10682486);
+            }
+        }
+
+        HoloStyle.slot(graphics, x + RepairStationMenu.MATERIAL_X, y + RepairStationMenu.MATERIAL_Y);
         boolean repairing = this.menu.status() == 1;
         float pulse = repairing && this.minecraft != null && this.minecraft.level != null ? (float)(this.minecraft.level.getGameTime() % 20L) / 20.0F : 0.0F;
-        HoloStyle.arrow(graphics, x + 56 + 21, y + 32, pulse);
+        HoloStyle.arrow(graphics, x + RepairStationMenu.PIECE_X + RepairStationBlockEntity.PIECES * 18 + 15, y + RepairStationMenu.PIECE_Y, pulse);
         HoloStyle.playerInventory(graphics, x + 8, y + 94);
         // To the right: what mends it, and how many of each would do it alone.
         List<ItemStack> materials = RepairStationBlockEntity.materials();
-        ItemStack piece = this.menu.getSlot(0).getItem();
+        List<ItemStack> pieces = new java.util.ArrayList<>();
+        for (int i = 0; i < RepairStationBlockEntity.PIECES; i++) {
+            if (!this.menu.getSlot(i).getItem().isEmpty()) {
+                pieces.add(this.menu.getSlot(i).getItem());
+            }
+        }
+
         HoloStyle.window(graphics, x + this.imageWidth + 2, y, 74, 32 + materials.size() * 20);
         graphics.drawString(this.font, Component.translatable("screen.starkarmory.repair.needs"), x + this.imageWidth + 7, y + 6, -11544321, false);
         graphics.drawString(this.font, Component.translatable("screen.starkarmory.repair.one_of"), x + this.imageWidth + 7, y + 16, -8743260, false);
         for (int i = 0; i < materials.size(); i++) {
             int rowY = y + 29 + i * 20;
             graphics.renderItem(materials.get(i), x + this.imageWidth + 7, rowY);
-            String count = piece.isEmpty() ? "-" : "\u00d7 " + RepairStationBlockEntity.needed(piece, materials.get(i));
+            ItemStack material = materials.get(i);
+            String count = pieces.isEmpty() ? "-" : "\u00d7 " + pieces.stream().mapToInt(piece -> RepairStationBlockEntity.needed(piece, material)).sum();
             graphics.drawString(this.font, count, x + this.imageWidth + 28, rowY + 4, -2558721, false);
         }
 
-        HoloStyle.bar(graphics, x + 8, y + 66, 76, 5, this.menu.integrity() / 1000.0F, -10682486);
+        HoloStyle.bar(graphics, x + 8, y + 66, 76, 5, Math.max(0, this.menu.integrity()) / 1000.0F, -10682486);
         HoloStyle.bar(graphics, x + 92, y + 66, 76, 5, this.menu.energy() / 1000.0F, -11544321);
     }
 
@@ -68,8 +84,8 @@ public class RepairStationScreen extends AbstractContainerScreen<RepairStationMe
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, -11544321, false);
         graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, -8743260, false);
-        graphics.drawString(this.font, Component.translatable("screen.starkarmory.repair.integrity", this.menu.integrity() / 10), 8, 55, -10682486, false);
-        graphics.drawString(this.font, Component.translatable("screen.starkarmory.repair.energy", this.menu.energy() / 10), 92, 55, -11544321, false);
+        graphics.drawString(this.font, Component.translatable("screen.starkarmory.repair.integrity", Math.max(0, this.menu.integrity()) / 10), 8, 57, -10682486, false);
+        graphics.drawString(this.font, Component.translatable("screen.starkarmory.repair.energy", this.menu.energy() / 10), 92, 57, -11544321, false);
         int status = this.menu.status();
         String key = status >= 0 && status < STATUS_KEYS.length ? STATUS_KEYS[status] : "idle";
         int color = status != 2 && status != 3 ? -2558721 : -42417;

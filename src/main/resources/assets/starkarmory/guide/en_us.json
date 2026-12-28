@@ -507,9 +507,10 @@
               "recipe": "starkarmory:repair_station"
             },
             "It runs on energy: put it next to an Arc Reactor.",
-            "- Put the piece in its slot and a material in the other.",
+            "- Put up to four pieces in the four slots on the left, a whole suit at once: they mend together. The material goes in the slot after the arrow.",
+            "- Under each piece a bar shows how whole it is.",
             "- Four materials work. Each one mends this much of a piece: **nanites** 50%, **alloy plate** 25%, **titanium** 15%, **iron** 8%.",
-            "- To the right of the screen, and in the tooltip of the broken piece, you read how many of each it takes. One kind is enough.",
+            "- To the right of the screen you read how many of each all the pieces in the station take together, and in the tooltip of a broken piece how many it takes alone. One kind is enough.",
             "- The energy turns that bought integrity into repairs, a bit at a time.",
             "A damaged piece can be worn again only once it is fully repaired."
           ]
@@ -1102,7 +1103,11 @@
             "- with the glasses on, or inside a whole suit with {key:key.starkarmory.glasses}, choose **House Party**, the last line of the first menu, and then **Start House Party**;",
             "- with a suit on write *{assistant}, house party* in the chat;",
             "- or press **House Party** in the {assistant} terminal.",
-            "At most 16 take off at once."
+            "At most 16 take off at once.",
+            "# Back home",
+            "- **Send them all home** in the glasses, or *{assistant}, send them all home* in the chat: the suit you wear stays on you.",
+            "- Each suit goes back to its own case, once: no copy is left behind.",
+            "- A suit far from its case (128 blocks, the server can change it), or whose case is in a place that is not loaded, does not fly all the way: it climbs out of sight and then stands in its case."
           ]
         },
         {

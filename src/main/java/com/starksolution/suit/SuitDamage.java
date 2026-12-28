@@ -23,7 +23,10 @@ public final class SuitDamage {
     private static final Map<EquipmentSlot, Float> COVERAGE = Map.of(
         EquipmentSlot.HEAD, 0.15F, EquipmentSlot.CHEST, 0.4F, EquipmentSlot.LEGS, 0.3F, EquipmentSlot.FEET, 0.15F
     );
-    private static final float WEAR_PER_DAMAGE = 30.0F;
+    /** Plating a piece loses for each point of damage it stops (30 before 3.8). */
+    private static final float WEAR_PER_DAMAGE = 20.0F;
+    /** Plating lost in a crash for each block per tick of speed (70 before 3.8). */
+    private static final double WEAR_PER_CRASH_SPEED = 47.0;
     private static final float MIN_EFFECTIVENESS = 0.35F;
 
     private SuitDamage() {
@@ -51,7 +54,7 @@ public final class SuitDamage {
                 }
 
                 event.setAmount(event.getAmount() - absorbed);
-                float wear = absorbed * 30.0F * CommonConfig.SUIT_WEAR_MULTIPLIER.get().floatValue();
+                float wear = absorbed * WEAR_PER_DAMAGE * CommonConfig.SUIT_WEAR_MULTIPLIER.get().floatValue();
 
                 for (Entry<EquipmentSlot, Float> entry : weights.entrySet()) {
                     wear(player, entry.getKey(), Math.round(wear * entry.getValue() / coverage));
@@ -61,7 +64,7 @@ public final class SuitDamage {
     }
 
     public static void crash(ServerPlayer player, double speed) {
-        int loss = (int)Math.round(speed * 70.0 * CommonConfig.SUIT_WEAR_MULTIPLIER.get());
+        int loss = (int)Math.round(speed * WEAR_PER_CRASH_SPEED * CommonConfig.SUIT_WEAR_MULTIPLIER.get());
         wear(player, EquipmentSlot.HEAD, loss / 2);
         wear(player, EquipmentSlot.CHEST, loss);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.SUIT_CRASH.get(), SoundSource.PLAYERS, 1.0F, 1.0F);

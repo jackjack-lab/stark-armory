@@ -105,12 +105,85 @@ public final class NoteBenchTests {
         int nanites = RepairStationBlockEntity.needed(piece, new ItemStack(ModItems.NANITES.get()));
         check(iron == 10 && nanites == 2, "iron " + iron + ", nanites " + nanites);
         station.items().setStackInSlot(0, piece);
-        station.items().setStackInSlot(1, new ItemStack(Items.IRON_INGOT, iron));
+        station.items().setStackInSlot(RepairStationBlockEntity.MATERIAL, new ItemStack(Items.IRON_INGOT, iron));
         helper.onEachTick(() -> station.receiveWireless(4000));
         helper.succeedWhen(() -> {
             ItemStack now = station.items().getStackInSlot(0);
-            check(SuitIntegrity.stored(now) == SuitIntegrity.max(now), "at " + SuitIntegrity.stored(now) + " of " + SuitIntegrity.max(now) + ", iron left " + station.items().getStackInSlot(1).getCount());
+            check(SuitIntegrity.stored(now) == SuitIntegrity.max(now), "at " + SuitIntegrity.stored(now) + " of " + SuitIntegrity.max(now) + ", iron left " + station.items().getStackInSlot(RepairStationBlockEntity.MATERIAL).getCount());
         });
+    }
+
+    /** The whole suit goes in at once and mends together: in the time of one piece, not four. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void theStationMendsFourAtOnce(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        helper.getLevel().setBlock(pos, ModBlocks.REPAIR_STATION.get().defaultBlockState(), 3);
+        RepairStationBlockEntity station = (RepairStationBlockEntity)helper.getLevel().getBlockEntity(pos);
+        List<ItemStack> pieces = TestSuits.items(TestSuits.suit("mark_3"));
+        int iron = 0;
+        for (int i = 0; i < 4; i++) {
+            ItemStack piece = pieces.get(i).copy();
+            SuitIntegrity.set(piece, SuitIntegrity.max(piece) / 5);
+            iron += RepairStationBlockEntity.needed(piece, new ItemStack(Items.IRON_INGOT));
+            check(i < station.items().getSlots() && station.items().insertItem(i, piece, false).isEmpty(), "no place for piece " + i);
+        }
+
+        station.items().setStackInSlot(RepairStationBlockEntity.MATERIAL, new ItemStack(Items.IRON_INGOT, iron));
+        helper.onEachTick(() -> station.receiveWireless(4000));
+        // A piece alone takes 240 ticks from a fifth: one after the other it would be 960.
+        helper.succeedWhen(() -> {
+            for (int i = 0; i < 4; i++) {
+                ItemStack now = station.items().getStackInSlot(i);
+                check(SuitIntegrity.stored(now) == SuitIntegrity.max(now), "piece " + i + " at " + SuitIntegrity.stored(now) + " of " + SuitIntegrity.max(now));
+            }
+        });
+    }
+
+    /** A station saved with one piece and its material keeps both. */
+    @GameTest(template = "empty")
+    public static void anOldStationKeepsWhatItHeld(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        helper.getLevel().setBlock(pos, ModBlocks.REPAIR_STATION.get().defaultBlockState(), 3);
+        RepairStationBlockEntity station = (RepairStationBlockEntity)helper.getLevel().getBlockEntity(pos);
+        ItemStack piece = TestSuits.items(TestSuits.suit("mark_3")).get(0).copy();
+        net.minecraftforge.items.ItemStackHandler old = new net.minecraftforge.items.ItemStackHandler(2);
+        old.setStackInSlot(0, piece);
+        old.setStackInSlot(1, new ItemStack(Items.IRON_INGOT, 7));
+        net.minecraft.nbt.CompoundTag tag = station.saveWithoutMetadata();
+        tag.put("Items", old.serializeNBT());
+        station.load(tag);
+        check(station.items().getSlots() == 5, "slots " + station.items().getSlots());
+        check(ItemStack.isSameItem(station.items().getStackInSlot(0), piece), "the piece is gone: " + station.items().getStackInSlot(0));
+        ItemStack material = station.items().getStackInSlot(RepairStationBlockEntity.MATERIAL);
+        check(material.is(Items.IRON_INGOT) && material.getCount() == 7, "the material is gone: " + material);
+        helper.succeed();
+    }
+
+    /** A hit wears the suit less than it used to: at most 20 points of plating for each point of damage it stops. */
+    @GameTest(template = "empty", timeoutTicks = 120)
+    public static void aHitWearsTheSuitLess(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.rider(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        TestSuits.wear(player, TestSuits.suit("mark_3"), SuitPiece.BODY.toArray(new SuitPiece[0]));
+        // A player who just joined cannot be hurt for three seconds.
+        helper.runAfterDelay(70L, () -> {
+            int before = plating(player);
+            // Generic damage goes through any armor: a cactus does not.
+            player.hurt(player.damageSources().cactus(), 10.0F);
+            int lost = before - plating(player);
+            float most = 10.0F * com.starksolution.config.CommonConfig.SUIT_ABSORPTION.get().floatValue() * 20.0F + 4.0F;
+            check(lost > 0 && lost <= most, "lost " + lost + ", at most " + most);
+            helper.succeed();
+        });
+    }
+
+    private static int plating(ServerPlayer player) {
+        int total = 0;
+        for (net.minecraft.world.entity.EquipmentSlot slot : new net.minecraft.world.entity.EquipmentSlot[]{net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
+            total += SuitIntegrity.stored(player.getItemBySlot(slot));
+        }
+
+        return total;
     }
 
     /** By the name the player gave it, and by its own with a slip of the finger. */

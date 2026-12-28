@@ -9,6 +9,7 @@ import com.starksolution.recall.DropPodDelivery;
 import com.starksolution.recall.CaseDoor;
 import com.starksolution.energy.ShellPower;
 import com.starksolution.armory.Homecoming;
+import com.starksolution.armory.SuitIds;
 import com.starksolution.suit.NanoReactors;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.monster.Enemy;
@@ -107,6 +108,9 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     private static final RawAnimation CLOSE = RawAnimation.begin().thenPlayAndHold("suit_close");
     private static final int OPEN_TIMEOUT = 1200;
     private static final int REMEMBER_TICKS = 100;
+    /** How far from everybody a suit on its way home has to be to vanish, and how long it may take to get there. */
+    private static final double OUT_OF_SIGHT = 48.0;
+    private static final int OUT_OF_SIGHT_TICKS = 60;
     private static final int TURNING_TICKS = 6;
     private static final int OPENING_TICKS = 18;
     private static final int CLOSING_TICKS = 9;
@@ -381,13 +385,20 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         return true;
     }
 
-    public void flyHome(GlobalPos casePos, int ghostTicks) {
+    public void flyHome(@Nullable GlobalPos casePos, int ghostTicks) {
         if (this.dissolve()) {
             return;
         }
+        if (casePos == null && this.level() instanceof ServerLevel level) {
+            // It never had a case: any free one of the owner, else it goes out of sight into the deposit.
+            ArmoryRecord record = ArmorySavedData.get(level.getServer()).get(this.recordId);
+            casePos = record == null ? null : Homecoming.where(level.getServer(), record);
+        }
+
         this.home = casePos;
-        if (this.level() instanceof ServerLevel level && level.dimension().equals(casePos.dimension()) && level.isLoaded(casePos.pos())
-            && level.getBlockEntity(casePos.pos()) instanceof HallOfArmorBlockEntity hall && !hall.rack().isEmpty()) {
+        if (casePos != null && this.level() instanceof ServerLevel level && level.dimension().equals(casePos.dimension()) && level.isLoaded(casePos.pos())
+            && level.getBlockEntity(casePos.pos()) instanceof HallOfArmorBlockEntity hall && !hall.rack().isEmpty()
+            && !java.util.Objects.equals(this.recordId, SuitIds.any(hall.rack().stacks()))) {
             // Somebody else stands there by now.
             ArmoryRecord record = ArmorySavedData.get(level.getServer()).get(this.recordId);
             GlobalPos other = record == null ? null : Homecoming.where(level.getServer(), record);
@@ -547,7 +558,7 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         boolean placed = off.length() < 0.05 && Mth.degreesDifferenceAbs(yaw, door.yaw()) < 1.0F;
         if (door.open() && (placed || this.inDoor < door.length())) {
             if (this.inDoor <= 0.0) {
-                ShellHome.arrive(this, this.home);
+            ShellHome.arrive(this, this.home);
                 return true;
             }
 
@@ -642,6 +653,12 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
             }
 
             if (this.tickCount % REMEMBER_TICKS == 0) {
+                if (this.validated && this.keptElsewhere()) {
+                    // The armory has this suit in a case, the deposit or the sky by now: this one is an old copy.
+                    this.discard();
+                    return;
+                }
+
                 this.rememberPieces();
             }
 
@@ -741,6 +758,24 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         super.onRemovedFromWorld();
     }
 
+    /** The record says the suit is put away somewhere, or out as another one. */
+    private boolean keptElsewhere() {
+        if (this.recordId == null || this.mode() == ShellMode.CLEAN_SLATE || this.mode() == ShellMode.SELF_DESTRUCT) {
+            return false;
+        }
+
+        ArmoryRecord record = ArmorySavedData.get(((ServerLevel)this.level()).getServer()).get(this.recordId);
+        if (record == null) {
+            return false;
+        }
+
+        return switch (record.state()) {
+            case HALL, DEPOSIT, ORBIT, PLATFORM, STOWED -> true;
+            case SHELL -> record.holder() != null && !record.heldBy(this.getUUID());
+            default -> false;
+        };
+    }
+
     protected boolean stillMine() {
         if (this.recordId == null) {
             return true;
@@ -838,6 +873,11 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
     }
 
     private void flyHomeStep() {
+        if (this.farFromHome()) {
+            this.outOfSightStep((ServerLevel)this.level());
+            return;
+        }
+
         ShellHome.Target target = ShellHome.target(this, this.home);
         if (target != null && this.modeTicks <= 900) {
             Vec3 center = this.position().add(0.0, this.getBbHeight() / 2.0F, 0.0);
@@ -862,6 +902,33 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
         } else {
             ShellHome.arrive(this, this.home);
         }
+    }
+
+    /** No case to go to, a case in another dimension, in a chunk that is not loaded, or too far to fly to in sight. */
+    private boolean farFromHome() {
+        if (this.home == null || !this.home.dimension().equals(this.level().dimension()) || !this.level().isLoaded(this.home.pos())) {
+            return true;
+        }
+
+        double far = CommonConfig.HOME_OUT_OF_SIGHT.get();
+        return this.distanceToSqr(Vec3.atCenterOf(this.home.pos())) > far * far;
+    }
+
+    /** Up and away from whoever looks, and once out of their sight it stands in its case: it does not cross the world. */
+    private void outOfSightStep(ServerLevel level) {
+        Player near = level.getNearestPlayer(this, OUT_OF_SIGHT * 4.0);
+        Vec3 center = this.position().add(0.0, this.getBbHeight() / 2.0F, 0.0);
+        if (near == null || near.distanceTo(this) > OUT_OF_SIGHT || this.modeTicks > OUT_OF_SIGHT_TICKS) {
+            level.sendParticles(ParticleTypes.CLOUD, center.x, center.y, center.z, 10, 0.4, 0.6, 0.4, 0.04);
+            level.playSound(null, center.x, center.y, center.z, ModSounds.PIECE_WHOOSH.get(), SoundSource.NEUTRAL, 1.2F, 0.8F);
+            ShellHome.arrive(this, this.home);
+            return;
+        }
+
+        Vec3 away = center.subtract(near.position()).multiply(1.0, 0.0, 1.0);
+        Vec3 goal = center.add(away.lengthSqr() > 1.0E-4 ? away.normalize().scale(24.0) : Vec3.ZERO).add(0.0, 32.0, 0.0);
+        this.noclipTicks = Math.max(this.noclipTicks, 2);
+        this.steer(center, goal, center.distanceTo(goal), 1.6);
     }
 
     public void steerTo(Vec3 goal, double speed) {

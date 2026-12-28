@@ -507,9 +507,10 @@
               "recipe": "starkarmory:repair_station"
             },
             "Funziona a energia: mettila accanto a un reattore Arc.",
-            "- Metti il pezzo nel suo slot e un materiale nell'altro.",
+            "- Metti fino a quattro pezzi nei quattro slot a sinistra, un'armatura intera alla volta: si riparano insieme. Il materiale va nello slot dopo la freccia.",
+            "- Sotto ogni pezzo una barra mostra quanto è integro.",
             "- Vanno bene quattro materiali. Uno ripara questa parte del pezzo: **naniti** 50%, **piastra in lega** 25%, **titanio** 15%, **ferro** 8%.",
-            "- A destra dello schermo, e passando il mouse sul pezzo rotto, leggi quanti ne servono di ognuno. Ne basta un tipo solo.",
+            "- A destra dello schermo leggi quanti ne servono di ognuno per tutti i pezzi nella stazione, e passando il mouse su un pezzo rotto quanti ne servono a lui solo. Ne basta un tipo solo.",
             "- L'energia trasforma quell'integrità comprata in riparazione, un po' alla volta.",
             "Un pezzo danneggiato torna indossabile solo a riparazione completa."
           ]
@@ -1102,7 +1103,11 @@
             "- con gli occhiali accesi, o dentro un'armatura intera con {key:key.starkarmory.glasses}, scegli **House Party**, l'ultima voce del primo menu, e poi **Avvia House Party**;",
             "- con un'armatura addosso scrivi in chat *{assistant}, house party*;",
             "- oppure premi **House Party** nel terminale {assistant}.",
-            "Ne partono al massimo 16 alla volta."
+            "Ne partono al massimo 16 alla volta.",
+            "# Di nuovo a casa",
+            "- **Rimandale tutte a casa** negli occhiali, o *{assistant}, tutte a casa* in chat: la tuta che indossi resta addosso a te.",
+            "- Ogni tuta torna nella sua teca una volta sola: non resta nessuna copia.",
+            "- Una tuta lontana dalla sua teca (128 blocchi, il server può cambiarli), o con la teca in un posto non caricato, non vola fin lì: sale fuori dalla vista e poi si ritrova nella teca."
           ]
         },
         {

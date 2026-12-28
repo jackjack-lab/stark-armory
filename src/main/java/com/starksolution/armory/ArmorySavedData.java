@@ -227,6 +227,11 @@ public final class ArmorySavedData extends SavedData {
     public void deposit(UUID owner, @Nullable UUID record, List<ItemStack> pieces) {
         UUID id = UUID.randomUUID();
         boolean whole = record != null && pieces.stream().filter(stack -> !stack.isEmpty()).count() == SuitRack.SLOTS.length;
+        if (whole) {
+            // A suit is in one place only: an older copy of it in here is gone.
+            this.withdrawSuit(record);
+        }
+
         long ready = whole ? Depot.now(net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer()) + Depot.stay(pieces) : 0L;
         this.deposit.put(id, new SuitDeposit(id, owner, record, pieces.stream().map(ItemStack::copy).toList(), ready));
         this.setDirty();
@@ -262,6 +267,38 @@ public final class ArmorySavedData extends SavedData {
 
     public void withdraw(UUID id) {
         if (this.deposit.remove(id) != null) {
+            this.setDirty();
+        }
+    }
+
+    /** Before 3.8 a suit could end up twice in here: of each, the least worn copy stays. */
+    private void forgetTwins() {
+        Map<UUID, SuitDeposit> best = new HashMap<>();
+        for (SuitDeposit entry : List.copyOf(this.deposit.values())) {
+            if (entry.record() == null || entry.pieces().stream().filter(stack -> !stack.isEmpty()).count() != SuitRack.SLOTS.length) {
+                continue;
+            }
+
+            SuitDeposit other = best.get(entry.record());
+            if (other == null) {
+                best.put(entry.record(), entry);
+                continue;
+            }
+
+            SuitDeposit worse = plating(entry) > plating(other) ? other : entry;
+            this.deposit.remove(worse.id());
+            best.put(entry.record(), worse == entry ? other : entry);
+            this.setDirty();
+        }
+    }
+
+    private static int plating(SuitDeposit entry) {
+        return entry.pieces().stream().mapToInt(com.starksolution.suit.SuitIntegrity::stored).sum();
+    }
+
+    /** Every whole copy of this suit in the deposit. */
+    public void withdrawSuit(UUID record) {
+        if (this.deposit.values().removeIf(entry -> record.equals(entry.record()) && entry.pieces().stream().filter(stack -> !stack.isEmpty()).count() == SuitRack.SLOTS.length)) {
             this.setDirty();
         }
     }
@@ -391,6 +428,7 @@ public final class ArmorySavedData extends SavedData {
             }
         }
 
+        data.forgetTwins();
         return data;
     }
 }
