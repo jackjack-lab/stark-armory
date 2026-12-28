@@ -140,7 +140,12 @@ public final class FlightModel {
      * Moved much further than that, the game put it there: a teleport leaves no speed (motion is zero after one), a blast leaves its push (motion).
      */
     public static Vec3 travelled(Vec3 moved, Vec3 asked, Vec3 motion) {
-        return moved.length() > asked.length() + NOT_FLOWN ? motion : moved;
+        return flown(moved, asked) ? moved : motion;
+    }
+
+    /** The suit got there by itself, at about the speed it was asked for. */
+    public static boolean flown(Vec3 moved, Vec3 asked) {
+        return moved.length() <= asked.length() + NOT_FLOWN;
     }
 
     /** One tick of emergency brake: the same push all along, so from top speed to a stop it takes the ticks of the config. nozzles: how many of the four are mounted. */

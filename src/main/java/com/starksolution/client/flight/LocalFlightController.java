@@ -33,7 +33,6 @@ import net.minecraftforge.client.event.ComputeFovModifierEvent;
 
 public final class LocalFlightController {
     private static final float BOOST_FOV = 1.22F;
-    private static final double TELEPORT_DISTANCE_SQR = 100.0;
     private static final int DOUBLE_TAP = 7;
     /** Ticks from no thrust to full thrust. */
     private static final double THROTTLE = 1.0 / 15.0;
@@ -131,7 +130,8 @@ public final class LocalFlightController {
         }
 
         Vec3 moved = player.position().subtract(lastPosition);
-        if (moved.lengthSqr() > TELEPORT_DISTANCE_SQR) {
+        // Put somewhere by the game, even a few blocks away: nothing of the flight goes on from there.
+        if (!FlightModel.flown(moved, asked)) {
             falling = false;
             return;
         }
