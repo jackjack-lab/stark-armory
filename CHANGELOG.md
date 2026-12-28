@@ -1,6 +1,6 @@
 # Versioni
 
-## 3.5 (in preparazione)
+## 3.5 (28/12/2026)
 
 **Correzioni**
 - Con le shader il casco era più chiaro del resto dell'armatura: per le shader era plastica e non metallo. Ora in 61 tute è dello stesso metallo del corpo.

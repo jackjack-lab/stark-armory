@@ -155,4 +155,5 @@ Regole: niente attacchi a casa del giocatore, niente comparse fuori dalle basi, 
 - [x] 3.3 Mondo di prova vero (`tools/run_real.mjs`), effetti con le shader.
 - [x] 3.4 Le 52 idee per le shader: luci che si muovono, acqua, colpi, meteo, visore, materiali, opzioni "Effetti...". Getti come un jet in postbruciatore (guida passo passo dell'utente): stati hover, volo, carica, turbo, mega, freno; valori in `plumes/*.json`; prove con Photon e Complementary. Numeri delle Mark in cifre, brina fuori dalla tuta.
 - [x] 3.4 Boom sonico, tute lucide con Photon, vetro delle teche trasparente con il riflesso di chi sta davanti. Pubblicata il 28/12/2026.
+- [x] 3.5 Con le shader il casco è dello stesso metallo della tuta; un teletrasporto breve in volo non lascia velocità né boom sonico. Pubblicata il 28/12/2026.
 - [ ] 3.4 Villa sulla scogliera (originale), foto e video con le shader.
