@@ -1,5 +1,10 @@
 # Versioni
 
+## 3.9 (28/12/2026)
+
+**Correzioni**
+- Con le shader che disegnano la luce senza fonderla (Photon) attorno al reattore sul petto comparivano dei quadrati neri. Lo stesso succedeva con il drone aiutante e con le alette degli stabilizzatori. Le immagini della luce ora non hanno più fondo nero, e con queste shader il bagliore si disegna trasparente.
+
 ## 3.8 (28/12/2026)
 
 **Novità**

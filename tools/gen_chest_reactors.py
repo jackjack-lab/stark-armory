@@ -66,7 +66,7 @@ for level, (shape, radius, metal, light, shines) in {**LEVELS, **NANO}.items():
     name = f"entity/nano_reactor_{level}" if level in NANO else f"entity/chest_reactor_{level}"
     save(name + ".png", N, N, lambda x, y: look(x, y)[0])
     # Drawn with additive light: black is nothing.
-    save(name + "_glow.png", N, N, lambda x, y: look(x, y)[1] if look(x, y)[1][3] else (0, 0, 0, 255))
+    save(name + "_glow.png", N, N, lambda x, y: look(x, y)[1] if look(x, y)[1][3] else (0, 0, 0, 0))
     icon = "new_element_reactor" if level == 3 else f"nano_reactor_{level}" if level in NANO else f"chest_reactor_{level}"
     save(f"item/{icon}.png", N, N, lambda x, y: look(x, y)[1] if look(x, y)[1][3] else look(x, y)[0])
 

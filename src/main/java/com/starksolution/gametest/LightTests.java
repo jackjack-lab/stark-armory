@@ -24,6 +24,37 @@ public final class LightTests {
         return level.getBlockState(pos).is(ModBlocks.SUIT_LIGHT.get());
     }
 
+    /** Packs like Photon draw a glow as it is, with no adding of light: any solid black in a glow texture shows as a black square. */
+    @GameTest(template = "empty")
+    public static void glowTexturesHaveNoSolidBlack(GameTestHelper helper) {
+        String[] glows = {"entity/chest_reactor_1_glow", "entity/chest_reactor_2_glow", "entity/chest_reactor_3_glow", "entity/chest_reactor_4_glow",
+            "entity/nano_reactor_bleeding_edge_glow", "entity/nano_reactor_mark_50_glow", "entity/nano_reactor_mark_85_glow", "entity/helper_drone_glow", "entity/stabilizer_glow"};
+        StringBuilder black = new StringBuilder();
+        for (String glow : glows) {
+            try (java.io.InputStream in = LightTests.class.getResourceAsStream("/assets/starkarmory/textures/" + glow + ".png")) {
+                check(in != null, "missing " + glow);
+                java.awt.image.BufferedImage image = javax.imageio.ImageIO.read(in);
+                int solid = 0;
+                for (int y = 0; y < image.getHeight(); y++) {
+                    for (int x = 0; x < image.getWidth(); x++) {
+                        int argb = image.getRGB(x, y);
+                        int bright = Math.max((argb >> 16) & 255, Math.max((argb >> 8) & 255, argb & 255));
+                        solid += (argb >>> 24) >= 128 && bright < 40 ? 1 : 0;
+                    }
+                }
+
+                if (solid > 0) {
+                    black.append(glow).append(' ').append(solid).append("; ");
+                }
+            } catch (java.io.IOException e) {
+                throw new net.minecraft.gametest.framework.GameTestAssertException(glow + ": " + e);
+            }
+        }
+
+        check(black.isEmpty(), "solid black in " + black);
+        helper.succeed();
+    }
+
     /** A light nobody renews goes out by itself, and it never takes the place of a block. */
     @GameTest(template = "empty", timeoutTicks = 60)
     public static void lightGoesOutAndNeverReplacesBlocks(GameTestHelper helper) {

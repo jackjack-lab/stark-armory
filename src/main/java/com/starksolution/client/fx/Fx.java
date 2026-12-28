@@ -57,6 +57,11 @@ public final class Fx {
         return ask(1);
     }
 
+    /** A glow: added light, or, with packs that would draw added light as it is (black included), a see-through bright layer. */
+    public static net.minecraft.client.renderer.RenderType glow(net.minecraft.resources.ResourceLocation texture) {
+        return glowDrawnSolid() ? net.minecraft.client.renderer.RenderType.entityTranslucentEmissive(texture) : net.minecraft.client.renderer.RenderType.eyes(texture);
+    }
+
     /**
      * Whether the pack draws glowing things like the eyes of a spider without blending them (Photon): added light would
      * come out as solid quads. Read from the pack's own directives, again when the pack or the world changes.

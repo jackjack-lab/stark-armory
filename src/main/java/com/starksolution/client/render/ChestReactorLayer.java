@@ -121,7 +121,7 @@ public final class ChestReactorLayer extends RenderLayer<AbstractClientPlayer, P
                 side(pose, frame, seat, base, wall, light);
             }
         }
-        glow = buffers.getBuffer(RenderType.eyes(StarkSolution.id(path + "_glow.png")));
+        glow = buffers.getBuffer(com.starksolution.client.fx.Fx.glow(StarkSolution.id(path + "_glow.png")));
         front(pose, glow, seat, 0.02F, LightTexture.FULL_BRIGHT, strength);
         pose.popPose();
     }

@@ -71,4 +71,4 @@ def drone(x, y):
 
 
 save("entity/helper_drone.png", 32, 32, drone)
-save("entity/helper_drone_glow.png", 32, 32, lambda x, y: (255, 190, 110, 255) if 10 <= y < 12 and 1 <= x < 4 else (255, 226, 180, 255) if 9 <= y < 13 and 8 <= x < 16 else (0, 0, 0, 255))
+save("entity/helper_drone_glow.png", 32, 32, lambda x, y: (255, 190, 110, 255) if 10 <= y < 12 and 1 <= x < 4 else (255, 226, 180, 255) if 9 <= y < 13 and 8 <= x < 16 else (0, 0, 0, 0))

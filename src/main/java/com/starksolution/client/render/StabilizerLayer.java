@@ -23,7 +23,7 @@ import org.joml.Vector3f;
 /** The fins of a boost. They unfold one after the other from the back; those of a nanotech suit grow out of it. */
 public final class StabilizerLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     private static final RenderType METAL = RenderType.entityCutoutNoCull(StarkSolution.id("textures/entity/stabilizer.png"));
-    private static final RenderType GLOW = RenderType.eyes(StarkSolution.id("textures/entity/stabilizer_glow.png"));
+    private static final net.minecraft.resources.ResourceLocation GLOW = StarkSolution.id("textures/entity/stabilizer_glow.png");
     private static final float BACK = 3.1F;
     private static final float THICKNESS = 0.7F;
     /** Share of the opening taken by the wait of the last fin. */
@@ -72,7 +72,7 @@ public final class StabilizerLayer extends RenderLayer<AbstractClientPlayer, Pla
         pose.mulPose(Axis.ZP.rotationDegrees(side * angle));
         pose.mulPose(Axis.YP.rotationDegrees(-side * blade.rise() * open));
         slab(pose, buffers.getBuffer(METAL), side * length, blade.root() / 2.0F, blade.tip() / 2.0F, blade.rgb(suit.palette()), light);
-        edge(pose, buffers.getBuffer(GLOW), side * length, blade.root() / 2.0F, blade.tip() / 2.0F, suit.palette().glow(), open);
+        edge(pose, buffers.getBuffer(com.starksolution.client.fx.Fx.glow(GLOW)), side * length, blade.root() / 2.0F, blade.tip() / 2.0F, suit.palette().glow(), open);
         pose.popPose();
     }
 

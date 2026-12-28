@@ -23,7 +23,7 @@ import net.minecraft.util.Mth;
 public class HelperDroneRenderer extends EntityRenderer<HelperDroneEntity> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(StarkSolution.id("helper_drone"), "main");
     private static final ResourceLocation TEXTURE = StarkSolution.id("textures/entity/helper_drone.png");
-    private static final RenderType GLOW = RenderType.eyes(StarkSolution.id("textures/entity/helper_drone_glow.png"));
+    private static final net.minecraft.resources.ResourceLocation GLOW = StarkSolution.id("textures/entity/helper_drone_glow.png");
     private static final int ARMS = 3;
     private final ModelPart root;
 
@@ -81,7 +81,7 @@ public class HelperDroneRenderer extends EntityRenderer<HelperDroneEntity> {
         pose.scale(-1.0F, -1.0F, 1.0F);
         this.root.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)), light, OverlayTexture.NO_OVERLAY);
         if (!off) {
-            this.root.render(pose, buffers.getBuffer(GLOW), 15728880, OverlayTexture.NO_OVERLAY);
+            this.root.render(pose, buffers.getBuffer(com.starksolution.client.fx.Fx.glow(GLOW)), 15728880, OverlayTexture.NO_OVERLAY);
         }
 
         pose.popPose();
