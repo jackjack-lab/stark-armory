@@ -96,7 +96,7 @@ import software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegis
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class SuitShellEntity extends PathfinderMob implements GeoEntity {
+public class SuitShellEntity extends PathfinderMob implements GeoEntity, net.minecraft.world.entity.OwnableEntity {
     private static final EntityDataAccessor<String> SUIT = SynchedEntityData.defineId(SuitShellEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(SuitShellEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> ENERGY = SynchedEntityData.defineId(SuitShellEntity.class, EntityDataSerializers.BYTE);
@@ -325,6 +325,13 @@ public class SuitShellEntity extends PathfinderMob implements GeoEntity {
 
     @Nullable
     public UUID ownerId() {
+        return this.ownerId;
+    }
+
+    /** For other mods: whose suit this is, so their powers can tell it from a monster. */
+    @Override
+    @Nullable
+    public UUID getOwnerUUID() {
         return this.ownerId;
     }
 

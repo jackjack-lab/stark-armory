@@ -1,5 +1,13 @@
 # Versioni
 
+## 4.0 (28/12/2026)
+
+**Novità**
+- Le tute in volo dicono a chi appartengono: le altre mod (per esempio quelle degli altri eroi) le riconoscono come cose di un giocatore e non le colpiscono come mostri.
+
+**Correzioni**
+- Sulle tute potevano comparire sottili righe di altri colori dove un pezzo copre solo in parte quello sotto: la texture riusava pixel che in realtà si vedevano per metà. Ora un pixel è considerato coperto solo se lo è tutto, e le texture di tutte le tute sono state rigenerate.
+
 ## 3.9 (28/12/2026)
 
 **Correzioni**

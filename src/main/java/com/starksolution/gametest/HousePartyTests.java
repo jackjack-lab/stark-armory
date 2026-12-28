@@ -420,4 +420,17 @@ public final class HousePartyTests {
             });
         });
     }
+
+    /** Other mods tell a flying suit from a monster by its owner: it says who it belongs to. */
+    @GameTest(template = "empty")
+    public static void aFlyingSuitSaysWhoOwnsIt(GameTestHelper helper) {
+        java.util.UUID owner = java.util.UUID.randomUUID();
+        net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> pieces = net.minecraft.core.NonNullList.withSize(4, net.minecraft.world.item.ItemStack.EMPTY);
+        com.starksolution.entity.SuitShellEntity shell = com.starksolution.entity.SuitShellEntity.create(
+            helper.getLevel(), TestSuits.suit("mark_42"), pieces, helper.absoluteVec(new net.minecraft.world.phys.Vec3(2, 2, 2)), 0.0F, null, owner
+        );
+        Object any = shell;
+        com.starksolution.gametest.TestSuits.check(any instanceof net.minecraft.world.entity.OwnableEntity ownable && owner.equals(ownable.getOwnerUUID()), "the flying suit does not say who owns it");
+        helper.succeed();
+    }
 }

@@ -32,6 +32,15 @@ NOT_V = {"mark_1", "mark_9", "mark_11", "mark_13", "mark_14", "mark_15", "mark_1
          "mark_34", "mark_35", "mark_36", "mark_37", "mark_38", "mark_41", "mark_44", "mark_48", "iron_monger", "iron_patriot", "space_armor", "stealth_armor", "superior_iron_man", "thorbuster", "war_machine_mk2"}
 
 
+def rgba(path):
+    """The raw RGBA bytes of a PNG: through Pillow, or ffmpeg where Pillow is missing."""
+    try:
+        from PIL import Image
+        return Image.open(path).convert("RGBA").tobytes()
+    except ImportError:
+        return subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "rawvideo", "-pix_fmt", "rgba", "-"], capture_output=True, check=True).stdout
+
+
 def write_png(path, w, h, px):
     raw = b"".join(b"\0" + bytes(px[y * w * 4:(y + 1) * w * 4]) for y in range(h))
     chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
@@ -320,8 +329,9 @@ class Suit:
         for j in range(h):
             for i in range(w):
                 a, b = (i + .5) / w, (j + .5) / h
-                p = box.out(box.point(face, a, b, .03))
-                cover[j][i] = any(o.inside(p) for o in near)
+                # Covered only if all of it is, corners included: a pixel half in the open would show another face of the texture
+                cover[j][i] = all(any(o.inside(box.out(box.point(face, (i + u) / w, (j + v) / h, .03))) for o in near)
+                                  for u, v in ((.5, .5), (.02, .02), (.98, .02), (.02, .98), (.98, .98)))
                 if not cover[j][i]:
                     p = box.out(box.point(face, a, b, .5))
                     close[j][i] = any(o.inside(p) for o in near)
@@ -450,7 +460,7 @@ class Suit:
         Suits that came with a slit, a grille or an oversized helmet wear the one of the Mark III."""
         source = "mark_3" if self.id in NOT_V else self.id
         old = json.loads((ORIGINAL / "suits.json").read_text())[source]
-        read = lambda name: subprocess.run(["ffmpeg", "-v", "error", "-i", str(ORIGINAL / f"{name}.png"), "-f", "rawvideo", "-pix_fmt", "rgba", "-"], capture_output=True, check=True).stdout
+        read = lambda name: rgba(ORIGINAL / f"{name}.png")
         skin, light = read(source), read(source + "_glowmask")
         was = [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in old["palette"]]
         new = [self.ramps[k][2] if k != eye else self.ramps[k][3] for k in (shell, face, dark, eye)]

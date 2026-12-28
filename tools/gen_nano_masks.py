@@ -113,7 +113,8 @@ def suit(kit):
 def weapons():
     """Blade, shield and cannon grow out of the hand; also paints the cannon on the free part of their texture."""
     path = ROOT / "textures/entity/nano_weapons.png"
-    old = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "rawvideo", "-pix_fmt", "rgba", "-"], capture_output=True, check=True).stdout
+    from suitkit import rgba
+    old = rgba(path)
     w, h = 64, 32
     skin, px = bytearray(old), bytearray(w * h * 4)
     boxes = {
