@@ -48,7 +48,7 @@
             "# 5. Chiamare le armature",
             "- Con il progetto della {suit:mark_42} fabbrichi gli **impianti sottocutanei**: registri le armature e, chiamate dagli {entry:protocols/glasses|occhiali}, ti arrivano addosso ovunque. Vedi {entry:deploy/implant|Impianti sottocutanei}.",
             "# 6. La Legione e i protocolli",
-            "- Ricerca le armature della Legione, mettile in teca e collega un {item:starkarmory:jarvis_core}: potrai schierarle tutte insieme. Vedi {entry:protocols/house_party|House Party}."
+            "- Ricerca le armature della Legione, mettile in teca: potrai schierarle tutte insieme. Vedi {entry:protocols/house_party|House Party}."
           ]
         },
         {
@@ -118,7 +118,7 @@
             "- {key:key.starkarmory.faceplate}: apre e chiude la visiera. Le armature nanotech ritirano tutto il casco.",
             "- {key:key.starkarmory.toggle_hud}: mostra o nasconde l'HUD del visore.",
             "- {key:key.starkarmory.night_vision}: visione notturna, se il casco ce l'ha.",
-            "- {key:key.starkarmory.glasses}: accende e spegne gli {entry:protocols/glasses|occhiali}.",
+            "- {key:key.starkarmory.glasses}: accende e spegne gli {entry:protocols/glasses|occhiali}; con un'armatura intera addosso apre la stessa lista delle armature dentro il visore.",
             "- {key:key.starkarmory.details}: con gli occhiali accesi, nasconde o mostra le informazioni sul blocco che guardi. Con il casco chiuso, il radar dei mob.",
             "---",
             "# Richiamo",
@@ -820,9 +820,10 @@
             "---",
             "# I luoghi",
             "Ogni giostra ha la sua voce: il nome che le hai dato, o **Giostra 1**. Le teche vicine tra loro formano una **Hall of Armor**. Poi ci sono piattaforme, deposito e **Altrove**.",
+            "**Altrove** finisce con due voci per tutte le sue armature insieme, tranne quella che indossi: **Chiamale tutte qui** e **Rimandale tutte a casa**, nella loro giostra o Hall.",
             "**Togli dall'elenco** nasconde un'armatura, che resta dov'è. La ritrovi nella voce **Tolte dall'elenco**, dove puoi rimetterla.",
             "# Rimandarla a posto",
-            "Con l'armatura addosso gli occhiali sono spenti: scrivi in chat *{assistant}, a casa*, o usa il tablet. L'armatura si stacca e torna in volo. Se hai più giostre o Hall scegli in quale.",
+            "Con un'armatura intera addosso tocca {key:key.starkarmory.glasses}: la stessa lista si apre dentro il visore e funziona allo stesso modo. Per rimandare a casa l'armatura che indossi scrivi in chat *{assistant}, a casa*, o usa il tablet. L'armatura si stacca e torna in volo. Se hai più giostre o Hall scegli in quale.",
             "# Uscire dall'armatura",
             "{key:key.starkarmory.leave_suit} ti fa uscire e lascia l'armatura in piedi; clic destro per rientrarci. Se l'armatura ha la modalità sentinella, fa la guardia alla zona: vedi {entry:protocols/sentry|Modalità sentinella}."
           ]
@@ -1093,13 +1094,12 @@
           "content": [
             "Schiera tutte insieme le armature della **Legione** ({suit:mark_8}–{suit:mark_41}) che hai registrato: escono dalle teche o scendono dal cielo in formazione e combattono al tuo fianco.",
             "# Cosa serve",
-            "- un {item:starkarmory:jarvis_core} a contatto con una teca della Hall of Armor, aperto almeno una volta;",
-            "- almeno **6** armature della Legione registrate (il server può cambiare il numero);",
+                        "- almeno **6** armature della Legione registrate (il server può cambiare il numero);",
             "- che siano nelle teche o già in giro da sole.",
             "---",
             "# Come si avvia",
             "- tieni premuto {key:key.starkarmory.recall};",
-            "- con gli occhiali accesi scegli **House Party**, l'ultima voce del primo menu, e poi **Avvia House Party**;",
+            "- con gli occhiali accesi, o dentro un'armatura intera con {key:key.starkarmory.glasses}, scegli **House Party**, l'ultima voce del primo menu, e poi **Avvia House Party**;",
             "- con un'armatura addosso scrivi in chat *{assistant}, house party*;",
             "- oppure premi **House Party** nel terminale {assistant}.",
             "Ne partono al massimo 16 alla volta."

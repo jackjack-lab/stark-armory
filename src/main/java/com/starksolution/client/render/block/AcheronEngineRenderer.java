@@ -14,6 +14,29 @@ import org.joml.Matrix4f;
 public class AcheronEngineRenderer implements BlockEntityRenderer<AcheronEngineBlockEntity> {
     private static final int SIDES = 12;
     private static final int RINGS = 5;
+    /** For the packs that draw added light solid: the flames in sight, drawn with the particles instead. */
+    private static final java.util.Map<net.minecraft.core.BlockPos, Flame> SEEN = new java.util.HashMap<>();
+
+    private record Flame(net.minecraft.world.phys.Vec3 nozzle, float wide, float length, long seen) {
+    }
+
+    public static final com.starksolution.client.fx.GlowParticle.Painter PAINTER = new com.starksolution.client.fx.GlowParticle.Painter() {
+        @Override
+        public boolean active(net.minecraft.client.multiplayer.ClientLevel level) {
+            SEEN.values().removeIf(flame -> Math.abs(level.getGameTime() - flame.seen) > 2L);
+            return !SEEN.isEmpty();
+        }
+
+        @Override
+        public void paint(com.starksolution.client.fx.GlowParticle.Sink sink, float partialTick) {
+            for (Flame flame : SEEN.values()) {
+                net.minecraft.world.phys.Vec3 down = new net.minecraft.world.phys.Vec3(0.0, -1.0, 0.0);
+                sink.flame(flame.nozzle, flame.nozzle.add(down.scale(flame.length)), flame.wide * 3.3F, 0x7A3CFF, 0.55F);
+                sink.flame(flame.nozzle, flame.nozzle.add(down.scale(flame.length * 0.8F)), flame.wide * 2.4F, 0xB070FF, 0.8F);
+                sink.flame(flame.nozzle, flame.nozzle.add(down.scale(flame.length * 0.5F)), flame.wide * 1.3F, 0xFFFFFF, 1.0F);
+            }
+        }
+    };
 
     public AcheronEngineRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -27,6 +50,12 @@ public class AcheronEngineRenderer implements BlockEntityRenderer<AcheronEngineB
         float time = (engine.getLevel().getGameTime() % 24000L + partialTick) * 0.9F + (engine.getBlockPos().getX() + engine.getBlockPos().getZ()) * 1.7F;
         float beat = 1.0F + 0.05F * Mth.sin(time) + 0.03F * Mth.sin(time * 2.7F);
         float wide = engine.width() * 0.42F;
+        if (com.starksolution.client.fx.Fx.glowDrawnSolid()) {
+            net.minecraft.core.BlockPos at = engine.getBlockPos();
+            SEEN.put(at, new Flame(new net.minecraft.world.phys.Vec3(at.getX() + 0.5, at.getY(), at.getZ() + 0.5), wide, engine.length() * beat, engine.getLevel().getGameTime()));
+            return;
+        }
+
         pose.pushPose();
         pose.translate(0.5F, 0.0F, 0.5F);
         VertexConsumer buffer = buffers.getBuffer(RenderType.lightning());

@@ -266,11 +266,7 @@ public final class ChatTests {
             suits.add(stored(helper, player, "mark_" + (8 + i), i % 3 * 2, i / 3 * 2));
         }
 
-        write(player, "Jarvis house party");
-        check(player.heard("house_party_no_core") && suits.get(0).state() == ArmoryState.HALL, "started without a core: " + player.heard);
-        BlockPos core = helper.absolutePos(new BlockPos(1, 1, 0));
-        helper.getLevel().setBlock(core, ModBlocks.ASSISTANT_CORE.get().defaultBlockState(), 3);
-        ArmorySavedData.get(player.server).linkCore(player.getUUID(), GlobalPos.of(helper.getLevel().dimension(), core));
+        // No core is needed.
         write(player, "Jarvis house party");
         check(suits.stream().allMatch(record -> mode(player, record) == ShellMode.LEGION), "not everybody came: " + player.heard);
         end(helper, player);

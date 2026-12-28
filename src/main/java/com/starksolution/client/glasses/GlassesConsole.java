@@ -11,6 +11,8 @@ import com.starksolution.gadget.SuitMenu;
 import com.starksolution.client.input.SuitKeys;
 import com.starksolution.armory.ArmoryEntry;
 import com.starksolution.armory.ArmoryState;
+import com.starksolution.armory.SuitIds;
+import net.minecraft.world.entity.player.Player;
 import com.starksolution.client.armory.ClientArmory;
 import com.starksolution.client.flight.LocalFlightController;
 import com.starksolution.client.hud.HudMessages;
@@ -50,7 +52,9 @@ public final class GlassesConsole {
     private static final float UNFOLD = 1.0F / 8.0F;
     private static final float TURN = 1.0F / 5.0F;
     public static final int NAMES = 3;
-    private static final SuitMenu MENU = new SuitMenu(GlassesConsole::piloted);
+    private static final SuitMenu MENU = new SuitMenu(GlassesConsole::piloted, GlassesConsole::free);
+    /** The same list inside a suit, where the glasses cannot be: open until the key again, or until the suit comes off. */
+    private static boolean inSuit;
     private static float open;
     private static float opened;
     /** The list on show, to notice when another takes its place. */
@@ -72,6 +76,38 @@ public final class GlassesConsole {
 
     public static void toggle() {
         ModNetwork.sendToServer(new KeyActionPacket(KeyAction.GLASSES));
+    }
+
+    /** A whole suit on, and no glasses that could light up instead. */
+    public static boolean suitHas(Player player) {
+        return SuitIds.wornWhole(player) != null && (Glasses.worn(player).isEmpty() || Glasses.covered(player));
+    }
+
+    /** The key of the glasses: inside a suit it opens the list there. */
+    public static void tap(Player player) {
+        if (suitHas(player)) {
+            inSuit = !inSuit;
+            beep(inSuit ? 1.3F : 1.0F);
+        } else {
+            toggle();
+        }
+    }
+
+    /** The list is open inside the suit. */
+    public static boolean inSuit() {
+        Minecraft mc = Minecraft.getInstance();
+        return inSuit && mc.player != null && !mc.player.isSpectator() && !RemoteView.active() && suitHas(mc.player);
+    }
+
+    /** The list answers the keys: from the glasses or from inside a suit. */
+    public static boolean listening() {
+        return active() || inSuit();
+    }
+
+    /** Sent with the others all at once: not the one worn, nor one put away where it cannot fly from. */
+    private static boolean free(UUID suit) {
+        ArmoryEntry entry = ClientArmory.find(suit);
+        return entry != null && entry.state() != ArmoryState.WORN && entry.state() != ArmoryState.LOOSE && entry.state() != ArmoryState.DESTROYED;
     }
 
     private static boolean piloted(UUID suit) {
@@ -132,6 +168,7 @@ public final class GlassesConsole {
     /** The server checks each of these the same way as from a tablet. */
     public static void confirm() {
         UUID suit = MENU.suit();
+        List<UUID> everyone = MENU.everyone();
         SuitMenu.Level before = MENU.level();
         if (MENU.size() == 0) {
             HudMessages.add(Component.translatable("hud.starkarmory.no_registered_suits"), false);
@@ -142,6 +179,8 @@ public final class GlassesConsole {
         beep(MENU.level().ordinal() > before.ordinal() ? 1.3F : 1.0F);
         if (action == SuitMenu.Action.PARTY) {
             ProtocolScreens.houseParty();
+        } else if (action == SuitMenu.Action.CALL_ALL || action == SuitMenu.Action.HOME_ALL) {
+            ModNetwork.sendToServer(new AssistantOrderPacket(action == SuitMenu.Action.CALL_ALL ? Order.CALL : Order.HOME, everyone, null));
         } else if (action != null && suit != null) {
             switch (action) {
                 case PILOT -> ModNetwork.sendToServer(new RecallActionPacket(RecallActionPacket.Action.PILOT, suit));
@@ -160,7 +199,11 @@ public final class GlassesConsole {
         }
 
         Minecraft mc = Minecraft.getInstance();
-        boolean active = active();
+        if (mc.player == null || !suitHas(mc.player)) {
+            inSuit = false;
+        }
+
+        boolean active = listening();
         opened = open;
         open = Mth.clamp(open + (active ? UNFOLD : -UNFOLD), 0.0F, 1.0F);
         MENU.refresh(mc.player == null ? List.of() : groups());
@@ -219,7 +262,7 @@ public final class GlassesConsole {
     @SubscribeEvent
     public static void onButton(MouseButton.Pre event) {
         boolean control = (event.getModifiers() & GLFW.GLFW_MOD_CONTROL) != 0;
-        if (control && event.getButton() == GLFW.GLFW_MOUSE_BUTTON_MIDDLE && event.getAction() == GLFW.GLFW_PRESS && Minecraft.getInstance().screen == null && active()) {
+        if (control && event.getButton() == GLFW.GLFW_MOUSE_BUTTON_MIDDLE && event.getAction() == GLFW.GLFW_PRESS && Minecraft.getInstance().screen == null && listening()) {
             event.setCanceled(true);
             press();
         }
@@ -227,7 +270,7 @@ public final class GlassesConsole {
 
     @SubscribeEvent
     public static void onScroll(MouseScrollingEvent event) {
-        if (Screen.hasControlDown() && active() && event.getScrollDelta() != 0.0) {
+        if (Screen.hasControlDown() && listening() && event.getScrollDelta() != 0.0) {
             event.setCanceled(true);
             if (!LocalFlightController.boosting()) {
                 LocalFlightController.cancelCountdown();

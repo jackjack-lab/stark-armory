@@ -133,7 +133,8 @@ public final class Assistant {
 
     /** Orders need a tablet in the inventory or lit glasses on the nose, or a core or holographic table close by, or to be written in the chat. */
     public static boolean linked(ServerPlayer player) {
-        if (AssistantChat.speaking(player) || Glasses.on(player)) {
+        // A whole suit on has its assistant inside.
+        if (AssistantChat.speaking(player) || Glasses.on(player) || com.starksolution.armory.SuitIds.wornWhole(player) != null) {
             return true;
         }
 

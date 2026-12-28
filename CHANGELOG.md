@@ -1,5 +1,15 @@
 # Versioni
 
+## 3.7 (28/12/2026)
+
+**Novità**
+- Con un'armatura intera addosso il tasto degli occhiali (X) apre dentro il visore la stessa lista di tute degli occhiali. Con le nanotech: tocca per la lista, tieni premuto per la ruota dei naniti.
+- In fondo ad **Altrove** ci sono due voci nuove: **Chiamale tutte qui** e **Rimandale tutte a casa**, nella loro giostra o Hall. La tuta che indossi resta fuori.
+- Il protocollo House Party funziona anche senza il nucleo JARVIS.
+
+**Correzioni**
+- Con le shader come Photon il fuoco sotto le basi volanti era un cono pieno: ora è una fiamma.
+
 ## 3.6 (28/12/2026)
 
 **Correzioni**

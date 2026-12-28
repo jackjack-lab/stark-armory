@@ -135,7 +135,7 @@ public final class GlowParticle extends Particle {
 
             side = side.normalize().scale(radius);
             Vec3 up = side.cross(toEye).normalize().scale(radius);
-            this.quad(this.round, at.subtract(side).subtract(up), at.add(side).subtract(up), at.add(side).add(up), at.subtract(side).add(up), 0.0F, 1.0F, 0.0F, 1.0F, rgb, strength);
+            this.quad(this.round, at.subtract(side).subtract(up), at.add(side).subtract(up), at.add(side).add(up), at.subtract(side).add(up), 0.0F, 1.0F, 0.0F, 1.0F, rgb, strength, strength);
         }
 
         /** A straight beam from a to b, width in blocks, brightest along its middle. */
@@ -147,15 +147,39 @@ public final class GlowParticle extends Particle {
 
             side = side.normalize().scale(width / 2.0F);
             // Across the strip the light falls off; along it, only its even middle.
-            this.quad(this.strip, a.add(side), a.subtract(side), b.subtract(side), b.add(side), 0.0F, 1.0F, 0.45F, 0.55F, rgb, strength);
+            this.quad(this.strip, a.add(side), a.subtract(side), b.subtract(side), b.add(side), 0.0F, 1.0F, 0.45F, 0.55F, rgb, strength, strength);
         }
 
-        private void quad(TextureAtlasSprite sprite, Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, float u0, float u1, float v0, float v1, int rgb, float strength) {
+        /** A flame from the nozzle to its tip: as wide as the nozzle at first, then to a point, fading all the way; a glow where it leaves. */
+        public void flame(Vec3 nozzle, Vec3 tip, float width, int rgb, float strength) {
+            int rings = 5;
+            for (int ring = 0; ring < rings; ring++) {
+                float a = (float)ring / rings;
+                float b = (ring + 1.0F) / rings;
+                Vec3 from = nozzle.lerp(tip, a);
+                Vec3 to = nozzle.lerp(tip, b);
+                Vec3 side = to.subtract(from).cross(from.add(to).scale(0.5).subtract(this.camera));
+                if (side.lengthSqr() < 1.0E-8) {
+                    continue;
+                }
+
+                side = side.normalize().scale(0.5);
+                Vec3 sideA = side.scale(width * (1.0F - a * a));
+                Vec3 sideB = side.scale(width * (1.0F - b * b));
+                this.quad(this.strip, from.add(sideA), from.subtract(sideA), to.subtract(sideB), to.add(sideB), 0.0F, 1.0F, 0.45F, 0.55F, rgb, strength * (1.0F - a), strength * (1.0F - b));
+            }
+
+            // Seen from below the flame is a round light.
+            this.glow(nozzle.lerp(tip, 0.08), width * 0.55F, rgb, strength * 0.8F);
+        }
+
+        /** The first two corners at one end, with its strength; the other two at the other. */
+        private void quad(TextureAtlasSprite sprite, Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, float u0, float u1, float v0, float v1, int rgb, float strengthA, float strengthB) {
             int shown = PlumeRenderer.againstWarmLight(rgb);
             float r = (shown >> 16 & 0xFF) / 255.0F;
             float g = (shown >> 8 & 0xFF) / 255.0F;
             float b = (shown & 0xFF) / 255.0F;
-            float a = Mth.clamp(strength * PlumeRenderer.WARM_ALPHA, 0.0F, 1.0F);
+            float[] alpha = {strengthA, strengthA, strengthB, strengthB};
             Vec3[] corners = {p0, p1, p2, p3};
             float[][] uv = {{u0, v0}, {u1, v0}, {u1, v1}, {u0, v1}};
             for (int face = 0; face < 2; face++) {
@@ -169,7 +193,7 @@ public final class GlowParticle extends Particle {
 
                     this.out.vertex(local.x, local.y, local.z)
                         .uv(sprite.getU(uv[k][0] * 16.0F), sprite.getV(uv[k][1] * 16.0F))
-                        .color(r, g, b, a)
+                        .color(r, g, b, Mth.clamp(alpha[k] * PlumeRenderer.WARM_ALPHA, 0.0F, 1.0F))
                         .uv2(PlumeRenderer.EVEN_LIGHT)
                         .endVertex();
                 }

@@ -41,6 +41,7 @@ public final class GlassesHud {
     private static final int HALF = ROW / 2;
     private static final int HOLO_WIDTH = 58;
     private static final int HOLO_HEIGHT = 72;
+    private static final int INSIDE_SUIT = 30;
 
     private GlassesHud() {
     }
@@ -64,7 +65,9 @@ public final class GlassesHud {
             return;
         }
 
-        if (covered(player)) {
+        // Inside a suit the visor shows the rest: only the list of the suits.
+        boolean inSuit = GlassesConsole.inSuit() || !GlassesConsole.active() && covered(player);
+        if (covered(player) && !inSuit) {
             return;
         }
 
@@ -76,17 +79,21 @@ public final class GlassesHud {
         RenderSystem.defaultBlendFunc();
         graphics.pose().pushPose();
         graphics.pose().scale(scale, scale, 1.0F);
-        self(graphics, mc.font, player, color, open, ClientConfig.SUIT_LIST_LEFT.get() ? w : 0);
+        if (!inSuit) {
+            self(graphics, mc.font, player, color, open, ClientConfig.SUIT_LIST_LEFT.get() ? w : 0);
+            // Under the bars of the bosses.
+            TroopMarks.base(graphics, mc.font, player, w, 42, open);
+        }
 
-        // Under the bars of the bosses.
-        TroopMarks.base(graphics, mc.font, player, w, 42, open);
         boolean left = ClientConfig.SUIT_LIST_LEFT.get();
         boolean effects = !left && player.getActiveEffects().stream().anyMatch(MobEffectInstance::showIcon);
         SuitMenu menu = GlassesConsole.menu();
         if (menu.size() > 0) {
             // Not as far as what is written beside the crosshair.
             int wide = Math.min(w * 3 / 10, 12 + widest(mc.font, menu));
-            int x = left ? 8 : w - 8 - wide;
+            // Inside a suit clear of the bars of the visor along the edges.
+            int edge = inSuit ? INSIDE_SUIT : 8;
+            int x = left ? edge : w - edge - wide;
             float shown = open * GlassesConsole.turned(partialTick);
             if (menu.level() == SuitMenu.Level.ACTIONS) {
                 actions(graphics, mc.font, menu, x, h / 2 - 22, wide, left, color, shown);
@@ -168,6 +175,7 @@ public final class GlassesHud {
 
         List<String> names = new ArrayList<>();
         menu.group().suits().forEach(suit -> names.add(name(suit)));
+        menu.forAll().forEach(action -> names.add(name(action, menu.level())));
         names.add(name(SuitMenu.Action.BACK, menu.level()));
         return names;
     }
@@ -213,7 +221,10 @@ public final class GlassesHud {
             graphics.fill(edge, top, edge + 1, top + size, HudWidgets.argb(color, Math.round(150.0F * open)));
         }
 
-        hint(graphics, font, menu.group().kind() == SuitMenu.Kind.PARTY && menu.level() == SuitMenu.Level.SUITS ? "hud.starkarmory.glasses.confirm" : "hud.starkarmory.glasses.open", x, bottom + HALF + 5, wide, left, color, open);
+        SuitMenu.Action marked = menu.marked();
+        boolean doing = menu.level() == SuitMenu.Level.SUITS
+            && (menu.group().kind() == SuitMenu.Kind.PARTY || marked == SuitMenu.Action.CALL_ALL || marked == SuitMenu.Action.HOME_ALL);
+        hint(graphics, font, doing ? "hud.starkarmory.glasses.confirm" : "hud.starkarmory.glasses.open", x, bottom + HALF + 5, wide, left, color, open);
     }
 
     /** Whose list this is, with a line under it. */

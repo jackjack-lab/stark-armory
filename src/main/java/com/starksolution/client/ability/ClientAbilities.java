@@ -235,7 +235,8 @@ public final class ClientAbilities {
     private static void nanoWheel(Minecraft mc, @Nullable SuitDefinition suit) {
         boolean clicked = clicked(SuitKeys.NANO_WHEEL);
         boolean glasses = clicked(SuitKeys.GLASSES);
-        boolean worn = !Glasses.worn(mc.player).isEmpty();
+        // The glasses, or inside a whole suit the same list of suits.
+        boolean worn = !Glasses.worn(mc.player).isEmpty() || GlassesConsole.suitHas(mc.player);
         boolean nano = suit != null && !ModAbilities.nanoForms(suit).isEmpty();
         if (worn && nano && SuitKeys.NANO_WHEEL.getKey().equals(SuitKeys.GLASSES.getKey())) {
             if (clicked && nanoTicks < 0) {
@@ -244,7 +245,7 @@ public final class ClientAbilities {
 
             if (nanoTicks >= 0 && !SuitKeys.NANO_WHEEL.isDown()) {
                 if (nanoTicks < WHEEL_HOLD_TICKS) {
-                    GlassesConsole.toggle();
+                    GlassesConsole.tap(mc.player);
                 }
 
                 nanoTicks = -1;
@@ -257,7 +258,7 @@ public final class ClientAbilities {
 
         nanoTicks = -1;
         if (glasses && worn) {
-            GlassesConsole.toggle();
+            GlassesConsole.tap(mc.player);
         }
 
         if (clicked && suit != null && mc.screen == null && !(glasses && worn && !nano)) {

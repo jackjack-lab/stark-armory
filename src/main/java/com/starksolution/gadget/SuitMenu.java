@@ -17,7 +17,9 @@ public final class SuitMenu {
 
     public enum Action {
         CALL(Order.CALL), STAY(Order.STAY), FOLLOW(Order.FOLLOW), DEFEND(Order.DEFEND), PLATFORM(Order.PLATFORM), HOME(Order.HOME), PILOT(null), HIDE(null), SHOW(null),
-        PARTY(null), BACK(null);
+        PARTY(null), BACK(null),
+        /** Every suit of the place that can come, all at once. */
+        CALL_ALL(null), HOME_ALL(null);
 
         /** What the suit is told, for those that are an order. */
         @Nullable
@@ -56,7 +58,9 @@ public final class SuitMenu {
     }
 
     private static final List<Action> PARTY = List.of(Action.PARTY, Action.BACK);
+    private static final List<Action> ALL = List.of(Action.CALL_ALL, Action.HOME_ALL);
     private final Predicate<UUID> piloted;
+    private final Predicate<UUID> free;
     private List<Group> groups = List.of();
     private Level level = Level.PLACES;
     private int groupAt;
@@ -65,13 +69,54 @@ public final class SuitMenu {
 
     /** @param piloted which suits can be flown from a distance */
     public SuitMenu(Predicate<UUID> piloted) {
+        this(piloted, suit -> true);
+    }
+
+    /** @param free which suits can be sent with the others, all at once: not the one worn */
+    public SuitMenu(Predicate<UUID> piloted, Predicate<UUID> free) {
         this.piloted = piloted;
+        this.free = free;
+    }
+
+    /** The suits of the place that the lines for all of them send. */
+    public List<UUID> everyone() {
+        Group group = this.group();
+        return group == null ? List.of() : group.suits().stream().filter(this.free).toList();
+    }
+
+    /** Only where the suits are scattered: Elsewhere, when at least one of them can go. */
+    public List<Action> forAll() {
+        Group group = this.group();
+        boolean scattered = group != null && group.kind() == Kind.PLACE && group.place().kind() == SuitPlace.Kind.ELSEWHERE;
+        return scattered && !this.everyone().isEmpty() ? ALL : List.of();
+    }
+
+    /** The line under the mark when it is not a suit. */
+    @Nullable
+    public Action marked() {
+        Group group = this.group();
+        if (group == null || this.level == Level.PLACES) {
+            return null;
+        }
+
+        if (this.level == Level.ACTIONS) {
+            return this.actions().get(this.actionAt);
+        }
+
+        if (this.party()) {
+            return PARTY.get(this.suitAt);
+        }
+
+        int past = this.suitAt - group.suits().size();
+        List<Action> all = this.forAll();
+        return past < 0 ? null : past < all.size() ? all.get(past) : Action.BACK;
     }
 
     /** Suits come and go: the mark stays on what it was on, and a list whose reason is gone closes. */
     public void refresh(List<Group> now) {
         Group before = this.group();
         UUID suit = this.suit();
+        Action line = this.level == Level.SUITS && suit == null ? this.marked() : null;
         this.groups = List.copyOf(now);
         int at = -1;
         for (int i = 0; before != null && at < 0 && i < now.size(); i++) {
@@ -90,12 +135,21 @@ public final class SuitMenu {
             return;
         }
 
-        int found = suits.indexOf(suit);
+        int found = suit == null ? -1 : suits.indexOf(suit);
         if (found < 0) {
             this.level = Level.SUITS;
         }
 
-        this.suitAt = found >= 0 ? found : suit == null ? suits.size() : Math.min(this.suitAt, suits.size() - 1);
+        if (found >= 0) {
+            this.suitAt = found;
+        } else if (suit == null) {
+            // The same line after the suits: for all of them, or the way back.
+            List<Action> all = this.forAll();
+            int extra = all.indexOf(line);
+            this.suitAt = suits.size() + (extra >= 0 ? extra : all.size());
+        } else {
+            this.suitAt = Math.min(this.suitAt, suits.size() - 1);
+        }
     }
 
     public Level level() {
@@ -118,7 +172,7 @@ public final class SuitMenu {
     public int size() {
         return switch (this.level) {
             case PLACES -> this.groups.size();
-            case SUITS -> this.party() ? PARTY.size() : this.group().suits().size() + 1;
+            case SUITS -> this.party() ? PARTY.size() : this.group().suits().size() + this.forAll().size() + 1;
             case ACTIONS -> this.actions().size();
         };
     }
@@ -195,9 +249,9 @@ public final class SuitMenu {
                     return null;
                 }
 
-                boolean start = this.party() && this.suitAt == 0;
+                Action marked = this.marked();
                 this.level = Level.PLACES;
-                return start ? Action.PARTY : null;
+                return marked == Action.BACK ? null : marked;
             }
             default -> {
                 Action action = this.actions().get(this.actionAt);

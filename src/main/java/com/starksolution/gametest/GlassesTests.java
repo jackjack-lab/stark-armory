@@ -184,6 +184,58 @@ public final class GlassesTests {
         helper.succeed();
     }
 
+    /** Elsewhere ends with two lines for all of them at once: call them here, or send them home. The one worn stays out of it. */
+    @GameTest(template = "empty")
+    public static void elsewhereCallsOrSendsHomeAllAtOnce(GameTestHelper helper) {
+        SuitMenu menu = new SuitMenu(TWO::equals, suit -> !ONE.equals(suit));
+        menu.refresh(List.of(SuitMenu.Group.of(GARAGE, List.of(THREE)), SuitMenu.Group.of(SuitPlace.NOWHERE, List.of(ONE, TWO))));
+        menu.confirm();
+        check(menu.size() == 2, "a carousel has lines for all: " + menu.size());
+        menu.scroll(-1);
+        menu.confirm();
+        menu.scroll(1);
+        menu.confirm();
+        check(menu.size() == 5 && ONE.equals(menu.suit()), "elsewhere has no lines for all: " + menu.size());
+        menu.scroll(2);
+        check(menu.suit() == null && menu.marked() == SuitMenu.Action.CALL_ALL && menu.everyone().equals(List.of(TWO)), "not all of them: " + menu.everyone());
+        check(menu.confirm() == SuitMenu.Action.CALL_ALL && menu.level() == SuitMenu.Level.PLACES, "does not call them all, or stays open");
+        menu.confirm();
+        menu.scroll(3);
+        // The list is read again every tick: the mark stays where it was.
+        menu.refresh(List.of(SuitMenu.Group.of(GARAGE, List.of(THREE)), SuitMenu.Group.of(SuitPlace.NOWHERE, List.of(ONE, TWO))));
+        check(menu.marked() == SuitMenu.Action.HOME_ALL, "the mark moved to " + menu.marked());
+        check(menu.confirm() == SuitMenu.Action.HOME_ALL, "does not send them all home");
+        menu.confirm();
+        menu.scroll(-1);
+        check(menu.marked() == SuitMenu.Action.BACK && menu.confirm() == null && menu.level() == SuitMenu.Level.PLACES, "the way back is not the last");
+        menu.refresh(List.of(SuitMenu.Group.of(SuitPlace.NOWHERE, List.of(ONE))));
+        menu.confirm();
+        check(menu.size() == 2, "lines for all with only the worn one: " + menu.size());
+        helper.succeed();
+    }
+
+    /** With a whole suit on, its assistant takes the orders of the menu, like the glasses. */
+    @GameTest(template = "empty")
+    public static void aWornSuitGivesOrders(GameTestHelper helper) {
+        ServerPlayer player = TestSuits.rider(helper);
+        player.setPos(helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
+        ArmoryRecord other = AssistantTests.stored(helper, player, "mark_7", new BlockPos(0, 1, 0));
+        check(!Assistant.linked(player), "linked with nothing on");
+        ArmoryRecord worn = com.starksolution.armory.ArmorySavedData.get(player.server).create(UUID.randomUUID(), player.getUUID(), TestSuits.suit("mark_42"));
+        NonNullList<ItemStack> items = TestSuits.items(TestSuits.suit("mark_42"));
+        for (EquipmentSlot slot : SuitRack.SLOTS) {
+            ItemStack stack = items.get(SuitRack.index(slot));
+            com.starksolution.armory.SuitIds.stamp(stack, worn.id());
+            player.setItemSlot(slot, stack);
+        }
+
+        worn.setWorn(player.getUUID(), player.level().dimension(), player.blockPosition());
+        check(worn.id().equals(com.starksolution.armory.SuitIds.wornWhole(player)), "the suit is not whole");
+        check(Assistant.linked(player), "the suit does not link");
+        check(AssistantOrders.give(player, Order.FOLLOW, List.of(other.id()), null) == 1, "not obeyed");
+        AssistantTests.end(helper, player);
+    }
+
     /** The last of the places is none: it asks once more, and then starts. */
     @GameTest(template = "empty")
     public static void theHousePartyIsInTheMenu(GameTestHelper helper) {

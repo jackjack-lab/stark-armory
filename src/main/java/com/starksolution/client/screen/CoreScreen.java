@@ -45,12 +45,7 @@ public class CoreScreen extends Screen {
             ProtocolScreens.houseParty();
             this.onClose();
         }).bounds(this.left + 6, y, half, 18).build();
-        party.active = this.data.linked();
-        party.setTooltip(
-            Tooltip.create(
-                Component.translatable(this.data.linked() ? "screen.starkarmory.core.house_party.tooltip" : "screen.starkarmory.core.house_party.unlinked")
-            )
-        );
+        party.setTooltip(Tooltip.create(Component.translatable("screen.starkarmory.core.house_party.tooltip")));
         this.addRenderableWidget(party);
         Button slate = Button.builder(Component.translatable("screen.starkarmory.core.clean_slate"), button -> ProtocolScreens.confirmCleanSlate(this))
             .bounds(this.left + 260 - 6 - half, y, half, 18)

@@ -88,6 +88,7 @@ public final class ClientSetup {
         Assistant.shownAs(ClientArmory::assistant);
         com.starksolution.client.fx.GlowParticle.register(com.starksolution.client.ability.BeamEffects.PAINTER);
         com.starksolution.client.fx.GlowParticle.register(com.starksolution.client.ability.AimEffects.PAINTER);
+        com.starksolution.client.fx.GlowParticle.register(com.starksolution.client.render.block.AcheronEngineRenderer.PAINTER);
         event.enqueueWork(() -> {
             CuriosRendererRegistry.register(Gadget.SCAN_GLASSES.item(), GlassesRenderer::new);
             MenuScreens.register(ModMenus.STARK_WORKBENCH.get(), StarkWorkbenchScreen::new);

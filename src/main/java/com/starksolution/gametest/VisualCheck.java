@@ -917,6 +917,136 @@ public final class VisualCheck {
     }
 
     /** The three islands in the sky, the station in its sea, the vault, the trophies. */
+    /** Inside a whole suit the key of the glasses opens their list; Elsewhere calls them all here, then sends them all home. STARK_GALLERY=suitlist. */
+    private static void suitList() {
+        String[] away = {"mark_7", "mark_17", "mark_5"};
+        UUID[] ids = new UUID[away.length];
+        server(1, p -> {
+            p.getInventory().clearContent();
+            strip(p);
+            p.setGameMode(GameType.SURVIVAL);
+            p.serverLevel().setDayTime(6000L);
+            p.serverLevel().getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, p.getServer());
+            var data = com.starksolution.armory.ArmorySavedData.get(p.server);
+            var worn = data.create(UUID.randomUUID(), p.getUUID(), TestSuits.suit("mark_42"));
+            var items = TestSuits.items(TestSuits.suit("mark_42"));
+            for (EquipmentSlot slot : com.starksolution.block.entity.SuitRack.SLOTS) {
+                ItemStack stack = items.get(com.starksolution.block.entity.SuitRack.index(slot));
+                com.starksolution.armory.SuitIds.stamp(stack, worn.id());
+                p.setItemSlot(slot, stack);
+            }
+
+            worn.setWorn(p.getUUID(), p.level().dimension(), p.blockPosition());
+            for (int i = 0; i < away.length; i++) {
+                var pos = p.blockPosition().offset(6 + i * 2, 0, 8);
+                p.serverLevel().setBlock(pos, com.starksolution.registry.ModBlocks.HALL_OF_ARMOR.get().defaultBlockState(), 3);
+                var hall = (com.starksolution.block.entity.HallOfArmorBlockEntity)p.serverLevel().getBlockEntity(pos);
+                data.hallOwner(net.minecraft.core.GlobalPos.of(p.level().dimension(), pos), p.getUUID(), false);
+                var record = data.create(UUID.randomUUID(), p.getUUID(), TestSuits.suit(away[i]));
+                var pieces = TestSuits.items(TestSuits.suit(away[i]));
+                for (EquipmentSlot slot : com.starksolution.block.entity.SuitRack.SLOTS) {
+                    ItemStack stack = pieces.get(com.starksolution.block.entity.SuitRack.index(slot));
+                    com.starksolution.armory.SuitIds.stamp(stack, record.id());
+                    hall.rack().set(slot, stack);
+                }
+
+                record.setHall(p.level().dimension(), pos, hall.rack().stacks());
+                ids[i] = record.id();
+                data.changed(record);
+            }
+        });
+        // Out of their cases and standing where they are: Elsewhere.
+        server(30, p -> com.starksolution.StarkSolution.LOGGER.info("SUITLIST follow {}", com.starksolution.assistant.AssistantOrders.give(p, com.starksolution.assistant.AssistantOrders.Order.FOLLOW, java.util.List.of(ids), null)));
+        server(90, p -> com.starksolution.StarkSolution.LOGGER.info("SUITLIST stay {}", com.starksolution.assistant.AssistantOrders.give(p, com.starksolution.assistant.AssistantOrders.Order.STAY, java.util.List.of(ids), null)));
+        server(100, p -> p.teleportTo(p.serverLevel(), p.getX() - 30.0, p.getY(), p.getZ(), 90.0F, 0.0F));
+        view(102, CameraType.FIRST_PERSON, 0.0F);
+        at(110, () -> com.starksolution.client.glasses.GlassesConsole.tap(MC.player));
+        shoot(125, "suitlist_1_places");
+        at(130, () -> {
+            var menu = com.starksolution.client.glasses.GlassesConsole.menu();
+            for (int i = 0; i < menu.size() && !(menu.group() != null && menu.group().place() != null && menu.group().place().kind() == com.starksolution.armory.SuitPlace.Kind.ELSEWHERE); i++) {
+                menu.scroll(1);
+            }
+
+            com.starksolution.client.glasses.GlassesConsole.confirm();
+            com.starksolution.client.glasses.GlassesConsole.scroll(menu.group().suits().size() - menu.at());
+            com.starksolution.StarkSolution.LOGGER.info("SUITLIST marked {} everyone {} of {}", menu.marked(), menu.everyone().size(), menu.group().suits().size());
+        });
+        shoot(145, "suitlist_2_call_all");
+        at(150, com.starksolution.client.glasses.GlassesConsole::confirm);
+        server(330, p -> {
+            for (UUID id : ids) {
+                var record = com.starksolution.armory.ArmorySavedData.get(p.server).get(id);
+                var shell = record.holder() == null ? null : p.serverLevel().getEntity(record.holder());
+                com.starksolution.StarkSolution.LOGGER.info("SUITLIST called {} {} at {}", record.suitId(), record.state(), shell == null ? -1.0 : shell.distanceTo(p));
+            }
+        });
+        view(332, CameraType.THIRD_PERSON_BACK, 10.0F);
+        shoot(335, "suitlist_3_came");
+        view(338, CameraType.FIRST_PERSON, 0.0F);
+        at(340, () -> {
+            var menu = com.starksolution.client.glasses.GlassesConsole.menu();
+            menu.close();
+            for (int i = 0; i < menu.size() && !(menu.group() != null && menu.group().place() != null && menu.group().place().kind() == com.starksolution.armory.SuitPlace.Kind.ELSEWHERE); i++) {
+                menu.scroll(1);
+            }
+
+            com.starksolution.client.glasses.GlassesConsole.confirm();
+            com.starksolution.client.glasses.GlassesConsole.scroll(menu.group().suits().size() + 1 - menu.at());
+            com.starksolution.StarkSolution.LOGGER.info("SUITLIST marked {}", menu.marked());
+        });
+        shoot(355, "suitlist_4_home_all");
+        at(360, com.starksolution.client.glasses.GlassesConsole::confirm);
+        server(362, p -> {
+            var data = com.starksolution.armory.ArmorySavedData.get(p.server);
+            var records = java.util.Arrays.stream(ids).map(data::get).toList();
+            com.starksolution.StarkSolution.LOGGER.info("SUITLIST homes {} {}", records.stream().map(r -> r.state() + " " + r.home()).toList(), com.starksolution.armory.HomePlaces.of(p, records));
+        });
+        shoot(364, "suitlist_4b_after");
+        server(620, p -> {
+            for (UUID id : ids) {
+                var record = com.starksolution.armory.ArmorySavedData.get(p.server).get(id);
+                com.starksolution.StarkSolution.LOGGER.info("SUITLIST home {} {}", record.suitId(), record.state());
+            }
+        });
+        for (int t = 365; t <= 600; t += 40) {
+            int tick = t;
+            server(t, p -> java.util.Arrays.stream(ids).map(com.starksolution.armory.ArmorySavedData.get(p.server)::get).forEach(r -> {
+                var shell = r.holder() == null ? null : p.serverLevel().getEntity(r.holder());
+                com.starksolution.StarkSolution.LOGGER.info("SUITLIST at {} {} {} home {} shell {} {}", tick, r.suitId(), r.state(), r.home() == null ? null : r.home().pos(), shell == null ? null : shell.blockPosition(), shell instanceof com.starksolution.entity.SuitShellEntity s ? s.mode() : null);
+            }));
+        }
+
+        at(625, () -> com.starksolution.client.glasses.GlassesConsole.tap(MC.player));
+        shoot(640, "suitlist_5_closed");
+    }
+
+    /** The fire under a floating base, by day and at dusk, from below and from the side: with any pack it is fire, never a solid cone. STARK_GALLERY=engines. */
+    private static void engines() {
+        int up = 40;
+        at(1, () -> MC.options.hideGui = true);
+        server(5, p -> {
+            p.setGameMode(GameType.SPECTATOR);
+            p.serverLevel().setDayTime(5000L);
+            p.serverLevel().getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, p.getServer());
+            p.teleportTo(p.serverLevel(), 30.5, up - 32, 52.5, 150.0F, -28.0F);
+            com.starksolution.acheron.base.BasePlan.fresh(11L, com.starksolution.acheron.base.BaseLook.PLAIN)
+                .build(new com.starksolution.acheron.base.BaseBuilder(p.serverLevel(), new net.minecraft.core.BlockPos(0, up, 0), null, p.serverLevel().random, com.starksolution.acheron.base.BaseKind.PLATFORM), com.starksolution.acheron.base.BaseKind.PLATFORM, 0);
+        });
+        server(40, p -> {
+            net.minecraft.core.BlockPos engine = net.minecraft.core.BlockPos.betweenClosedStream(-60, up - 30, -60, 60, up, 60)
+                .filter(pos -> p.serverLevel().getBlockState(pos).is(com.starksolution.registry.ModBlocks.ACHERON_ENGINE.get()))
+                .findFirst().map(net.minecraft.core.BlockPos::immutable).orElse(net.minecraft.core.BlockPos.ZERO);
+            com.starksolution.StarkSolution.LOGGER.info("ENGINES first at {}", engine);
+            p.teleportTo(p.serverLevel(), engine.getX() + 9.5, engine.getY() - 9.0, engine.getZ() + 9.5, 135.0F, -12.0F);
+        });
+        shoot(130, "engine_side");
+        server(140, p -> p.teleportTo(p.serverLevel(), 30.5, up - 32, 52.5, 150.0F, -28.0F));
+        shoot(170, "engine_below");
+        server(180, p -> p.serverLevel().setDayTime(12600L));
+        shoot(210, "engine_dusk");
+    }
+
     private static void islands() {
         int up = 10;
         int deep = -48;
@@ -3141,6 +3271,16 @@ public final class VisualCheck {
 
         if ("islands".equals(wanted)) {
             islands();
+            return;
+        }
+
+        if ("engines".equals(wanted)) {
+            engines();
+            return;
+        }
+
+        if ("suitlist".equals(wanted)) {
+            suitList();
             return;
         }
 

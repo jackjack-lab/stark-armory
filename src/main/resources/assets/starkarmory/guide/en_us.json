@@ -48,7 +48,7 @@
             "# 5. Calling the suits",
             "- The {suit:mark_42} project fabricates the **subdermal implants**: register your suits and, called from the {entry:protocols/glasses|glasses}, they land on your body anywhere. See {entry:deploy/implant|Subdermal Implants}.",
             "# 6. The Legion and the protocols",
-            "- Research the Legion suits, put them in cases and link a {item:starkarmory:jarvis_core}: you can deploy them all at once. See {entry:protocols/house_party|House Party}."
+            "- Research the Legion suits, put them in cases: you can deploy them all at once. See {entry:protocols/house_party|House Party}."
           ]
         },
         {
@@ -118,7 +118,7 @@
             "- {key:key.starkarmory.faceplate}: opens and closes the faceplate. Nanotech suits pull back the whole helmet.",
             "- {key:key.starkarmory.toggle_hud}: shows or hides the visor HUD.",
             "- {key:key.starkarmory.night_vision}: night vision, if the helmet has it.",
-            "- {key:key.starkarmory.glasses}: switches the {entry:protocols/glasses|glasses} on and off.",
+            "- {key:key.starkarmory.glasses}: switches the {entry:protocols/glasses|glasses} on and off; with a whole suit on, it opens the same list of suits inside the visor.",
             "- {key:key.starkarmory.details}: with the glasses on, hides or shows what they say of the block you look at. With the helmet closed, the mob radar.",
             "---",
             "# Recall",
@@ -820,9 +820,10 @@
             "---",
             "# The places",
             "Every carousel has its own line: the name you gave it, or **Carousel 1**. Cases close to each other make one **Hall of Armor**. Then there are platforms, deposit and **Elsewhere**.",
+            "**Elsewhere** ends with two lines for all its suits at once, except the one you wear: **Call them all here** and **Send them all home**, to their carousel or Hall.",
             "**Take off the list** hides a suit, which stays where it is. You find it again under **Off the list**, where you can put it back.",
             "# Sending it back",
-            "With a suit on the glasses are off: write *{assistant}, go home* in the chat, or use the tablet. The suit comes off and flies back. If you have more than one carousel or Hall you choose which.",
+            "With a whole suit on, tap {key:key.starkarmory.glasses}: the same list opens inside the visor, and works in the same way. To send home the suit you wear write *{assistant}, go home* in the chat, or use the tablet. The suit comes off and flies back. If you have more than one carousel or Hall you choose which.",
             "# Stepping out",
             "{key:key.starkarmory.leave_suit} gets you out and leaves the suit standing; right-click it to step back in. If the suit has sentry mode, it guards the area: see {entry:protocols/sentry|Sentry Mode}."
           ]
@@ -1093,13 +1094,12 @@
           "content": [
             "Deploys all the **Legion** suits ({suit:mark_8}–{suit:mark_41}) you have registered at once: they leave their cases or come down from the sky in formation and fight at your side.",
             "# What it takes",
-            "- a {item:starkarmory:jarvis_core} touching a Hall of Armor case, opened at least once;",
-            "- at least **6** registered Legion suits (the server can change the number);",
+                        "- at least **6** registered Legion suits (the server can change the number);",
             "- the suits must be in their cases or already out on their own.",
             "---",
             "# How to start it",
             "- hold {key:key.starkarmory.recall};",
-            "- with the glasses on choose **House Party**, the last line of the first menu, and then **Start House Party**;",
+            "- with the glasses on, or inside a whole suit with {key:key.starkarmory.glasses}, choose **House Party**, the last line of the first menu, and then **Start House Party**;",
             "- with a suit on write *{assistant}, house party* in the chat;",
             "- or press **House Party** in the {assistant} terminal.",
             "At most 16 take off at once."
