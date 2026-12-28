@@ -15,5 +15,5 @@ const vars = {library_directory: `${I}/libraries`, classpath_separator: ';', ver
 const flat = list => list.flatMap(x => typeof x === 'string' ? [x] : ok(x) ? [x.value].flat() : []).map(s => s.replace(/\$\{(\w+)\}/g, (m, k) => vars[k] ?? m));
 const args = [...flat([...base.arguments.jvm, ...forge.arguments.jvm]), '-Xmx3G', '-Dstarkarmory.visual=true', '-Dstarkarmory.dev=true', '-Dstarkarmory.plumeSource=' + new URL('../src/main/resources/assets/starkarmory/plumes', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), forge.mainClass, ...flat([...base.arguments.game, ...forge.arguments.game]), ...(process.env.STARK_STAY ? ['--width', '1600', '--height', '900'] : [])];
 for (const old of ['saves/visual', 'screenshots']) fs.rmSync(path.join(game, old), {recursive: true, force: true}); // mondo nuovo: ricariche e tute vecchie falsano le prove
-const r = spawnSync(`${process.env.JAVA_HOME}/bin/java.exe`, args, {cwd: game, timeout: process.env.STARK_STAY ? undefined : 200000, encoding: 'utf8', maxBuffer: 1 << 28});
+const r = spawnSync(`${process.env.JAVA_HOME}/bin/java.exe`, args, {cwd: game, timeout: process.env.STARK_STAY ? undefined : +(process.env.STARK_TIMEOUT || 200000), encoding: 'utf8', maxBuffer: 1 << 28});
 fs.writeFileSync('build/run_real.log', r.stdout + r.stderr); console.log('exit', r.status, r.signal);

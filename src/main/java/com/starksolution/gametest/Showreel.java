@@ -334,6 +334,8 @@ public final class Showreel {
             coast();
         } else if ("show_villa".equals(wanted)) {
             villa();
+        } else if ("show_trailer".equals(wanted)) {
+            trailer();
         }
 
         // Far mountains drawn before their light arrived stay black.
@@ -1008,35 +1010,7 @@ public final class Showreel {
     private static void villa() {
         BlockPos o = Villa.ORIGIN;
         java.util.function.Function<Float, Vec3> home = partial -> new Vec3(o.getX() + 0.5, o.getY(), o.getZ() + 0.5);
-        VisualCheck.server(5, p -> {
-            p.serverLevel().setDayTime(6000L);
-            p.getAbilities().flying = true;
-            p.onUpdateAbilities();
-            p.teleportTo(p.serverLevel(), o.getX() + 20.5, o.getY() + 20.0, o.getZ() + 0.5, 90.0F, 30.0F);
-        });
-        VisualCheck.server(160, p -> {
-            long start = System.currentTimeMillis();
-            Villa villa = Villa.build(p.serverLevel());
-            com.starksolution.StarkSolution.LOGGER.info("VILLA built in {} ms", System.currentTimeMillis() - start);
-            // Built again over the villa of the last run: the suits of the old cases fell on the floor.
-            p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(o).inflate(48)).forEach(net.minecraft.world.entity.Entity::discard);
-            // The chunks were already sent: they go again whole, with what is in the cases and on the platform.
-            ServerLevel built = p.serverLevel();
-            for (int cx = -3; cx <= 3; cx++) {
-                for (int cz = -3; cz <= 3; cz++) {
-                    var chunk = built.getChunk((o.getX() >> 4) + cx, (o.getZ() >> 4) + cz);
-                    p.connection.send(new net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket(chunk, built.getLightEngine(), null, null));
-                }
-            }
-            try {
-                java.nio.file.Files.writeString(java.nio.file.Path.of("plan_villa.txt"), villa.plan());
-            } catch (IOException e) {
-                throw new java.io.UncheckedIOException(e);
-            }
-
-            p.teleportTo(p.serverLevel(), o.getX() + 30.5, o.getY() + 40.0, o.getZ() + 0.5, 90.0F, 30.0F);
-        });
-        VisualCheck.at(230, () -> MC.levelRenderer.allChanged());
+        raiseVilla(6000L);
         // Seen from the sea, from above, from the terrace, the gallery, the laboratory.
         stillAt(300, home, "villa_sea", new Vec3(-48, 4, 22), new Vec3(4, 0, -2), 60);
         stillAt(320, home, "villa_sea_low", new Vec3(-34, -14, -18), new Vec3(0, -4, 0), 65);
@@ -1064,6 +1038,228 @@ public final class Showreel {
         VisualCheck.shoot(584, "villa_mirror_plain");
         VisualCheck.at(588, () -> Demo.shaders(true));
         VisualCheck.at(630, () -> { });
+    }
+
+    /** The villa built anew at this time of day, by tick 230; the player is left high above it. */
+    private static void raiseVilla(long time) {
+        BlockPos o = Villa.ORIGIN;
+        VisualCheck.server(5, p -> {
+            p.serverLevel().setDayTime(time);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.teleportTo(p.serverLevel(), o.getX() + 20.5, o.getY() + 20.0, o.getZ() + 0.5, 90.0F, 30.0F);
+        });
+        VisualCheck.server(160, p -> {
+            long start = System.currentTimeMillis();
+            Villa villa = Villa.build(p.serverLevel());
+            com.starksolution.StarkSolution.LOGGER.info("VILLA built in {} ms", System.currentTimeMillis() - start);
+            // Built again over the villa of the last run: the suits of the old cases fell on the floor.
+            p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(o).inflate(48)).forEach(net.minecraft.world.entity.Entity::discard);
+            // The chunks were already sent: they go again whole, with what is in the cases and on the platform.
+            ServerLevel built = p.serverLevel();
+            for (int cx = -3; cx <= 3; cx++) {
+                for (int cz = -3; cz <= 3; cz++) {
+                    var chunk = built.getChunk((o.getX() >> 4) + cx, (o.getZ() >> 4) + cz);
+                    p.connection.send(new net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket(chunk, built.getLightEngine(), null, null));
+                }
+            }
+            try {
+                java.nio.file.Files.writeString(java.nio.file.Path.of("plan_villa.txt"), villa.plan());
+            } catch (IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+
+            p.teleportTo(p.serverLevel(), o.getX() + 30.5, o.getY() + 40.0, o.getZ() + 0.5, 90.0F, 30.0F);
+        });
+        VisualCheck.at(230, () -> MC.levelRenderer.allChanged());
+    }
+
+    /** The film of 3.4 with the shaders: the villa, the gallery, oneself in the glass, then the jets, the sea, the sound barrier, the shots and dusk. */
+    private static void trailer() {
+        BlockPos o = Villa.ORIGIN;
+        java.util.function.Function<Float, Vec3> home = partial -> new Vec3(o.getX() + 0.5, o.getY(), o.getZ() + 0.5);
+        raiseVilla(10800L);
+        VisualCheck.server(240, p -> {
+            p.getInventory().clearContent();
+            TestSuits.wear(p, TestSuits.suit("mark_42"), com.starksolution.recall.SuitPiece.BODY.toArray(new com.starksolution.recall.SuitPiece[0]));
+            openSea(p.serverLevel(), o);
+        });
+        // While the player is not in the picture the camera stands for their eyes, and they are not drawn.
+        VisualCheck.view(250, CameraType.FIRST_PERSON, 0.0F);
+        record(300, 1660, "trailer");
+
+        // From the sea to the villa, then from above.
+        cam(300, 420, home, new Vec3(-75, 5, 38), new Vec3(-38, 10, 14), home, new Vec3(0, 3, 0), new Vec3(2, 2, -1), 60, 58);
+        cam(420, 500, home, new Vec3(-30, 38, 36), new Vec3(-8, 42, 44), home, new Vec3(4, -4, -2), new Vec3(2, -4, -2), 60, 60);
+        // Along the cases of the gallery.
+        cam(500, 600, home, new Vec3(4.5, 1.8, -12.5), new Vec3(4.5, 1.8, 4.5), home, new Vec3(10, 1.2, -9.5), new Vec3(10, 1.2, 8.0), 60, 60);
+        // Before the case of War Machine, oneself in the glass.
+        VisualCheck.server(596, p -> {
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            place(p, o.getX() + 8.9, o.getY(), o.getZ() + 2.15, -90.0F, 6.0F);
+        });
+        VisualCheck.at(598, () -> MC.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        // Over the right shoulder: one's own reflection in the glass beside the head.
+        cam(600, 700, ME, new Vec3(-1.25, 2.0, 1.05), new Vec3(-0.95, 1.95, 0.95), ME, new Vec3(1.1, 1.3, 0.33), new Vec3(1.1, 1.3, 0.33), 58, 50);
+        // The laboratory.
+        cam(700, 790, home, new Vec3(-4.5, -7.3, 9.5), new Vec3(-1.5, -7.6, 6.0), home, new Vec3(8, -8.5, -6), new Vec3(6, -8.6, -4), 72, 70);
+
+        // Take-off from the terrace in the low sun, then out over the sea.
+        VisualCheck.server(786, p -> {
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            place(p, o.getX() - 9.0, o.getY(), o.getZ() + 6.5, 90.0F, 0.0F);
+        });
+        VisualCheck.view(790, CameraType.THIRD_PERSON_BACK, 0.0F);
+        cam(790, 930, home, new Vec3(-11.3, 0.9, 9.2), new Vec3(-12.0, 2.2, 9.8), ME, new Vec3(0, 1.1, 0), new Vec3(0, 0.7, 0), 62, 64);
+        VisualCheck.server(816, p -> {
+            p.getAbilities().mayfly = true;
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.setDeltaMovement(0.0, 0.3, 0.0);
+            p.hurtMarked = true;
+        });
+        VisualCheck.hold(818, MC.options.keyJump, true);
+        VisualCheck.hold(846, MC.options.keyJump, false);
+        VisualCheck.hold(864, MC.options.keyUp, true);
+        VisualCheck.hold(928, MC.options.keyUp, false);
+
+        // Low over the open sea: wake, spray and steam.
+        VisualCheck.server(930, p -> overSea(p, 1.4, 0.0F));
+        VisualCheck.hold(934, MC.options.keyUp, true);
+        cam(932, 1060, aside(932, 1060, new Vec3(-3.6, 1.0, -3.2), new Vec3(-3.2, 0.6, 0.8)), Vec3.ZERO, Vec3.ZERO, aside(932, 1060, new Vec3(0, 0.4, 1.5), new Vec3(0, 0.4, 0.5)), Vec3.ZERO, Vec3.ZERO, 62, 62);
+        VisualCheck.hold(1058, MC.options.keyUp, false);
+
+        // Up high on the same way, turbo, and the sound barrier.
+        VisualCheck.server(1060, p -> overSea(p, 26.0, 0.0F));
+        VisualCheck.hold(1062, MC.options.keyUp, true);
+        VisualCheck.hold(1080, MC.options.keySprint, true);
+        cam(1062, 1220, aside(1062, 1220, new Vec3(-5.5, 1.2, -1.5), new Vec3(-5.0, 1.5, 2.5)), Vec3.ZERO, Vec3.ZERO, aside(1062, 1220, new Vec3(0, 0.6, 1.0), new Vec3(0, 0.6, 2.0)), Vec3.ZERO, Vec3.ZERO, 64, 66);
+        VisualCheck.shootWhen(1080, 1196, "trailer_boom", () -> com.starksolution.client.flight.VapourCone.left() == 12);
+        // Let go early: the suit turns round to brake, and has to face ahead again before the next shot.
+        VisualCheck.hold(1196, MC.options.keySprint, false);
+        VisualCheck.hold(1196, MC.options.keyUp, false);
+
+        // Repulsor and unibeam toward the open sea, then a blast on the water.
+        VisualCheck.server(1220, p -> overSea(p, 5.0, 15.0F, 60.0));
+        VisualCheck.server(1228, p -> overSea(p, 5.0, 15.0F, 60.0));
+        cam(1222, 1340, aside(1222, 1340, new Vec3(2.4, 2.6, -5.0), new Vec3(2.0, 2.4, -4.2)), Vec3.ZERO, Vec3.ZERO, aside(1222, 1340, new Vec3(0, 0.5, 14), new Vec3(0, 0.2, 14)), Vec3.ZERO, Vec3.ZERO, 62, 58);
+        VisualCheck.ability(1230, "repulsor", true);
+        VisualCheck.server(1256, com.starksolution.ability.AbilityManager::fireAimed);
+        VisualCheck.ability(1258, "repulsor", false);
+        VisualCheck.ability(1272, "unibeam", true);
+        VisualCheck.ability(1306, "unibeam", false);
+        VisualCheck.server(1316, p -> {
+            double yaw = Math.toRadians(seaYaw);
+            com.starksolution.ability.AbilityExplosions.detonate(p, p, p.position().add(-Math.sin(yaw) * 14.0, -5.0, Math.cos(yaw) * 14.0), 3.0F, 0.0F);
+        });
+
+        // Dusk: the jets and the lights of the suit beside the villa.
+        VisualCheck.server(1340, p -> {
+            p.serverLevel().setDayTime(13000L);
+            place(p, o.getX() - 15.5, o.getY() + 3.0, o.getZ() + 4.5, 90.0F, 0.0F);
+        });
+        cam(1342, 1480, ME, new Vec3(3.0, -0.6, -2.6), new Vec3(2.4, -0.9, 2.8), ME, new Vec3(0, 0.7, 0), new Vec3(0, 0.7, 0), 55, 55);
+
+        // Down on the terrace: the boots still steam.
+        VisualCheck.server(1480, p -> place(p, o.getX() - 9.0, o.getY() + 3.5, o.getZ() + 6.5, 90.0F, 0.0F));
+        cam(1482, 1660, ME, new Vec3(-2.8, 0.9, 2.6), new Vec3(-2.4, 1.1, 2.2), ME, new Vec3(0, 1.0, 0), new Vec3(0, 1.0, 0), 60, 56);
+        for (int t = 1478; t <= 1560; t += 20) {
+            int when = t;
+            VisualCheck.server(t, p -> com.starksolution.StarkSolution.LOGGER.info("TRAILER {} server at {} flying {}", when, p.position(), p.getAbilities().flying));
+            VisualCheck.at(t, () -> com.starksolution.StarkSolution.LOGGER.info("TRAILER {} client at {}", when, MC.player.position()));
+        }
+        VisualCheck.server(1500, p -> {
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+        });
+        VisualCheck.at(1680, () -> { });
+    }
+
+    /** Where the flights over the sea start, and their heading (yaw): the longest stretch of open water among the chunks already there. */
+    private static int seaX;
+    private static int seaZ;
+    private static volatile float seaYaw;
+
+    private static void openSea(ServerLevel level, BlockPos o) {
+        int sea = level.getSeaLevel();
+        int best = -1;
+        for (int radius = 30; radius <= 60; radius += 15) {
+            for (int a = 0; a < 16; a++) {
+                double around = Math.PI * 2.0 * a / 16.0;
+                int x = o.getX() + (int)Math.round(Math.cos(around) * radius);
+                int z = o.getZ() + (int)Math.round(Math.sin(around) * radius);
+                for (int h = 0; h < 16; h++) {
+                    float yaw = h * 22.5F;
+                    double way = Math.toRadians(yaw);
+                    int run = 0;
+                    while (run < 240) {
+                        int sx = x + (int)Math.round(-Math.sin(way) * run);
+                        int sz = z + (int)Math.round(Math.cos(way) * run);
+                        if (!level.hasChunk(sx >> 4, sz >> 4) || level.getHeight(Heightmap.Types.MOTION_BLOCKING, sx, sz) > sea + 1 || level.getFluidState(new BlockPos(sx, sea - 1, sz)).isEmpty()) {
+                            break;
+                        }
+
+                        run += 4;
+                    }
+
+                    if (run > best) {
+                        best = run;
+                        seaX = x;
+                        seaZ = z;
+                        seaYaw = yaw;
+                    }
+                }
+            }
+        }
+
+        com.starksolution.StarkSolution.LOGGER.info("TRAILER open sea from {} {} heading {} for {} blocks", seaX, seaZ, seaYaw, best);
+    }
+
+    /** At the start of the open sea, flying still, so high above the water, facing the way. */
+    private static void overSea(net.minecraft.server.level.ServerPlayer p, double above, float pitch) {
+        overSea(p, above, pitch, 0.0);
+    }
+
+    /** Over the open sea, this far out along it from where it starts. */
+    private static void overSea(net.minecraft.server.level.ServerPlayer p, double above, float pitch, double out) {
+        ServerLevel level = p.serverLevel();
+        p.getAbilities().mayfly = true;
+        p.getAbilities().flying = true;
+        p.onUpdateAbilities();
+        double yaw = Math.toRadians(seaYaw);
+        place(p, seaX + 0.5 - Math.sin(yaw) * out, level.getSeaLevel() + above, seaZ + 0.5 + Math.cos(yaw) * out, seaYaw, pitch);
+    }
+
+    /** Here, still, and facing there with head and body, on the server and on the screen. */
+    private static void place(net.minecraft.server.level.ServerPlayer p, double x, double y, double z, float yaw, float pitch) {
+        p.teleportTo(p.serverLevel(), x, y, z, yaw, pitch);
+        p.setYHeadRot(yaw);
+        p.setYBodyRot(yaw);
+        p.setDeltaMovement(Vec3.ZERO);
+        p.hurtMarked = true;
+        MC.execute(() -> {
+            MC.player.setYRot(yaw);
+            MC.player.setXRot(pitch);
+            MC.player.yRotO = yaw;
+            MC.player.setYHeadRot(yaw);
+            MC.player.yHeadRotO = yaw;
+            MC.player.yBodyRot = yaw;
+            MC.player.yBodyRotO = yaw;
+        });
+    }
+
+    /** Beside the player on the way of the sea flights: x to their right, y up, z ahead; from a to b between the ticks. */
+    private static Function<Float, Vec3> aside(int from, int to, Vec3 a, Vec3 b) {
+        return partial -> {
+            float t = Mth.clamp((VisualCheck.clock() + partial - from) / (to - from), 0.0F, 1.0F);
+            Vec3 local = a.lerp(b, t);
+            double yaw = Math.toRadians(seaYaw);
+            Vec3 ahead = new Vec3(-Math.sin(yaw), 0.0, Math.cos(yaw));
+            Vec3 right = new Vec3(-ahead.z, 0.0, ahead.x);
+            return ME.apply(partial).add(right.scale(local.x)).add(0.0, local.y, 0.0).add(ahead.scale(local.z));
+        };
     }
 
     private static void stillAt(int tick, java.util.function.Function<Float, Vec3> anchor, String name, Vec3 eye, Vec3 look, double fov) {
