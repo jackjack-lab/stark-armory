@@ -40,6 +40,8 @@ public final class LocalFlightController {
     private static final FlightRegime REGIME = new FlightRegime();
     private static double thrust;
     private static Vec3 lastPosition;
+    /** The movement the flight asked for last tick: moving much further than that is not flying. */
+    private static Vec3 asked = Vec3.ZERO;
     /** In the air since the thrusters went off; the second one after the first tick of it. */
     private static boolean falling;
     private static boolean thrustOff;
@@ -74,10 +76,8 @@ public final class LocalFlightController {
         }
 
         if (suit != null && caps.canFly() && suitFlightActive(player)) {
-            Vec3 current = lastPosition == null ? player.getDeltaMovement() : player.position().subtract(lastPosition);
-            if (current.lengthSqr() > 100.0) {
-                current = Vec3.ZERO;
-            }
+            // A teleport of a few blocks is no speed to fly on with.
+            Vec3 current = lastPosition == null ? player.getDeltaMovement() : FlightModel.travelled(player.position().subtract(lastPosition), asked, player.getDeltaMovement());
 
             lastPosition = player.position();
             // The sidestep of a roll lies on top of the flight: it leaves no speed behind.
@@ -106,12 +106,14 @@ public final class LocalFlightController {
             }
 
             rollMoved = rollStep();
-            player.setDeltaMovement(next.add(rollMoved));
+            asked = next.add(rollMoved);
+            player.setDeltaMovement(asked);
             falling = true;
             thrustOff = false;
         } else {
             fall(player);
             lastPosition = falling ? player.position() : null;
+            asked = player.getDeltaMovement();
             braking = false;
             REGIME.reset();
             thrust = 0.0;

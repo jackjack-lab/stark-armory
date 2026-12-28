@@ -135,4 +135,89 @@ public final class LightTests {
             "From inside the case there is no reflection");
         helper.succeed();
     }
+
+    /** With shaders the helmet is the same metal as the rest of its suit: not a paler plastic over a metal body. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void everyHelmetShinesLikeItsSuit(GameTestHelper helper) throws java.io.IOException {
+        java.nio.file.Path assets = net.minecraftforge.fml.ModList.get().getModFileById("starkarmory").getFile().findResource("assets", "starkarmory");
+        java.util.List<java.nio.file.Path> models;
+        try (java.util.stream.Stream<java.nio.file.Path> files = java.nio.file.Files.list(assets.resolve("geo/armor"))) {
+            models = files.filter(path -> path.getFileName().toString().endsWith(".geo.json")).sorted().toList();
+        }
+        java.util.List<String> pale = new java.util.ArrayList<>();
+        int seen = 0;
+        for (java.nio.file.Path model : models) {
+            String id = model.getFileName().toString().replace(".geo.json", "");
+            java.nio.file.Path colours = assets.resolve("textures/armor/" + id + ".png");
+            java.nio.file.Path shine = assets.resolve("textures/armor/" + id + "_s.png");
+            if (!java.nio.file.Files.exists(colours) || !java.nio.file.Files.exists(shine)) {
+                continue;
+            }
+            seen++;
+            // Metal pixels and all pixels: of the helmet, of the rest.
+            int[] counts = metal(model, colours, shine);
+            double helmet = counts[0] / Math.max(1.0, counts[1]);
+            double rest = counts[2] / Math.max(1.0, counts[3]);
+            // A helmet painted all over may be less metal than its suit (the green of the Mark 26), but never none at all.
+            if (rest > 0.3 && helmet < 0.1) {
+                pale.add(id + " " + Math.round(helmet * 100) + "% against " + Math.round(rest * 100) + "%");
+            }
+        }
+        check(seen >= 62, "only " + seen + " suits have their shine");
+        check(pale.isEmpty(), "Helmets with no metal on a suit of metal: " + pale);
+        helper.succeed();
+    }
+
+    private static int[] metal(java.nio.file.Path model, java.nio.file.Path colours, java.nio.file.Path shine) throws java.io.IOException {
+        java.awt.image.BufferedImage colour;
+        java.awt.image.BufferedImage specular;
+        try (java.io.InputStream in = java.nio.file.Files.newInputStream(colours)) {
+            colour = javax.imageio.ImageIO.read(in);
+        }
+        try (java.io.InputStream in = java.nio.file.Files.newInputStream(shine)) {
+            specular = javax.imageio.ImageIO.read(in);
+        }
+        com.google.gson.JsonObject geometry;
+        try (java.io.Reader in = java.nio.file.Files.newBufferedReader(model)) {
+            geometry = com.google.gson.JsonParser.parseReader(in).getAsJsonObject().getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+        }
+        float scale = colour.getWidth() / geometry.getAsJsonObject("description").get("texture_width").getAsFloat();
+        int[] counts = new int[4];
+        for (com.google.gson.JsonElement b : geometry.getAsJsonArray("bones")) {
+            com.google.gson.JsonObject bone = b.getAsJsonObject();
+            String name = bone.get("name").getAsString();
+            if (!bone.has("cubes")) {
+                continue;
+            }
+            int at = name.equals("helmet") || name.equals("faceplate") ? 0 : 2;
+            for (com.google.gson.JsonElement c : bone.getAsJsonArray("cubes")) {
+                com.google.gson.JsonElement uv = c.getAsJsonObject().get("uv");
+                if (!uv.isJsonObject()) {
+                    continue;
+                }
+                for (var face : uv.getAsJsonObject().entrySet()) {
+                    com.google.gson.JsonArray from = face.getValue().getAsJsonObject().getAsJsonArray("uv");
+                    com.google.gson.JsonArray size = face.getValue().getAsJsonObject().getAsJsonArray("uv_size");
+                    float u = from.get(0).getAsFloat() * scale;
+                    float v = from.get(1).getAsFloat() * scale;
+                    float w = size.get(0).getAsFloat() * scale;
+                    float h = size.get(1).getAsFloat() * scale;
+                    for (int y = Math.max(0, Math.round(Math.min(v, v + h))); y < Math.min(colour.getHeight(), Math.round(Math.max(v, v + h))); y++) {
+                        for (int x = Math.max(0, Math.round(Math.min(u, u + w))); x < Math.min(colour.getWidth(), Math.round(Math.max(u, u + w))); x++) {
+                            int s = specular.getRGB(x, y);
+                            // Seen, and not a light: the eyes are no metal.
+                            if ((colour.getRGB(x, y) >>> 24) < 128 || (s >>> 24) < 255) {
+                                continue;
+                            }
+                            counts[at + 1]++;
+                            if ((s >> 8 & 0xFF) >= 230) {
+                                counts[at]++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return counts;
+    }
 }

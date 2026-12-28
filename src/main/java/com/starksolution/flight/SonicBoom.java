@@ -51,8 +51,10 @@ public final class SonicBoom {
         private boolean armed = true;
         private long last = Long.MIN_VALUE / 2L;
         private int booms;
+        /** Ticks in a row past the limit: a single one is a short teleport, not flight. */
+        private int over;
 
-        /** True the tick the pilot goes past the limit (blocks per second; 0 or less turns the boom off). */
+        /** True the second tick in a row the pilot is past the limit (blocks per second; 0 or less turns the boom off). */
         public boolean passes(double speed, long now, double limit) {
             if (limit <= 0.0) {
                 return false;
@@ -60,10 +62,17 @@ public final class SonicBoom {
 
             if (speed < limit * REARM) {
                 this.armed = true;
+                this.over = 0;
                 return false;
             }
 
-            if (!this.armed || speed < limit) {
+            if (speed < limit) {
+                this.over = 0;
+                return false;
+            }
+
+            this.over++;
+            if (!this.armed || this.over < 2) {
                 return false;
             }
 

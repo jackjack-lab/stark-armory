@@ -132,6 +132,17 @@ public final class FlightModel {
         return new Vec3(next.x, motion.y, next.z);
     }
 
+    /** More than this past what the flight asked for, in blocks, and the suit did not fly there: a teleport or a push from outside. */
+    static final double NOT_FLOWN = 1.0;
+
+    /**
+     * The speed the flight goes on from: what the suit moved last tick (moved), against what the flight asked for (asked).
+     * Moved much further than that, the game put it there: a teleport leaves no speed (motion is zero after one), a blast leaves its push (motion).
+     */
+    public static Vec3 travelled(Vec3 moved, Vec3 asked, Vec3 motion) {
+        return moved.length() > asked.length() + NOT_FLOWN ? motion : moved;
+    }
+
     /** One tick of emergency brake: the same push all along, so from top speed to a stop it takes the ticks of the config. nozzles: how many of the four are mounted. */
     public static Vec3 brake(Vec3 velocity, double top, double agility, int nozzles) {
         double ticks = Mth.lerp(quick(agility), CommonConfig.BRAKE_TICKS_HEAVY.get(), CommonConfig.BRAKE_TICKS_AGILE.get())

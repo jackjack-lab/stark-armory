@@ -469,7 +469,8 @@ class Suit:
             else:
                 up = min(.85, (lum(p) - lum(was[k])) / max(1, 255 - lum(was[k])) * 1.3)
                 out = [v + (255 - v) * up for v in new[k]]
-            return ("!" if glows else "#") + "%02x%02x%02x" % tuple(int(max(0, min(255, v))) for v in out), max(0, min(4, round(lum(out) / 51)))
+            # The colour of its own, then the colour of the palette it stands for: it decides whether the pixel is metal.
+            return ("!" if glows else "#") + "%02x%02x%02x" % tuple(int(max(0, min(255, v))) for v in out) + (shell, face, dark, eye)[k], max(0, min(4, round(lum(out) / 51)))
 
         def pixel(p):
             if p[3] < 26:
@@ -619,7 +620,7 @@ class Suit:
                 skin[k:k + 4] = bytes(rgb + (255,))
                 if lit:
                     glow[k:k + 4] = bytes(rgb + (255,))
-                metal = got[0] in self.metal
+                metal = (got[0][7:] if got[0][0] in "#!" else got[0]) in self.metal
                 spec[k:k + 4] = bytes((170 + 12 * got[1] if metal else 90 + 10 * got[1], 230 if metal else 12, 0, 200 + 10 * got[1] if lit else 255))
                 level = lambda a, b: self.sheet[b][a][1] if 0 <= a < n and 0 <= b < n and self.sheet[b][a] else got[1]
                 dx, dy = level(i - 1, j) - level(i + 1, j), level(i, j - 1) - level(i, j + 1)

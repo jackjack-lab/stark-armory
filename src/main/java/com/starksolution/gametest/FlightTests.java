@@ -905,7 +905,11 @@ public final class FlightTests {
         double limit = 50.0;
         long now = 0L;
         check(!barrier.passes(30.0, now++, limit), "a boom under the speed of sound");
-        check(barrier.passes(55.0, now++, limit), "no boom going past it");
+        // A few blocks in a single tick is a short teleport, not flight.
+        check(!barrier.passes(140.0, now++, limit), "a boom from one tick of a jump");
+        check(!barrier.passes(30.0, now++, limit), "a boom after the jump");
+        check(!barrier.passes(55.0, now++, limit), "a boom the first tick past it");
+        check(barrier.passes(55.0, now++, limit), "no boom staying past it");
         for (int i = 0; i < 100; i++) {
             check(!barrier.passes(70.0, now++, limit), "a boom every tick above it");
         }
@@ -913,8 +917,10 @@ public final class FlightTests {
         check(!barrier.passes(45.0, now++, limit), "a boom just under it");
         check(!barrier.passes(52.0, now++, limit), "a boom dipping just under it and back");
         check(!barrier.passes(30.0, now++, limit), "a boom slowing down");
+        check(!barrier.passes(60.0, now++, limit), "a boom the first tick past it again");
         check(barrier.passes(60.0, now++, limit), "no boom the second time past it");
         check(!barrier.passes(30.0, now++, limit), "a boom slowing down again");
+        check(!barrier.passes(60.0, now++, limit), "a boom a moment later, first tick");
         check(!barrier.passes(60.0, now++, limit), "two booms a moment apart");
         check(!barrier.passes(500.0, now++, 0.0), "a boom with the boom turned off");
         // A pilot really flying that fast, told by the flight.
@@ -925,6 +931,16 @@ public final class FlightTests {
         com.starksolution.flight.SonicBoom.tick(player, false, new Vec3(0.0, 0.0, 3.5));
         check(com.starksolution.flight.SonicBoom.booms(player) == 1, "a boom walking");
         player.discard();
+        helper.succeed();
+    }
+
+    /** A few blocks in one tick that the flight did not ask for is a teleport: no speed is left behind. A push from outside still counts. */
+    @GameTest(template = "empty")
+    public static void aShortTeleportLeavesNoSpeed(GameTestHelper helper) {
+        Vec3 asked = new Vec3(0.0, 0.0, 2.5);
+        check(com.starksolution.flight.FlightModel.travelled(new Vec3(0.0, 0.0, 2.4), asked, new Vec3(0.0, 0.0, 2.2)).equals(new Vec3(0.0, 0.0, 2.4)), "the flight itself is not kept");
+        check(com.starksolution.flight.FlightModel.travelled(new Vec3(6.5, 0.5, 2.0), Vec3.ZERO, Vec3.ZERO).equals(Vec3.ZERO), "a teleport of seven blocks leaves speed behind");
+        check(com.starksolution.flight.FlightModel.travelled(new Vec3(1.6, 0.2, 0.0), Vec3.ZERO, new Vec3(1.2, 0.1, 0.0)).equals(new Vec3(1.2, 0.1, 0.0)), "a blast that pushed the suit is lost");
         helper.succeed();
     }
 

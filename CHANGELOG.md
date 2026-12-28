@@ -1,5 +1,11 @@
 # Versioni
 
+## 3.5 (in preparazione)
+
+**Correzioni**
+- Con le shader il casco era più chiaro del resto dell'armatura: per le shader era plastica e non metallo. Ora in 61 tute è dello stesso metallo del corpo.
+- Un teletrasporto breve mentre si vola (per esempio con /tp) non fa più partire il boom sonico, e la tuta non riparte più in volo con la velocità del salto.
+
 ## 3.4 (28/12/2026)
 
 **Luci**
