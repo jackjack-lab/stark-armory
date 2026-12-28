@@ -545,6 +545,7 @@
             "---",
             "Ogni teca ha una riserva di energia che ricarica la corazza esposta. Le teche affiancate si dividono l'energia: basta un reattore Arc accanto a una di loro per alimentare tutta la galleria.",
             "Un'armatura registrata parte dalla sua teca quando la chiami e ci torna in volo quando la rimandi alla Hall. Prima di uscire e di entrare aspetta che il **vetro** sia salito; lascia libero lo spazio davanti.",
+            "Quando stai davanti a una teca il vetro ti riflette appena, con la tuta che indossi. Si spegne in Effetti, alla voce \"Riflesso nelle teche\".",
             "Appoggia un {item:starkarmory:jarvis_core} a una teca per controllare tutta la galleria, vedi {entry:protocols/core|Nucleo {assistant}}.",
             "Se muori, l'armatura che indossi e tutte quelle schierate tornano nelle tue teche con i danni e l'energia che avevano, anche da un'altra dimensione. Senza teche libere finiscono nel {entry:deploy/deposit|deposito}.",
             {

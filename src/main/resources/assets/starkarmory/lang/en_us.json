@@ -1166,6 +1166,8 @@
   "option.starkarmory.visor_details": "Visor details",
   "option.starkarmory.visor_details.tooltip": "Outline of the HUD text, reflections at the edges of the glass",
   "option.starkarmory.suit_shine": "Suit lights and shine",
+  "option.starkarmory.case_reflection": "Reflection in the cases",
+  "option.starkarmory.case_reflection.tooltip": "The glass of the suit cases shows a faint reflection of you standing in front of it",
   "option.starkarmory.suit_shine.tooltip": "Suit lights brighter at night, blinking when the reactor is almost empty, with shaders shiny metal and wet plates",
   "option.starkarmory.reduce_in_multiplayer": "Fewer effects with others",
   "option.starkarmory.reduce_in_multiplayer.tooltip": "On a server with other players, fewer particles as with Fewer particles",

@@ -18,7 +18,7 @@ public final class EffectsScreen extends Screen {
     private static final Object[][] SWITCHES = {
         {"thruster_details", ClientConfig.THRUSTER_DETAILS}, {"scorch_marks", ClientConfig.SCORCH_MARKS}, {"water_details", ClientConfig.WATER_DETAILS},
         {"weather_details", ClientConfig.WEATHER_DETAILS}, {"shot_details", ClientConfig.SHOT_DETAILS}, {"visor_details", ClientConfig.VISOR_DETAILS},
-        {"suit_shine", ClientConfig.SUIT_SHINE}, {"reduce_in_multiplayer", ClientConfig.REDUCE_IN_MULTIPLAYER}
+        {"suit_shine", ClientConfig.SUIT_SHINE}, {"case_reflection", ClientConfig.CASE_REFLECTION}, {"reduce_in_multiplayer", ClientConfig.REDUCE_IN_MULTIPLAYER}
     };
     @Nullable
     private final Screen parent;

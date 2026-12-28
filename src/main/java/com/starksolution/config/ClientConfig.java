@@ -24,6 +24,7 @@ public final class ClientConfig {
     public static final BooleanValue SHOT_DETAILS;
     public static final BooleanValue VISOR_DETAILS;
     public static final BooleanValue SUIT_SHINE;
+    public static final BooleanValue CASE_REFLECTION;
     public static final DoubleValue CAMERA_BANK;
     public static final BooleanValue SUIT_LIST_LEFT;
     public static final BooleanValue BLOCK_NOTE;
@@ -61,6 +62,7 @@ public final class ClientConfig {
         SHOT_DETAILS = b.comment("Flash of every shot, smoke of the explosions, trails of the missiles").define("shotDetails", true);
         VISOR_DETAILS = b.comment("Outline of the HUD text, reflection at the edges of the glass").define("visorDetails", true);
         SUIT_SHINE = b.comment("Lights of the suit brighter at night, blinking when the reactor is almost empty, with shaders shiny metal and wet plates").define("suitShine", true);
+        CASE_REFLECTION = b.comment("The glass of the suit cases shows a faint reflection of you standing in front of it").define("caseReflection", true);
         b.pop();
         b.push("voice");
         VOICE = b.comment("Whether the assistant speaks aloud, with the voices of Windows; elsewhere with the narrator of the game").define("enabled", true);

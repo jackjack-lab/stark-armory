@@ -284,7 +284,7 @@ final class Demo {
     }
 
     /** Turns the shader pack off or on as the key of Oculus would. */
-    private static void shaders(boolean on) {
+    static void shaders(boolean on) {
         try {
             Class.forName("net.irisshaders.iris.Iris").getMethod("toggleShaders", net.minecraft.client.Minecraft.class, boolean.class).invoke(null, MC, on);
         } catch (ReflectiveOperationException e) {

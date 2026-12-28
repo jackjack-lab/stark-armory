@@ -103,4 +103,36 @@ public final class LightTests {
     private static boolean near(ServerLevel level, ServerPlayer player) {
         return BlockPos.betweenClosedStream(player.blockPosition().offset(-2, -2, -2), player.blockPosition().offset(2, 3, 2)).anyMatch(pos -> lit(level, pos));
     }
+
+    /** The glass of a case shows what stands in front of it mirrored, where the eye sees it, cut at the edges; nothing from behind. */
+    @GameTest(template = "empty")
+    public static void theCaseGlassMirrorsWhatStandsInFront(GameTestHelper helper) {
+        net.minecraft.world.phys.Vec3 eye = new net.minecraft.world.phys.Vec3(0.0, 1.0, 2.0);
+        com.starksolution.block.GlassMirror glass = new com.starksolution.block.GlassMirror(net.minecraft.world.phys.Vec3.ZERO,
+            new net.minecraft.world.phys.Vec3(1.0, 0.0, 0.0), new net.minecraft.world.phys.Vec3(0.0, 1.0, 0.0), new net.minecraft.world.phys.Vec3(0.0, 0.0, 1.0),
+            -1.0, 1.0, 0.0, 2.0, eye);
+        helper.assertTrue(glass.seen(), "The eye is in front of the glass");
+        double[] face = glass.onGlass(new net.minecraft.world.phys.Vec3(0.0, 1.0, 1.0));
+        helper.assertTrue(face != null && Math.abs(face[0]) < 1.0E-9 && Math.abs(face[1] - 1.0) < 1.0E-9, "Straight ahead at eye height: " + java.util.Arrays.toString(face));
+        double[] aside = glass.onGlass(new net.minecraft.world.phys.Vec3(0.5, 1.0, 2.0));
+        helper.assertTrue(aside != null && Math.abs(aside[0] - 0.25) < 1.0E-9, "Half way to a point beside the eye: " + java.util.Arrays.toString(aside));
+        helper.assertTrue(glass.onGlass(new net.minecraft.world.phys.Vec3(0.0, 1.0, -0.5)) == null, "Nothing behind the glass is mirrored");
+        // Drawn nearer than the glass on the same line to the eye: the same place on the screen.
+        net.minecraft.world.phys.Vec3 nearer = glass.towardEye(0.5, 1.0, 0.5);
+        helper.assertTrue(Math.abs(nearer.z - 0.5) < 1.0E-9 && Math.abs(nearer.x - 0.375) < 1.0E-9 && Math.abs(nearer.y - 1.0) < 1.0E-9, "On the line to the eye: " + nearer);
+        // A square half out on the left, carrying a value from 0 to 1 across it: cut where the glass ends, the value half way.
+        java.util.List<double[]> cut = glass.clip(java.util.List.of(new double[]{-2.0, 0.5, 0.0}, new double[]{0.0, 0.5, 1.0}, new double[]{0.0, 1.5, 1.0}, new double[]{-2.0, 1.5, 0.0}));
+        double left = cut.stream().mapToDouble(c -> c[0]).min().orElse(9.0);
+        double carried = cut.stream().filter(c -> Math.abs(c[0] + 1.0) < 1.0E-9).mapToDouble(c -> c[2]).average().orElse(9.0);
+        helper.assertTrue(cut.size() == 4 && Math.abs(left + 1.0) < 1.0E-9 && Math.abs(carried - 0.5) < 1.0E-9, "Cut at the edge: " + cut.size() + " corners, left " + left + ", value " + carried);
+        helper.assertTrue(glass.clip(java.util.List.of(new double[]{3.0, 0.5}, new double[]{4.0, 0.5}, new double[]{4.0, 1.5})).isEmpty(), "Wholly beside the glass: nothing");
+        // One's front faces the glass and is seen in it; one's back is not.
+        net.minecraft.world.phys.Vec3 chest = new net.minecraft.world.phys.Vec3(0.0, 1.0, 1.0);
+        helper.assertTrue(glass.facesEye(chest, new net.minecraft.world.phys.Vec3(0.0, 0.0, -1.0)), "The front is seen");
+        helper.assertFalse(glass.facesEye(chest, new net.minecraft.world.phys.Vec3(0.0, 0.0, 1.0)), "The back is not");
+        helper.assertFalse(new com.starksolution.block.GlassMirror(net.minecraft.world.phys.Vec3.ZERO, new net.minecraft.world.phys.Vec3(1.0, 0.0, 0.0),
+            new net.minecraft.world.phys.Vec3(0.0, 1.0, 0.0), new net.minecraft.world.phys.Vec3(0.0, 0.0, 1.0), -1.0, 1.0, 0.0, 2.0, new net.minecraft.world.phys.Vec3(0.0, 1.0, -2.0)).seen(),
+            "From inside the case there is no reflection");
+        helper.succeed();
+    }
 }

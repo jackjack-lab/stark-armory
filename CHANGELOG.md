@@ -41,13 +41,16 @@
 - Al buio le luci della tuta brillano più forte.
 - Con Oculus le tute contano come metallo lucido: con le impostazioni di serie di Complementary brillano tenendo i loro colori; con Photon sono lucide come vernice, con il loro colore e un riflesso sopra. Per il metallo che riflette davvero, in Photon accendi Materiali > Specular mapping.
 
+**Teche**
+- Il vetro delle teche ti riflette quando ci stai davanti: un riflesso leggero di te, con la tuta che indossi, che sbiadisce allontanandoti. Si spegne in Effetti, alla voce "Riflesso nelle teche".
+
 **Nomi**
 - Le Mark hanno di nuovo il numero, in cifre: Mark 42 "Mosaico". JARVIS capisce il numero, il nome intero o solo il soprannome.
 
 **Correzioni**
 - Con le braccia o le gambe aperte (hover) la pelle del giocatore non spunta più dall'armatura.
 - Il lampo di un proprio colpo in prima persona non copre più mezzo schermo.
-- Con le shader il vetro delle teche non si disegna: con alcuni shaderpack (Photon) diventava opaco e l'armatura dentro spariva.
+- Con alcuni shaderpack (Photon) il vetro delle teche diventava opaco e l'armatura dentro spariva: ora resta trasparente.
 
 **Impostazioni**
 - Nelle opzioni della mod c'è il nuovo pulsante "Effetti...": un interruttore per ogni gruppo di effetti (anche in `starkarmory-client.toml`: `thrusterDetails`, `scorchMarks`, `waterDetails`, `weatherDetails`, `shotDetails`, `visorDetails`, `suitShine`).

@@ -37,7 +37,8 @@ final class CaseGlass {
         float edge = bottom + (top - bottom) * open;
         pose.pushPose();
         pose.translate(0.5, 0.0, 0.5);
-        pose.mulPose(Axis.YP.rotationDegrees(-SuitCase.yaw(hall.getBlockState())));
+        float yaw = SuitCase.yaw(hall.getBlockState());
+        pose.mulPose(Axis.YP.rotationDegrees(-yaw));
         if (open > 0.0F && open < 1.0F) {
             // The rail along the lower edge tells where the glass is.
             float rail = Math.min(top, edge + 0.75F * PIXEL);
@@ -46,7 +47,8 @@ final class CaseGlass {
         }
 
         if (open < 1.0F) {
-            sheet(pose, buffers, -side, side, edge, bottom, top, front, light);
+            sheet(hall, -yaw, pose, buffers, -side, side, edge, bottom, top, front, light);
+            GlassPass.mirror(hall.getBlockPos(), -yaw, -side, side, edge, top, front);
         }
 
         // The sides stay shut. All the glass goes through here: in the layer of the blocks one pane hid the other.
@@ -61,21 +63,20 @@ final class CaseGlass {
             // The back wall is thinner than the frame in front.
             float back = big ? 21.0F * PIXEL : side;
             float ahead = big ? 22.0F * PIXEL : side;
-            sheet(pose, buffers, way > 0 ? -ahead : -back, way > 0 ? back : ahead, bottom, bottom, top, big ? front : 7.9F * PIXEL, light);
+            sheet(hall, -yaw + 90.0F * way, pose, buffers, way > 0 ? -ahead : -back, way > 0 ? back : ahead, bottom, bottom, top, big ? front : 7.9F * PIXEL, light);
             pose.popPose();
         }
 
         pose.popPose();
     }
 
-    private static void sheet(PoseStack pose, MultiBufferSource buffers, float from0, float to0, float edge, float bottom, float top, float z, int light) {
-        if (com.starksolution.client.fx.Fx.shaders()) {
-            // Some packs (Photon) make see-through things on block entities opaque: the suit would vanish behind its glass.
-            return;
-        }
-
+    /** A sheet of glass; angle is how far it is turned about the middle of the block, as the pose is. */
+    private static void sheet(HallOfArmorBlockEntity hall, float angle, PoseStack pose, MultiBufferSource buffers, float from0, float to0, float edge, float bottom,
+        float top, float z, int light) {
+        // With shaders the glass goes with the particles: some packs (Photon) make see-through things on block entities opaque.
+        boolean apart = com.starksolution.client.fx.Fx.shaders();
         TextureAtlasSprite glass = sprite(GLASS);
-        VertexConsumer buffer = buffers.getBuffer(Sheets.translucentCullBlockSheet());
+        VertexConsumer buffer = apart ? null : buffers.getBuffer(Sheets.translucentCullBlockSheet());
         // One texture per block, counted from the lower edge: the picture travels with the glass.
         for (float low = edge, row = bottom; low < top; low += (float)Math.floor(row) + 1.0F - row, row = (float)Math.floor(row) + 1.0F) {
             float high = Math.min(top, low + (float)Math.floor(row) + 1.0F - row);
@@ -83,7 +84,15 @@ final class CaseGlass {
             for (float left = from0; left < to0 - 0.001F; ) {
                 float cell = (float)Math.floor(left + 0.5F + 0.001F);
                 float right = Math.min(to0, cell + 0.5F);
-                pane(pose, buffer, glass, left, right, low, high, z, left + 0.5F - cell, right + 0.5F - cell, from, from + high - low, light);
+                float u0 = left + 0.5F - cell;
+                float u1 = right + 0.5F - cell;
+                float v1 = from + high - low;
+                if (apart) {
+                    GlassPass.pane(hall.getBlockPos(), angle, left, right, low, high, z, glass.getU(u0 * 16.0F), glass.getU(u1 * 16.0F),
+                        glass.getV(16.0F - from * 16.0F), glass.getV(16.0F - v1 * 16.0F), light);
+                } else {
+                    pane(pose, buffer, glass, left, right, low, high, z, u0, u1, from, v1, light);
+                }
                 left = right;
             }
         }

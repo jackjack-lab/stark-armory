@@ -1048,7 +1048,22 @@ public final class Showreel {
         stillAt(440, home, "villa_bay", new Vec3(-14, -6, 6), new Vec3(2, -7.5, 0), 65);
         stillAt(460, home, "villa_case", new Vec3(6.5, 1.6, -9.5), new Vec3(10.5, 1.0, -9.5), 60);
         stillAt(480, home, "villa_platform", new Vec3(-2.5, -6.6, 3.5), new Vec3(2.5, -7.6, 0.5), 65);
-        VisualCheck.at(496, () -> { });
+        stillAt(494, home, "villa_mirror_before", new Vec3(7.1, 2.0, 2.8), new Vec3(9.55, 1.1, 2.0), 60);
+        // In a suit before the case of War Machine: oneself in the glass, over the shoulder and through one's own eyes.
+        VisualCheck.server(506, p -> {
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            p.getInventory().clearContent();
+            TestSuits.wear(p, TestSuits.suit("mark_42"), com.starksolution.recall.SuitPiece.BODY.toArray(new com.starksolution.recall.SuitPiece[0]));
+            p.teleportTo(p.serverLevel(), o.getX() + 8.9, o.getY(), o.getZ() + 2.5, -90.0F, 0.0F);
+        });
+        stillAt(512, home, "villa_mirror_back", new Vec3(7.1, 2.0, 2.8), new Vec3(9.55, 1.1, 2.0), 60);
+        VisualCheck.view(526, net.minecraft.client.CameraType.FIRST_PERSON, 6.0F);
+        VisualCheck.shoot(540, "villa_mirror_self");
+        VisualCheck.at(546, () -> Demo.shaders(false));
+        VisualCheck.shoot(584, "villa_mirror_plain");
+        VisualCheck.at(588, () -> Demo.shaders(true));
+        VisualCheck.at(630, () -> { });
     }
 
     private static void stillAt(int tick, java.util.function.Function<Float, Vec3> anchor, String name, Vec3 eye, Vec3 look, double fov) {

@@ -545,6 +545,7 @@
             "---",
             "Every case has an energy store that charges the chestplate on display. Side-by-side cases share their energy: one Arc Reactor next to one of them powers the whole gallery.",
             "A registered suit leaves its case when you call it and flies back there when you send it home. Before it leaves or enters it waits for the **glass** to go up; keep the space in front free.",
+            "Standing in front of a case, you see a faint reflection of yourself in the glass, with the suit you wear. It is turned off under Effects, \"Reflection in the cases\".",
             "Place a {item:starkarmory:jarvis_core} against a case to oversee the whole gallery, see {entry:protocols/core|{assistant} Core}.",
             "If you die, the suit you wear and every deployed one go back to your cases with the damage and energy they had, even from another dimension. With no free case they go to the {entry:deploy/deposit|deposit}.",
             {

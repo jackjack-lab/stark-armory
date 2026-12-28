@@ -1166,6 +1166,8 @@
   "option.starkarmory.visor_details": "Dettagli del visore",
   "option.starkarmory.visor_details.tooltip": "Bordo scuro sulle scritte dell'HUD, riflessi ai lati del vetro",
   "option.starkarmory.suit_shine": "Luci e lucido della tuta",
+  "option.starkarmory.case_reflection": "Riflesso nelle teche",
+  "option.starkarmory.case_reflection.tooltip": "Il vetro delle teche mostra un riflesso leggero di te quando ci stai davanti",
   "option.starkarmory.suit_shine.tooltip": "Luci della tuta più forti di notte, lampeggio col reattore quasi scarico, con le shader metallo lucido e piastre bagnate",
   "option.starkarmory.reduce_in_multiplayer": "Meno effetti con altri",
   "option.starkarmory.reduce_in_multiplayer.tooltip": "Su un server con altri giocatori, meno particelle come con Meno particelle",

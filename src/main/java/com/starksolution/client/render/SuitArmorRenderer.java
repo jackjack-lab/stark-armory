@@ -24,6 +24,8 @@ import software.bernie.geckolib.renderer.GeoArmorRenderer;
 import software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer;
 
 public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
+    @Nullable
+    private static MultiBufferSource redirected;
     private static final ResourceLocation HOLOGRAM_TEXTURE = StarkSolution.id("textures/misc/hologram.png");
     private static int hologram;
     private static boolean displayed;
@@ -204,7 +206,7 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
         if (hologram != 0 || entity == null || !SuitSenses.camouflaged(entity)) {
             this.shaderBefore = hologram == 0 ? ShaderLook.asMetal() : ShaderLook.NONE;
             try {
-                super.renderToBuffer(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+                this.whole(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
             } finally {
                 ShaderLook.giveBack(this.shaderBefore);
                 this.shaderBefore = ShaderLook.NONE;
@@ -213,11 +215,31 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
             hologram = 805306368 | this.animatable.definition().palette().glow() & 16777215;
 
             try {
-                super.renderToBuffer(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+                this.whole(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
             } finally {
                 hologram = 0;
             }
         }
+    }
+
+    /** Where the suits go instead of the buffers of the world while something catches them (the reflection in the cases); null gives them back. */
+    public static void redirect(@Nullable MultiBufferSource buffers) {
+        redirected = buffers;
+    }
+
+    private void whole(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+        MultiBufferSource buffers = redirected;
+        if (buffers == null) {
+            super.renderToBuffer(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+            return;
+        }
+
+        // GeckoLib would take the buffers of the world.
+        float partialTick = Minecraft.getInstance().getFrameTime();
+        RenderType type = this.getRenderType(this.animatable, this.getTextureLocation(this.animatable), buffers, partialTick);
+        ItemStack stack = this.getCurrentStack();
+        this.defaultRender(poseStack, this.animatable, buffers, type, ItemRenderer.getArmorFoilBuffer(buffers, type, false, stack != null && stack.hasFoil()), 0.0F,
+            partialTick, packedLight);
     }
 
     /** One arm alone, in the space of the first-person hand. */
