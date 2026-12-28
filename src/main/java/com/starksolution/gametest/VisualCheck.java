@@ -281,6 +281,36 @@ public final class VisualCheck {
             Math.round(20.0 * MC.player.position().distanceTo(new net.minecraft.world.phys.Vec3(MC.player.xo, MC.player.yo, MC.player.zo)) * 10.0) / 10.0));
     }
 
+    /** The light of the palms and the unibeam, from the eyes and from outside: with any pack, never black, always seen. STARK_GALLERY=glow. */
+    private static void glow() {
+        server(1, p -> {
+            p.getInventory().clearContent();
+            p.serverLevel().setDayTime(6000L);
+            p.serverLevel().getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, p.getServer());
+        });
+        put(5, "mark_42");
+        view(6, CameraType.FIRST_PERSON, 0.0F);
+        at(30, () -> com.starksolution.client.input.SuitKeys.REPULSOR.setDown(true));
+        shoot(55, "glow_1_palms");
+        at(58, () -> com.starksolution.client.input.SuitKeys.REPULSOR.setDown(false));
+        view(62, CameraType.THIRD_PERSON_BACK, 0.0F);
+        // Facing south, seen from the side and a little ahead: the palms, then the whole length of the beam.
+        at(64, () -> {
+            MC.player.setYRot(0.0F);
+            MC.player.setYHeadRot(0.0F);
+            MC.player.setYBodyRot(0.0F);
+        });
+        Showreel.cam(66, 100, Showreel.ME, new Vec3(2.4, 1.6, 3.2), new Vec3(2.4, 1.6, 3.2), Showreel.ME, new Vec3(0, 1.3, 0.4), new Vec3(0, 1.3, 0.4), 60, 60);
+        Showreel.cam(110, 180, Showreel.ME, new Vec3(6.0, 1.9, 4.0), new Vec3(6.0, 1.9, 4.0), Showreel.ME, new Vec3(0, 1.3, 7.0), new Vec3(0, 1.3, 7.0), 70, 70);
+        at(70, () -> com.starksolution.client.input.SuitKeys.REPULSOR.setDown(true));
+        shoot(95, "glow_2_palms_outside");
+        at(98, () -> com.starksolution.client.input.SuitKeys.REPULSOR.setDown(false));
+        // The unibeam charges while held and fires when let go, for fourteen ticks.
+        ability(120, "unibeam", true);
+        ability(165, "unibeam", false);
+        shoot(170, "glow_3_unibeam");
+    }
+
     /** Both palms, with the real keys: raised, charged, a shot from each, seen from every side, then something in the hand. STARK_GALLERY=hands. */
     private static void hands() {
         server(1, p -> {
@@ -3007,6 +3037,11 @@ public final class VisualCheck {
 
         if ("hands".equals(wanted)) {
             hands();
+            return;
+        }
+
+        if ("glow".equals(wanted)) {
+            glow();
             return;
         }
 

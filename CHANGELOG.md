@@ -1,5 +1,11 @@
 # Versioni
 
+## 3.6 (28/12/2026)
+
+**Correzioni**
+- Con le shader come Photon, il bagliore dei palmi carichi in prima persona diventava due grandi dischi neri: ora non c'è più.
+- Con le stesse shader l'unibeam e il laser non si vedevano come raggio, e il bagliore dei palmi delle altre tute non si vedeva: ora si vedono.
+
 ## 3.5 (28/12/2026)
 
 **Correzioni**

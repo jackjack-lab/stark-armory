@@ -128,6 +128,7 @@ public final class ClientEvents {
                 ClientAbilities.tick(mc);
                 ActionPoses.tick(mc.level);
                 BeamEffects.tick(mc.level);
+                com.starksolution.client.fx.GlowParticle.tick(mc.level);
                 AbilityFxClient.tick(mc.level);
                 NanoFormation.tick(mc.level);
             }

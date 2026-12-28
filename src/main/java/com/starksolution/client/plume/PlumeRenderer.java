@@ -302,15 +302,15 @@ public final class PlumeRenderer {
     }
 
     /** How much of the strength the particles keep under a warm light: more see-through, less like a solid blade. */
-    private static final float WARM_ALPHA = 0.65F;
+    public static final float WARM_ALPHA = 0.65F;
     /** Under a warm light: lit as by a lamp at 14 and no sky, the same by day and by night, never burnt to white. */
-    private static final int EVEN_LIGHT = 14 << 4;
+    public static final int EVEN_LIGHT = 14 << 4;
 
     /**
      * The colour to give a particle so that, once lit by a warm lamp light, it still looks the colour wanted: more
      * saturated, and leaning to blue against the orange of the light.
      */
-    static int againstWarmLight(int rgb) {
+    public static int againstWarmLight(int rgb) {
         float r = (rgb >> 16 & 0xFF) / 255.0F;
         float g = (rgb >> 8 & 0xFF) / 255.0F;
         float b = (rgb & 0xFF) / 255.0F;

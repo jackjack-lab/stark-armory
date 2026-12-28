@@ -42,10 +42,39 @@ public final class AimEffects {
         Minecraft.getInstance().getSoundManager().play(new ChargeHum(entity));
     }
 
+    /** For the packs that draw added light solid: the same palms, through the particles. */
+    public static final com.starksolution.client.fx.GlowParticle.Painter PAINTER = new com.starksolution.client.fx.GlowParticle.Painter() {
+        @Override
+        public boolean active(ClientLevel level) {
+            return ActionPoses.anyAiming();
+        }
+
+        @Override
+        public void paint(com.starksolution.client.fx.GlowParticle.Sink sink, float partialTick) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.level == null) {
+                return;
+            }
+
+            ActionPoses.forEachAiming(mc.level, (entity, left) -> {
+                if (entity == mc.player && mc.options.getCameraType().isFirstPerson()) {
+                    return;
+                }
+
+                Vec3 palm = ArmAim.palm(entity, partialTick, left).add(entity.getViewVector(partialTick).scale(0.04));
+                float charge = ActionPoses.charge(entity, left, partialTick);
+                float raised = ActionPoses.raised(entity, left, partialTick);
+                float size = 0.05F + 0.13F * charge;
+                sink.glow(palm, size * 1.9F, color(entity), raised * (0.12F + 0.3F * charge) * 2.0F);
+                sink.glow(palm, size * 0.7F, 0xFFFFFF, raised * (0.35F + 0.6F * charge) * 2.0F);
+            });
+        }
+    };
+
     public static void render(RenderLevelStageEvent event) {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
-        if (event.getStage() == Stage.AFTER_PARTICLES && level != null && ActionPoses.anyAiming()) {
+        if (event.getStage() == Stage.AFTER_PARTICLES && level != null && ActionPoses.anyAiming() && !com.starksolution.client.fx.Fx.glowDrawnSolid()) {
             float partialTick = event.getPartialTick();
             Camera camera = event.getCamera();
             PoseStack poseStack = event.getPoseStack();
@@ -69,6 +98,12 @@ public final class AimEffects {
     /** The same light on the first-person hand, which is drawn in the space of the camera. */
     public static void inHand(MultiBufferSource buffers, LivingEntity entity, boolean left, Vector3f palm, float partialTick) {
         // Shaders draw the hand on its own and leave out untextured light there: a glowing texture is drawn by every pipeline.
+        // Packs that draw added light solid draw the hand without blending, see-through or not: its dark edges would come
+        // out as big discs in front of the eyes. There the palm keeps only the light of its own texture.
+        if (com.starksolution.client.fx.Fx.glowDrawnSolid()) {
+            return;
+        }
+
         VertexConsumer consumer = buffers.getBuffer(HAND_GLOW);
         float charge = ActionPoses.charge(entity, left, partialTick);
         float raised = ActionPoses.raised(entity, left, partialTick);

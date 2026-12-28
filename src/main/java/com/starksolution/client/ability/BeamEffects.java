@@ -65,8 +65,45 @@ public final class BeamEffects {
         }
     }
 
+    /** For the packs that draw added light solid: the same beams, through the particles. */
+    public static final com.starksolution.client.fx.GlowParticle.Painter PAINTER = new com.starksolution.client.fx.GlowParticle.Painter() {
+        @Override
+        public boolean active(ClientLevel level) {
+            return !BEAMS.isEmpty();
+        }
+
+        @Override
+        public void paint(com.starksolution.client.fx.GlowParticle.Sink sink, float partialTick) {
+            ClientLevel level = Minecraft.getInstance().level;
+            if (level == null) {
+                return;
+            }
+
+            long now = level.getGameTime();
+            for (Entry<Integer, BeamEffects.Beam> e : BEAMS.entrySet()) {
+                if (level.getEntity(e.getKey()) instanceof LivingEntity entity) {
+                    BeamEffects.Beam beam = e.getValue();
+                    float fade = beam.fade((float)(now - beam.start) + partialTick);
+                    if (fade > 0.0F) {
+                        Vec3 start = origin(entity, beam.type, partialTick);
+                        Vec3 end = AbilityTargets.beamEnd(level, entity, start, entity.getViewVector(partialTick), beam.range());
+                        if (beam.type == AbilityFx.UNIBEAM_BEAM) {
+                            float width = AbilityFx.beamWidth(beam.power);
+                            sink.beam(start, end, width * 2.4F, 0x4DB3FF, 0.35F * fade);
+                            sink.beam(start, end, width, 0xB3EBFF, 0.8F * fade);
+                            sink.beam(start, end, width * 0.35F, 0xFFFFFF, fade);
+                        } else {
+                            sink.beam(start, end, 0.16F, 0xFF401A, 0.45F * fade);
+                            sink.beam(start, end, 0.05F, 0xFFD9CC, fade);
+                        }
+                    }
+                }
+            }
+        }
+    };
+
     public static void render(RenderLevelStageEvent event) {
-        if (event.getStage() == Stage.AFTER_PARTICLES && !BEAMS.isEmpty()) {
+        if (event.getStage() == Stage.AFTER_PARTICLES && !BEAMS.isEmpty() && !com.starksolution.client.fx.Fx.glowDrawnSolid()) {
             Minecraft mc = Minecraft.getInstance();
             ClientLevel level = mc.level;
             if (level != null) {
@@ -80,8 +117,7 @@ public final class BeamEffects {
                 for (Entry<Integer, BeamEffects.Beam> e : BEAMS.entrySet()) {
                     if (level.getEntity(e.getKey()) instanceof LivingEntity entity) {
                         BeamEffects.Beam beam = e.getValue();
-                        float age = (float)(now - beam.start) + partialTick;
-                        float fade = Mth.clamp(Math.min(age / 2.0F, (beam.duration - age) / 3.0F), 0.0F, 1.0F);
+                        float fade = beam.fade((float)(now - beam.start) + partialTick);
                         if (!(fade <= 0.0F)) {
                             Vec3 start = origin(entity, beam.type, partialTick);
                             Vec3 end = AbilityTargets.beamEnd(level, entity, start, entity.getViewVector(partialTick), beam.range());
@@ -132,6 +168,11 @@ public final class BeamEffects {
     }
 
     private record Beam(AbilityFx type, long start, int duration, float power) {
+        /** In over two ticks, out over the last three. */
+        float fade(float age) {
+            return Mth.clamp(Math.min(age / 2.0F, (this.duration - age) / 3.0F), 0.0F, 1.0F);
+        }
+
         double range() {
             return this.type == AbilityFx.LASER_BEAM ? this.type.beamRange() * this.power : this.type.beamRange();
         }
