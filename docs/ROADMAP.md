@@ -152,3 +152,6 @@ Regole: niente attacchi a casa del giocatore, niente comparse fuori dalle basi, 
 - [x] 3.0 Controllo di tutta la mod, e una spiegazione per ogni cosa.
 - [x] 3.1 Unibeam da terra, visore nelle basi, voci rifatte. Mech sospeso: `SuitShellEntity.aroundPilot` (dalla 2.2) lo disegnava alla posizione del pilota, 1,1 blocchi sopra i piedi; la 2.8 aveva corretto solo i propulsori rimasti accesi.
 - [x] 3.2 Nomi vecchi tolti da cartelle, classi, testi e file della mod; ID `starkarmory` invariato. Provata su copie di due mondi veri con `tools/scan_world.py`: niente perso.
+- [x] 3.3 Mondo di prova vero (`tools/run_real.mjs`), effetti con le shader.
+- [x] 3.4 Le 52 idee per le shader: luci che si muovono, acqua, colpi, meteo, visore, materiali, opzioni "Effetti...". Getti come un jet in postbruciatore (guida passo passo dell'utente): stati hover, volo, carica, turbo, mega, freno; valori in `plumes/*.json`; prove con Photon e Complementary. Numeri delle Mark in cifre, brina fuori dalla tuta.
+- [ ] 3.4 Villa sulla scogliera (originale), foto e video con le shader.

@@ -55,6 +55,9 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
         cut = between;
     }
 
+    /** What Oculus had before this suit was drawn as metal: see ShaderLook. */
+    private long shaderBefore = ShaderLook.NONE;
+
     @Override
     public void renderCubesOfBone(PoseStack pose, GeoBone bone, VertexConsumer buffer, int light, int overlay, float red, float green, float blue, float alpha) {
         super.renderCubesOfBone(pose, bone, cut == null ? buffer : cut.wrap(buffer), light, overlay, red, green, blue, alpha);
@@ -62,6 +65,8 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
 
     public SuitArmorRenderer() {
         super(new SuitArmorModel());
+        // Frost first: the eyes and the reactor keep shining through it.
+        this.addRenderLayer(new SuitFrostLayer(this));
         this.addRenderLayer(new AutoGlowingGeoLayer<>(this) {
             @Override
             public void render(
@@ -197,7 +202,13 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
         Entity entity = this.getCurrentEntity();
         if (hologram != 0 || entity == null || !SuitSenses.camouflaged(entity)) {
-            super.renderToBuffer(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+            this.shaderBefore = hologram == 0 ? ShaderLook.asMetal() : ShaderLook.NONE;
+            try {
+                super.renderToBuffer(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+            } finally {
+                ShaderLook.giveBack(this.shaderBefore);
+                this.shaderBefore = ShaderLook.NONE;
+            }
         } else if (entity == Minecraft.getInstance().player) {
             hologram = 805306368 | this.animatable.definition().palette().glow() & 16777215;
 
@@ -218,6 +229,7 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
             hologram = 805306368 | this.animatable.definition().palette().glow() & 16777215;
         }
 
+        this.shaderBefore = camouflaged ? ShaderLook.NONE : ShaderLook.asMetal();
         try {
             // GeckoLib would take the buffers of the world: with shaders the hand has buffers of its own, and an arm drawn in the others came out white and misplaced.
             float partialTick = Minecraft.getInstance().getFrameTime();
@@ -226,6 +238,8 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
             VertexConsumer buffer = ItemRenderer.getArmorFoilBuffer(buffers, type, false, stack != null && stack.hasFoil());
             this.defaultRender(poseStack, this.animatable, buffers, type, buffer, 0.0F, partialTick, light);
         } finally {
+            ShaderLook.giveBack(this.shaderBefore);
+            this.shaderBefore = ShaderLook.NONE;
             this.onlyArm = null;
             if (camouflaged) {
                 hologram = 0;
@@ -281,6 +295,8 @@ public final class SuitArmorRenderer extends GeoArmorRenderer<SuitArmorItem> {
         int packedLight,
         int packedOverlay
     ) {
+        // The layers (the glow) keep the look the shader pack gives them.
+        ShaderLook.giveBack(this.shaderBefore);
         if (hologram == 0) {
             super.applyRenderLayers(poseStack, animatable, model, renderType, bufferSource, buffer, partialTick, packedLight, packedOverlay);
         }

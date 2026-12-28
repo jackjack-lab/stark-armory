@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent.Phase;
@@ -47,7 +46,7 @@ public final class SuitLights {
     private SuitLights() {
     }
 
-    /** Lights exactly this place for the next ticks: only air, water or one of these lights can take it. */
+    /** Lights exactly this place for the next ticks: only air or one of these lights can take it. Never water: with shaders it would look like a hole. */
     public static boolean light(ServerLevel level, BlockPos pos, int brightness, int ticks) {
         if (!CommonConfig.LIGHTS.get() || brightness <= 0 || !level.isInWorldBounds(pos) || !level.isLoaded(pos)) {
             return false;
@@ -55,8 +54,7 @@ public final class SuitLights {
 
         BlockState state = level.getBlockState(pos);
         boolean ours = state.is(ModBlocks.SUIT_LIGHT.get());
-        boolean water = state.is(Blocks.WATER) && state.getFluidState().isSource();
-        if (!ours && !water && !state.isAir()) {
+        if (!ours && !state.isAir() || ours && state.getValue(SuitLightBlock.WATERLOGGED)) {
             return false;
         }
 
@@ -64,7 +62,7 @@ public final class SuitLights {
         UNTIL.computeIfAbsent(level.dimension(), key -> new HashMap<>()).merge(pos.immutable(), until, Math::max);
         int level15 = Math.min(15, brightness);
         if (!ours) {
-            level.setBlock(pos, ModBlocks.SUIT_LIGHT.get().defaultBlockState().setValue(SuitLightBlock.LEVEL, level15).setValue(SuitLightBlock.WATERLOGGED, water), 2);
+            level.setBlock(pos, ModBlocks.SUIT_LIGHT.get().defaultBlockState().setValue(SuitLightBlock.LEVEL, level15), 2);
         } else if (state.getValue(SuitLightBlock.LEVEL) != level15) {
             level.setBlock(pos, state.setValue(SuitLightBlock.LEVEL, level15), 2);
         }

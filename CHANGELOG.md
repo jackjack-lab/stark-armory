@@ -5,16 +5,18 @@
 **Luci**
 - Le tute portano con sé la luce, visibile a tutti con o senza shader: i propulsori illuminano il terreno in volo (di più in turbo), un palmo che carica illumina davanti, al buio il reattore illumina davanti al petto e lampeggia quando è quasi scarico.
 - Colpi dei repulsori, missili e unibeam illuminano dove passano; le esplosioni fanno un lampo.
-- La luce si spegne da sola e non sostituisce mai un blocco; sott'acqua restituisce l'acqua. Si regola nella sezione `lights` di `starkarmory-common.toml`.
+- La luce si spegne da sola, non sostituisce mai un blocco e non entra mai nell'acqua. Si regola nella sezione `lights` di `starkarmory-common.toml`.
 
 **Propulsori**
-- Alone attorno all'ugello; in turbo getto più bianco con una fila di anelli luminosi.
+- Getti come quelli di un jet: alone morbido all'ugello e una fila di anelli luminosi, deboli in volo e forti in turbo.
+- Con le shader i getti sono come quelli di un jet in postbruciatore: ugello arancio, nucleo bianco, pennacchio azzurro trasparente e una fila di dischi rosati fermi nel getto.
+- Cambiano con il volo: corti in hover, più lunghi in volo, si allungano caricando il turbo, lunghissimi in turbo e nel mega propulsore, in avanti e più larghi frenando. Spenti si accorciano dalla coda e l'ugello resta caldo un secondo.
+- Si vedono bene anche con gli shaderpack che disegnano la luce piena (come Photon), e spegnendo o riaccendendo le shader cambiano subito.
 - Lampo e scintille al decollo, vapore dagli stivali dopo l'atterraggio.
 - Vicino al suolo sollevano polvere del colore del terreno, sciolgono la neve e lasciano segni di bruciato che spariscono (i blocchi non cambiano).
 
 **Acqua**
 - Scia più lunga e fitta a bassa quota, cerchi più grandi in hover, vapore dove il getto tocca l'acqua, spruzzi alti in turbo.
-- Sott'acqua i propulsori fanno bolle invece della fiamma.
 - Splash entrando veloce, gocce dalla tuta uscendo.
 - Foschia dell'acqua più morbida.
 
@@ -23,7 +25,8 @@
 
 **Meteo e visore**
 - In volo la pioggia evapora sulla tuta; i propulsori sciolgono la neve.
-- Sul visore: riflesso del vetro ai bordi, gocce di pioggia e d'acqua uscendo, brina ad alta quota.
+- Sul visore un riflesso del vetro ai bordi.
+- Ad alta quota la brina copre piano piano la corazza; scendendo si scioglie.
 - Testo dell'HUD con un contorno scuro, più leggibile.
 - In prima persona la luce del palmo che carica illumina la mano e il braccio.
 
@@ -32,9 +35,18 @@
 - Le crepe di una tuta danneggiata mostrano metallo che riflette, e i punti caldi brillano.
 - Le placche bagnate (acqua, pioggia) restano lucide per qualche secondo.
 - Al buio le luci della tuta brillano più forte.
+- Con Oculus le tute contano come metallo lucido: con le impostazioni di serie di Complementary brillano tenendo i loro colori.
+
+**Nomi**
+- Le Mark hanno di nuovo il numero, in cifre: Mark 42 "Mosaico". JARVIS capisce il numero, il nome intero o solo il soprannome.
+
+**Correzioni**
+- Con le braccia o le gambe aperte (hover) la pelle del giocatore non spunta più dall'armatura.
+- Il lampo di un proprio colpo in prima persona non copre più mezzo schermo.
 
 **Impostazioni**
 - Nelle opzioni della mod c'è il nuovo pulsante "Effetti...": un interruttore per ogni gruppo di effetti (anche in `starkarmory-client.toml`: `thrusterDetails`, `scorchMarks`, `waterDetails`, `weatherDetails`, `shotDetails`, `visorDetails`, `suitShine`).
+- Sempre lì: intensità dei getti (0-200%), dettaglio (basso, medio, alto) e pennacchio sommato alla luce, se con il tuo shaderpack si vede male (`jetIntensity`, `jetQuality`, `jetPlumeAdded`).
 - Nuova opzione `reduceInMultiplayer` (spenta di serie): meno particelle sui server con altri giocatori.
 
 ## 3.3 (27/12/2026)

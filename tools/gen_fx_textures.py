@@ -1,4 +1,4 @@
-"""Soft steam puffs, the burn mark of the jets, and what sits on the glass of the visor: drops, frost, the reflection at its edges."""
+"""Soft steam puffs, the burn mark of the jets, frost on the plates high up, and the reflection at the edges of the visor."""
 import math
 import random
 from png import save
@@ -60,49 +60,26 @@ def scorch(x, y):
 
 save("particle/scorch_0.png", SCORCH, SCORCH, scorch)
 
-# Drops on the glass: round, with a light rim at the bottom and a dark one at the top, on a free background.
+# Frost on the outside of the plates, high up: a dusting of single crystals, more of them where the noise gathers them, in
+# four stages that each keep the crystals of the one before. Armour textures are 256 pixels, and so is this one: one crystal
+# is one pixel of the suit.
+FROST = 256
+frost_noise = octaves(FROST, 700)
+frost_dice = random.Random(778)
+frost_roll = [[frost_dice.random() for _ in range(FROST)] for _ in range(FROST)]
+frost_shade = [[frost_dice.random() for _ in range(FROST)] for _ in range(FROST)]
+for stage, density in enumerate((0.025, 0.05, 0.08, 0.11), start=1):
+    def frost(x, y, density=density):
+        gather = min(1.0, max(0.0, (frost_noise(x, y) - 0.3) / 0.5))
+        if frost_roll[y][x] >= density * (0.25 + 1.5 * gather):
+            return 0, 0, 0, 0
+        bright = 0.82 + 0.18 * frost_shade[y][x]
+        return round(222 * bright), round(238 * bright), round(252 * bright), 255
+
+    save(f"armor/frost_{stage}.png", FROST, FROST, frost)
+
+
 GLASS = 256
-drops = []
-for _ in range(70):
-    radius = rng.choice((2.2, 2.8, 3.5, 4.5, 6.0))
-    drops.append((rng.uniform(0, GLASS), rng.uniform(0, GLASS), radius, rng.uniform(1.0, 1.6)))
-
-
-def drop_pixel(x, y):
-    best = (0, 0, 0, 0)
-    for cx, cy, r, stretch in drops:
-        for ox in (-GLASS, 0, GLASS):
-            for oy in (-GLASS, 0, GLASS):
-                dx = (x - cx - ox) / r
-                dy = (y - cy - oy) / (r * stretch)
-                d = math.hypot(dx, dy)
-                if d >= 1.0:
-                    continue
-                light = 0.5 + 0.5 * dy
-                alpha = 70 + 120 * smooth((d - 0.55) / 0.45)
-                rim = 190 + 65 * light
-                pixel = (rim, rim, min(255, rim + 10), alpha)
-                if pixel[3] > best[3]:
-                    best = pixel
-    return best
-
-
-save("gui/visor_drops.png", GLASS, GLASS, drop_pixel)
-
-# Frost: grows from the edges of the glass towards the middle.
-frost_noise = octaves(GLASS, 700)
-frost_fine = noise_field(GLASS, 64, 777)
-
-
-def frost(x, y):
-    u, v = x / (GLASS - 1) * 2 - 1, y / (GLASS - 1) * 2 - 1
-    edge = max(abs(u), abs(v)) ** 3 * 0.6 + (u * u + v * v) * 0.25
-    amount = smooth((edge + 0.35 * frost_noise(x, y) - 0.45) / 0.4)
-    crystals = 0.6 + 0.4 * frost_fine(x, y)
-    return 225, 240, 255, 200 * amount * crystals
-
-
-save("gui/visor_frost.png", GLASS, GLASS, frost)
 
 
 # The glass bends at its edges: a thin light along the top and the sides, and a soft one in a corner.

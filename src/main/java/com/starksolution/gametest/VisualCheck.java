@@ -2951,6 +2951,16 @@ public final class VisualCheck {
             return;
         }
 
+        if ("plume".equals(wanted)) {
+            Demo.plume();
+            return;
+        }
+
+        if ("jets".equals(wanted)) {
+            Demo.jets();
+            return;
+        }
+
         if ("fx".equals(wanted)) {
             effects();
             return;

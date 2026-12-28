@@ -125,10 +125,14 @@ public final class ChatTests {
         }
     }
 
-    /** Only the name of the design is shown, in both languages; whoever says "mark 42" or "bleeding edge" is still understood. */
+    /**
+     * The Marks are shown with their number, in figures, and the name of their design: Mark 42 "Mosaico". The other suits by their design
+     * only. Whoever says the number, the whole name or the design alone is understood.
+     */
     @GameTest(template = "empty")
-    public static void suitsAreShownByTheirOwnName(GameTestHelper helper) {
+    public static void suitsAreShownWithNumberAndName(GameTestHelper helper) {
         List<String> wrong = new java.util.ArrayList<>();
+        java.util.regex.Pattern numbered = java.util.regex.Pattern.compile("Mark (\\d+) \"([^\"]+)\"");
         for (String language : new String[]{"it_it", "en_us"}) {
             com.google.gson.JsonObject texts;
             try (var in = new java.io.InputStreamReader(ChatTests.class.getResourceAsStream("/assets/starkarmory/lang/" + language + ".json"), java.nio.charset.StandardCharsets.UTF_8)) {
@@ -140,15 +144,31 @@ public final class ChatTests {
             Set<String> seen = new java.util.HashSet<>();
             for (SuitDefinition suit : com.starksolution.suit.ModSuits.all()) {
                 String name = texts.get(suit.translationKey()).getAsString();
-                if (name.contains("\"") || name.matches(".*\\b(Mark|Mk)\\b.*") || !seen.add(name)) {
+                String design = name;
+                if (suit.id().startsWith("mark_")) {
+                    java.util.regex.Matcher matcher = numbered.matcher(name);
+                    if (!matcher.matches() || !matcher.group(1).equals(suit.id().substring(5))) {
+                        wrong.add(language + " " + name);
+                        continue;
+                    }
+
+                    design = matcher.group(2);
+                    named("mark " + matcher.group(1), suit.id());
+                } else if (name.contains("\"") || name.matches(".*\\b(Mark|Mk)\\b.*")) {
                     wrong.add(language + " " + name);
-                } else {
-                    named(name, suit.id());
+                    continue;
                 }
 
+                if (!seen.add(design) || design.matches(".*\\b[IVXL]+\\b.*")) {
+                    wrong.add(language + " " + name);
+                    continue;
+                }
+
+                named(name, suit.id());
+                named(design, suit.id());
                 String reactor = "item.starkarmory.nano_reactor_" + suit.id();
                 if (texts.has(reactor)) {
-                    String wanted = language.equals("it_it") ? "Reattore " + name : name + " Reactor";
+                    String wanted = language.equals("it_it") ? "Reattore " + design : design + " Reactor";
                     if (!texts.get(reactor).getAsString().equals(wanted)) {
                         wrong.add(texts.get(reactor).getAsString() + " instead of " + wanted);
                     }

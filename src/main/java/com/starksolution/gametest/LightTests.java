@@ -65,19 +65,17 @@ public final class LightTests {
         });
     }
 
-    /** Under water it shines in the water, and gives the water back when it goes out. */
-    @GameTest(template = "empty", timeoutTicks = 60)
-    public static void lightUnderWaterGivesWaterBack(GameTestHelper helper) {
+    /** Water is never touched: with shaders a block in the water shows as a dark hole. Over the water the air above is lit. */
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void lightNeverGoesIntoWater(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 2));
         level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
-        check(SuitLights.light(level, pos, 12, 3), "no light in the water");
-        BlockState state = level.getBlockState(pos);
-        check(lit(level, pos) && state.getValue(SuitLightBlock.WATERLOGGED) && level.getFluidState(pos).isSource(), "the water went away: " + state);
-        helper.runAfterDelay(15, () -> {
-            check(level.getBlockState(pos).is(Blocks.WATER) && level.getFluidState(pos).isSource(), "no water back: " + level.getBlockState(pos));
-            helper.succeed();
-        });
+        check(!SuitLights.light(level, pos, 12, 3), "a light went into the water");
+        check(level.getBlockState(pos).is(Blocks.WATER) && level.getFluidState(pos).isSource(), "the water changed: " + level.getBlockState(pos));
+        check(SuitLights.near(level, net.minecraft.world.phys.Vec3.atCenterOf(pos), 12, 3), "nothing lit over the water");
+        check(lit(level, pos.above()) && level.getBlockState(pos).is(Blocks.WATER), "not the air above the water");
+        helper.succeed();
     }
 
     /** A suit in flight lights what is under it; once it stops flying, the light goes out. */

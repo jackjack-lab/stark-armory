@@ -6,6 +6,7 @@
   "refmap": "starksolution.refmap.json",
   "mixins": [],
   "client": [
+    "AgeableListModelMixin",
     "CreativeScreenMixin",
     "EntityTurnMixin",
     "HumanoidModelMixin",

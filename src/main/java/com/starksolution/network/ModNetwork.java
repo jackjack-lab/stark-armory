@@ -238,6 +238,11 @@ public final class ModNetwork {
             .decoder(ScanPacket::decode)
             .consumerMainThread(ScanPacket::handle)
             .add();
+        CHANNEL.messageBuilder(PlumeTunerPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+            .encoder(PlumeTunerPacket::encode)
+            .decoder(PlumeTunerPacket::decode)
+            .consumerMainThread(PlumeTunerPacket::handle)
+            .add();
     }
 
     public static void sendToServer(Object packet) {

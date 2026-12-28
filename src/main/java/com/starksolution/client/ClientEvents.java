@@ -182,11 +182,14 @@ public final class ClientEvents {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onRenderPlayerPre(Pre event) {
         FlightPoseRenderer.pre(event);
+        com.starksolution.client.render.SkinUnderSuit.pre(event);
     }
 
     @SubscribeEvent
     public static void onRenderPlayerPost(Post event) {
         FlightPoseRenderer.post(event);
+        com.starksolution.client.plume.PlumeRenderer.render(event.getEntity(), event.getPoseStack(), event.getMultiBufferSource(), event.getPartialTick());
+        com.starksolution.client.render.SkinUnderSuit.post();
     }
 
     @SubscribeEvent

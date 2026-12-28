@@ -57,6 +57,7 @@ public final class Showreel {
 
     private static final List<Move> MOVES = new ArrayList<>();
     private static java.lang.reflect.Method place;
+    private static java.lang.reflect.Method turn;
     static final Function<Float, Vec3> WORLD = partial -> Vec3.ZERO;
     static final Function<Float, Vec3> ME = partial -> MC.player.getPosition(partial);
 
@@ -103,14 +104,25 @@ public final class Showreel {
                 place.setAccessible(true);
             }
 
+            if (turn == null) {
+                // The angles alone leave the camera's own rotation behind, and every particle faces that one: seen from the side they vanish.
+                turn = java.util.Arrays.stream(Camera.class.getDeclaredMethods())
+                    .filter(method -> java.util.Arrays.equals(method.getParameterTypes(), new Class<?>[]{float.class, float.class}))
+                    .filter(method -> !method.getName().equals("setAnglesInternal"))
+                    .findFirst().orElseThrow();
+                turn.setAccessible(true);
+            }
+
+            float yaw = (float)Math.toDegrees(Math.atan2(-way.x, way.z));
+            float pitch = (float)Math.toDegrees(-Math.atan2(way.y, way.horizontalDistance()));
             place.invoke(event.getCamera(), eye);
+            turn.invoke(event.getCamera(), yaw, pitch);
+            event.setYaw(yaw);
+            event.setPitch(pitch);
+            event.setRoll(0.0F);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
-
-        event.setYaw((float)Math.toDegrees(Math.atan2(-way.x, way.z)));
-        event.setPitch((float)Math.toDegrees(-Math.atan2(way.y, way.horizontalDistance())));
-        event.setRoll(0.0F);
     }
 
     @SubscribeEvent

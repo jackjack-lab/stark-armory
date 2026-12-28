@@ -3,11 +3,11 @@ package com.starksolution.client.flight;
 import com.starksolution.client.ability.ActionPoses;
 import com.starksolution.flight.FlightModifiers;
 import com.starksolution.client.particle.ThrusterFlame;
+import com.starksolution.client.plume.PlumeParticle;
+import com.starksolution.client.plume.PlumeRenderer;
 import com.starksolution.flight.Jet;
 import com.starksolution.flight.BodyFrame;
 import com.starksolution.client.fx.Fx;
-import net.minecraft.core.BlockPos;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.client.ParticleStatus;
 import com.starksolution.suit.SuitPoints;
 import com.starksolution.entity.SuitShellEntity;
@@ -64,6 +64,7 @@ public final class ThrusterEffects {
         FlightSoundController.clear();
         ThrusterDetails.clear();
         SuitWater.clear();
+        com.starksolution.client.plume.PlumeFlow.clear();
     }
 
     /** One flame per nozzle, renewed every tick: a tick without it would be a flicker. */
@@ -88,6 +89,9 @@ public final class ThrusterEffects {
         boolean details = ClientConfig.THRUSTER_DETAILS.get();
         float heat = details && state == FlightState.BOOST ? 1.0F : 0.0F;
         BodyFrame body = FlightVisuals.frame(player, 1.0F);
+        if (PlumeRenderer.takesOver() && PlumeRenderer.throughParticles(player)) {
+            PlumeParticle.keep(level, player);
+        }
 
         for (Jet jet : Jet.of(SuitPoints.of(player), ActionPoses.burning(player), single, entry.stretch(1.0F), brake)) {
             float length;
@@ -107,40 +111,13 @@ public final class ThrusterEffects {
                 }
             }
 
-            if (underWater(level, body, jet, length)) {
+            if (PlumeRenderer.takesOver()) {
+                // With a shader pack the nozzles burn as jet engines do: the old flames give way.
                 continue;
             }
 
             Minecraft.getInstance().particleEngine.add(new ThrusterFlame(level, player, jet, length, radius, reduced ? 0.12F : 0.035F, heat, details));
         }
-    }
-
-    /** Under water the jets make bubbles and boil it instead of burning. */
-    private static boolean underWater(ClientLevel level, BodyFrame body, Jet jet, float length) {
-        if (!ClientConfig.WATER_DETAILS.get()) {
-            return false;
-        }
-
-        Vec3 from = body.point(jet.at());
-        if (!level.getFluidState(BlockPos.containing(from)).is(FluidTags.WATER)) {
-            return false;
-        }
-
-        Vec3 way = body.direction(jet.out());
-        RandomSource random = level.random;
-        int count = Fx.reduced() ? 1 : 3;
-        for (int i = 0; i < count; i++) {
-            double along = random.nextDouble() * length;
-            Vec3 at = from.add(way.scale(along));
-            Vec3 speed = way.scale(0.12 + random.nextDouble() * 0.1);
-            level.addParticle(ParticleTypes.BUBBLE, at.x, at.y, at.z, speed.x, speed.y + 0.04, speed.z);
-        }
-
-        if (random.nextInt(Fx.reduced() ? 8 : 3) == 0) {
-            level.addParticle(ParticleTypes.BUBBLE_COLUMN_UP, from.x, from.y, from.z, 0.0, 0.05, 0.0);
-        }
-
-        return true;
     }
 
     /** What the game asks before showing a particle: the settings, and the distance. */

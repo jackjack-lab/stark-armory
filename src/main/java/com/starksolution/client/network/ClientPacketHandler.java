@@ -95,6 +95,10 @@ public final class ClientPacketHandler {
         ClientResearch.set(unlocked);
     }
 
+    public static void tunePlume(String state) {
+        com.starksolution.client.plume.PlumeTuner.open(state);
+    }
+
     public static void openCore(OpenCorePacket packet) {
         Minecraft.getInstance().setScreen(new CoreScreen(packet));
     }

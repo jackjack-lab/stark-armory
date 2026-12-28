@@ -68,6 +68,9 @@ public class SuitShellRenderer<T extends SuitShellEntity> extends GeoEntityRende
         if (leaning) {
             poseStack.popPose();
         }
+
+        // With a shader pack its jets burn like the ones of a pilot.
+        com.starksolution.client.plume.PlumeRenderer.render(shell, poseStack, buffers, partialTick);
     }
 
     @Override

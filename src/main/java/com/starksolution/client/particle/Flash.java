@@ -13,7 +13,7 @@ import net.minecraft.util.Mth;
 public final class Flash extends TextureSheetParticle {
     private static SpriteSet look;
     /** Closer to the eyes than this a flash is moved away. */
-    private static final double NEAR = 2.2;
+    private static final double NEAR = 2.6;
     private final float size;
 
     private Flash(ClientLevel level, double x, double y, double z, SpriteSet sprites, int rgb, float size, int lifetime) {
@@ -66,17 +66,10 @@ public final class Flash extends TextureSheetParticle {
     public record Provider(SpriteSet sprites) implements ParticleProvider<SimpleParticleType> {
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double vx, double vy, double vz) {
             float size = vx > 0.0 ? (float)vx : 0.8F;
-            // Right in front of the eyes (a shot from one's own palm) it would cover half the screen: further along the same line, and smaller.
+            // Right in front of the eyes (a shot from one's own palm) it would cover the screen with big blurred squares: the palm glows already.
             net.minecraft.client.Camera camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera();
-            net.minecraft.world.phys.Vec3 eye = camera.getPosition();
-            net.minecraft.world.phys.Vec3 away = new net.minecraft.world.phys.Vec3(x, y, z).subtract(eye);
-            if (!camera.isDetached() && away.length() < NEAR) {
-                net.minecraft.world.phys.Vec3 line = away.lengthSqr() < 1.0E-4 ? new net.minecraft.world.phys.Vec3(camera.getLookVector()) : away.normalize();
-                net.minecraft.world.phys.Vec3 at = eye.add(line.scale(NEAR));
-                x = at.x;
-                y = at.y;
-                z = at.z;
-                size *= 0.45F;
+            if (!camera.isDetached() && camera.getPosition().distanceToSqr(x, y, z) < NEAR * NEAR) {
+                return null;
             }
 
             return new Flash(level, x, y, z, this.sprites, vz > 0.0 ? (int)vz : 0xFFFFFF, size, vy > 0.0 ? (int)vy : 3);

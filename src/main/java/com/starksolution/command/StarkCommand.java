@@ -82,10 +82,32 @@ public final class StarkCommand {
                         .then(Commands.literal("cure").executes(StarkCommand::palladiumCure))
                         .then(Commands.argument("ticks", IntegerArgumentType.integer(0)).executes(StarkCommand::palladiumSet))
                 )
+                .then(
+                    // Only while developing: the sliders of the jets.
+                    Commands.literal("plume")
+                        .requires(source -> developing())
+                        .executes(ctx -> plume(ctx, "turbo"))
+                        .then(
+                            Commands.argument("state", StringArgumentType.word())
+                                .suggests((ctx, builder) -> net.minecraft.commands.SharedSuggestionProvider.suggest(new String[]{"hover", "flight", "charge", "turbo", "mega", "brake", "off"}, builder))
+                                .executes(ctx -> plume(ctx, StringArgumentType.getString(ctx, "state")))
+                        )
+                )
                 .then(BaseCommands.base())
                 .then(RecallCommands.implant())
                 .then(RecallCommands.armory())
         );
+    }
+
+    /** In the development workspace, or started with -Dstarkarmory.dev=true. */
+    private static boolean developing() {
+        return !net.minecraftforge.fml.loading.FMLEnvironment.production || Boolean.getBoolean("starkarmory.dev");
+    }
+
+    private static int plume(CommandContext<CommandSourceStack> ctx, String state) throws CommandSyntaxException {
+        ServerPlayer player = ctx.getSource().getPlayerOrException();
+        com.starksolution.network.ModNetwork.sendToPlayer(player, new com.starksolution.network.PlumeTunerPacket(state));
+        return 1;
     }
 
     private static int give(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

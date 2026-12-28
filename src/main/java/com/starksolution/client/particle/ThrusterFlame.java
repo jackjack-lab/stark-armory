@@ -30,9 +30,11 @@ import net.minecraft.world.phys.Vec3;
 public final class ThrusterFlame extends TextureSheetParticle {
     private static final int SKY = 0x5CD6FF;
     private static final int DEEP = 0x1E7BFF;
-    /** In turbo the jet burns hotter: whiter at the nozzle, a deeper blue at the end. */
-    private static final int TURBO_SKY = 0xC4F4FF;
-    private static final int TURBO_DEEP = 0x3C5CFF;
+    /** In turbo, the colours of an afterburner: yellow at the nozzle, violet at the end. */
+    private static final int BURN_NEAR = 0xFFD24A;
+    private static final int BURN_FAR = 0x9A4CFF;
+    /** Where the bright rings stand along the jet, as a share of its length: always the same places, like real shock diamonds. */
+    private static final float[] DIAMONDS = {0.13F, 0.29F, 0.44F, 0.58F, 0.71F};
     /** Without writing depth: the slices melt into one another instead of cutting each other out. */
     private static final ParticleRenderType JET = new ParticleRenderType() {
         @Override
@@ -102,38 +104,62 @@ public final class ThrusterFlame extends TextureSheetParticle {
         Vec3 from = body.point(this.jet.at());
         Vec3 way = body.direction(this.jet.out()).scale(this.length);
         List<Vec3> points = new ArrayList<>();
-        int sky = mix(SKY, TURBO_SKY, this.heat);
-        int deep = mix(DEEP, TURBO_DEEP, this.heat);
+        float heat = this.heat;
+        int near = mix(SKY, BURN_NEAR, heat);
+        int far = mix(DEEP, BURN_FAR, heat);
         if (this.details) {
-            // The air around the nozzle glows too.
-            this.slice(buffer, camera, partialTick, from.add(way.scale(0.06)), this.radius * (3.0F + 0.8F * this.heat), sky, 0.14F + 0.08F * this.heat);
+            // The air around the nozzle glows too, softly: with the picture of the jet it would be a disc.
+            this.setSprite(look.get(1, 1));
+            this.slice(buffer, camera, partialTick, from.add(way.scale(0.06)), this.radius * (3.0F + 0.4F * heat), mix(SKY, 0xFFB45A, heat), 0.22F + 0.08F * heat);
+            this.setSprite(look.get(0, 1));
         }
 
-        // From the tip to the nozzle, then the white cone over it.
+        // From the tip to the nozzle. With the details the jet narrows at every ring, as a real one does between its shock diamonds.
         for (int i = this.slices; i >= 0; i--) {
             float t = (float)i / this.slices;
-            // A little wider just after the nozzle, then straight to the point.
             float width = this.radius * (t < 0.12F ? 0.8F + t / 0.6F : (1.0F - t) / 0.88F * 0.88F + 0.12F);
-            this.slice(buffer, camera, partialTick, from.add(way.scale(t)), width, mix(sky, deep, t), 0.6F * (1.0F - t * t * 0.75F));
+            int rgb = mix(near, far, (float)Math.pow(t, 0.8));
+            float alpha = 0.6F * (1.0F - t * t * 0.75F) * (1.0F - 0.3F * heat * t);
+            if (this.details) {
+                width *= 1.0F - (0.12F + 0.14F * heat) * pinch(t);
+            }
+
+            this.slice(buffer, camera, partialTick, from.add(way.scale(t)), width, rgb, alpha);
             points.add(new Vec3(this.x, this.y, this.z));
         }
 
-        if (this.details && this.heat > 0.0F) {
-            // In turbo the jet shows a row of bright rings, closer and smaller towards the end.
-            for (int k = 1; k <= 4; k++) {
-                float t = 0.13F * k + 0.01F * k * k;
-                float width = this.radius * (0.75F - 0.1F * k);
-                this.slice(buffer, camera, partialTick, from.add(way.scale(t)), width, 0xFFFFFF, this.heat * (0.75F - 0.13F * k));
+        if (this.details) {
+            // The rings: a soft glow and a small bright disc in it. Faint in flight, strong in turbo, weaker towards the end.
+            int glow = mix(0xD8F2FF, 0xFFF0B0, heat);
+            for (int k = DIAMONDS.length - 1; k >= 0; k--) {
+                float strength = (0.22F + 0.78F * heat) * (1.0F - 0.16F * k);
+                Vec3 at = from.add(way.scale(DIAMONDS[k]));
+                this.slice(buffer, camera, partialTick, at, this.radius * (0.95F - 0.1F * k) * (1.0F + 0.2F * heat), glow, 0.32F * strength);
+                this.slice(buffer, camera, partialTick, at, this.radius * (0.42F - 0.05F * k), 0xFFFFFF, 0.9F * strength);
             }
         }
 
+        // The white-hot cone over the nozzle; in turbo shorter, the first ring takes over.
         int core = Math.max(3, this.slices * 2 / 3);
+        float reach = 0.55F - 0.15F * heat;
+        int coreEnd = mix(0xDDF7FF, 0xFFF0B0, heat);
         for (int i = core; i >= 0; i--) {
             float t = (float)i / core;
-            this.slice(buffer, camera, partialTick, from.add(way.scale(t * 0.55)), this.radius * (0.72F - 0.62F * t), mix(0xFFFFFF, 0xDDF7FF, t), 1.0F);
+            this.slice(buffer, camera, partialTick, from.add(way.scale(t * reach)), this.radius * (0.72F - 0.62F * t), mix(0xFFFFFF, coreEnd, t), 1.0F);
         }
 
         this.drawn = points;
+    }
+
+    /** 1 on a ring, 0 halfway between two. */
+    private static float pinch(float t) {
+        float best = 0.0F;
+        for (float ring : DIAMONDS) {
+            float d = (t - ring) / 0.045F;
+            best = Math.max(best, (float)Math.exp(-d * d));
+        }
+
+        return best;
     }
 
     private void slice(VertexConsumer buffer, Camera camera, float partialTick, Vec3 at, float size, int rgb, float alpha) {

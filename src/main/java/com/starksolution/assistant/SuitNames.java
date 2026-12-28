@@ -99,6 +99,11 @@ public final class SuitNames {
                     String name = texts.has(suit.translationKey()) ? texts.get(suit.translationKey()).getAsString() : "";
                     if (!name.isEmpty()) {
                         list.add(new Alias(plain(name).strip(), suit));
+                        // Mark 42 "Mosaico": also the name of the design alone.
+                        int quote = name.indexOf('"');
+                        if (quote >= 0) {
+                            list.add(new Alias(plain(name.substring(quote)).strip(), suit));
+                        }
                     }
                 }
             }

@@ -104,7 +104,19 @@ public final class ClientSetup {
         event.registerSpriteSet(ModParticles.THRUSTER_FLAME.get(), sprites -> {
             ThrusterFlame.look(sprites);
             FoamRing.look(sprites);
-            return new GlowParticle.Provider(sprites, 4, 0.17F, 0.98F);
+            // The second picture is the soft halo of the jets: the glow keeps the first one all its life.
+            net.minecraft.client.particle.SpriteSet first = new net.minecraft.client.particle.SpriteSet() {
+                @Override
+                public net.minecraft.client.renderer.texture.TextureAtlasSprite get(int age, int lifetime) {
+                    return sprites.get(0, 1);
+                }
+
+                @Override
+                public net.minecraft.client.renderer.texture.TextureAtlasSprite get(net.minecraft.util.RandomSource random) {
+                    return sprites.get(0, 1);
+                }
+            };
+            return new GlowParticle.Provider(first, 4, 0.17F, 0.98F);
         });
         event.registerSpriteSet(ModParticles.REPULSOR_SPARK.get(), sprites -> new GlowParticle.Provider(sprites, 8, 0.06F, 1.0F));
         event.registerSpriteSet(ModParticles.WATER_MIST.get(), sprites -> new WaterSpray.Provider(sprites, true));
@@ -132,6 +144,7 @@ public final class ClientSetup {
 
     @SubscribeEvent
     public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener(new com.starksolution.client.plume.PlumeLibrary());
         event.registerReloadListener((ResourceManagerReloadListener)manager -> {
             NanoFront.clear();
             com.starksolution.client.render.block.SuitFit.clear();

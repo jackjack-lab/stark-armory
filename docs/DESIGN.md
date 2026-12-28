@@ -246,3 +246,12 @@ Fino alla 1.8 si chiamava Stark Armory. Dalla 3.2 anche il codice usa il nome nu
 - Armi: `NanoFront` mette una reticella di cubi chiari al posto del bordo, `NanoCubes` fa fluttuare quelli sciolti, `NanoBlade` e' la lama ad arco delle tute nanotech; le altre lame restano d'acciaio.
 - Fuoco: `ThrusterFlame` disegna l'intera fiamma di un ugello (getto blu con cono bianco), dura un tick e la successiva la sostituisce. Niente resta nell'aria, quindi chi si gira non rientra nella propria scia.
 - Prove: `STARK_GALLERY=nanolook` (aspetto), `STARK_GALLERY=flames` (quanto fuoco si vede in prima persona).
+
+## Getti con le shader (`client/plume`, 3.4)
+- Solo con uno shaderpack attivo (`Fx.shaders()`, chiesto a IrisApi a ogni frame) e con `thrusterDetails`: allora `ThrusterEffects` non crea piu' le `ThrusterFlame`. Senza shader resta il fuoco di prima.
+- Niente shader propri (`ShaderInstance`): solo RenderType con shader di Minecraft (`PlumeRenderTypes`): nucleo, dischi e ugello con `RENDERTYPE_EYES_SHADER` additivo, pennacchio trasparente emissivo (o additivo con `jetPlumeAdded`). Mai nel passaggio delle ombre.
+- Due strade (`PlumeRenderer.Target`): con il corpo (`RenderPlayerEvent.Post` e `SuitShellRenderer`, dopo aver tolto la posa inclinata) oppure come una particella per pilota (`PlumeParticle`). Le particelle servono in prima persona e con i pack che disegnano gli "occhi" senza fondere (Photon: `blend.gbuffers_spidereyes = off`); `Fx.glowDrawnSolid()` lo legge dal pack per riflessione e lo ricorda per pack e dimensione. Con le particelle: entrambe le facce, ogni strato un pelo piu' vicino, luce fissa 14 e colore corretto contro la luce calda del pack (`againstWarmLight`).
+- Stato per pilota in `PlumeFlow` (hover, flight, charge, turbo, mega, brake), sfumato in 0,15 s; accensione 4 tick, spegnimento 8 (i dischi spariscono dalla coda), ugello caldo 1 s, lampo di 3 tick entrando in turbo.
+- Valori in `assets/starkarmory/plumes/<stato>.json` (`PlumeParams`, si ricaricano con F3+T). In sviluppo `/starkarmory plume [stato]` apre `PlumeScreen` con i cursori, la telecamera che gira e "Salva nel JSON" (scrive in `-Dstarkarmory.plumeSource`, altrimenti `config/starkarmory/plumes`).
+- Distanza: oltre 48 blocchi solo pennacchio e ugello, oltre 96 un solo bagliore allungato. Opzioni client `jetIntensity`, `jetQuality`, `jetPlumeAdded`.
+- Prova: `STARK_GALLERY=plume` (tutti gli stati, giorno e notte, prima persona, shader spente e riaccese).

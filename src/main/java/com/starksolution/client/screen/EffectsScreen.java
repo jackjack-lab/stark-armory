@@ -8,6 +8,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraftforge.client.gui.widget.ForgeSlider;
 import net.minecraftforge.common.ForgeConfigSpec.BooleanValue;
 import org.jetbrains.annotations.Nullable;
 
@@ -29,19 +30,58 @@ public final class EffectsScreen extends Screen {
 
     @Override
     protected void init() {
-        int x = (this.width - WIDTH) / 2;
-        int y = Math.max(20, this.height / 6 - 14);
+        // Switches, then the jets with shaders: one column when it fits, two otherwise.
+        int rows = SWITCHES.length + 3;
+        int top = Math.max(20, this.height / 6 - 14);
+        boolean twoColumns = top + 22 * rows + 30 > this.height;
+        int perColumn = twoColumns ? (rows + 1) / 2 : rows;
+        int width = twoColumns ? 200 : WIDTH;
+        int left = twoColumns ? this.width / 2 - width - 4 : (this.width - WIDTH) / 2;
         for (int i = 0; i < SWITCHES.length; i++) {
             String name = (String)SWITCHES[i][0];
             BooleanValue value = (BooleanValue)SWITCHES[i][1];
             this.addRenderableWidget(
                 CycleButton.onOffBuilder(value.get())
                     .withTooltip(on -> Tooltip.create(Component.translatable("option.starkarmory." + name + ".tooltip")))
-                    .create(x, y + 22 * i, WIDTH, 20, Component.translatable("option.starkarmory." + name), (button, on) -> value.set(on))
+                    .create(this.column(i, perColumn, left, width), top + 22 * (i % perColumn), width, 20, Component.translatable("option.starkarmory." + name), (button, on) -> value.set(on))
             );
         }
 
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).bounds(x, y + 22 * SWITCHES.length + 4, WIDTH, 20).build());
+        int i = SWITCHES.length;
+        ForgeSlider intensity = this.addRenderableWidget(
+            new ForgeSlider(
+                this.column(i, perColumn, left, width), top + 22 * (i % perColumn), width, 20,
+                Component.translatable("option.starkarmory.jet_intensity").append(": "), Component.literal("%"),
+                0, 200, Math.round(ClientConfig.JET_INTENSITY.get() * 100.0), 5.0, 0, true
+            ) {
+                @Override
+                protected void applyValue() {
+                    ClientConfig.JET_INTENSITY.set(this.getValueInt() / 100.0);
+                }
+            }
+        );
+        intensity.setTooltip(Tooltip.create(Component.translatable("option.starkarmory.jet_intensity.tooltip")));
+        i++;
+        this.addRenderableWidget(
+            CycleButton.<Integer>builder(level -> Component.translatable("option.starkarmory.jet_quality." + level))
+                .withValues(0, 1, 2)
+                .withInitialValue(ClientConfig.JET_QUALITY.get())
+                .withTooltip(level -> Tooltip.create(Component.translatable("option.starkarmory.jet_quality.tooltip")))
+                .create(this.column(i, perColumn, left, width), top + 22 * (i % perColumn), width, 20, Component.translatable("option.starkarmory.jet_quality"), (button, level) -> ClientConfig.JET_QUALITY.set(level))
+        );
+        i++;
+        this.addRenderableWidget(
+            CycleButton.onOffBuilder(ClientConfig.JET_PLUME_ADDED.get())
+                .withTooltip(on -> Tooltip.create(Component.translatable("option.starkarmory.jet_plume_added.tooltip")))
+                .create(this.column(i, perColumn, left, width), top + 22 * (i % perColumn), width, 20, Component.translatable("option.starkarmory.jet_plume_added"), (button, on) -> ClientConfig.JET_PLUME_ADDED.set(on))
+        );
+
+        int bottom = top + 22 * perColumn + 4;
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).bounds((this.width - WIDTH) / 2, bottom, WIDTH, 20).build());
+    }
+
+    private int column(int index, int perColumn, int left, int width) {
+        return left + (index / perColumn) * (width + 8);
     }
 
     @Override

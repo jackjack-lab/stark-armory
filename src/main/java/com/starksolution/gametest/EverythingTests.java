@@ -568,6 +568,7 @@ public final class EverythingTests {
                     case "suit" -> "mark_3";
                     case "percent" -> "50";
                     case "ticks" -> "100";
+                    case "state" -> "turbo";
                     default -> "mark 3";
                 };
             }
