@@ -1,6 +1,6 @@
 # Versioni
 
-## 3.4 (in preparazione)
+## 3.4 (28/12/2026)
 
 **Luci**
 - Le tute portano con sé la luce, visibile a tutti con o senza shader: i propulsori illuminano il terreno in volo (di più in turbo), un palmo che carica illumina davanti, al buio il reattore illumina davanti al petto e lampeggia quando è quasi scarico.
@@ -53,7 +53,7 @@
 - Con alcuni shaderpack (Photon) il vetro delle teche diventava opaco e l'armatura dentro spariva: ora resta trasparente.
 
 **Impostazioni**
-- Nelle opzioni della mod c'è il nuovo pulsante "Effetti...": un interruttore per ogni gruppo di effetti (anche in `starkarmory-client.toml`: `thrusterDetails`, `scorchMarks`, `waterDetails`, `weatherDetails`, `shotDetails`, `visorDetails`, `suitShine`).
+- Nelle opzioni della mod c'è il nuovo pulsante "Effetti...": un interruttore per ogni gruppo di effetti (anche in `starkarmory-client.toml`: `thrusterDetails`, `scorchMarks`, `waterDetails`, `weatherDetails`, `shotDetails`, `visorDetails`, `suitShine`, `caseReflection`).
 - Sempre lì: intensità dei getti (0-200%), dettaglio (basso, medio, alto) e pennacchio sommato alla luce, se con il tuo shaderpack si vede male (`jetIntensity`, `jetQuality`, `jetPlumeAdded`).
 - Nuova opzione `reduceInMultiplayer` (spenta di serie): meno particelle sui server con altri giocatori.
 
