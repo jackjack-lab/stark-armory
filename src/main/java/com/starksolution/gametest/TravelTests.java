@@ -9,6 +9,7 @@ import com.starksolution.recall.SuitPiece;
 import com.starksolution.registry.ModItems;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
@@ -23,8 +24,10 @@ import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.util.ITeleporter;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -78,6 +81,17 @@ public final class TravelTests {
         check(player.level() == there, "still in the old world");
     }
 
+    /** Through a portal: Minecraft does it another way than with a command. */
+    private static void goThroughAPortal(ServerPlayer player, ServerLevel there) {
+        player.changeDimension(there, new ITeleporter() {
+            @Override
+            public PortalInfo getPortalInfo(Entity entity, ServerLevel to, Function<ServerLevel, PortalInfo> usual) {
+                return new PortalInfo(new Vec3(entity.getX(), 120.0, entity.getZ()), Vec3.ZERO, 0.0F, 0.0F);
+            }
+        });
+        check(player.level() == there, "still in the old world");
+    }
+
     private static ServerLevel nether(ServerPlayer player) {
         return player.server.getLevel(Level.NETHER);
     }
@@ -121,6 +135,24 @@ public final class TravelTests {
         TestSuits.tick(player);
         check(!player.getAbilities().mayfly && !ears.mayFly(), "without the suit he still flies");
         check(player.getAbilities().getFlyingSpeed() > 0.0F, "the flying speed of the suit stays behind");
+        player.remove(Entity.RemovalReason.DISCARDED);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aPortalIsATripToo(GameTestHelper helper) {
+        ServerPlayer player = traveller(helper);
+        Ears ears = new Ears(player);
+        ServerLevel home = player.serverLevel();
+        TestSuits.wear(player, TestSuits.suit("mark_7"), SuitPiece.BODY.toArray(new SuitPiece[0]));
+        goThroughAPortal(player, nether(player));
+        TestSuits.tick(player);
+        check(player.getAbilities().mayfly && ears.mayFly(), "the suit does not fly after a portal");
+        ItemStack reactor = ChestReactorItem.stack(1);
+        reactor.finishUsingItem(player.level(), player);
+        check(reactor.isEmpty(), "the reactor does not go into the chest after a portal");
+        goThroughAPortal(player, home);
+        check(StarkPlayerData.get(player).map(data -> data.reactor().level()).orElse(0) == 1, "coming back through the portal the reactor is gone");
         player.remove(Entity.RemovalReason.DISCARDED);
         helper.succeed();
     }
