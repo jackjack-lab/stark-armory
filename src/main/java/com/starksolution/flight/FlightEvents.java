@@ -10,12 +10,23 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 
 @EventBusSubscriber(modid = "starkarmory")
 public final class FlightEvents {
     private FlightEvents() {
+    }
+
+    /**
+     * With a command, or with the travels of another mod, Minecraft makes a new player on the client and does not tell it that it may fly: the suit
+     * stayed on the ground until the next change of game mode.
+     */
+    @SubscribeEvent
+    public static void onDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        event.getEntity().onUpdateAbilities();
+        StarkPlayerData.get(event.getEntity()).ifPresent(StarkPlayerData::forgetFlightStateSent);
     }
 
     @SubscribeEvent

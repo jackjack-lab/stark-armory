@@ -160,5 +160,6 @@ Regole: niente attacchi a casa del giocatore, niente comparse fuori dalle basi, 
 - [x] 3.8 Niente più armature duplicate dopo House Party; la tuta indossata resta addosso con "tutte a casa"; da lontano le tute tornano fuori dalla vista; stazione di riparazione con 4 slot; armature più resistenti. Pubblicata il 28/12/2026.
 - [x] 3.9 Niente quadrati neri attorno al reattore, al drone e agli stabilizzatori con Photon. Pubblicata il 28/12/2026.
 - [x] 4.0 Le tute in volo dicono chi è il padrone (OwnableEntity); niente righe di altri colori ai bordi tra le piastre. Pubblicata il 28/12/2026.
+- [x] 4.1 Cambiando mondo restano vivi reattore, impianti e volo (`Provider.invalidate` rinnova il suo LazyOptional: Forge richiama `reviveCaps` sullo stesso giocatore); `TravelTests`.
 - [x] 3.6 Con Photon niente più dischi neri davanti ai palmi carichi; unibeam e laser si vedono come raggio. Pubblicata il 28/12/2026.
 - [x] 3.4 Villa sulla scogliera (originale), foto e video con le shader.

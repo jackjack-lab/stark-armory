@@ -206,6 +206,11 @@ public final class StarkPlayerData {
         this.flightStateSent = true;
     }
 
+    /** Whoever is new to this player does not know how he is flying. */
+    public void forgetFlightStateSent() {
+        this.flightStateSent = false;
+    }
+
     public int flightGrace() {
         return this.flightGrace;
     }
@@ -368,7 +373,7 @@ public final class StarkPlayerData {
 
     public static final class Provider implements ICapabilitySerializable<CompoundTag> {
         private final StarkPlayerData data = new StarkPlayerData();
-        private final LazyOptional<StarkPlayerData> optional = LazyOptional.of(() -> this.data);
+        private LazyOptional<StarkPlayerData> optional = LazyOptional.of(() -> this.data);
 
         @NotNull
         @Override
@@ -384,8 +389,14 @@ public final class StarkPlayerData {
             this.data.load(tag);
         }
 
+        /**
+         * Changing world (and dying, for the copy) Forge puts the player out and then back to life, the same one: who asked before has to ask again,
+         * but who asks after must find the data. Without a new one the reactor, the implants and the flight stayed dead until the next login.
+         */
         public void invalidate() {
-            this.optional.invalidate();
+            LazyOptional<StarkPlayerData> before = this.optional;
+            this.optional = LazyOptional.of(() -> this.data);
+            before.invalidate();
         }
     }
 }

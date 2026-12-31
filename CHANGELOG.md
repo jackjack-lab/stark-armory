@@ -1,5 +1,11 @@
 # Versioni
 
+## 4.1 (31/12/2026)
+
+**Correzioni**
+- Dopo un viaggio in un altro mondo (un portale, un comando, il Bifrost di Odinson) il reattore e gli impianti non entravano più sotto la pelle e nessuna tuta volava, finché non si usciva dal mondo e si rientrava. Ora si cambia mondo quanto si vuole e tutto continua a funzionare. Quello che era già sotto la pelle non era perso: basta aggiornare.
+- Morendo dopo uno di questi viaggi si perdevano il reattore e gli impianti: adesso restano.
+
 ## 4.0 (28/12/2026)
 
 **Novità**
